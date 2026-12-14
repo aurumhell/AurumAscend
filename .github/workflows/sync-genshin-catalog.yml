@@ -17,7 +17,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,9 +27,17 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install browser for GachaBase media extraction
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
       - name: Sync catalog to Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           GENSHIN_API_BASE: https://genshin-api.deve.sh
+          REQUIRE_GACHABASE_MEDIA: 'true'
+          MIN_GACHABASE_CHARACTER_IMAGES: '20'
+          MIN_GACHABASE_MATERIAL_IMAGES: '20'
         run: node scripts/sync-catalog.mjs

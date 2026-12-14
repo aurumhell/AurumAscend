@@ -1,26 +1,36 @@
 /**
- * Ежедневная синхронизация каталога из неофициального Genshin API в Supabase.
- * Запускается GitHub Actions; секретный ключ никогда не попадает в браузер.
+ * Ежедневная синхронизация Genshin-каталога и медиа GachaBase BETA в Supabase.
+ * В браузерном приложении используется только публичный ключ Supabase.
+ * Секретный ключ применяется только этим серверным скриптом GitHub Actions.
  */
 
 const API_BASE = (process.env.GENSHIN_API_BASE || 'https://genshin-api.deve.sh').replace(/\/$/, '');
+const GACHABASE_BASE = 'https://gi.gachabase.net';
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
-// Предпочтителен новый sb_secret_*; legacy service_role поддерживается для старых проектов.
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const STORAGE_BUCKET = 'aurum-assets';
 
 function requireEnv(name, value) {
   if (!value) throw new Error(`Не задана переменная окружения ${name}.`);
 }
 
+function slug(value) {
+  return String(value || '').toLowerCase().trim()
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function absoluteUrl(value, base = GACHABASE_BASE) {
+  try { return new URL(value, base).toString(); } catch { return ''; }
+}
+
 async function getJson(url) {
   const response = await fetch(url, {
-    headers: { Accept: 'application/json', 'User-Agent': 'GenshinCardGenerator-CatalogSync/1.0' },
+    headers: { Accept: 'application/json', 'User-Agent': 'AurumAscend-CatalogSync/2.0' },
     signal: AbortSignal.timeout(45_000)
   });
   const body = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error(`Источник вернул HTTP ${response.status}: ${JSON.stringify(body).slice(0, 500)}`);
-  }
+  if (!response.ok) throw new Error(`Источник вернул HTTP ${response.status}: ${JSON.stringify(body).slice(0, 500)}`);
   return body;
 }
 
@@ -28,34 +38,734 @@ function normalizeCharacter(record) {
   const key = String(record.key || '').trim();
   const name = String(record.name || '').trim();
   if (!key || !name) return null;
-
-  // Сохраняем только необходимые клиенту поля. Это уменьшает размер JSON-снимка.
+  const image = record.img || record.images || {};
   return {
     key,
     name,
+    apiName: record.apiName || record.name || record.key,
     title: record.title || '',
+    titleRu: record.titleRu || null,
     vision: record.vision || record.element || null,
     weapon: record.weapon || record.weapon_type || null,
     rarity: record.rarity === null || record.rarity === undefined ? null : (Number(record.rarity) || null),
-    nation: record.nation || null,
+    nation: record.nation || record.region || null,
     description: record.description || '',
     nameRu: record.nameRu || null,
+    aliasRu: record.aliasRu || null,
     dataStatus: record.dataStatus || null,
     plannerAvailable: record.plannerAvailable ?? null,
     baseStats: record.baseStats ?? null,
+    talents: record.talents ?? null,
+    materialTotals: record.materialTotals ?? null,
+    gachabaseId: record.gachabaseId || null,
+    gachabaseRevision: record.gachabaseRevision || null,
+    gachabaseUrl: record.gachabaseUrl || null,
     ascensionMaterials: record.ascensionMaterials ?? null,
     talentMaterials: record.talentMaterials ?? null,
     dataNoteRu: record.dataNoteRu || null,
     dataNoteEn: record.dataNoteEn || null,
-    sourceUrl: record.sourceUrl || null,
-    img: record.img && typeof record.img === 'object' ? {
-      portrait: record.img.portrait || '',
-      card: record.img.card || '',
-      banner: record.img.banner || '',
-      icon: record.img.icon || '',
-      'icon-big': record.img['icon-big'] || ''
-    } : {}
+    sourceUrl: record.sourceUrl || record.gachabaseUrl || null,
+    img: {
+      portrait: image.portrait || image.splash || '',
+      card: image.card || '',
+      banner: image.banner || '',
+      icon: image.icon || '',
+      'icon-big': image['icon-big'] || image.iconBig || ''
+    }
   };
+}
+
+// Записи взяты из GachaBase 7.3.50 BETA. Неподтверждённые в источнике поля не подменяем.
+const GACHABASE_BETA_CHARACTERS = [
+  {
+    key: 'anastasya', name: 'Anastasya', apiName: 'Anastasya', nameRu: 'Царица', aliasRu: 'Анастасия',
+    title: 'Frostcrown Revival', titleRu: 'Возрождение морозного венца', vision: 'Cryo', weapon: 'Bow', rarity: 5, nation: 'Snezhnaya',
+    gachabaseId: 10000149, gachabaseRevision: '7.3.50 BETA',
+    gachabaseUrl: `${GACHABASE_BASE}/characters/10000149/anastasya/beta?lang=ru`, dataStatus: 'gachabase-beta', plannerAvailable: true,
+    baseStats: { hp: 12736, atk: 356, def: 779, ascensionStat: 'Крит. урон', ascensionValue: '38,4%' },
+    talents: { normal: 'Рассвет после вечной зимы', skill: 'Священный суд Полярной звезды', burst: 'Вечная ночь уступает рассвету' },
+    materialTotals: [5377500, 168, 1, 9, 9, 6, 3, 9, 63, 114, 36, 96, 129, 46, 18],
+    dataNoteRu: 'Данные тестовой ветки GachaBase 7.3.50 BETA; названия, баланс и материалы могут измениться.',
+    sourceUrl: `${GACHABASE_BASE}/characters/10000149/anastasya/beta?lang=ru`, img: {}
+  },
+  {
+    key: 'danica', name: 'Danica', apiName: 'Danica', nameRu: 'Даника',
+    title: "Winter Palace's Attendant Shadow", titleRu: 'Тень служительницы Зимнего дворца', vision: 'Electro', weapon: 'Claymore', rarity: 5, nation: 'Snezhnaya',
+    gachabaseId: 10000147, gachabaseRevision: '7.3.50 BETA',
+    gachabaseUrl: `${GACHABASE_BASE}/characters/10000147/danica/beta?lang=ru`, dataStatus: 'gachabase-beta', plannerAvailable: true,
+    baseStats: { hp: 13042, atk: 337, def: 776, ascensionStat: 'Сила атаки', ascensionValue: '28,8%' },
+    talents: { normal: 'Канон чистоты', skill: 'Якорь очищения', burst: 'Ритуал очищения мира' },
+    materialTotals: [5377500, 168, 1, 9, 9, 6, 3, 9, 63, 114, 36, 96, 129, 18, 46],
+    dataNoteRu: 'Данные тестовой ветки GachaBase 7.3.50 BETA; названия, баланс и материалы могут измениться.',
+    sourceUrl: `${GACHABASE_BASE}/characters/10000147/danica/beta?lang=ru`, img: {}
+  },
+  {
+    key: 'qingping', name: 'Qingping', apiName: 'Qingping', nameRu: 'Цинпин',
+    title: '', titleRu: '', vision: 'Cryo', weapon: 'Catalyst', rarity: 4, nation: 'Liyue',
+    gachabaseId: 10000144, gachabaseRevision: '7.3.50 BETA',
+    gachabaseUrl: `${GACHABASE_BASE}/characters/10000144/qingping/beta?lang=ru`, dataStatus: 'gachabase-beta', plannerAvailable: true,
+    baseStats: { hp: 9081, atk: 268, def: 570, ascensionStat: 'Сила атаки', ascensionValue: '24,0%' },
+    talents: { normal: 'Перехват инициативы', skill: 'Борьба за трон', burst: 'Построение крыла феникса' },
+    materialTotals: [5377500, 168, 1, 9, 9, 6, 9, 63, 114, 3, 36, 96, 129, 18, 46],
+    dataNoteRu: 'Данные тестовой ветки GachaBase 7.3.50 BETA; названия, баланс и материалы могут измениться.',
+    sourceUrl: `${GACHABASE_BASE}/characters/10000144/qingping/beta?lang=ru`, img: {}
+  },
+  {
+    key: 'pingmo', name: 'Pingmo', apiName: 'Pingmo', nameRu: 'Пинмо',
+    title: '', titleRu: '', vision: 'Hydro', weapon: 'Polearm', rarity: 5, nation: 'Liyue',
+    gachabaseId: 10000142, gachabaseRevision: '7.3.50 BETA',
+    gachabaseUrl: `${GACHABASE_BASE}/characters/10000142/pingmo/beta?lang=ru`, dataStatus: 'gachabase-beta', plannerAvailable: true,
+    baseStats: { hp: 12368, atk: 359, def: 811, ascensionStat: 'Крит. урон', ascensionValue: '38,4%' },
+    talents: { normal: 'Шёпот очищения', skill: 'Освящающие напевы', burst: 'Тройные струны сердца' },
+    materialTotals: [5377500, 168, 1, 9, 9, 6, 9, 63, 114, 3, 36, 96, 129, 18, 46],
+    dataNoteRu: 'Данные тестовой ветки GachaBase 7.3.50 BETA; названия, баланс и материалы могут измениться.',
+    sourceUrl: `${GACHABASE_BASE}/characters/10000142/pingmo/beta?lang=ru`, img: {}
+  }
+].map(normalizeCharacter);
+
+function supabaseHeaders(contentType) {
+  const headers = { apikey: SUPABASE_SECRET_KEY };
+  if (SUPABASE_SECRET_KEY.startsWith('eyJ')) headers.Authorization = `Bearer ${SUPABASE_SECRET_KEY}`;
+  if (contentType) headers['Content-Type'] = contentType;
+  return headers;
+}
+
+async function uploadToStorage(sourceUrl, storagePath) {
+  let parsedSource;
+  try { parsedSource = new URL(sourceUrl); } catch { return sourceUrl; }
+  // Картинки GachaBase могут приходить с gi., cdn., assets. и других поддоменов.
+  if (parsedSource.protocol !== 'https:' || !(parsedSource.hostname === 'gachabase.net' || parsedSource.hostname.endsWith('.gachabase.net'))) return sourceUrl;
+  try {
+    const sourceResponse = await fetch(sourceUrl, {
+      headers: { Referer: `${GACHABASE_BASE}/`, 'User-Agent': 'Mozilla/5.0 AurumAscend/2.0' },
+      signal: AbortSignal.timeout(30_000)
+    });
+    if (!sourceResponse.ok) throw new Error(`HTTP ${sourceResponse.status}`);
+    const contentType = sourceResponse.headers.get('content-type') || 'image/webp';
+    if (!contentType.startsWith('image/')) throw new Error(`не изображение: ${contentType}`);
+    const buffer = Buffer.from(await sourceResponse.arrayBuffer());
+    if (!buffer.length || buffer.length > 8 * 1024 * 1024) throw new Error(`неподходящий размер: ${buffer.length}`);
+
+    const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${storagePath}`;
+    const response = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        ...supabaseHeaders(contentType),
+        'x-upsert': 'true',
+        'cache-control': 'public, max-age=31536000'
+      },
+      body: buffer,
+      signal: AbortSignal.timeout(45_000)
+    });
+    if (!response.ok) throw new Error(`Storage HTTP ${response.status}: ${(await response.text()).slice(0, 250)}`);
+    return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${storagePath}`;
+  } catch (error) {
+    console.warn(`  Не удалось кешировать ${sourceUrl}: ${error.message}`);
+    // Сохраняем исходную ссылку как резерв для предпросмотра. PNG-экспорт
+    // использует crossOrigin=anonymous и нарисует рамочную заглушку, если CDN
+    // не разрешает CORS; после настройки bucket следующий sync кеширует файл.
+    return sourceUrl;
+  }
+}
+
+async function collectPageMedia(page, url) {
+  // Дополнительно фиксируем сетевые ответы image/*: часть ресурсов GachaBase
+  // не имеет <img src>, потому что сайт использует lazy-load и CSS background.
+  const networkImages = [];
+  const onResponse = (response) => {
+    try {
+      const headers = response.headers();
+      const contentType = String(headers['content-type'] || '').toLowerCase();
+      const request = response.request();
+      if (!contentType.startsWith('image/') || request.resourceType() !== 'image') return;
+      const src = response.url();
+      const parsed = new URL(src);
+      if (parsed.protocol !== 'https:' || !(parsed.hostname === 'gachabase.net' || parsed.hostname.endsWith('.gachabase.net'))) return;
+      const imageBytes = Number(headers['content-length']) || 512;
+      networkImages.push({
+        src, srcset: '', alt: '', width: 512, height: Math.max(1, Math.min(imageBytes, 4096)), imageBytes,
+        href: page.url(), text: '', context: [src],
+        className: 'network-image', rarity: null, calculator: false
+      });
+    } catch { /* Не каждый сетевой ответ является изображением сайта. */ }
+  };
+  page.on('response', onResponse);
+
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 75_000 });
+    // Не ориентируемся только на длину текста: навигация сама по себе длинная,
+    // тогда как каталог ещё может показывать Loading... и не иметь карточек.
+    await page.waitForFunction(() => {
+      const text = document.body?.innerText || '';
+      const images = document.querySelectorAll('img, picture source, [style*="background"]').length;
+      const stillLoading = /loading\.\.\./i.test(text);
+      return (!stillLoading && (images >= 8 || text.length > 900)) || images >= 30;
+    }, null, { timeout: 45_000 }).catch(() => {});
+    await page.waitForTimeout(3_500);
+
+    await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const step = Math.max(420, Math.floor(window.innerHeight * 0.68));
+      let y = 0;
+      let stableRounds = 0;
+      let previousHeight = 0;
+      for (let round = 0; round < 80 && stableRounds < 3; round += 1) {
+        window.scrollTo(0, y);
+        await wait(230);
+        const currentHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+        if (currentHeight === previousHeight && y + step >= currentHeight) stableRounds += 1;
+        else stableRounds = 0;
+        previousHeight = currentHeight;
+        if (y + step >= currentHeight && stableRounds >= 2) break;
+        y += step;
+      }
+      window.scrollTo(0, 0);
+      await wait(700);
+      // Даём загруженным изображениям завершить декодирование.
+      await Promise.all(Array.from(document.images).map((img) => img.decode?.().catch(() => null)));
+    });
+
+    const result = await page.evaluate(() => {
+      const absolute = (value) => {
+        try { return new URL(value, location.href).href; } catch { return ''; }
+      };
+      const backgroundUrl = (value) => {
+        const match = String(value || '').match(/url\(["']?(.*?)["']?\)/i);
+        return match ? absolute(match[1]) : '';
+      };
+      const materialHeading = Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,div,p,span'))
+        .find((node) => /^(materials required|необходимые материалы|материалы для возвышения|материалы для прокачки)$/i.test((node.innerText || '').trim()) && node.children.length < 5);
+      let materialRoot = materialHeading?.parentElement || null;
+      for (let depth = 0; materialRoot && depth < 6; depth += 1) {
+        if (materialRoot.querySelectorAll('img').length >= 5) break;
+        materialRoot = materialRoot.parentElement;
+      }
+      const readDataContext = (node) => {
+        const values = [];
+        if (!node?.getAttribute) return values;
+        for (const attr of Array.from(node.attributes || [])) {
+          if (/^(data-|aria-label$|title$)/i.test(attr.name)) values.push(`${attr.name}=${attr.value}`);
+        }
+        return values;
+      };
+      const imageRows = Array.from(document.images).map((img) => {
+        const anchor = img.closest('a[href]');
+        const parent = img.closest('article, li, [class*="card"], [class*="item"], [class*="entry"]') || anchor || img.parentElement;
+        const candidates = [
+          img.getAttribute('data-full'), img.getAttribute('data-original'),
+          img.getAttribute('data-lazy-src'), img.getAttribute('data-src'),
+          img.getAttribute('data-url'), img.currentSrc, img.getAttribute('src')
+        ].filter((value) => value && !/^data:image\//i.test(value));
+        let node = img.parentElement;
+        const context = [];
+        for (let level = 0; node && level < 5; level += 1, node = node.parentElement) {
+          const text = (node.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 220);
+          if (text && !context.includes(text)) context.push(text);
+          context.push(...readDataContext(node));
+        }
+        const pictureSources = Array.from(img.closest('picture')?.querySelectorAll('source') || [])
+          .map((source) => source.getAttribute('data-srcset') || source.getAttribute('srcset') || '')
+          .filter(Boolean);
+        const sourceSets = [img.getAttribute('data-srcset'), img.getAttribute('srcset'), ...pictureSources].filter(Boolean).join(',');
+        return {
+          src: candidates[0] || '',
+          srcset: sourceSets,
+          alt: [img.alt, img.title, img.getAttribute('aria-label')].filter(Boolean).join(' '),
+          width: img.naturalWidth || img.width || 0,
+          height: img.naturalHeight || img.height || 0,
+          href: anchor ? anchor.href : '',
+          text: (parent?.innerText || anchor?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 220),
+          context,
+          className: String(parent?.className || ''),
+          rarity: (() => {
+            let current = img;
+            for (let depth = 0; current && depth < 8; depth += 1, current = current.parentElement) {
+              const data = Number(current.getAttribute?.('data-rarity') || current.getAttribute?.('data-stars') || current.dataset?.rarity || current.dataset?.stars || 0);
+              if (data >= 1 && data <= 5) return data;
+              const classes = String(current.className || '');
+              const match = classes.match(/(?:rarity|star|rank)[-_]?(\d)/i);
+              if (match && Number(match[1]) >= 1 && Number(match[1]) <= 5) return Number(match[1]);
+            }
+            return null;
+          })(),
+          calculator: Boolean(materialRoot && materialRoot.contains(img))
+        };
+      }).filter((row) => row.src || row.srcset);
+
+      // Некоторые карточки используют CSS background-image вместо <img>.
+      const backgroundRows = Array.from(document.querySelectorAll('[style*="background"]')).map((node) => {
+        const style = getComputedStyle(node);
+        const src = backgroundUrl(style.backgroundImage);
+        if (!src) return null;
+        const anchor = node.closest('a[href]');
+        const parent = node.closest('article, li, [class*="card"], [class*="item"], [class*="entry"]') || anchor || node.parentElement;
+        return {
+          src, srcset: '', alt: node.getAttribute('aria-label') || node.getAttribute('title') || '',
+          width: node.clientWidth || 0, height: node.clientHeight || 0,
+          href: anchor ? anchor.href : '',
+          text: (parent?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 220),
+          context: readDataContext(parent), className: String(parent?.className || ''), rarity: null
+        };
+      }).filter(Boolean);
+
+      const meta = {};
+      document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach((tag) => {
+        if (tag.content) meta[tag.getAttribute('property') || tag.getAttribute('name')] = absolute(tag.content);
+      });
+      const ogImage = meta['og:image'] || meta['twitter:image'];
+      if (ogImage) imageRows.push({ src: ogImage, srcset: '', alt: document.title, width: 1200, height: 1600, href: location.href, text: document.title, context: [document.title], className: 'og-image', rarity: null, calculator: false });
+      return {
+        title: document.title,
+        headings: Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6')).map((node) => ({ level: Number(node.tagName.slice(1)), text: (node.innerText || '').trim() })).filter((item) => item.text),
+        bodyText: (document.body?.innerText || '').slice(0, 120_000),
+        images: [...imageRows, ...backgroundRows],
+        meta
+      };
+    });
+
+    // Сетевые image/* добавляем как резерв: в Next.js/ленивых карточках DOM может
+    // содержать только placeholder, а фактический URL виден в запросах браузера.
+    const unique = new Set((result.images || []).map((row) => row.src).filter(Boolean));
+    for (const row of networkImages) {
+      if (!unique.has(row.src)) {
+        result.images.push(row);
+        unique.add(row.src);
+      }
+    }
+    console.log(`  GachaBase media ${new URL(url).pathname}: DOM ${result.images.length - networkImages.length}, network ${networkImages.length}, text ${result.bodyText.length} chars.`);
+    return result;
+  } catch (error) {
+    console.warn(`  GachaBase страница недоступна ${url}: ${error.message}`);
+    return { title: '', bodyText: '', images: networkImages, meta: {} };
+  } finally {
+    page.off('response', onResponse);
+  }
+}
+
+function imageUrlFromRow(row) {
+  const candidates = [...(row.sources || []), row.src, ...(String(row.srcset || '').split(',').map((part) => part.trim().split(/\s+/)[0]))].filter(Boolean);
+  for (const candidate of candidates) {
+    const url = absoluteUrl(candidate, GACHABASE_BASE);
+    try {
+      const parsed = new URL(url);
+      const hostAllowed = parsed.hostname === 'gachabase.net' || parsed.hostname.endsWith('.gachabase.net');
+      if (parsed.protocol === 'https:' && hostAllowed && !/\.(?:svg|gif)(?:\?|$)/i.test(parsed.pathname)) return url;
+    } catch { /* Перебираем следующий srcset. */ }
+  }
+  return '';
+}
+
+// Сопоставляет URL одинаковых изображений даже если GachaBase отдаёт их через
+// Next/Image (/_next/image?url=...), где pathname у всех картинок одинаковый.
+function imageIdentity(value) {
+  try {
+    const parsed = new URL(value, GACHABASE_BASE);
+    const nested = parsed.searchParams.get('url') || parsed.searchParams.get('src') || parsed.searchParams.get('path');
+    if (nested) {
+      try {
+        const inner = new URL(decodeURIComponent(nested), parsed.origin);
+        return decodeURIComponent(inner.pathname).replace(/\/+$/, '').toLowerCase();
+      } catch {
+        return decodeURIComponent(nested).split('?')[0].replace(/\/+$/, '').toLowerCase();
+      }
+    }
+    return decodeURIComponent(parsed.pathname).replace(/\/+$/, '').toLowerCase();
+  } catch { return String(value || '').split('?')[0].toLowerCase(); }
+}
+
+function quantityFromRow(row, materialName = '') {
+  const primary = [row.text, row.alt].filter(Boolean).map((text) => String(text).replace(/\s+/g, ' ').trim());
+  const contexts = (row.context || []).filter(Boolean).map((text) => String(text).replace(/\s+/g, ' ').trim());
+  const nameToken = slug(materialName);
+  const relatedContexts = contexts.filter((text) => {
+    const normalized = slug(text);
+    return nameToken && normalized.includes(nameToken);
+  });
+  const texts = [...primary, ...relatedContexts];
+  // В первую очередь используем явную запись количества рядом с иконкой.
+  for (const text of texts) {
+    const matches = [...text.matchAll(/[×xх]\s*(\d{1,3}(?:[ ,. ]\d{3})*|\d{1,6})/gi)];
+    if (matches.length) {
+      const value = Number(matches[matches.length - 1][1].replace(/[ ,.]/g, ''));
+      if (value > 0 && value <= 10_000_000) return value;
+    }
+  }
+  // Запасной вариант допустим только для ближайшей карточки внутри блока калькулятора.
+  if (row.calculator) {
+    const text = primary[0] || '';
+    if (!/\b(?:lv|level|уровень)\b|\d+\s*\/\s*\d+/i.test(text)) {
+      const match = text.match(/(?:^|\s)(\d{1,6})\s*$/);
+      if (match) {
+        const value = Number(match[1]);
+        if (value > 0 && value <= 10_000_000) return value;
+      }
+    }
+  }
+  return 0;
+}
+
+function extractGachaBaseCharacterDetails(media, character) {
+  const body = String(media.bodyText || '');
+  const readNumber = (label) => {
+    const match = body.match(new RegExp(`${label}\\s+([\\d,]+)`, 'i'));
+    return match ? Number(match[1].replace(/,/g, '')) : null;
+  };
+  const profile = body.match(/([1-5])\s*Star\s+(Sword|Claymore|Polearm|Bow|Catalyst)\s+(Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro)/i);
+  const hp = readNumber('Base HP');
+  const atk = readNumber('Base ATK');
+  const def = readNumber('Base DEF');
+  const ascension = body.match(/(CRIT DMG|CRIT Rate|ATK|HP|DEF|Energy Recharge|Elemental Mastery)\s+([\d.]+)%/i);
+  const baseStats = hp && atk && def ? {
+    hp, atk, def,
+    ascensionStat: ascension ? ({ 'CRIT DMG': 'Крит. урон', 'CRIT Rate': 'Шанс крит. попадания', 'ATK': 'Сила атаки', 'HP': 'Здоровье', 'DEF': 'Защита', 'Energy Recharge': 'Восстановление энергии', 'Elemental Mastery': 'Мастерство стихий' }[ascension[1]] || ascension[1]) : character.baseStats?.ascensionStat || null,
+    ascensionValue: ascension ? `${ascension[2].replace('.', ',')}%` : character.baseStats?.ascensionValue || null
+  } : null;
+  const headings = media.headings || [];
+  const titleIndex = headings.findIndex((item) => item.level <= 2 && item.text === character.name);
+  const titleCandidate = titleIndex >= 0 ? headings.slice(titleIndex + 1).find((item) => item.level <= 2 && !/^(stats|talents|materials calculator|materials required|voice lines|story|constellations)$/i.test(item.text))?.text : '';
+  const lines = body.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const lineAfter = (label) => {
+    const index = lines.findIndex((line) => line.toLowerCase() === label.toLowerCase());
+    return index >= 0 ? (lines[index + 1] || null) : null;
+  };
+  const descriptionIndex = lines.findIndex((line) => /^(character details|description)$/i.test(line));
+  const description = descriptionIndex >= 0 ? lines.slice(descriptionIndex + 1, descriptionIndex + 5).filter((line) => line.length > 30).join(' ').slice(0, 700) : null;
+  const birthday = body.match(/Birthday\s+([^\n]+)/i)?.[1]?.trim() || null;
+  const constellation = body.match(/Constellation\s+([^\n]+)/i)?.[1]?.trim() || null;
+  const affiliation = body.match(/Affiliation\s+([^\n]+)/i)?.[1]?.trim() || null;
+  const detail = {
+    key: character.key,
+    dataStatus: 'gachabase-beta',
+    gachabaseRevision: (body.match(/v?([0-9]+\.[0-9]+\.[0-9]+)\s*\(BETA\)/i) || [])[1] || character.gachabaseRevision,
+    vision: profile?.[3] || character.vision || null,
+    weapon: profile?.[2] || character.weapon || null,
+    rarity: profile ? Number(profile[1]) : character.rarity || null,
+    title: titleCandidate || character.title || null,
+    baseStats: baseStats || character.baseStats || null,
+    birthday,
+    constellation,
+    affiliation,
+    description: description || character.description || null,
+    sourceUrl: character.gachabaseUrl
+  };
+  return detail;
+}
+
+function searchableText(row) {
+  // Ищем имя персонажа сразу во всех доступных атрибутах карточки и её ссылки.
+  // GachaBase часто использует пустой alt у изображения, но slug находится в href.
+  return [
+    row?.alt,
+    row?.title,
+    row?.text,
+    row?.href,
+    row?.src,
+    row?.url,
+    ...(Array.isArray(row?.context) ? row.context : [])
+  ].filter(Boolean).join(' ').toLowerCase();
+}
+
+function characterImageMatch(row, character) {
+  const haystack = searchableText(row);
+  if (!haystack) return false;
+  const terms = [character.key, character.name, character.apiName, character.nameRu, character.aliasRu, character.gachabaseId]
+    .map((value) => slug(value)).filter((value) => value && value.length >= 3);
+  return terms.some((term) => haystack.includes(term));
+}
+
+function chooseCharacterArtwork(media, character) {
+  const candidates = (media.images || []).map((row) => ({ ...row, url: imageUrlFromRow(row) }))
+    .filter((row) => row.url && ((row.width || 0) >= 96 || (row.height || 0) >= 96));
+  const relevant = candidates.filter((row) => {
+    if (!characterImageMatch(row, character)) return false;
+    if (row.className === 'og-image') {
+      const imageUrl = String(row.url || '').toLowerCase();
+      const terms = [character.key, character.name, character.apiName, character.gachabaseId].map((value) => slug(value)).filter(Boolean);
+      return terms.some((term) => imageUrl.includes(term));
+    }
+    return true;
+  });
+  const pool = relevant;
+  pool.sort((a, b) => {
+    const score = (row) => {
+      const area = row.className === 'network-image'
+        ? Math.max(1, Number(row.imageBytes) || 512) * 100
+        : Math.max(1, (row.width || 1) * (row.height || 1));
+      const ratio = (row.width || 1) / Math.max(1, row.height || 1);
+      const portraitBias = ratio > 1.8 ? 0.58 : ratio > 1.35 ? 0.82 : 1;
+      return area * portraitBias;
+    };
+    return score(b) - score(a);
+  });
+  return pool[0]?.url || '';
+}
+
+function materialRowRarity(row) {
+  if (row.rarity >= 1 && row.rarity <= 5) return row.rarity;
+  const classes = String(row.className || '').toLowerCase();
+  const text = `${row.alt || ''} ${row.text || ''} ${classes}`;
+  const match = classes.match(/(?:rarity|star|rank)[-_]?(\d)/i) || text.match(/([1-5])\s*(?:star|★)/i);
+  return match ? Number(match[1]) : null;
+}
+
+function cleanMaterialName(value) {
+  return String(value || '').replace(/\s+/g, ' ').trim()
+    .replace(/\s*[×xх]\s*\d[\d ,.]*$/i, '')
+    .replace(/\s+\d[\d ,.]*$/, '')
+    .replace(/\s+(?:rarity|редкость)\s*[1-5]$/i, '')
+    .trim();
+}
+
+function buildMaterialAssets(englishMedia, russianMedia, detailMediaList = []) {
+  const englishPages = Array.isArray(englishMedia) ? englishMedia : [englishMedia];
+  const russianRows = russianMedia.images || [];
+  const ruByHref = new Map();
+  const ruByImage = new Map();
+  const rarityByImage = new Map();
+
+  for (const row of russianRows) {
+    const image = imageUrlFromRow(row);
+    let path = '';
+    try { path = row.href ? new URL(row.href).pathname : ''; } catch { /* пропускаем */ }
+    const nameRu = cleanMaterialName(row.text || row.alt || '');
+    if (path && nameRu) ruByHref.set(path, nameRu);
+    if (image && nameRu) ruByImage.set(imageIdentity(image), nameRu);
+  }
+
+  // Страницы фильтрации GachaBase r:1…r:5 дают достоверную редкость,
+  // даже когда сама карточка предмета не содержит data-rarity в DOM.
+  for (const page of englishPages) {
+    const pageRarity = Number(page.rarity) || null;
+    if (!pageRarity) continue;
+    for (const row of page.images || []) {
+      const image = imageUrlFromRow(row);
+      if (image) rarityByImage.set(imageIdentity(image), pageRarity);
+    }
+  }
+
+  const allRows = [
+    ...englishPages.flatMap((page) => page.images || []),
+    ...detailMediaList.flatMap((media) => media.images || [])
+  ];
+  const map = {};
+  for (const row of allRows) {
+    const image = imageUrlFromRow(row);
+    if (!image || row.className === 'network-image') continue;
+    const candidates = [row.text, row.alt, ...(row.context || [])]
+      .map((value) => cleanMaterialName(value)).filter(Boolean);
+    const rawName = candidates.find((value) => value.length >= 3 && value.length <= 95 &&
+      !/^(?:image|item|material|upgrade material|иконка|предмет|материал)(?:\s|$)/i.test(value) && !/^\d+$/.test(value));
+    if (!rawName) continue;
+    let hrefPath = '';
+    try { hrefPath = row.href ? new URL(row.href).pathname : ''; } catch { /* пропускаем */ }
+    const identity = imageIdentity(image);
+    const ruMatch = (hrefPath && ruByHref.get(hrefPath)) || ruByImage.get(identity) || null;
+    const key = slug(rawName);
+    if (!key || key.length < 2) continue;
+    const previous = map[key] || map[rawName] || {};
+    const entry = {
+      ...previous,
+      key,
+      name: rawName,
+      nameEn: rawName,
+      nameRu: ruMatch && ruMatch !== rawName ? ruMatch : previous.nameRu || null,
+      image,
+      icon: image,
+      rarity: materialRowRarity(row) || rarityByImage.get(identity) || previous.rarity || null,
+      sourceUrl: image
+    };
+    map[key] = entry;
+    map[rawName] = entry;
+  }
+  return map;
+}
+
+function classifyMaterial(name) {
+  const value = String(name || '').toLowerCase();
+  if (/^mora$/.test(value)) return 'mora';
+  if (/hero.?s wit|adventurer.?s experience|wanderer.?s advice|character experience/.test(value)) return 'character-experience';
+  if (/teachings of|guide to|philosophies of|crown of insight/.test(value)) return 'talent-book';
+  if (/shivada jade|agnidus agate|varunada lazurite|vajrada amethyst|vayuda turquoise|prithiva topaz|nagadus emerald|sliver|fragment|chunk|gemstone/.test(value)) return 'character-ascension';
+  if (/weekly|trounce|lightless|mudra|tusk|solvent|dream/.test(value)) return 'talent-boss';
+  if (/mask|scroll|insignia|nectar|slime condensate|spectral|handguard|arrowhead|whopperflower|samachurl/.test(value)) return 'common-ascension';
+  return 'other';
+}
+
+function extractBetaMaterialPlan(detailMedia, materialAssets, character) {
+  // Материалы в калькуляторе GachaBase могут рендериться вне ближайшего контейнера
+  // заголовка; поэтому сверяем все изображения, но учитываем только иконки,
+  // совпавшие с каталогом upgrade-materials, и строки с явным количеством.
+  const rows = detailMedia.images || [];
+  const byImage = new Map();
+  for (const asset of Object.values(materialAssets || {})) {
+    if (!asset || !asset.image || !asset.name) continue;
+    byImage.set(imageIdentity(asset.sourceUrl || asset.image), asset);
+  }
+  const materialMap = new Map();
+  for (const row of rows) {
+    const image = imageUrlFromRow(row);
+    if (!image || row.className === 'network-image') continue;
+    let asset = byImage.get(imageIdentity(image)) || null;
+    if (!asset) {
+      const text = slug([row.alt, row.text, ...(row.context || [])].join(' '));
+      asset = Object.values(materialAssets || {}).find((candidate) => {
+        if (!candidate?.name) return false;
+        const aliases = [candidate.name, candidate.nameEn, candidate.nameRu, candidate.key].map(slug).filter(Boolean);
+        return aliases.some((alias) => alias.length >= 5 && text.includes(alias));
+      }) || null;
+    }
+    if (!asset) continue;
+    const quantity = quantityFromRow(row, asset.name);
+    if (!quantity) continue;
+    const key = asset.key || slug(asset.name);
+    if (!materialMap.has(key)) {
+      materialMap.set(key, {
+        key, name: asset.name, nameRu: asset.nameRu || null,
+        image: asset.image, rarity: asset.rarity || null,
+        quantity, category: classifyMaterial(asset.name)
+      });
+    } else {
+      // Если один ресурс встречается в нескольких подразделах (прорыв/таланты),
+      // складываем значения, а не теряем повторное использование.
+      materialMap.get(key).quantity += quantity;
+    }
+  }
+  const materials = [...materialMap.values()];
+  // Не выдаём частично распознанный DOM за полный рецепт прокачки.
+  if (materials.length < 8) return null;
+  const body = String(detailMedia.bodyText || '');
+  const moraBlock = body.match(/(?:materials required|необходимые материалы)[\s\S]{0,300}?([\d, ]{5,})/i)?.[1] || '';
+  const firstMoraNumber = moraBlock.match(/\d{1,3}(?:,\d{3})+|\d{5,}/)?.[0] || '';
+  const mora = Number(firstMoraNumber.replace(/\D/g, '')) || Number(character.materialTotals?.[0]) || 0;
+  if (!mora) return null;
+  return {
+    source: 'GachaBase BETA calculator',
+    character: character.key,
+    level: { from: 1, to: 90 },
+    talents: { normal: 10, skill: 10, burst: 10 },
+    mora,
+    materials,
+    note: 'Снимок штатного калькулятора GachaBase: уровень 1→90 и три таланта 1→10. Это полный суммарный план, не отдельные этапы.'
+  };
+}
+
+async function mapLimit(items, limit, handler) {
+  const result = new Array(items.length);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor++;
+      result[index] = await handler(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return result;
+}
+
+async function scrapeGachaBaseAssets(characters = []) {
+  const empty = { characters: {}, materials: {}, betaPlans: {}, betaCharacterDetails: {}, source: 'GachaBase 7.3.50 BETA', syncedAt: new Date().toISOString() };
+  let chromium;
+  try {
+    ({ chromium } = await import('playwright'));
+  } catch {
+    console.warn('Playwright недоступен: пропускаю сбор изображений GachaBase. Текущий медиакаталог будет сохранён.');
+    return empty;
+  }
+
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+    page.setDefaultNavigationTimeout(75_000);
+    page.setDefaultTimeout(20_000);
+
+    console.log('Собираю изображения персонажей из полного каталога GachaBase BETA…');
+    const characterList = await collectPageMedia(page, `${GACHABASE_BASE}/characters/beta?lang=en`);
+    const imageRows = {};
+    const roster = characters.length ? characters : GACHABASE_BETA_CHARACTERS;
+    for (const character of roster) {
+      const match = chooseCharacterArtwork(characterList, character);
+      if (match) imageRows[character.key] = { original: match, name: character.name };
+    }
+
+    // Для четырёх тестовых персонажей открываем также карточки деталей:
+    // там GachaBase содержит крупный портрет, который может отсутствовать в сетке каталога.
+    const detailMediaList = [];
+    const betaCharacterDetails = {};
+    for (const character of GACHABASE_BETA_CHARACTERS) {
+      const detailUrl = new URL(character.gachabaseUrl);
+      detailUrl.searchParams.set('lang', 'en'); // подпись калькулятора стабильна для парсера
+      const detailMedia = await collectPageMedia(page, detailUrl.toString());
+      detailMediaList.push(detailMedia);
+      betaCharacterDetails[character.key] = extractGachaBaseCharacterDetails(detailMedia, character);
+      const detailCandidate = chooseCharacterArtwork(detailMedia, character);
+      if (detailCandidate) imageRows[character.key] = { original: detailCandidate, name: character.name };
+    }
+
+    const characterEntries = Object.entries(imageRows);
+    const uploadedCharacters = await mapLimit(characterEntries, 5, async ([key, item]) => {
+      const ext = (new URL(item.original).pathname.match(/\.(png|jpe?g|webp|avif)$/i)?.[1] || 'webp').toLowerCase().replace('jpeg','jpg');
+      const stored = await uploadToStorage(item.original, `characters/${key}.${ext}`);
+      console.log(`  Изображение персонажа: ${item.name}`);
+      return stored ? [key, { image: stored, portrait: stored, sourceUrl: item.original, name: item.name }] : null;
+    });
+    const rawCharacters = Object.fromEntries(uploadedCharacters.filter(Boolean));
+
+    console.log('Собираю иконки материалов и русские названия из GachaBase BETA…');
+    const materialInventoryBase = `${GACHABASE_BASE}/inventory/upgrade-materials/beta`;
+    const materialEnPages = [await collectPageMedia(page, `${materialInventoryBase}?lang=en`)];
+    // Фильтры редкости в GachaBase дают прямую связь предмета с его цветовой рамкой.
+    for (const rarity of [1, 2, 3, 4, 5]) {
+      const rarityPage = await collectPageMedia(page, `${materialInventoryBase}?filter=r%3A${rarity}&lang=en`);
+      rarityPage.rarity = rarity;
+      materialEnPages.push(rarityPage);
+    }
+    const materialRu = await collectPageMedia(page, `${materialInventoryBase}?lang=ru`);
+    const rawMaterials = buildMaterialAssets(materialEnPages, materialRu, detailMediaList);
+    const materialEntries = Object.entries(rawMaterials).filter(([key, asset]) => key === asset.key).slice(0, 500);
+    const storedMaterials = await mapLimit(materialEntries, 6, async ([key, asset]) => {
+      const ext = (new URL(asset.image).pathname.match(/\.(png|jpe?g|webp|avif)$/i)?.[1] || 'webp').toLowerCase().replace('jpeg','jpg');
+      const stored = await uploadToStorage(asset.image, `materials/${key}.${ext}`);
+      return stored ? [key, { ...asset, image: stored, icon: stored }] : null;
+    });
+    const completedMaterials = {};
+    for (const [key, asset] of storedMaterials.filter(Boolean)) {
+      completedMaterials[key] = asset;
+      if (asset.name) completedMaterials[asset.name] = asset;
+    }
+    const betaPlans = {};
+    for (let index = 0; index < GACHABASE_BETA_CHARACTERS.length; index += 1) {
+      const character = GACHABASE_BETA_CHARACTERS[index];
+      const detailMedia = detailMediaList[index];
+      const plan = extractBetaMaterialPlan(detailMedia, rawMaterials, character);
+      if (plan) {
+        // Подставляем уже кешированные публичные URL материалов в рецепт.
+        plan.materials = plan.materials.map((item) => {
+          const stored = completedMaterials[item.key] || completedMaterials[item.name];
+          return { ...item, image: stored?.image || '', nameRu: stored?.nameRu || item.nameRu, rarity: stored?.rarity || item.rarity };
+        });
+        betaPlans[character.key] = plan;
+        console.log(`  Калькулятор GachaBase распознан: ${character.name}, ${plan.materials.length} материалов.`);
+      } else {
+        console.warn(`  Не удалось полностью распознать калькулятор материалов: ${character.name}. Числовые итоги не будут подменять названия предметов.`);
+      }
+    }
+    console.log(`GachaBase: собрано ${Object.keys(rawCharacters).length} изображений персонажей и ${materialEntries.length} иконок материалов.`);
+    return {
+      characters: rawCharacters,
+      materials: completedMaterials,
+      betaPlans,
+      betaCharacterDetails,
+      source: 'GachaBase 7.3.50 BETA',
+      syncedAt: new Date().toISOString(),
+      betaMaterialTotals: Object.fromEntries(GACHABASE_BETA_CHARACTERS.map((character) => [character.key, character.materialTotals]))
+    };
+  } catch (error) {
+    console.warn(`Сбор медиа GachaBase завершился частично: ${error.message}`);
+    return empty;
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+  }
 }
 
 async function main() {
@@ -64,118 +774,81 @@ async function main() {
 
   console.log(`Получаю каталог из ${API_BASE}…`);
   const upstream = await getJson(`${API_BASE}/characters?details=true&sort=name&order=asc`);
-  if (!Array.isArray(upstream.characters)) {
-    throw new Error('В ответе API отсутствует массив characters. Таблица не изменена.');
-  }
+  if (!Array.isArray(upstream.characters)) throw new Error('В ответе API отсутствует массив characters. Таблица не изменена.');
 
   const characters = upstream.characters.map(normalizeCharacter).filter(Boolean);
-
-  // Дополняем источник четырьмя запрошенными карточками. Неизвестные данные остаются null.
-  const supplemental = [
-    {
-      key: 'anastasya', name: 'Anastasya', title: 'The Tsaritsa', vision: 'Cryo', weapon: 'Bow', rarity: 5, nation: 'Snezhnaya',
-      nameRu: 'Царица', dataStatus: 'official-upcoming', plannerAvailable: false,
-      baseStats: null, ascensionMaterials: null, talentMaterials: null,
-      dataNoteRu: 'Версия 7.3 анонсирована на 16 декабря 2026 года. Характеристики и материалы прокачки пока не внесены в проверенный источник; расчёт отключён до появления данных в API.',
-      dataNoteEn: 'Version 7.3 is announced for December 16, 2026. Base stats and upgrade materials are not yet present in the verified source; planning is disabled until the API publishes the data.',
-      sourceUrl: 'https://www.gamespress.com/Genshin-Impact-Version-73-No-Turning-Back-as-Teyvats-Final-Battle-Begi', img: {}
-    },
-    {
-      key: 'danica', name: 'Danica', title: 'Winter Palace Attendant', vision: 'Electro', weapon: 'Claymore', rarity: 5, nation: 'Snezhnaya',
-      nameRu: 'Даника', dataStatus: 'official-upcoming', plannerAvailable: false,
-      baseStats: null, ascensionMaterials: null, talentMaterials: null,
-      dataNoteRu: 'Версия 7.3 анонсирована на 16 декабря 2026 года. Характеристики и материалы прокачки пока не внесены в проверенный источник; расчёт отключён до появления данных в API.',
-      dataNoteEn: 'Version 7.3 is announced for December 16, 2026. Base stats and upgrade materials are not yet present in the verified source; planning is disabled until the API publishes the data.',
-      sourceUrl: 'https://www.gamespress.com/Genshin-Impact-Version-73-No-Turning-Back-as-Teyvats-Final-Battle-Begi', img: {}
-    },
-    {
-      key: 'qingping', name: 'Qingping', title: null, vision: null, weapon: null, rarity: null, nation: null,
-      nameRu: 'Цинпин', dataStatus: 'unconfirmed-beta', plannerAvailable: false,
-      baseStats: null, ascensionMaterials: null, talentMaterials: null,
-      dataNoteRu: 'Предварительное имя из публикаций о бета-версии. Элемент, оружие, редкость, регион, характеристики и материалы не подтверждены HoYoverse. Расчёт отключён; значения намеренно оставлены пустыми.',
-      dataNoteEn: 'Pre-release beta/leak name. Element, weapon, rarity, region, stats and materials are not confirmed by HoYoverse. Planning is disabled; values are intentionally empty.',
-      sourceUrl: 'https://www.wotpack.ru/en/insaydery-pokazali-geympley-dvuh-novyh-geroin-iz-li-yue-v-genshin-impact-7-4/', img: {}
-    },
-    {
-      key: 'pingmo', name: 'Pingmo', title: null, vision: null, weapon: null, rarity: null, nation: null,
-      nameRu: 'Пинмо', dataStatus: 'unconfirmed-beta', plannerAvailable: false,
-      baseStats: null, ascensionMaterials: null, talentMaterials: null,
-      dataNoteRu: 'Предварительное имя из публикаций о бета-версии. Элемент, оружие, редкость, регион, характеристики и материалы не подтверждены HoYoverse; сведения противоречат друг другу. Расчёт отключён; значения намеренно оставлены пустыми.',
-      dataNoteEn: 'Pre-release beta/leak name. Element, weapon, rarity, region, stats and materials are not confirmed by HoYoverse; reports conflict. Planning is disabled; values are intentionally empty.',
-      sourceUrl: 'https://www.gamermir.com/genshin-impact/articles/genshin-impact-madame-ping-release-schedule-leaks', img: {}
-    }
-  ].map(normalizeCharacter);
-
   const byKey = new Map(characters.map((character) => [character.key, character]));
-  supplemental.forEach((character) => {
-    const existing = byKey.get(character.key);
-    if (!existing) {
-      byKey.set(character.key, character);
-      return;
-    }
+  for (const character of GACHABASE_BETA_CHARACTERS) {
+    const existing = byKey.get(character.key) || {};
     byKey.set(character.key, {
-      ...character,
       ...existing,
-      nameRu: character.nameRu,
-      dataStatus: character.dataStatus,
-      plannerAvailable: character.plannerAvailable,
-      baseStats: existing.baseStats ?? null,
-      ascensionMaterials: existing.ascensionMaterials ?? null,
-      talentMaterials: existing.talentMaterials ?? null,
-      dataNoteRu: character.dataNoteRu,
-      dataNoteEn: character.dataNoteEn,
-      sourceUrl: character.sourceUrl
+      ...character,
+      img: { ...(existing.img || {}), ...(character.img || {}) },
+      baseStats: character.baseStats || existing.baseStats || null,
+      talents: character.talents || existing.talents || null,
+      materialTotals: character.materialTotals || existing.materialTotals || null,
+      plannerAvailable: true,
+      dataStatus: 'gachabase-beta'
     });
-  });
-  // Для официально анонсированных персонажей разрешаем планировщик только после появления записи в upstream-каталоге.
-  for (const key of ['anastasya', 'danica']) {
-    const sourceCharacter = characters.find((item) => item.key === key);
-    if (sourceCharacter) {
-      const existing = byKey.get(key);
-      byKey.set(key, { ...existing, ...sourceCharacter, nameRu: existing?.nameRu || null, dataStatus: 'official-incomplete', plannerAvailable: true, baseStats: sourceCharacter.baseStats ?? null, ascensionMaterials: sourceCharacter.ascensionMaterials ?? null, talentMaterials: sourceCharacter.talentMaterials ?? null, dataNoteRu: 'Персонаж появился в актуальном каталоге источника. Локальные таблицы характеристик и материалов не заполнены; расчёт запрашивается у внешнего планировщика.', dataNoteEn: 'The character is now present in the upstream roster. Local stats/material tables are not populated; the external planner is used for calculations.' });
-    }
   }
   const completeCatalog = [...byKey.values()];
   if (completeCatalog.length < 20) {
     throw new Error(`Получено подозрительно мало персонажей (${completeCatalog.length}). Обновление отменено, чтобы не затереть рабочий каталог.`);
   }
 
+  const assetCatalog = await scrapeGachaBaseAssets(completeCatalog);
+  // Не затираем рабочие медиа-ссылки пустым снимком, если GachaBase временно не загрузил изображения.
+  const previousResponse = await fetch(`${SUPABASE_URL}/rest/v1/character_catalog?select=asset_catalog&id=eq.1`, {
+    headers: { ...supabaseHeaders(), Accept: 'application/json' },
+    signal: AbortSignal.timeout(30_000)
+  }).catch(() => null);
+  const existingRows = previousResponse?.ok ? await previousResponse.json().catch(() => []) : [];
+  const previousAssets = Array.isArray(existingRows) ? (existingRows[0]?.asset_catalog || {}) : {};
+  assetCatalog.characters = { ...(previousAssets.characters || {}), ...(assetCatalog.characters || {}) };
+  assetCatalog.materials = { ...(previousAssets.materials || {}), ...(assetCatalog.materials || {}) };
+  assetCatalog.betaPlans = { ...(previousAssets.betaPlans || {}), ...(assetCatalog.betaPlans || {}) };
+  assetCatalog.betaCharacterDetails = { ...(previousAssets.betaCharacterDetails || {}), ...(assetCatalog.betaCharacterDetails || {}) };
+  assetCatalog.betaMaterialTotals = { ...(previousAssets.betaMaterialTotals || {}), ...(assetCatalog.betaMaterialTotals || {}) };
+
+  const uniqueMaterialAssets = Object.entries(assetCatalog.materials || {}).filter(([key, asset]) => asset && key === asset.key).length;
+  const minCharacterImages = Number(process.env.MIN_GACHABASE_CHARACTER_IMAGES || 20);
+  const minMaterialImages = Number(process.env.MIN_GACHABASE_MATERIAL_IMAGES || 20);
+  console.log(`Проверка медиа: ${Object.keys(assetCatalog.characters || {}).length} портретов; ${uniqueMaterialAssets} уникальных иконок материалов.`);
+  if (process.env.REQUIRE_GACHABASE_MEDIA === 'true' &&
+      (Object.keys(assetCatalog.characters || {}).length < minCharacterImages || uniqueMaterialAssets < minMaterialImages)) {
+    throw new Error(`GachaBase не вернул достаточно изображений: персонажи ${Object.keys(assetCatalog.characters || {}).length}/${minCharacterImages}, материалы ${uniqueMaterialAssets}/${minMaterialImages}. Таблица Supabase не перезаписана; проверьте шаг установки Playwright и DOM-скрейпер.`);
+  }
+
   const now = new Date().toISOString();
   const row = {
     id: 1,
     characters: completeCatalog,
-    source: API_BASE,
+    asset_catalog: assetCatalog,
+    source: `${API_BASE} + ${GACHABASE_BASE}`,
     source_updated_at: upstream.updated_at || upstream.last_updated || null,
     synced_at: now,
     character_count: completeCatalog.length
   };
 
-  console.log(`Отправляю ${completeCatalog.length} персонажей в Supabase (включая 4 дополнительные записи)…`);
+  console.log(`Отправляю ${completeCatalog.length} персонажей и медиа-каталог в Supabase…`);
   const endpoint = `${SUPABASE_URL}/rest/v1/character_catalog?on_conflict=id`;
-  const headers = {
-    // Новые sb_secret_* ключи передаём только в apikey.
-    apikey: SUPABASE_SECRET_KEY,
-    'Content-Type': 'application/json',
-    Prefer: 'resolution=merge-duplicates,return=minimal'
-  };
-  // Для legacy service_role JWT требуется ещё Authorization: Bearer.
-  if (SUPABASE_SECRET_KEY.startsWith('eyJ')) {
-    headers.Authorization = `Bearer ${SUPABASE_SECRET_KEY}`;
-  }
-
   const response = await fetch(endpoint, {
     method: 'POST',
-    headers,
+    headers: {
+      ...supabaseHeaders('application/json'),
+      Prefer: 'resolution=merge-duplicates,return=minimal'
+    },
     body: JSON.stringify(row),
-    signal: AbortSignal.timeout(45_000)
+    signal: AbortSignal.timeout(60_000)
   });
-
   if (!response.ok) {
     const detail = await response.text().catch(() => 'не удалось прочитать ответ');
-    throw new Error(`Supabase вернул HTTP ${response.status}: ${detail.slice(0, 1000)}`);
+    throw new Error(`Supabase вернул HTTP ${response.status}: ${detail.slice(0, 1200)}`);
   }
 
   console.log(`Готово: ${completeCatalog.length} персонажей синхронизировано в ${now}.`);
+  console.log(`Медиа-каталог: ${Object.keys(assetCatalog.characters).length} персонажей, ${Object.keys(assetCatalog.materials).length} материалов.`);
+  if (!Object.keys(assetCatalog.characters).length) console.warn('Внимание: GachaBase не вернул публичные URL изображений. Проверьте логи браузерного сбора медиа.');
 }
 
 main().catch((error) => {

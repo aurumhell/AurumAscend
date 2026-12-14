@@ -7,8 +7,13 @@ create table if not exists public.character_catalog (
   source text not null default 'genshin-api.deve.sh',
   source_updated_at timestamptz,
   synced_at timestamptz not null default now(),
-  character_count integer not null default 0
+  character_count integer not null default 0,
+  asset_catalog jsonb not null default '{"characters":{},"materials":{}}'::jsonb
 );
+
+-- Каталог иллюстраций и иконок, собранный из GachaBase BETA.
+alter table public.character_catalog
+  add column if not exists asset_catalog jsonb not null default '{"characters":{},"materials":{}}'::jsonb;
 
 comment on table public.character_catalog is
   'Единый снимок каталога персонажей Genshin Impact, автоматически синхронизируемый GitHub Actions.';
@@ -29,3 +34,16 @@ create policy "Public can read character catalog"
 
 -- Запись выполняется только GitHub Actions с серверным service_role ключом.
 -- Не добавляйте политики INSERT/UPDATE для anon или authenticated.
+
+
+-- Публичный bucket для кешированных картинок GachaBase.
+-- Публичным является только чтение; загрузку выполняет GitHub Actions с серверным секретом.
+insert into storage.buckets (id, name, public)
+values ('aurum-assets', 'aurum-assets', true)
+on conflict (id) do update set public = true;
+
+-- Для публичного bucket Storage автоматически разрешает чтение объектов по public URL.
+-- Не добавляйте политики INSERT/UPDATE для anon или authenticated.
+
+-- GitHub Actions синхронизирует каталог серверным ключом service_role.
+GRANT SELECT, INSERT, UPDATE ON TABLE public.character_catalog TO service_role;

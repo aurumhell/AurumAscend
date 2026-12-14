@@ -17,7 +17,7 @@
       }
 
       const base = SUPABASE_CONFIG.url.replace(/\/$/, '');
-      const endpoint = `${base}/rest/v1/character_catalog?select=characters,synced_at,source_updated_at,character_count&id=eq.1`;
+      const endpoint = `${base}/rest/v1/character_catalog?select=characters,asset_catalog,synced_at,source_updated_at,character_count&id=eq.1`;
       const headers = {
         // Для новых sb_publishable_* ключей достаточно apikey.
         apikey: SUPABASE_CONFIG.publishableKey,

@@ -123,7 +123,10 @@
     "apiNoCharacters": "The public API did not return a character list.",
     "localeLoadError": "Translation files could not be loaded. Check the i18n folder and refresh the page.",
     "unknownCategory": "Other resources",
-    "homeLabel": "AurumAscend — home"
+    "homeLabel": "AurumAscend — home",
+    "betaBadge": "BETA DATA",
+    "betaSnapshotStep": "GachaBase full plan: level 1 → 90 and all three talents to 10",
+    "betaSnapshotReady": "Used GachaBase full snapshot: {count} material types."
   },
   "elements": {
     "Anemo": "Anemo",

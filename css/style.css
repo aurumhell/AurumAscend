@@ -360,3 +360,281 @@ body {
 
 /* Неизвестная редкость не маскируется под конкретный уровень. */
 .material-item.rarity-0 { --rarity-color: #a7b2c2; --rarity-rgb: 167,178,194; }
+
+/* ─────────────────────────────────────────────────────────────
+   Вертикальная карточка AurumAscend: превью 9:16, экспорт 1080×1920.
+   Все дочерние блоки участвуют в flex-композиции, чтобы не разъезжаться.
+   ───────────────────────────────────────────────────────────── */
+.preview-column { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.preview-toolbar, .preview-footnote, .steps-section { width: min(100%, 620px); }
+.preview-toolbar { align-self: stretch; }
+.poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(100%, 540px);
+  max-width: 540px;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  padding: 23px 26px 18px;
+  isolation: isolate;
+  border-radius: 4px;
+}
+.poster::before { inset: 9px; z-index: 0; pointer-events: none; }
+.poster::after { z-index: 0; pointer-events: none; }
+.poster-frame { inset: 15px; z-index: 0; }
+.poster-corner { z-index: 5; width: 18px; height: 18px; font-size: 11px; }
+.poster-topline { position: relative; z-index: 3; flex: 0 0 16px; min-height: 16px; font-size: 6px; letter-spacing: .13em; }
+.poster-heading {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  margin: 7px 0 0;
+  font-size: clamp(25px, 4.8vw, 35px);
+  line-height: .96;
+  letter-spacing: .035em;
+}
+.poster-heading p { white-space: nowrap; }
+.poster-art {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 35%;
+  min-height: 190px;
+  height: auto;
+  max-height: none;
+  margin: 3px -7px 0;
+  overflow: hidden;
+}
+.poster-art img#poster-character-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 13px 15px rgba(0,0,0,.32));
+}
+.poster-art img[hidden] { display: none !important; }
+.art-glow { z-index: 0; width: 76%; height: 76%; border-radius: 50%; background: radial-gradient(circle, rgba(var(--poster-accent-rgb),.24), transparent 70%); }
+.art-placeholder { z-index: 1; width: 82%; height: 84%; padding: 12px; border: 1px solid rgba(224,202,154,.25); background: linear-gradient(145deg, rgba(220,224,242,.07), rgba(4,11,30,.35)); }
+.art-placeholder span { font-size: 35px; }
+.art-placeholder b { font-size: 14px; letter-spacing: .1em; }
+.art-placeholder small { font-size: 7px; line-height: 1.4; }
+.art-vignette { z-index: 2; inset: 18% 0 0; }
+.character-meta { z-index: 4; bottom: 8px; left: 7px; right: 7px; gap: 6px; }
+.element-chip, .weapon-chip { max-width: 48%; padding: 5px 8px; gap: 5px; font-size: 6px; letter-spacing: .07em; }
+.poster-name-block { flex: 0 0 auto; z-index: 3; margin: 0 0 6px; padding: 0 3px; text-align: center; }
+.poster-kicker { margin: 0 0 4px; font-size: 6px; letter-spacing: .18em; }
+.poster-name-block h2 { font-size: clamp(22px, 4.1vw, 32px); line-height: 1.06; overflow-wrap: anywhere; }
+.poster-name-block > p:last-child { margin: 3px 0 0; font-size: 7px; line-height: 1.25; }
+.poster-base-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 11px;
+  margin: 5px 0 0;
+  color: #e6d9bb;
+  font-size: 6px;
+  line-height: 1.2;
+}
+.poster-base-stats span { white-space: nowrap; }
+.poster-base-stats[hidden] { display: none !important; }
+.poster-summary {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 48px;
+  min-height: 48px;
+  gap: 5px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(218,211,193,.25);
+  border-bottom: 1px solid rgba(218,211,193,.25);
+}
+.summary-cell { gap: 2px; }
+.summary-cell span { font-size: 5.5px; letter-spacing: .12em; }
+.summary-cell b { font-size: 14px; }
+.materials-section {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1 1 34%;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 37%;
+  overflow: hidden;
+  padding-top: 7px;
+}
+.materials-heading { flex: 0 0 17px; min-height: 17px; gap: 7px; margin: 0 0 5px; }
+.materials-heading span { font-size: 9px; }
+.materials-heading h3 { font-size: 9px; letter-spacing: .07em; }
+.material-grid {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
+  gap: 4px;
+  min-height: 0;
+  overflow: hidden;
+}
+.material-group { display: contents; }
+.material-group-title { display: none; }
+.material-items { display: contents; }
+.material-item {
+  display: grid;
+  grid-template-columns: 28px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px 4px;
+  border: 1px solid var(--rarity-color, #a7b2c2);
+  border-radius: 3px;
+  background: linear-gradient(135deg, rgba(var(--rarity-rgb,167,178,194),.16), rgba(3,10,26,.76));
+  box-shadow: inset 0 0 9px rgba(var(--rarity-rgb,167,178,194),.07);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.material-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.28), inset 0 0 12px rgba(var(--rarity-rgb,167,178,194),.12); }
+.material-icon {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  flex: 0 0 28px;
+  border: 1px solid var(--rarity-color, #a7b2c2);
+  border-radius: 3px;
+}
+.material-icon img { display: block; width: 100%; height: 100%; padding: 1px; object-fit: contain; }
+.material-icon .material-initials { font-size: 10px; }
+.material-text { min-width: 0; overflow: hidden; }
+.material-text b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 6px;
+  line-height: 1.12;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.material-text small { display: none; }
+.material-quantity { align-self: center; font-size: 9px; white-space: nowrap; }
+.empty-materials { align-content: center; min-height: 0; padding: 12px; }
+.empty-materials span { font-size: 20px; }
+.empty-materials b { font-size: 11px; }
+.empty-materials small { font-size: 7px; }
+.poster-footer {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: 0 0 27px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 27px;
+  margin-top: 5px;
+  padding-top: 5px;
+  font-size: 5.5px;
+  letter-spacing: .08em;
+}
+.poster-footer > span { max-width: 54%; line-height: 1.3; }
+.telegram-watermark { gap: 6px; min-width: 0; }
+.telegram-watermark svg { width: 19px; height: 19px; padding: 3px; flex: 0 0 19px; }
+.telegram-watermark b { font-size: 12px; letter-spacing: .07em; }
+.steps-section { align-self: stretch; margin: 14px auto 0; padding: 12px; border: 1px solid rgba(216,189,131,.2); border-radius: 8px; background: rgba(8,15,34,.72); }
+.steps-section[hidden] { display: none !important; }
+.steps-section .materials-heading { margin-bottom: 9px; }
+.step-list { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+.step-card { min-width: 0; padding: 8px; }
+.step-card h4 { font-size: 8px; }
+.step-card p { font-size: 7px; }
+.preview-footnote { margin: 10px auto 0; }
+
+/* Экспортируемая композиция использует ту же геометрию, но без элементов управления. */
+@media (max-width: 1000px) {
+  .poster { width: min(100%, 540px); padding: 21px 23px 16px; }
+}
+@media (max-width: 760px) {
+  .preview-column { width: 100%; }
+  .preview-toolbar, .preview-footnote, .steps-section { width: 100%; }
+  .poster { width: min(100%, 540px); margin-inline: auto; }
+}
+@media (max-width: 480px) {
+  .poster { width: min(100%, 540px); padding: 18px 20px 14px; }
+  .poster-art { min-height: 160px; }
+  .poster-heading { font-size: clamp(23px, 6vw, 31px); }
+  .material-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 3px; }
+  .material-item { grid-template-columns: 23px minmax(0,1fr) auto; gap: 3px; padding: 2px; }
+  .material-icon { width: 23px; height: 23px; min-width: 23px; flex-basis: 23px; }
+  .material-text b { font-size: 5.3px; }
+  .material-quantity { font-size: 7px; }
+  .poster-footer > span { font-size: 4.9px; }
+  .telegram-watermark b { font-size: 10px; }
+}
+
+
+/* Финальная корректировка плотности карточки и предотвращение переполнения текста. */
+.poster {
+  width: min(100%, 540px);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  min-width: 0;
+  overflow: hidden;
+}
+.poster-heading p { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.poster-name-block { min-width: 0; }
+.poster-name-block h2 { max-width: 100%; overflow-wrap: anywhere; word-break: normal; }
+.poster-name-block > p:last-child { max-width: 100%; overflow-wrap: anywhere; }
+.poster-base-stats { max-width: 100%; overflow: hidden; }
+.materials-section { min-width: 0; min-height: 0; }
+.material-grid { min-width: 0; }
+.material-item { min-width: 0; max-width: 100%; overflow: hidden; }
+.material-text { min-width: 0; max-width: 100%; overflow: hidden; }
+.material-text b { overflow-wrap: anywhere; word-break: normal; }
+.material-quantity { white-space: nowrap; }
+.poster-footer { min-width: 0; }
+.poster-footer > span { min-width: 0; overflow-wrap: anywhere; }
+.telegram-watermark { flex-shrink: 0; }
+.telegram-watermark b { white-space: nowrap; }
+@media (max-width: 480px) {
+  .poster { width: min(100%, 540px); aspect-ratio: 9 / 16; }
+  .poster-art { min-height: 0; }
+  .poster-name-block h2 { font-size: clamp(18px, 5vw, 29px); }
+  .material-text b { font-size: 5.2px; }
+}
+
+
+/* Перенос длинных названий материалов без выхода за границы карточки. */
+.material-item { overflow: hidden; }
+.material-text { min-width: 0; overflow: hidden; }
+.material-text b {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.material-quantity { flex: 0 0 auto; white-space: nowrap; }
+.poster-name-block h2, .poster-subtitle, .poster-base-stats { max-width: 100%; overflow-wrap: anywhere; }
+
+
+/* Более читаемая сетка материалов в маленьком экранном превью. */
+.material-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.material-grid.dense-material-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.material-grid.ultra-dense-material-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.material-item { grid-template-columns: 30px minmax(0,1fr) auto; gap: 5px; }
+.material-icon { width: 30px; height: 30px; min-width: 30px; flex-basis: 30px; }
+.material-text b { font-size: 6.8px; line-height: 1.15; }
+@media (max-width: 480px) {
+  .material-item { grid-template-columns: 25px minmax(0,1fr) auto; gap: 3px; }
+  .material-icon { width: 25px; height: 25px; min-width: 25px; flex-basis: 25px; }
+  .material-text b { font-size: 5.8px; }
+}

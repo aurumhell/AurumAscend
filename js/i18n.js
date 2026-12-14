@@ -170,10 +170,19 @@
       const rawName = item?.name || item?.key || '';
       const result = await remoteGameData('materials', rawName);
       const images = result?.images || result?.img || {};
-      const icon = images.nameicon || images.icon || images.nameIcon || images.nameiconcard || images.iconUrl || result?.icon || result?.image || '';
+      const rawIcon = images.nameicon || images.icon || images.nameIcon || images.nameiconcard || images.iconUrl || result?.icon || result?.image || '';
+      let icon = typeof rawIcon === 'string' ? rawIcon : '';
+      // Genshin DB часто отдаёт не URL, а внутреннее имя UI_ItemIcon_*.png.
+      // Enka предоставляет эти игровые ресурсы как обычные PNG-файлы.
+      if (icon && !/^https?:\/\//i.test(icon) && !icon.startsWith('data:image/')) {
+        const filename = icon.split('/').pop().replace(/\.(?:png|webp|jpe?g)$/i, '');
+        if (/^UI_[A-Za-z0-9_]+$/.test(filename)) icon = `https://enka.network/ui/${encodeURIComponent(filename)}.png`;
+        else if (icon.startsWith('/')) icon = `https://gi.yatta.moe/assets${icon}`;
+        else icon = '';
+      }
       return {
         name: knownName('materials', rawName, item?.key) || result?.name || result?.Name || (language.current === 'ru' ? transliterate(rawName) : rawName),
-        image: typeof icon === 'string' ? icon : '',
+        image: icon,
         rarity: Number(result?.rarity) || null
       };
     },

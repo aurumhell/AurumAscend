@@ -123,7 +123,10 @@
     "apiNoCharacters": "В открытом API пока не найден список персонажей.",
     "localeLoadError": "Не удалось загрузить файлы перевода. Проверьте папку i18n и обновите страницу.",
     "unknownCategory": "Прочие ресурсы",
-    "homeLabel": "AurumAscend — на главную"
+    "homeLabel": "AurumAscend — на главную",
+    "betaBadge": "ДАННЫЕ",
+    "betaSnapshotStep": "Полный план GachaBase: уровень 1 → 90 и три таланта до 10",
+    "betaSnapshotReady": "Использован полный снимок GachaBase: {count} видов материалов."
   },
   "elements": {
     "Anemo": "Анемо",
