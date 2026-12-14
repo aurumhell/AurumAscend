@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a3c">
+  <meta name="description" content="Генератор карточек материалов прокачки персонажей Genshin Impact.">
+  <title>Genshin — карточка прокачки</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="На главную">
+      <span class="brand-mark">✦</span>
+      <span>TEYVAT <b>ARCHIVE</b></span>
+    </a>
+    <div class="topbar-right">
+      <span class="live-dot"></span>
+      <span id="connection-label">Проверка базы…</span>
+      <a class="source-link" href="https://gi.gachabase.net/characters/beta?lang=en" target="_blank" rel="noreferrer">База персонажей ↗</a>
+    </div>
+  </header>
+
+  <main id="top" class="app-shell">
+    <section class="intro">
+      <p class="eyebrow">ПЛАНИРОВЩИК РЕСУРСОВ · GENSHIN IMPACT</p>
+      <h1>КАРТОЧКА <span>ПРОКАЧКИ</span></h1>
+      <p class="intro-copy">Собери красивую памятку для фарма: от первого уровня до полного возвышения и короны талантов.</p>
+    </section>
+
+    <div class="workspace">
+      <aside class="settings-panel panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">НАСТРОЙКА КАРТОЧКИ</p>
+            <h2>Параметры персонажа</h2>
+          </div>
+          <span class="step-badge">01</span>
+        </div>
+
+        <label class="field-label" for="character-search">Поиск персонажа</label>
+        <input id="character-search" class="text-input" type="search" placeholder="Например, Furina / Фурина" autocomplete="off">
+        <label class="field-label" for="character-select">Персонаж</label>
+        <select id="character-select" class="select-input">
+          <option value="nahida">Nahida</option>
+          <option value="furina">Furina</option>
+          <option value="raiden">Raiden Shogun</option>
+          <option value="xiao">Xiao</option>
+        </select>
+        <p class="field-hint" id="roster-hint">Список загружается из Supabase. Если база недоступна, используется резервный открытый API.</p>
+
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="character-name">Имя для расчёта</label>
+            <input id="character-name" class="text-input" type="text" value="Nahida" placeholder="Имя персонажа">
+          </div>
+          <div>
+            <label class="field-label" for="rarity">Редкость</label>
+            <select id="rarity" class="select-input">
+              <option value="5">5 ★</option>
+              <option value="4">4 ★</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-divider"><span>Уровень и прорыв</span></div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="level-from">С уровня</label>
+            <select id="level-from" class="select-input">
+              <option>1</option><option>20</option><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="level-to">До уровня</label>
+            <select id="level-to" class="select-input">
+              <option>20</option><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option><option selected>90</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-line">
+          <input id="from-ascended" type="checkbox">
+          <span class="custom-check"></span>
+          Текущий уровень уже прошёл прорыв (если стоит на границе 20/40/…)
+        </label>
+        <label class="check-line">
+          <input id="to-ascended" type="checkbox" checked>
+          <span class="custom-check"></span>
+          Включить прорыв на целевом уровне, если он кратен 10
+        </label>
+
+        <div class="section-divider"><span>Уровни талантов</span></div>
+        <div class="talent-grid">
+          <div class="talent-field">
+            <label class="field-label" for="talent-normal">Обычная атака</label>
+            <div class="talent-pair"><span>1</span><select id="talent-normal" class="select-input talent-target"></select></div>
+          </div>
+          <div class="talent-field">
+            <label class="field-label" for="talent-skill">Элементальный навык</label>
+            <div class="talent-pair"><span>1</span><select id="talent-skill" class="select-input talent-target"></select></div>
+          </div>
+          <div class="talent-field">
+            <label class="field-label" for="talent-burst">Взрыв стихии</label>
+            <div class="talent-pair"><span>1</span><select id="talent-burst" class="select-input talent-target"></select></div>
+          </div>
+        </div>
+        <div class="talent-quick-actions">
+          <button type="button" class="text-button" data-talent-preset="6">Все до 6</button>
+          <button type="button" class="text-button" data-talent-preset="8">Все до 8</button>
+          <button type="button" class="text-button" data-talent-preset="10">Тройная корона</button>
+        </div>
+
+        <div class="section-divider"><span>Оформление</span></div>
+        <label class="field-label" for="watermark">Водяной знак / ник</label>
+        <input id="watermark" class="text-input" type="text" value="@YOUR_HANDLE" maxlength="32" placeholder="@your_handle">
+        <div class="field-row">
+          <div class="grow-field">
+            <label class="field-label" for="character-image">Ссылка на изображение персонажа</label>
+            <input id="character-image" class="text-input" type="url" placeholder="https://…/character.png">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="grow-field">
+            <label class="field-label" for="background-image">Ссылка на фон карточки (необязательно)</label>
+            <input id="background-image" class="text-input" type="url" placeholder="https://…/background.jpg">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="grow-field">
+            <label class="field-label" for="accent-color">Цвет акцента</label>
+            <select id="accent-color" class="select-input">
+              <option value="auto">Авто по стихии</option>
+              <option value="#7dd8ed">Лёд / бирюза</option>
+              <option value="#b8a0f4">Аметист</option>
+              <option value="#e8c783">Золото</option>
+              <option value="#8bd2af">Изумруд</option>
+              <option value="#f19a9a">Розовый</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="generate-button" class="primary-button" type="button">
+          <span>✦</span> Рассчитать материалы
+        </button>
+        <p id="status-message" class="status-message" role="status">Выбери персонажа и нажми «Рассчитать материалы».</p>
+        <p class="tiny-note">Каталог хранится в Supabase, расчёты выполняются через открытый Genshin API. Сервер и регистрация пользователей не нужны.</p>
+      </aside>
+
+      <section class="preview-column">
+        <div class="preview-toolbar">
+          <div>
+            <p class="eyebrow">ПРЕДПРОСМОТР</p>
+            <h2>Твоя карточка</h2>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="print-button" class="secondary-button" title="Печать или сохранение в PDF" disabled>↗ <span>Печать / PDF</span></button>
+          </div>
+        </div>
+
+        <article id="poster" class="poster element-anemo" aria-live="polite">
+          <div class="poster-frame"></div>
+          <div class="poster-topline"><span>TEYVAT · CHARACTER GUIDE</span><span class="poster-stars">✦ ✧ ✦</span></div>
+          <header class="poster-heading">
+            <p>МАТЕРИАЛЫ</p>
+            <p>ПРОКАЧИВАНИЯ</p>
+          </header>
+          <div class="poster-art" id="poster-art">
+            <div class="art-glow"></div>
+            <div class="art-placeholder" id="art-placeholder"><span>✧</span><b>GENSHIN IMPACT</b><small>Изображение персонажа появится здесь</small></div>
+            <img id="poster-character-image" alt="Иллюстрация выбранного персонажа" hidden>
+            <div class="art-vignette"></div>
+            <div class="character-meta" id="character-meta">
+              <span class="element-chip">✧ <b>НЕИЗВЕСТНО</b></span>
+              <span class="weapon-chip">ОРУЖИЕ</span>
+            </div>
+          </div>
+          <div class="poster-name-block">
+            <p class="poster-kicker">ВОСХОЖДЕНИЕ · ТАЛАНТЫ · РЕСУРСЫ</p>
+            <h2 id="poster-character-name">ВЫБЕРИ ПЕРСОНАЖА</h2>
+            <p id="poster-character-subtitle">План прокачки до выбранных уровней</p>
+          </div>
+
+          <div class="poster-summary" id="poster-summary">
+            <div class="summary-cell"><span>УРОВЕНЬ</span><b id="summary-level">1 → 90</b></div>
+            <div class="summary-cell"><span>ТАЛАНТЫ</span><b id="summary-talents">1 / 1 / 1</b></div>
+            <div class="summary-cell"><span>МОРА</span><b id="summary-mora">—</b></div>
+          </div>
+
+          <section class="materials-section">
+            <div class="materials-heading"><span>✦</span><h3>ОБЩИЙ СПИСОК МАТЕРИАЛОВ</h3><span>✦</span></div>
+            <div id="material-grid" class="material-grid">
+              <div class="empty-materials">
+                <span>◇</span>
+                <b>Материалы появятся после расчёта</b>
+                <small>Здесь будут сгруппированы самоцветы, книги, материалы боссов, ресурсы врагов и мора.</small>
+              </div>
+            </div>
+          </section>
+
+          <section class="steps-section" id="steps-section" hidden>
+            <div class="materials-heading"><span>✦</span><h3>РАСЧЁТ ПО ЭТАПАМ</h3><span>✦</span></div>
+            <div id="step-list" class="step-list"></div>
+          </section>
+
+          <footer class="poster-footer">
+            <span>GENSHIN IMPACT · FARMING PLAN</span>
+            <b id="poster-watermark">@YOUR_HANDLE</b>
+          </footer>
+        </article>
+
+        <div class="preview-footnote"><span class="footnote-star">✧</span> Карточка адаптируется под выбранного персонажа. Для публикации используй кнопку печати и выбери «Сохранить как PDF» в настройках печати браузера.</div>
+      </section>
+    </div>
+
+    <section class="info-strip">
+      <div class="info-icon">✦</div>
+      <div><b>Данные и изображения</b><p>Каталог персонажей синхронизируется с Supabase автоматически через GitHub Actions. Ссылки на собственные арты можно сохранить в <code>js/data.js</code> или вставить в настройках слева.</p></div>
+      <a href="https://skowt.cc/games/genshin-impact" target="_blank" rel="noreferrer">Каталог изображений Skowt ↗</a>
+    </section>
+
+    <footer class="site-footer">
+      <span>Фанатский инструмент. Не связан с HoYoverse.</span>
+      <span>Каталог: Supabase · Расчёты: genshin-api.deve.sh · Визуальные ассеты: источники правообладателей</span>
+    </footer>
+  </main>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

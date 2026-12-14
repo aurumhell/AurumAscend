@@ -1,0 +1,13 @@
+# Local secrets / environment files
+.env
+.env.*
+!.env.example
+
+# Generated deployment directory
+_site/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
