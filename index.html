@@ -206,18 +206,34 @@
           <div class="poster-summary" id="poster-summary">
             <div class="summary-cell"><span data-i18n="ui.summaryLevel">УРОВЕНЬ</span><b id="summary-level">1 → 90</b></div>
             <div class="summary-cell"><span data-i18n="ui.summaryTalents">ТАЛАНТЫ</span><b id="summary-talents">1 / 1 / 1</b></div>
-            <div class="summary-cell"><span data-i18n="ui.summaryMora">МОРА</span><b id="summary-mora">—</b></div>
+            <div class="summary-cell"><span data-i18n="ui.summaryMora">МОРА ВСЕГО</span><b id="summary-mora">—</b></div>
           </div>
 
-          <section class="materials-section">
-            <div class="materials-heading"><span>✦</span><h3 data-i18n="ui.materialsTitle">ОБЩИЙ СПИСОК МАТЕРИАЛОВ</h3><span>✦</span></div>
-            <div id="material-grid" class="material-grid">
-              <div class="empty-materials">
-                <span>◇</span>
-                <b data-i18n="ui.materialsEmptyTitle">Материалы появятся после расчёта</b>
-                <small data-i18n="ui.materialsEmptyCopy">Здесь будут сгруппированы самоцветы, книги, материалы боссов, ресурсы врагов и мора.</small>
-              </div>
+          <section class="materials-section material-section-level">
+            <div class="materials-heading"><span>✦</span><h3 data-i18n="ui.characterMaterialsTitle">ПРОКАЧКА И ВОЗВЫШЕНИЕ ПЕРСОНАЖА</h3><span>✦</span></div>
+            <div class="section-costline">
+              <span><small data-i18n="ui.levelMoraLabel">Мора на уровень и возвышение</small><b id="level-mora">—</b></span>
+              <span><small data-i18n="ui.characterExpLabel">Необходимый опыт</small><b id="character-exp">—</b></span>
+              <span><small data-i18n="ui.expBooksLabel">Книги опыта</small><b id="exp-books-count">—</b></span>
             </div>
+            <div id="ascension-grid" class="material-grid">
+              <div class="empty-materials"><span>◇</span><b data-i18n="ui.materialsEmptyTitle">Материалы появятся после расчёта</b></div>
+            </div>
+          </section>
+
+          <section class="materials-section material-section-talents">
+            <div class="materials-heading"><span>✧</span><h3 data-i18n="ui.talentMaterialsTitle">ПРОКАЧКА ТАЛАНТОВ</h3><span>✧</span></div>
+            <div class="section-costline section-costline-single">
+              <span><small data-i18n="ui.talentMoraLabel">Мора на таланты</small><b id="talent-mora">—</b></span>
+            </div>
+            <div id="talent-grid" class="material-grid">
+              <div class="empty-materials"><span>◇</span><b data-i18n="ui.materialsEmptyTitle">Материалы появятся после расчёта</b></div>
+            </div>
+          </section>
+
+          <section class="materials-section material-section-shared" id="shared-materials-section" hidden>
+            <div class="materials-heading"><span>◇</span><h3 data-i18n="ui.sharedMaterialsTitle">ОБЩИЕ МАТЕРИАЛЫ ПЛАНА</h3><span>◇</span></div>
+            <div id="shared-grid" class="material-grid"></div>
           </section>
 
           <footer class="poster-footer">

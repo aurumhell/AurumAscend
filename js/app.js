@@ -25,7 +25,7 @@
     poster: $('#poster'), posterImage: $('#poster-character-image'), placeholder: $('#art-placeholder'), posterName: $('#poster-character-name'),
     posterSubtitle: $('#poster-character-subtitle'), baseStats: $('#poster-base-stats'), characterMeta: $('#character-meta'), posterWatermark: $('#poster-watermark'),
     summaryLevel: $('#summary-level'), summaryTalents: $('#summary-talents'), summaryMora: $('#summary-mora'),
-    materialGrid: $('#material-grid'), stepSection: $('#steps-section'), stepList: $('#step-list'), print: $('#print-button'), png: $('#download-png-button')
+    ascensionGrid: $('#ascension-grid'), talentGrid: $('#talent-grid'), sharedGrid: $('#shared-grid'), sharedSection: $('#shared-materials-section'), levelMora: $('#level-mora'), talentMora: $('#talent-mora'), characterExp: $('#character-exp'), expBooksCount: $('#exp-books-count'), stepSection: $('#steps-section'), stepList: $('#step-list'), print: $('#print-button'), png: $('#download-png-button')
   };
 
   const TALENT_KEYS = { normal: 'normal_attack', skill: 'elemental_skill', burst: 'elemental_burst' };
@@ -61,6 +61,24 @@
     const raw = String(value || '').trim();
     if (isSafeHttpUrl(raw) || /^data:image\/svg\+xml;charset=utf-8,/i.test(raw)) return true;
     return /^\.?\/?assets\/[a-z0-9_./-]+\.(?:png|jpe?g|webp|gif)$/i.test(raw) && !raw.includes('..');
+  }
+
+  // Для PNG используем только same-origin файлы и собственный Supabase Storage.
+  // Чужие CDN (например, gi.deve.sh) могут отдавать HTTP 200 без CORS-заголовков:
+  // браузер показывает их в <img>, но запрещает рисовать на Canvas.
+  function isCanvasSafeImageUrl(value) {
+    const raw = String(value || '').trim();
+    if (/^data:image\/svg\+xml;charset=utf-8,/i.test(raw)) return true;
+    if (/^\.?\/?assets\/[a-z0-9_./-]+\.(?:png|jpe?g|webp|gif)$/i.test(raw) && !raw.includes('..')) return true;
+    try {
+      const imageUrl = new URL(raw, window.location.href);
+      if (imageUrl.origin === window.location.origin) return true;
+      if (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.url) {
+        const supabaseOrigin = new URL(SUPABASE_CONFIG.url).origin;
+        return imageUrl.origin === supabaseOrigin && imageUrl.pathname.startsWith('/storage/v1/object/public/aurum-assets/');
+      }
+    } catch { /* Небезопасный URL не допускаем в Canvas. */ }
+    return false;
   }
 
   async function fetchJson(url, options = {}) {
@@ -301,12 +319,12 @@
         const details = await fetchJson(`${API}/characters/${encodeURIComponent(character.key)}`);
         if (token !== state.selectionToken) return;
         state.characterDetails = details;
-        const images = details.img || details.images || character.img;
-        const image = override.portrait || chooseCharacterImage(images);
-        if (image && !el.charImage.value) updateImage(image);
+        // Не подставляем внешние gi.deve.sh URL: их CDN не отдаёт CORS-заголовки,
+        // поэтому такие картинки ломают Canvas PNG. Используем кеш GachaBase из Supabase Storage.
         const enriched = { ...character, vision: details.vision || character.vision, weapon: details.weapon || character.weapon, rarity: Number(details.rarity) || character.rarity, nation: details.nation || character.nation };
         state.selectedCharacter = enriched;
         updatePosterIdentity(enriched);
+        updateCharacterArtwork(enriched);
       } catch { /* Подробности и арт необязательны. */ }
     }
 
@@ -335,16 +353,11 @@
     const override = CHARACTER_OVERRIDES[character?.key] || {};
     const catalog = state.assetCatalog?.characters?.[character?.key];
     const sources = [
-      el.charImage.value,
-      override.portrait,
       chooseCharacterImage(catalog),
-      character?.img?.portrait,
-      character?.img?.card,
-      character?.img?.banner,
-      character?.img?.['icon-big'],
-      character?.img?.icon
+      override.portrait,
+      el.charImage.value
     ];
-    return [...new Set(sources.filter((url) => isSafeImageUrl(url)))];
+    return [...new Set(sources.filter((url) => isCanvasSafeImageUrl(url)))];
   }
 
   function updateImage(url, candidates = []) {
@@ -354,7 +367,7 @@
     el.posterImage.hidden = false;
     el.placeholder.hidden = true;
     el.poster.classList.add('has-image');
-    el.posterImage.referrerPolicy = 'no-referrer';
+    el.posterImage.referrerPolicy = 'strict-origin-when-cross-origin';
     el.posterImage.onload = () => {
       el.posterImage.hidden = false;
       el.placeholder.hidden = true;
@@ -692,10 +705,11 @@
 
   function materialImage(item) {
     const asset = materialAsset(item);
-    const direct = item.image || item.icon || item.img || '';
     const override = MATERIAL_IMAGE_OVERRIDES[item.key] || MATERIAL_IMAGE_OVERRIDES[item.name] || '';
-    const candidate = override || asset?.image || asset?.icon || asset?.url || direct;
-    return isSafeImageUrl(candidate) ? candidate : '';
+    // В PNG включаем только наши кешированные URL или локальные переопределения.
+    // Внешние gi.deve.sh URL могут отображаться в браузере, но блокироваться Canvas по CORS.
+    const candidate = asset?.image || asset?.icon || asset?.url || override;
+    return isCanvasSafeImageUrl(candidate) ? candidate : '';
   }
 
   function materialFallbackSvg(item, rarity) {
@@ -707,34 +721,72 @@
   }
 
   function materialSource(item) { return localizedCategory(item.category || 'other'); }
-  function materialGroups(plan) {
-    const displayMaterials = [...plan.materials];
-    if (plan.characterExp > 0) displayMaterials.push({ key: 'character-exp-total', name: 'Character EXP', displayName: t('experienceLabel'), category: 'character-experience', quantity: plan.characterExp, rarity: 4 });
-    if (plan.mora > 0) displayMaterials.push({ key: 'mora-total', name: 'Mora', displayName: t('moraLabel'), category: 'mora', quantity: plan.mora, rarity: 1 });
-    const groups = new Map();
-    displayMaterials.forEach((item) => {
-      const category = item.category || 'other';
-      if (!groups.has(category)) groups.set(category, []);
-      groups.get(category).push(item);
-    });
-    return [...groups.entries()].sort((a, b) => {
-      const ia = CATEGORY_ORDER.indexOf(a[0]); const ib = CATEGORY_ORDER.indexOf(b[0]);
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-    });
+  function isExperienceBook(item) {
+    const value = `${item.key || ''} ${item.name || ''} ${item.displayName || ''}`.toLowerCase();
+    const category = String(item.category || '').toLowerCase();
+    return category.includes('character-experience') || /hero.?s wit|adventurer.?s experience|wanderer.?s advice|опыт героя|опыт искателя приключений|опыт странника/.test(value);
   }
 
-  function renderPlan(plan) {
-    el.posterName.textContent = (plan.displayName || localizedCharacterName(state.selectedCharacter)).toUpperCase();
-    el.posterSubtitle.textContent = `${t('posterKicker')} · ${plan.materials.length}`;
-    el.summaryLevel.textContent = `${plan.level.from} → ${plan.level.to}`;
-    el.summaryTalents.textContent = `${plan.talents.normal} / ${plan.talents.skill} / ${plan.talents.burst}`;
-    el.summaryMora.textContent = shortNumber(plan.mora);
+  function sumStepQuantity(item, ids) {
+    const steps = item.steps && typeof item.steps === 'object' ? item.steps : {};
+    return ids.reduce((sum, id) => sum + (Number(steps[id]) || 0), 0);
+  }
 
-    const displayMaterials = materialGroups(plan).flatMap(([, items]) => items);
-    // Карточка использует единую плотную сетку, а не разнесённые по большим панелям группы.
-    el.materialGrid.classList.toggle('dense-material-grid', displayMaterials.length > 15);
-    el.materialGrid.classList.toggle('ultra-dense-material-grid', displayMaterials.length > 32);
-    el.materialGrid.innerHTML = displayMaterials.map((item) => {
+  function splitPlanMaterials(plan) {
+    const level = [];
+    const talents = [];
+    const shared = [];
+    const talentIds = ['normal', 'skill', 'burst'];
+    const hasStepBreakdown = (plan.materials || []).some((item) => item.steps && Object.keys(item.steps).some((key) => key === 'level' || talentIds.includes(key)));
+
+    for (const item of (plan.materials || [])) {
+      const levelQty = hasStepBreakdown ? sumStepQuantity(item, ['level']) : 0;
+      const talentQty = hasStepBreakdown ? sumStepQuantity(item, talentIds) : 0;
+      if (hasStepBreakdown) {
+        if (levelQty > 0) level.push({ ...item, quantity: levelQty });
+        if (talentQty > 0) talents.push({ ...item, quantity: talentQty });
+        continue;
+      }
+
+      // В резервном полном снимке GachaBase нет разделения по шагам.
+      // Книги и трофеи талантов отделяем по их категории, общие дропы не дублируем.
+      const category = String(item.category || '').toLowerCase();
+      const name = `${item.key || ''} ${item.name || ''}`.toLowerCase();
+      if (category.includes('talent') || /teachings|guide to|philosophies|crown of insight|weekly boss|trounce|talent-boss/.test(name)) {
+        talents.push({ ...item });
+      } else if (category === 'common-ascension' || category === 'other') {
+        shared.push({ ...item });
+      } else {
+        level.push({ ...item });
+      }
+    }
+
+    const levelStep = (plan.steps || []).find((step) => step.id === 'level');
+    const talentSteps = (plan.steps || []).filter((step) => talentIds.includes(step.id));
+    const levelMora = levelStep ? Number(levelStep.mora) || 0 : (plan.isBetaSnapshot ? 0 : 0);
+    const talentMora = talentSteps.reduce((sum, step) => sum + (Number(step.mora) || 0), 0);
+    const unknownMora = plan.isBetaSnapshot && !levelStep ? Number(plan.mora) || 0 : 0;
+    const expBooks = level.filter(isExperienceBook);
+    const expBooksTotal = expBooks.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+
+    return {
+      level: level.sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category)),
+      talents: talents.sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category)),
+      shared,
+      levelMora,
+      talentMora: unknownMora ? 0 : talentMora,
+      totalMora: Number(plan.mora) || 0,
+      characterExp: Number(plan.characterExp) || 0,
+      expBooksTotal,
+      expBooks
+    };
+  }
+
+  function renderMaterialGrid(container, materials) {
+    if (!container) return;
+    container.classList.toggle('dense-material-grid', materials.length > 12);
+    container.classList.toggle('ultra-dense-material-grid', materials.length > 28);
+    container.innerHTML = materials.map((item) => {
       const rarity = materialRarity(item);
       const image = materialImage(item) || materialFallbackSvg(item, rarity);
       const asset = materialAsset(item) || {};
@@ -746,16 +798,45 @@
       </article>`;
     }).join('') || `<div class="empty-materials"><span>◇</span><b>${escapeHtml(t('emptyPlanTitle'))}</b><small>${escapeHtml(t('emptyPlanCopy'))}</small></div>`;
 
-    el.materialGrid.querySelectorAll('.material-icon img').forEach((image) => {
+    container.querySelectorAll('.material-icon img').forEach((image) => {
       image.addEventListener('error', () => {
         const itemEl = image.closest('.material-item');
-        if (itemEl) {
-          const name = itemEl.querySelector('.material-text b')?.textContent || 'Материал';
-          const planItem = displayMaterials.find((item) => (item.displayName || getMaterialDisplayName(item)) === name);
-          image.src = materialFallbackSvg(planItem || { name, category: 'other' }, Number(itemEl.className.match(/rarity-(\d)/)?.[1]) || 0);
-        }
+        if (!itemEl) return;
+        const name = itemEl.querySelector('.material-text b')?.textContent || 'Материал';
+        const planItem = materials.find((item) => (item.displayName || getMaterialDisplayName(item)) === name);
+        image.src = materialFallbackSvg(planItem || { name, category: 'other' }, Number(itemEl.className.match(/rarity-(\d)/)?.[1]) || 0);
       }, { once: true });
     });
+  }
+
+  function renderPlan(plan) {
+    el.posterName.textContent = (plan.displayName || localizedCharacterName(state.selectedCharacter)).toUpperCase();
+    el.posterSubtitle.textContent = `${t('posterKicker')} · ${plan.materials.length}`;
+    el.summaryLevel.textContent = `${plan.level.from} → ${plan.level.to}`;
+    el.summaryTalents.textContent = `${plan.talents.normal} / ${plan.talents.skill} / ${plan.talents.burst}`;
+    el.summaryMora.textContent = shortNumber(plan.mora);
+
+    const sections = splitPlanMaterials(plan);
+    renderMaterialGrid(el.ascensionGrid, sections.level);
+    renderMaterialGrid(el.talentGrid, sections.talents);
+    renderMaterialGrid(el.sharedGrid, sections.shared);
+    el.sharedSection.hidden = sections.shared.length === 0;
+    const gridRows = (count) => Math.max(1, Math.ceil(count / (count > 28 ? 5 : count > 12 ? 4 : 3)));
+    el.ascensionGrid.closest('.materials-section').style.flexGrow = String(gridRows(sections.level.length) + 1);
+    el.talentGrid.closest('.materials-section').style.flexGrow = String(gridRows(sections.talents.length) + 1);
+    if (!el.sharedSection.hidden) el.sharedSection.style.flexGrow = String(gridRows(sections.shared.length) + 1);
+    el.levelMora.textContent = sections.levelMora ? numberFormat(sections.levelMora) : (plan.isBetaSnapshot ? '—' : numberFormat(0));
+    el.talentMora.textContent = sections.talentMora ? numberFormat(sections.talentMora) : (plan.isBetaSnapshot ? '—' : numberFormat(0));
+    el.characterExp.textContent = sections.characterExp ? `${numberFormat(sections.characterExp)} XP` : '—';
+    const expBookBreakdown = sections.expBooks
+      .map((item) => `${item.displayName || getMaterialDisplayName(item)} ×${numberFormat(item.quantity)}`)
+      .join(' · ');
+    // В карточке отдельно показываем общее число книг опыта; конкретные виды
+    // и их количества остаются в сетке материалов блока прокачки персонажа.
+    el.expBooksCount.textContent = sections.expBooksTotal
+      ? `${numberFormat(sections.expBooksTotal)} ${I.getLanguage() === 'ru' ? 'шт.' : 'books'}`
+      : '—';
+    el.expBooksCount.title = expBookBreakdown || (I.getLanguage() === 'ru' ? 'Книги опыта не требуются' : 'No character EXP books required');
 
     el.stepList.innerHTML = plan.steps.map((step) => {
       const list = step.materials.map((item) => `${item.displayName || getMaterialDisplayName(item)}: ${numberFormat(item.quantity)}`).join(' · ');
@@ -880,7 +961,7 @@
     return new Promise((resolve) => {
       if (!isSafeImageUrl(url)) return resolve(null);
       const image = new Image(); image.crossOrigin = 'anonymous';
-      const timer = setTimeout(() => resolve(null), 4500);
+      const timer = setTimeout(() => resolve(null), 3500);
       image.onload = () => { clearTimeout(timer); resolve(image); };
       image.onerror = () => { clearTimeout(timer); resolve(null); };
       image.src = url;
@@ -932,7 +1013,8 @@
     el.png.innerHTML = '◌';
     try {
       await document.fonts?.ready;
-      const materials = materialGroups(plan).flatMap(([, items]) => items);
+      const sections = splitPlanMaterials(plan);
+      const materials = [...sections.level, ...sections.talents, ...sections.shared];
       const width = 1080;
       const height = 1920;
       const canvas = document.createElement('canvas');
@@ -1020,55 +1102,109 @@
         fitCanvasText(ctx,value,x+summaryW/2,summaryY+66,summaryW-24,'Cinzel, serif',27,17,'#fff0cc');
       });
 
-      // Плотная сетка всех материалов — без длинных пустых промежутков и обрезки.
-      ctx.textAlign = 'center'; ctx.fillStyle = '#e8d29b'; ctx.font = '700 28px Cinzel, serif';
-      const materialHeadingY = 888;
-      ctx.fillText(t('materialsTitle').toUpperCase(), width/2, materialHeadingY);
-      ctx.strokeStyle = 'rgba(221,194,137,.38)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(80,materialHeadingY+24); ctx.lineTo(width-80,materialHeadingY+24); ctx.stroke();
+      // Два самостоятельных блока: уровень/возвышение и таланты.
+      // Резервный снимок GachaBase может содержать общие материалы без разбивки по шагам;
+      // такие позиции показываются отдельным третьим блоком и не приписываются неверно этапу.
+      const bookLine = sections.expBooksTotal
+        ? `${numberFormat(sections.expBooksTotal)} ${I.getLanguage() === 'ru' ? 'шт.' : 'books'}`
+        : '—';
+      const groups = [
+        {
+          title: t('characterMaterialsTitle'),
+          meta: `${t('levelMoraLabel')}: ${sections.levelMora ? numberFormat(sections.levelMora) : (plan.isBetaSnapshot ? '—' : numberFormat(0))}  ·  ${t('characterExpLabel')}: ${sections.characterExp ? numberFormat(sections.characterExp) : '—'}  ·  ${t('expBooksLabel')}: ${bookLine}`,
+          materials: sections.level
+        },
+        {
+          title: t('talentMaterialsTitle'),
+          meta: `${t('talentMoraLabel')}: ${sections.talentMora ? numberFormat(sections.talentMora) : (plan.isBetaSnapshot ? '—' : numberFormat(0))}`,
+          materials: sections.talents
+        }
+      ];
+      if (sections.shared.length) groups.push({ title: t('sharedMaterialsTitle'), meta: t('sharedMaterialsNote'), materials: sections.shared });
 
-      // Мало предметов — больше колонок не нужно: используем 2–3 столбца,
-      // чтобы подписи оставались крупными. Большие списки автоматически уплотняются.
-      const cols = materials.length > 40 ? 5 : materials.length > 24 ? 4 : materials.length > 15 ? 3 : 2;
-      const rows = Math.max(1, Math.ceil(materials.length / cols));
-      const gridX = 64, gridTop = materialHeadingY + 36, gridBottom = 1785, gridGapX = 9, gridGapY = 8;
-      const tileW = (width - gridX*2 - (cols-1)*gridGapX)/cols;
-      const availableHeight = gridBottom-gridTop-(rows-1)*gridGapY;
-      const maxTileHeight = ({2: 190, 3: 184, 4: 126, 5: 94})[cols];
-      const tileH = Math.max(54, Math.min(maxTileHeight, availableHeight/rows));
-      const maxIcon = ({2: 76, 3: 68, 4: 52, 5: 42})[cols];
-      const iconSize = Math.max(32, Math.min(maxIcon, tileH-14));
+      const contentTop = 875;
+      const footerTop = 1808;
+      const sectionHeaderH = 36;
+      const sectionMetaH = 25;
+      const sectionGap = 11;
+      const gridRowGap = 7;
+      const gridColGap = 9;
+      const gridX = 64;
+      const getColumns = (count) => count <= 6 ? 2 : count <= 15 ? 3 : count <= 28 ? 4 : 5;
+      const groupLayouts = groups.map((group) => {
+        const cols = getColumns(group.materials.length || 1);
+        const rows = Math.max(1, Math.ceil(Math.max(1, group.materials.length) / cols));
+        return { ...group, cols, rows };
+      });
+      const totalRows = groupLayouts.reduce((sum, group) => sum + group.rows, 0);
+      const totalFixed = groupLayouts.length * (sectionHeaderH + sectionMetaH) + Math.max(0, groupLayouts.length - 1) * sectionGap;
+      const availableForTiles = footerTop - contentTop - totalFixed - Math.max(0, totalRows - groupLayouts.length) * gridRowGap;
+      const tileH = Math.max(43, Math.min(88, Math.floor(availableForTiles / Math.max(1, totalRows))));
       const iconTasks = [];
-      materials.forEach((item,index) => {
-        const col = index % cols, row = Math.floor(index/cols);
-        const x = gridX + col*(tileW+gridGapX), y = gridTop + row*(tileH+gridGapY);
-        const rarity = materialRarity(item), color = rarityColor(rarity);
-        ctx.fillStyle = 'rgba(3,10,25,.75)'; roundRect(ctx,x,y,tileW,tileH,9); ctx.fill();
-        ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = `${color}16`; ctx.fillRect(x+2,y+2,tileW-4,5);
-        const imageUrl = materialImage(item) || materialFallbackSvg(item,rarity);
-        const iconX = x+7, iconY = y+(tileH-iconSize)/2;
-        const drawFallback = () => drawMaterialFallback(ctx,iconX,iconY,iconSize,rarity,item);
-        iconTasks.push(loadCanvasImage(imageUrl).then((image) => {
-          if (image) {
-            ctx.save(); roundRect(ctx,iconX,iconY,iconSize,iconSize,7); ctx.clip(); ctx.drawImage(image,iconX,iconY,iconSize,iconSize); ctx.restore();
-            ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=2; roundRect(ctx,iconX,iconY,iconSize,iconSize,7); ctx.stroke(); ctx.restore();
-          } else drawFallback();
-        }));
-        const name = item.displayName || getMaterialDisplayName(item);
-        const quantityWidth = ({2: 92, 3: 82, 4: 70, 5: 58})[cols];
-        const textX = iconX + iconSize + 9;
-        const textW = Math.max(42, tileW - iconSize - quantityWidth - 25);
-        ctx.save();
-        ctx.beginPath(); ctx.rect(textX, y + 4, textW, tileH - 8); ctx.clip();
+
+      function drawCardMaterial(item, x, y, tileW, height, cols) {
+        const rarity = materialRarity(item);
+        const color = rarityColor(rarity);
+        ctx.fillStyle = 'rgba(3,10,25,.82)'; roundRect(ctx, x, y, tileW, height, 9); ctx.fill();
+        ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.fillStyle = `${color}18`; ctx.fillRect(x + 2, y + 2, tileW - 4, 5);
+        const iconSize = Math.max(30, Math.min(cols >= 5 ? 39 : cols === 4 ? 47 : cols === 3 ? 57 : 68, height - 12));
+        const iconX = x + 7, iconY = y + (height - iconSize) / 2;
+        const imageUrl = materialImage(item);
+        const drawFallback = () => drawMaterialFallback(ctx, iconX, iconY, iconSize, rarity, item);
+        if (imageUrl) {
+          iconTasks.push(loadCanvasImage(imageUrl).then((image) => {
+            if (image) {
+              ctx.save(); roundRect(ctx, iconX, iconY, iconSize, iconSize, 6); ctx.clip();
+              ctx.drawImage(image, iconX, iconY, iconSize, iconSize); ctx.restore();
+              ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2; roundRect(ctx, iconX, iconY, iconSize, iconSize, 6); ctx.stroke(); ctx.restore();
+            } else drawFallback();
+          }));
+        } else drawFallback();
+
+        const quantityWidth = cols >= 5 ? 45 : cols === 4 ? 55 : cols === 3 ? 68 : 82;
+        const textX = iconX + iconSize + 8;
+        const textW = Math.max(38, tileW - iconSize - quantityWidth - 24);
+        ctx.save(); ctx.beginPath(); ctx.rect(textX, y + 4, textW, height - 8); ctx.clip();
         ctx.textAlign = 'left'; ctx.fillStyle = '#f3ead6';
-        const nameFont = ({2: 19, 3: 16, 4: 13, 5: 10})[cols];
-        ctx.font = `600 ${nameFont}px Manrope, sans-serif`;
-        wrapCanvasText(ctx, name, textX, y + Math.max(nameFont + 8, tileH * .43), textW, nameFont + 4, 2);
+        const fontSize = cols >= 5 ? 10 : cols === 4 ? 12 : cols === 3 ? 14 : 16;
+        ctx.font = `600 ${fontSize}px Manrope, sans-serif`;
+        wrapCanvasText(ctx, item.displayName || getMaterialDisplayName(item), textX, y + Math.max(fontSize + 6, height * .42), textW, fontSize + 3, 2);
         ctx.restore();
         ctx.textAlign = 'right'; ctx.fillStyle = '#f3d9a1';
-        ctx.font = `700 ${{2:22,3:20,4:17,5:14}[cols]}px Cinzel, serif`;
-        ctx.fillText(`×${numberFormat(item.quantity)}`, x + tileW - 7, y + tileH / 2 + 5, quantityWidth);
-      });
+        ctx.font = `700 ${cols >= 5 ? 12 : cols === 4 ? 15 : cols === 3 ? 17 : 19}px Cinzel, serif`;
+        ctx.fillText(`×${numberFormat(item.quantity)}`, x + tileW - 7, y + height / 2 + 5, quantityWidth);
+      }
+
+      let cursorY = contentTop;
+      for (const group of groupLayouts) {
+        ctx.textAlign = 'center'; ctx.fillStyle = '#e8d29b'; ctx.font = '700 22px Cinzel, serif';
+        fitCanvasText(ctx, group.title.toUpperCase(), width / 2, cursorY + 24, 930, 'Cinzel, serif', 23, 16, '#e8d29b');
+        cursorY += sectionHeaderH;
+        ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(225,232,245,.78)'; ctx.font = '500 13px Manrope, sans-serif';
+        ctx.fillText(group.meta, width / 2, cursorY + 3, 930);
+        cursorY += sectionMetaH;
+        ctx.strokeStyle = 'rgba(221,194,137,.35)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(76, cursorY); ctx.lineTo(width - 76, cursorY); ctx.stroke();
+        cursorY += 7;
+        const cols = group.cols;
+        const tileW = (width - gridX * 2 - (cols - 1) * gridColGap) / cols;
+        const visibleItems = group.materials.length ? group.materials : [];
+        if (!visibleItems.length) {
+          ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(215,225,242,.5)'; ctx.font = '500 14px Manrope, sans-serif';
+          ctx.fillText(t('noStepMaterials'), width / 2, cursorY + 27);
+          cursorY += tileH + 4;
+        } else {
+          visibleItems.forEach((item, index) => {
+            const col = index % cols, row = Math.floor(index / cols);
+            const x = gridX + col * (tileW + gridColGap);
+            const y = cursorY + row * (tileH + gridRowGap);
+            drawCardMaterial(item, x, y, tileW, tileH, cols);
+          });
+          cursorY += group.rows * tileH + Math.max(0, group.rows - 1) * gridRowGap;
+        }
+        cursorY += sectionGap;
+      }
       await Promise.all(iconTasks);
 
       // Нижняя линия и обязательный водяной знак.

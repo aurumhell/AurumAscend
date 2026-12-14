@@ -83,14 +83,14 @@ const GACHABASE_BETA_CHARACTERS = [
     gachabaseId: 10000149, gachabaseRevision: '7.3.50 BETA',
     gachabaseUrl: `${GACHABASE_BASE}/characters/10000149/anastasya/beta?lang=ru`, dataStatus: 'gachabase-beta', plannerAvailable: true,
     baseStats: { hp: 12736, atk: 356, def: 779, ascensionStat: 'Крит. урон', ascensionValue: '38,4%' },
-    talents: { normal: 'Рассвет после вечной зимы', skill: 'Священный суд Полярной звезды', burst: 'Вечная ночь уступает рассвету' },
+    talents: { normal: 'Рассвет после вечной зимы', skill: 'Священный суд Полярной звезды', burst: 'За новый мир' },
     materialTotals: [5377500, 168, 1, 9, 9, 6, 3, 9, 63, 114, 36, 96, 129, 46, 18],
     dataNoteRu: 'Данные тестовой ветки GachaBase 7.3.50 BETA; названия, баланс и материалы могут измениться.',
     sourceUrl: `${GACHABASE_BASE}/characters/10000149/anastasya/beta?lang=ru`, img: {}
   },
   {
     key: 'danica', name: 'Danica', apiName: 'Danica', nameRu: 'Даника',
-    title: "Winter Palace's Attendant Shadow", titleRu: 'Тень служительницы Зимнего дворца', vision: 'Electro', weapon: 'Claymore', rarity: 5, nation: 'Snezhnaya',
+    title: "Winter Palace's Attendant Shadow", titleRu: 'Тень Зимнего дворца', vision: 'Electro', weapon: 'Claymore', rarity: 5, nation: 'Snezhnaya',
     gachabaseId: 10000147, gachabaseRevision: '7.3.50 BETA',
     gachabaseUrl: `${GACHABASE_BASE}/characters/10000147/danica/beta?lang=ru`, dataStatus: 'gachabase-beta', plannerAvailable: true,
     baseStats: { hp: 13042, atk: 337, def: 776, ascensionStat: 'Сила атаки', ascensionValue: '28,8%' },
@@ -105,7 +105,7 @@ const GACHABASE_BETA_CHARACTERS = [
     gachabaseId: 10000144, gachabaseRevision: '7.3.50 BETA',
     gachabaseUrl: `${GACHABASE_BASE}/characters/10000144/qingping/beta?lang=ru`, dataStatus: 'gachabase-beta', plannerAvailable: true,
     baseStats: { hp: 9081, atk: 268, def: 570, ascensionStat: 'Сила атаки', ascensionValue: '24,0%' },
-    talents: { normal: 'Перехват инициативы', skill: 'Борьба за трон', burst: 'Построение крыла феникса' },
+    talents: { normal: 'Перехваченная инициатива', skill: 'Битва за трон', burst: 'Формация крыла феникса' },
     materialTotals: [5377500, 168, 1, 9, 9, 6, 9, 63, 114, 3, 36, 96, 129, 18, 46],
     dataNoteRu: 'Данные тестовой ветки GachaBase 7.3.50 BETA; названия, баланс и материалы могут измениться.',
     sourceUrl: `${GACHABASE_BASE}/characters/10000144/qingping/beta?lang=ru`, img: {}
@@ -132,9 +132,9 @@ function supabaseHeaders(contentType) {
 
 async function uploadToStorage(sourceUrl, storagePath) {
   let parsedSource;
-  try { parsedSource = new URL(sourceUrl); } catch { return sourceUrl; }
+  try { parsedSource = new URL(sourceUrl); } catch { return ''; }
   // Картинки GachaBase могут приходить с gi., cdn., assets. и других поддоменов.
-  if (parsedSource.protocol !== 'https:' || !(parsedSource.hostname === 'gachabase.net' || parsedSource.hostname.endsWith('.gachabase.net'))) return sourceUrl;
+  if (parsedSource.protocol !== 'https:' || !(parsedSource.hostname === 'gachabase.net' || parsedSource.hostname.endsWith('.gachabase.net'))) return '';
   try {
     const sourceResponse = await fetch(sourceUrl, {
       headers: { Referer: `${GACHABASE_BASE}/`, 'User-Agent': 'Mozilla/5.0 AurumAscend/2.0' },
@@ -161,10 +161,9 @@ async function uploadToStorage(sourceUrl, storagePath) {
     return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${storagePath}`;
   } catch (error) {
     console.warn(`  Не удалось кешировать ${sourceUrl}: ${error.message}`);
-    // Сохраняем исходную ссылку как резерв для предпросмотра. PNG-экспорт
-    // использует crossOrigin=anonymous и нарисует рамочную заглушку, если CDN
-    // не разрешает CORS; после настройки bucket следующий sync кеширует файл.
-    return sourceUrl;
+    // Не сохраняем прямую ссылку на CDN: она может отображаться в <img>,
+    // но быть заблокирована CORS при экспорте Canvas. Повторный запуск попробует кешировать заново.
+    return '';
   }
 }
 
@@ -343,7 +342,15 @@ async function collectPageMedia(page, url) {
 }
 
 function imageUrlFromRow(row) {
-  const candidates = [...(row.sources || []), row.src, ...(String(row.srcset || '').split(',').map((part) => part.trim().split(/\s+/)[0]))].filter(Boolean);
+  // Выбираем самое крупное разрешение из srcset, а не первый thumbnail,
+  // который часто отдаётся в DOM для компактной плитки каталога.
+  const srcsetCandidates = String(row.srcset || '').split(',').map((part) => {
+    const bits = part.trim().split(/\s+/);
+    const descriptor = bits[1] || '';
+    const score = descriptor.endsWith('w') ? Number.parseInt(descriptor, 10) : descriptor.endsWith('x') ? Number.parseFloat(descriptor) * 1000 : 0;
+    return { url: bits[0], score: Number.isFinite(score) ? score : 0 };
+  }).filter((item) => item.url).sort((a, b) => b.score - a.score).map((item) => item.url);
+  const candidates = [...(row.sources || []), ...srcsetCandidates, row.src].filter(Boolean);
   for (const candidate of candidates) {
     const url = absoluteUrl(candidate, GACHABASE_BASE);
     try {
@@ -461,7 +468,9 @@ function searchableText(row) {
     row?.href,
     row?.src,
     row?.url,
-    ...(Array.isArray(row?.context) ? row.context : [])
+    // Не используем весь текст страницы: у соседних карточек общий ancestor
+    // может содержать имена нескольких персонажей и приводить к чужим портретам.
+    ...(Array.isArray(row?.context) ? row.context.slice(0, 2) : [])
   ].filter(Boolean).join(' ').toLowerCase();
 }
 
@@ -485,7 +494,16 @@ function chooseCharacterArtwork(media, character) {
     }
     return true;
   });
-  const pool = relevant;
+  // Сначала берём реальные DOM-карточки: сетевые ответы — резерв на случай,
+  // когда сайт скрывает <img> за lazy-load. Это исключает выбор фонового
+  // спрайта или аватара вместо портрета персонажа.
+  const domRelevant = relevant.filter((row) => row.className !== 'network-image');
+  const pool = domRelevant.length ? domRelevant : relevant.filter((row) => {
+    const url = String(row.url || row.src || '').toLowerCase();
+    const id = String(character.gachabaseId || '');
+    const terms = [character.key, character.name, character.apiName, id].map((value) => slug(value)).filter(Boolean);
+    return terms.some((term) => url.includes(term));
+  });
   pool.sort((a, b) => {
     const score = (row) => {
       const area = row.className === 'network-image'
@@ -750,7 +768,8 @@ async function scrapeGachaBaseAssets(characters = []) {
         console.warn(`  Не удалось полностью распознать калькулятор материалов: ${character.name}. Числовые итоги не будут подменять названия предметов.`);
       }
     }
-    console.log(`GachaBase: собрано ${Object.keys(rawCharacters).length} изображений персонажей и ${materialEntries.length} иконок материалов.`);
+    const uniqueMaterialCount = Object.entries(completedMaterials).filter(([key, asset]) => asset && key === asset.key).length;
+    console.log(`GachaBase: кешировано ${Object.keys(rawCharacters).length} портретов персонажей и ${uniqueMaterialCount} уникальных иконок материалов.`);
     return {
       characters: rawCharacters,
       materials: completedMaterials,
@@ -804,9 +823,20 @@ async function main() {
   }).catch(() => null);
   const existingRows = previousResponse?.ok ? await previousResponse.json().catch(() => []) : [];
   const previousAssets = Array.isArray(existingRows) ? (existingRows[0]?.asset_catalog || {}) : {};
-  assetCatalog.characters = { ...(previousAssets.characters || {}), ...(assetCatalog.characters || {}) };
-  assetCatalog.materials = { ...(previousAssets.materials || {}), ...(assetCatalog.materials || {}) };
-  assetCatalog.betaPlans = { ...(previousAssets.betaPlans || {}), ...(assetCatalog.betaPlans || {}) };
+  const publicStoragePrefix = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
+  const isCachedAsset = (value) => {
+    const url = typeof value === 'string' ? value : (value?.image || value?.portrait || value?.icon || '');
+    return typeof url === 'string' && url.startsWith(publicStoragePrefix);
+  };
+  const previousCharacters = Object.fromEntries(Object.entries(previousAssets.characters || {}).filter(([, value]) => isCachedAsset(value)));
+  const previousMaterials = Object.fromEntries(Object.entries(previousAssets.materials || {}).filter(([key, value]) => key === value?.key && isCachedAsset(value)));
+  const previousBetaPlans = Object.fromEntries(Object.entries(previousAssets.betaPlans || {}).map(([key, plan]) => [key, {
+    ...plan,
+    materials: (plan.materials || []).map((item) => ({ ...item, image: isCachedAsset(item.image) ? item.image : '' }))
+  }]));
+  assetCatalog.characters = { ...previousCharacters, ...(assetCatalog.characters || {}) };
+  assetCatalog.materials = { ...previousMaterials, ...(assetCatalog.materials || {}) };
+  assetCatalog.betaPlans = { ...previousBetaPlans, ...(assetCatalog.betaPlans || {}) };
   assetCatalog.betaCharacterDetails = { ...(previousAssets.betaCharacterDetails || {}), ...(assetCatalog.betaCharacterDetails || {}) };
   assetCatalog.betaMaterialTotals = { ...(previousAssets.betaMaterialTotals || {}), ...(assetCatalog.betaMaterialTotals || {}) };
 
@@ -847,7 +877,7 @@ async function main() {
   }
 
   console.log(`Готово: ${completeCatalog.length} персонажей синхронизировано в ${now}.`);
-  console.log(`Медиа-каталог: ${Object.keys(assetCatalog.characters).length} персонажей, ${Object.keys(assetCatalog.materials).length} материалов.`);
+  console.log(`Медиа-каталог Supabase Storage: ${Object.keys(assetCatalog.characters).length} персонажей, ${Object.entries(assetCatalog.materials).filter(([key, item]) => item && key === item.key).length} уникальных материалов.`);
   if (!Object.keys(assetCatalog.characters).length) console.warn('Внимание: GachaBase не вернул публичные URL изображений. Проверьте логи браузерного сбора медиа.');
 }
 

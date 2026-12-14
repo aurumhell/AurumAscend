@@ -28,7 +28,7 @@ const APP_CONFIG = {
       gachabaseUrl: 'https://gi.gachabase.net/characters/10000149/anastasya/beta?lang=ru',
       dataStatus: 'gachabase-beta', plannerAvailable: true,
       baseStats: { hp: 12736, atk: 356, def: 779, ascensionStat: 'Крит. урон', ascensionValue: '38,4%' },
-      talents: { normal: 'Рассвет после вечной зимы', skill: 'Священный суд Полярной звезды', burst: 'Вечная ночь уступает рассвету' },
+      talents: { normal: 'Рассвет после вечной зимы', skill: 'Священный суд Полярной звезды', burst: 'За новый мир' },
       materialTotals: [5377500, 168, 1, 9, 9, 6, 3, 9, 63, 114, 36, 96, 129, 46, 18],
       sourceUrl: 'https://gi.gachabase.net/characters/10000149/anastasya/beta?lang=ru', img: {}
     },
@@ -50,7 +50,7 @@ const APP_CONFIG = {
       gachabaseUrl: 'https://gi.gachabase.net/characters/10000144/qingping/beta?lang=ru',
       dataStatus: 'gachabase-beta', plannerAvailable: true,
       baseStats: { hp: 9081, atk: 268, def: 570, ascensionStat: 'Сила атаки', ascensionValue: '24,0%' },
-      talents: { normal: 'Перехват инициативы', skill: 'Битва за трон', burst: 'Формация крыльев феникса' },
+      talents: { normal: 'Перехваченная инициатива', skill: 'Битва за трон', burst: 'Формация крыла феникса' },
       materialTotals: [5377500, 168, 1, 9, 9, 6, 9, 63, 114, 3, 36, 96, 129, 18, 46],
       sourceUrl: 'https://gi.gachabase.net/characters/10000144/qingping/beta?lang=ru', img: {}
     },

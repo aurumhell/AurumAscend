@@ -638,3 +638,98 @@ body {
   .material-icon { width: 25px; height: 25px; min-width: 25px; flex-basis: 25px; }
   .material-text b { font-size: 5.8px; }
 }
+
+/* Разделение карточки на прокачку персонажа и таланты. */
+.poster .materials-section {
+  flex: 1 1 0;
+  max-height: none;
+  overflow: hidden;
+  padding-top: 5px;
+  min-height: 0;
+}
+.poster .materials-section + .materials-section {
+  border-top: 1px solid rgba(218,190,132,.20);
+  margin-top: 5px;
+}
+.poster .materials-section[hidden] { display: none !important; }
+.poster .section-costline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0 0 5px;
+  padding: 3px 6px;
+  border: 1px solid rgba(218,190,132,.20);
+  border-radius: 4px;
+  background: rgba(5,12,29,.48);
+}
+.poster .section-costline-single { grid-template-columns: minmax(0,1fr); }
+.poster .section-costline span { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.poster .section-costline small {
+  overflow: hidden;
+  color: #aebbd1;
+  font-size: 5px;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poster .section-costline b {
+  display: block;
+  overflow: hidden;
+  color: #f0dfb8;
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poster .material-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-auto-rows: minmax(0,1fr);
+  align-content: stretch;
+  gap: 4px;
+  overflow: hidden;
+}
+.poster .material-grid.dense-material-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.poster .material-grid.ultra-dense-material-grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.poster .material-item { min-height: 0; padding: 3px; }
+.poster .material-text b { font-size: 6.2px; }
+.poster .material-quantity { font-size: 8px; }
+.poster .empty-materials { padding: 5px; }
+.poster .empty-materials span { font-size: 14px; }
+.poster .empty-materials b { font-size: 7px; }
+.poster .empty-materials small { font-size: 5px; }
+@media (max-width: 480px) {
+  .poster .section-costline { gap: 3px; padding: 2px 4px; }
+  .poster .section-costline small { font-size: 4.5px; }
+  .poster .section-costline b { font-size: 6px; }
+  .poster .material-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .poster .material-grid.dense-material-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .poster .material-grid.ultra-dense-material-grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
+}
+
+
+/* Финишная настройка компактной композиции: портрет и блоки ресурсов собраны плотнее. */
+.poster-art { flex-basis: 31%; min-height: 165px; }
+.poster .materials-section { padding-top: 4px; }
+.poster .materials-heading { margin-bottom: 4px; }
+.poster .materials-heading h3 { font-size: 9.5px; letter-spacing: .045em; }
+.poster .section-costline { margin-bottom: 4px; }
+.poster .section-costline small { font-size: 5.4px; }
+.poster .section-costline b { font-size: 7.4px; }
+.poster .material-grid { gap: 5px; }
+.poster .material-item { border-radius: 5px; }
+.poster .material-icon { border-radius: 5px; }
+.poster .material-text b { font-size: 6.7px; line-height: 1.18; }
+.poster .material-quantity { font-size: 8.5px; }
+.poster.has-image .art-placeholder { display: none; }
+.poster-art img#poster-character-image { object-fit: contain; object-position: center bottom; }
+@media (max-width: 480px) {
+  .poster-art { flex-basis: 31%; min-height: 145px; }
+  .poster .materials-heading h3 { font-size: 8px; }
+  .poster .material-text b { font-size: 5.8px; }
+}
