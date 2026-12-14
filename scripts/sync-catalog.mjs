@@ -34,11 +34,20 @@ function normalizeCharacter(record) {
     key,
     name,
     title: record.title || '',
-    vision: record.vision || record.element || '',
-    weapon: record.weapon || record.weapon_type || '',
-    rarity: Number(record.rarity) || 5,
-    nation: record.nation || '',
+    vision: record.vision || record.element || null,
+    weapon: record.weapon || record.weapon_type || null,
+    rarity: record.rarity === null || record.rarity === undefined ? null : (Number(record.rarity) || null),
+    nation: record.nation || null,
     description: record.description || '',
+    nameRu: record.nameRu || null,
+    dataStatus: record.dataStatus || null,
+    plannerAvailable: record.plannerAvailable ?? null,
+    baseStats: record.baseStats ?? null,
+    ascensionMaterials: record.ascensionMaterials ?? null,
+    talentMaterials: record.talentMaterials ?? null,
+    dataNoteRu: record.dataNoteRu || null,
+    dataNoteEn: record.dataNoteEn || null,
+    sourceUrl: record.sourceUrl || null,
     img: record.img && typeof record.img === 'object' ? {
       portrait: record.img.portrait || '',
       card: record.img.card || '',
@@ -60,21 +69,88 @@ async function main() {
   }
 
   const characters = upstream.characters.map(normalizeCharacter).filter(Boolean);
-  if (characters.length < 20) {
-    throw new Error(`Получено подозрительно мало персонажей (${characters.length}). Обновление отменено, чтобы не затереть рабочий каталог.`);
+
+  // Дополняем источник четырьмя запрошенными карточками. Неизвестные данные остаются null.
+  const supplemental = [
+    {
+      key: 'anastasya', name: 'Anastasya', title: 'The Tsaritsa', vision: 'Cryo', weapon: 'Bow', rarity: 5, nation: 'Snezhnaya',
+      nameRu: 'Царица', dataStatus: 'official-upcoming', plannerAvailable: false,
+      baseStats: null, ascensionMaterials: null, talentMaterials: null,
+      dataNoteRu: 'Версия 7.3 анонсирована на 16 декабря 2026 года. Характеристики и материалы прокачки пока не внесены в проверенный источник; расчёт отключён до появления данных в API.',
+      dataNoteEn: 'Version 7.3 is announced for December 16, 2026. Base stats and upgrade materials are not yet present in the verified source; planning is disabled until the API publishes the data.',
+      sourceUrl: 'https://www.gamespress.com/Genshin-Impact-Version-73-No-Turning-Back-as-Teyvats-Final-Battle-Begi', img: {}
+    },
+    {
+      key: 'danica', name: 'Danica', title: 'Winter Palace Attendant', vision: 'Electro', weapon: 'Claymore', rarity: 5, nation: 'Snezhnaya',
+      nameRu: 'Даника', dataStatus: 'official-upcoming', plannerAvailable: false,
+      baseStats: null, ascensionMaterials: null, talentMaterials: null,
+      dataNoteRu: 'Версия 7.3 анонсирована на 16 декабря 2026 года. Характеристики и материалы прокачки пока не внесены в проверенный источник; расчёт отключён до появления данных в API.',
+      dataNoteEn: 'Version 7.3 is announced for December 16, 2026. Base stats and upgrade materials are not yet present in the verified source; planning is disabled until the API publishes the data.',
+      sourceUrl: 'https://www.gamespress.com/Genshin-Impact-Version-73-No-Turning-Back-as-Teyvats-Final-Battle-Begi', img: {}
+    },
+    {
+      key: 'qingping', name: 'Qingping', title: null, vision: null, weapon: null, rarity: null, nation: null,
+      nameRu: 'Цинпин', dataStatus: 'unconfirmed-beta', plannerAvailable: false,
+      baseStats: null, ascensionMaterials: null, talentMaterials: null,
+      dataNoteRu: 'Предварительное имя из публикаций о бета-версии. Элемент, оружие, редкость, регион, характеристики и материалы не подтверждены HoYoverse. Расчёт отключён; значения намеренно оставлены пустыми.',
+      dataNoteEn: 'Pre-release beta/leak name. Element, weapon, rarity, region, stats and materials are not confirmed by HoYoverse. Planning is disabled; values are intentionally empty.',
+      sourceUrl: 'https://www.wotpack.ru/en/insaydery-pokazali-geympley-dvuh-novyh-geroin-iz-li-yue-v-genshin-impact-7-4/', img: {}
+    },
+    {
+      key: 'pingmo', name: 'Pingmo', title: null, vision: null, weapon: null, rarity: null, nation: null,
+      nameRu: 'Пинмо', dataStatus: 'unconfirmed-beta', plannerAvailable: false,
+      baseStats: null, ascensionMaterials: null, talentMaterials: null,
+      dataNoteRu: 'Предварительное имя из публикаций о бета-версии. Элемент, оружие, редкость, регион, характеристики и материалы не подтверждены HoYoverse; сведения противоречат друг другу. Расчёт отключён; значения намеренно оставлены пустыми.',
+      dataNoteEn: 'Pre-release beta/leak name. Element, weapon, rarity, region, stats and materials are not confirmed by HoYoverse; reports conflict. Planning is disabled; values are intentionally empty.',
+      sourceUrl: 'https://www.gamermir.com/genshin-impact/articles/genshin-impact-madame-ping-release-schedule-leaks', img: {}
+    }
+  ].map(normalizeCharacter);
+
+  const byKey = new Map(characters.map((character) => [character.key, character]));
+  supplemental.forEach((character) => {
+    const existing = byKey.get(character.key);
+    if (!existing) {
+      byKey.set(character.key, character);
+      return;
+    }
+    byKey.set(character.key, {
+      ...character,
+      ...existing,
+      nameRu: character.nameRu,
+      dataStatus: character.dataStatus,
+      plannerAvailable: character.plannerAvailable,
+      baseStats: existing.baseStats ?? null,
+      ascensionMaterials: existing.ascensionMaterials ?? null,
+      talentMaterials: existing.talentMaterials ?? null,
+      dataNoteRu: character.dataNoteRu,
+      dataNoteEn: character.dataNoteEn,
+      sourceUrl: character.sourceUrl
+    });
+  });
+  // Для официально анонсированных персонажей разрешаем планировщик только после появления записи в upstream-каталоге.
+  for (const key of ['anastasya', 'danica']) {
+    const sourceCharacter = characters.find((item) => item.key === key);
+    if (sourceCharacter) {
+      const existing = byKey.get(key);
+      byKey.set(key, { ...existing, ...sourceCharacter, nameRu: existing?.nameRu || null, dataStatus: 'official-incomplete', plannerAvailable: true, baseStats: sourceCharacter.baseStats ?? null, ascensionMaterials: sourceCharacter.ascensionMaterials ?? null, talentMaterials: sourceCharacter.talentMaterials ?? null, dataNoteRu: 'Персонаж появился в актуальном каталоге источника. Локальные таблицы характеристик и материалов не заполнены; расчёт запрашивается у внешнего планировщика.', dataNoteEn: 'The character is now present in the upstream roster. Local stats/material tables are not populated; the external planner is used for calculations.' });
+    }
+  }
+  const completeCatalog = [...byKey.values()];
+  if (completeCatalog.length < 20) {
+    throw new Error(`Получено подозрительно мало персонажей (${completeCatalog.length}). Обновление отменено, чтобы не затереть рабочий каталог.`);
   }
 
   const now = new Date().toISOString();
   const row = {
     id: 1,
-    characters,
+    characters: completeCatalog,
     source: API_BASE,
     source_updated_at: upstream.updated_at || upstream.last_updated || null,
     synced_at: now,
-    character_count: characters.length
+    character_count: completeCatalog.length
   };
 
-  console.log(`Отправляю ${characters.length} персонажей в Supabase…`);
+  console.log(`Отправляю ${completeCatalog.length} персонажей в Supabase (включая 4 дополнительные записи)…`);
   const endpoint = `${SUPABASE_URL}/rest/v1/character_catalog?on_conflict=id`;
   const headers = {
     // Новые sb_secret_* ключи передаём только в apikey.
@@ -99,7 +175,7 @@ async function main() {
     throw new Error(`Supabase вернул HTTP ${response.status}: ${detail.slice(0, 1000)}`);
   }
 
-  console.log(`Готово: ${characters.length} персонажей синхронизировано в ${now}.`);
+  console.log(`Готово: ${completeCatalog.length} персонажей синхронизировано в ${now}.`);
 }
 
 main().catch((error) => {

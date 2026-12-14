@@ -13,7 +13,7 @@
 
     async getCharacterCatalog() {
       if (!this.isConfigured()) {
-        throw new Error('Supabase ещё не настроен: добавьте URL проекта и публичный ключ в js/supabase-config.js.');
+        throw new Error(window.AurumI18n?.t('ui.supabaseNotConfigured') || 'Supabase is not configured.');
       }
 
       const base = SUPABASE_CONFIG.url.replace(/\/$/, '');
