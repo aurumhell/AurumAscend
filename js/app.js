@@ -514,28 +514,77 @@
       if (!context) return null;
       context.drawImage(image, 0, 0, sampleWidth, sampleHeight);
       const pixels = context.getImageData(0, 0, sampleWidth, sampleHeight).data;
-      let minX = sampleWidth, minY = sampleHeight, maxX = -1, maxY = -1;
+      const pixelCount = sampleWidth * sampleHeight;
+      const mask = new Uint8Array(pixelCount);
       let visiblePixels = 0;
-      for (let y = 0; y < sampleHeight; y += 1) {
-        for (let x = 0; x < sampleWidth; x += 1) {
-          const alpha = pixels[(y * sampleWidth + x) * 4 + 3];
-          if (alpha < 56) continue;
+      for (let i = 0; i < pixelCount; i += 1) {
+        if (pixels[i * 4 + 3] >= 56) {
+          mask[i] = 1;
           visiblePixels += 1;
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
         }
       }
-      if (visiblePixels > sampleWidth * sampleHeight * 0.002 && maxX >= minX && maxY >= minY) {
-        const padX = Math.max(1, sampleWidth * 0.012);
-        const padY = Math.max(1, sampleHeight * 0.012);
-        result = {
-          left: Math.max(0, minX - padX) / sampleWidth,
-          top: Math.max(0, minY - padY) / sampleHeight,
-          right: Math.min(sampleWidth, maxX + 1 + padX) / sampleWidth,
-          bottom: Math.min(sampleHeight, maxY + 1 + padY) / sampleHeight
-        };
+
+      if (visiblePixels > pixelCount * 0.002) {
+        // Find connected opaque regions, so isolated transparent-edge flecks or
+        // detached weapon glints do not decide the scale of the character's body.
+        const stack = new Int32Array(pixelCount);
+        const components = [];
+        for (let start = 0; start < pixelCount; start += 1) {
+          if (!mask[start]) continue;
+          let stackSize = 1;
+          stack[0] = start;
+          mask[start] = 0;
+          let area = 0, minX = sampleWidth, minY = sampleHeight, maxX = -1, maxY = -1;
+          let sumX = 0, sumY = 0;
+          while (stackSize) {
+            const index = stack[--stackSize];
+            const x = index % sampleWidth;
+            const y = Math.floor(index / sampleWidth);
+            area += 1; sumX += x; sumY += y;
+            minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+            minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+            for (let dy = -1; dy <= 1; dy += 1) {
+              const ny = y + dy;
+              if (ny < 0 || ny >= sampleHeight) continue;
+              for (let dx = -1; dx <= 1; dx += 1) {
+                if (!dx && !dy) continue;
+                const nx = x + dx;
+                if (nx < 0 || nx >= sampleWidth) continue;
+                const neighbor = ny * sampleWidth + nx;
+                if (mask[neighbor]) {
+                  mask[neighbor] = 0;
+                  stack[stackSize++] = neighbor;
+                }
+              }
+            }
+          }
+          components.push({ area, minX, minY, maxX, maxY, centerX: sumX / area, centerY: sumY / area });
+        }
+
+        components.sort((a, b) => b.area - a.area);
+        const main = components[0];
+        if (main) {
+          const relevant = components.filter(component =>
+            component === main ||
+            (component.area >= main.area * 0.025 &&
+             component.centerX >= main.minX - sampleWidth * 0.16 &&
+             component.centerX <= main.maxX + sampleWidth * 0.16 &&
+             component.centerY >= main.minY - sampleHeight * 0.18 &&
+             component.centerY <= main.maxY + sampleHeight * 0.18)
+          );
+          const minX = Math.min(...relevant.map(component => component.minX));
+          const minY = Math.min(...relevant.map(component => component.minY));
+          const maxX = Math.max(...relevant.map(component => component.maxX));
+          const maxY = Math.max(...relevant.map(component => component.maxY));
+          const padX = Math.max(1, sampleWidth * 0.012);
+          const padY = Math.max(1, sampleHeight * 0.012);
+          result = {
+            left: Math.max(0, minX - padX) / sampleWidth,
+            top: Math.max(0, minY - padY) / sampleHeight,
+            right: Math.min(sampleWidth, maxX + 1 + padX) / sampleWidth,
+            bottom: Math.min(sampleHeight, maxY + 1 + padY) / sampleHeight
+          };
+        }
       }
     } catch {
       // Opaque or cross-origin images keep the standard contain behaviour.
@@ -556,8 +605,11 @@
     if (!sourceWidth || !sourceHeight || !frameWidth || !frameHeight) return null;
     const bounds = getCharacterArtworkBounds(image) || { left: 0, top: 0, right: 1, bottom: 1 };
     const visibleHeight = Math.max(0.01, bounds.bottom - bounds.top) * sourceHeight;
+    const visibleWidth = Math.max(0.01, bounds.right - bounds.left) * sourceWidth;
     const visibleCenterX = ((bounds.left + bounds.right) / 2) * sourceWidth;
-    const scale = (frameHeight * ARTWORK_FRAME_FILL) / (visibleHeight * ARTWORK_UPPER_BODY_RATIO);
+    const heightScale = (frameHeight * ARTWORK_FRAME_FILL) / (visibleHeight * ARTWORK_UPPER_BODY_RATIO);
+    const widthScale = (frameWidth * 0.94) / visibleWidth;
+    const scale = Math.min(heightScale, widthScale);
     return {
       left: frameWidth / 2 - visibleCenterX * scale,
       top: frameHeight * ARTWORK_TOP_INSET - bounds.top * sourceHeight * scale,
