@@ -149,6 +149,7 @@ try {
       document.querySelectorAll('#weapons-grid .weapon-card').length === 3 &&
       document.querySelector('#weapon-type-filter') && !document.querySelector('.settings-panel')
     );
+    await page.waitForFunction(() => [...document.querySelectorAll('#weapons-grid .weapon-card-title')].some(node => node.textContent.trim() === 'Посох Хомы'), null, { timeout: 10000 });
     await page.locator('#weapon-search').fill('Staff');
     const weaponSearchValid = await page.locator('#weapons-grid .weapon-card').count() === 1 &&
       await page.locator('#weapons-grid .weapon-card h2').first().textContent() === 'Посох Хомы';
