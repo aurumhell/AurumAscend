@@ -304,9 +304,9 @@
         );
         const characterAssetCount = new Set(Object.keys(state.assetCatalog.characters || {}).map(toSlug)).size;
         const materialAssetCount = new Set(Object.keys(state.assetCatalog.materials || {}).map(toSlug)).size;
-        const betaDetails = state.assetCatalog.characterDetails || {};
+        const characterDetails = state.assetCatalog.characterDetails || {};
         const records = mergeCatalog(row.characters).map((character) => {
-          const detail = betaDetails[character.key];
+          const detail = characterDetails[character.key];
           return detail ? {
             ...character,
             ...detail,
