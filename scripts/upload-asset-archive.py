@@ -31,13 +31,15 @@ BUCKET_DEFAULT = "aurum-assets"
 ALLOWED_PATH = re.compile(
     r"^(?:characters/[a-z0-9-]+/[a-z0-9-]+\.(?:webp|png|jpe?g)|"
     r"materials/[a-z0-9-]+\.(?:webp|png|jpe?g)|"
-    r"elements/[a-z0-9-]+\.(?:webp|png|jpe?g))$",
+    r"elements/[a-z0-9-]+\.(?:webp|png|jpe?g)|"
+    r"weapons/[a-z0-9-]+(?:/[a-z0-9-]+)?\.(?:webp|png|jpe?g))$",
     re.IGNORECASE,
 )
 SOURCE_URLS = {
     "skowt.cc": "https://skowt.cc/games/genshin-impact/splash-art",
     "skowt-items": "https://skowt.cc/games/genshin-impact/items",
     "gachabase": "https://gi.gachabase.net/inventory/upgrade-materials/beta?lang=en",
+    "gachabase-weapons": "https://gi.gachabase.net/weapons/beta?lang=en",
 }
 
 
@@ -73,11 +75,11 @@ def request_with_retry(url: str, data: bytes, request_headers: dict[str, str],
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Upload AurumAscend character/material artwork to Supabase.")
+    parser = argparse.ArgumentParser(description="Upload AurumAscend character, weapon and material artwork to Supabase.")
     parser.add_argument("archive", help="Path to aurumascend-character-art-ready.zip")
     parser.add_argument("--bucket", default=BUCKET_DEFAULT)
     parser.add_argument("--dry-run", action="store_true", help="Validate the archive without uploading.")
-    parser.add_argument("--source", choices=("skowt.cc", "skowt-items", "gachabase"), default="skowt.cc")
+    parser.add_argument("--source", choices=("skowt.cc", "skowt-items", "gachabase", "gachabase-weapons"), default="skowt.cc")
     args = parser.parse_args()
 
     base = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
@@ -139,14 +141,25 @@ def main() -> int:
         public_url = f"{base}/storage/v1/object/public/{args.bucket}/{encoded_path}"
 
         parts = path.split("/")
-        if parts[0] == "characters":
-            owner_type, owner_id, file_name = "character", parts[1], parts[2]
-            asset_type = file_name.rsplit(".", 1)[0]
-        elif parts[0] == "materials":
-            owner_type, owner_id, file_name = "material", parts[1].rsplit(".", 1)[0], parts[1]
+        if parts[0].lower() == "characters":
+            owner_type, owner_id, file_name = "character", parts[1].lower(), parts[2]
+            asset_type = file_name.rsplit(".", 1)[0].lower()
+        elif parts[0].lower() == "materials":
+            owner_type, owner_id, file_name = "material", parts[1].rsplit(".", 1)[0].lower(), parts[1]
             asset_type = "icon"
+        elif parts[0].lower() == "weapons":
+            owner_type = "weapon"
+            if len(parts) == 2:
+                owner_id = parts[1].rsplit(".", 1)[0].lower()
+                asset_type = "artwork"
+                file_name = parts[1]
+            else:
+                owner_id, file_name = parts[1].lower(), parts[2]
+                requested_type = file_name.rsplit(".", 1)[0].lower()
+                supported_types = {"artwork", "transparent-art", "cutout", "icon", "full", "wish", "splash-art", "ascended-icon", "portrait"}
+                asset_type = requested_type if requested_type in supported_types else "artwork"
         else:
-            owner_type, owner_id, file_name = "element", parts[1].rsplit(".", 1)[0], parts[1]
+            owner_type, owner_id, file_name = "element", parts[1].rsplit(".", 1)[0].lower(), parts[1]
             asset_type = "icon"
 
         asset_rows.append({
