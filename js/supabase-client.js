@@ -14,13 +14,31 @@
     async getRegisteredAssets() {
       if (!this.isConfigured()) return [];
       const base = SUPABASE_CONFIG.url.replace(/\/$/, '');
-      const endpoint = `${base}/rest/v1/aa_assets?select=owner_type,owner_id,asset_type,storage_path,public_url,source_url,mime_type`;
+      const pageSize = 500;
+      const allAssets = [];
       const headers = { apikey: SUPABASE_CONFIG.publishableKey, Accept: 'application/json' };
       if (SUPABASE_CONFIG.publishableKey.startsWith('eyJ')) headers.Authorization = `Bearer ${SUPABASE_CONFIG.publishableKey}`;
-      const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(15000) });
-      const payload = await response.json().catch(() => []);
-      if (!response.ok) throw new Error(payload.message || `Supabase assets HTTP ${response.status}`);
-      return Array.isArray(payload) ? payload : [];
+
+      // PostgREST caps a single response; page deterministically so assets beyond
+      // the first 1,000 rows are not silently omitted from the browser catalog.
+      for (let offset = 0; offset < 100000; offset += pageSize) {
+        const params = new URLSearchParams({
+          select: 'owner_type,owner_id,asset_type,storage_path,public_url,source_url,mime_type',
+          order: 'owner_type.asc,owner_id.asc,asset_type.asc',
+          limit: String(pageSize),
+          offset: String(offset)
+        });
+        const response = await fetch(`${base}/rest/v1/aa_assets?${params.toString()}`, {
+          headers,
+          signal: AbortSignal.timeout(15000)
+        });
+        const payload = await response.json().catch(() => []);
+        if (!response.ok) throw new Error(payload.message || `Supabase assets HTTP ${response.status}`);
+        if (!Array.isArray(payload)) throw new Error('Supabase assets returned an invalid response.');
+        allAssets.push(...payload);
+        if (payload.length < pageSize) return allAssets;
+      }
+      throw new Error('Supabase asset pagination exceeded the safety limit.');
     },
 
     async getCharacterCatalog() {

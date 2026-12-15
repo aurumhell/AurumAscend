@@ -50,7 +50,23 @@ try {
     page.on('pageerror', error => failures.push(`[${width}px] ${error.message}`));
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.settings-panel');
-    await page.waitForTimeout(1000);
+    await page.waitForFunction(() => {
+      const icon = document.querySelector('.element-chip-icon');
+      const portrait = document.querySelector('#poster-character-image');
+      return Boolean(icon?.complete && icon.naturalWidth > 0 && icon.src.includes('/elements/'))
+        && Boolean(portrait?.complete && portrait.naturalWidth > 0);
+    }, null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(250);
+
+    const registryAudit = width === 360 ? await page.evaluate(async () => {
+      const rows = await window.GenshinSupabase.getRegisteredAssets();
+      return {
+        total: rows.length,
+        materialIcons: rows.filter(row => row.owner_type === 'material' && row.asset_type === 'icon').length,
+        elementIcons: rows.filter(row => row.owner_type === 'element' && row.asset_type === 'icon').length,
+        uniqueMaterialIds: new Set(rows.filter(row => row.owner_type === 'material' && row.asset_type === 'icon').map(row => row.owner_id)).size
+      };
+    }) : null;
 
     const result = await page.evaluate(() => {
       const viewportWidth = document.documentElement.clientWidth;
@@ -88,7 +104,9 @@ try {
         stepsPanelPresent:Boolean(document.querySelector('#steps-section')),
         fanPlannerText:document.body.innerText.includes('ФАНАТСКИЙ ПЛАНИРОВЩИК'),
         portraitObjectFit:style?.objectFit || null,
-        portraitObjectPosition:style?.objectPosition || null,
+        portraitPosition:style?.position || null,
+        portraitWidth: image?.style.width || null,
+        portraitHeight: image?.style.height || null,
         elementIcon:{ present:Boolean(elementIcon), src:elementIcon?.getAttribute('src') || null, loaded:Boolean(elementIcon?.complete && elementIcon.naturalWidth > 0), width:iconStyle?.width || null }
       };
     });
@@ -102,13 +120,18 @@ try {
       !result.elementPanelPresent &&
       !result.stepsPanelPresent &&
       !result.fanPlannerText &&
-      result.portraitObjectFit === 'cover' &&
+      result.portraitPosition === 'absolute' &&
+      Boolean(result.portraitWidth && result.portraitHeight) &&
       result.elementIcon.present &&
-      result.elementIcon.loaded;
+      result.elementIcon.loaded &&
+      result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, ...result }));
+    console.log(JSON.stringify({ width, ok, registryAudit, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
+    if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
+      failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
+    }
     await page.close();
   }
 } finally {

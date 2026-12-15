@@ -13,6 +13,7 @@
     isApiRoster: false,
     isSupabaseRoster: false,
     assetCatalog: { characters: {}, materials: {}, elements: {} },
+    artworkObserver: null,
     selectionToken: 0
   };
 
@@ -124,6 +125,47 @@
     const result = I.t(`categories.${value}`);
     return result.startsWith('categories.') ? t('unknownCategory') : result;
   }
+
+  const MATERIAL_CATEGORY_ALIASES = {
+    ascension: 'character-ascension',
+    'elemental-gemstone': 'character-ascension',
+    'local-specialties': 'local-specialty',
+    'boss': 'boss-material',
+    'weekly-boss': 'talent-boss',
+    'weekly-boss-material': 'talent-boss',
+    'talent-books': 'talent-book',
+    'character-exp': 'character-experience',
+    'experience': 'character-experience',
+    'common-material': 'common-ascension'
+  };
+
+  function normalizeMaterialCategory(value) {
+    const raw = String(value || 'other').trim().toLowerCase().replace(/[ _]+/g, '-');
+    const normalized = MATERIAL_CATEGORY_ALIASES[raw] || raw;
+    return CATEGORY_ORDER.includes(normalized) ? normalized : 'other';
+  }
+
+  const MATERIAL_SORT_ORDERS = {
+    all: ['character-ascension', 'local-specialty', 'boss-material', 'common-ascension', 'talent-book', 'talent-boss', 'character-experience', 'other', 'mora'],
+    level: ['character-experience', 'character-ascension', 'local-specialty', 'boss-material', 'common-ascension', 'other', 'mora', 'talent-book', 'talent-boss'],
+    talents: ['talent-book', 'talent-boss', 'common-ascension', 'other', 'mora', 'character-ascension', 'local-specialty', 'boss-material', 'character-experience'],
+    shared: ['common-ascension', 'other', 'character-ascension', 'local-specialty', 'boss-material', 'character-experience', 'talent-book', 'talent-boss', 'mora']
+  };
+
+  function sortMaterials(materials, group = 'all') {
+    const order = MATERIAL_SORT_ORDERS[group] || MATERIAL_SORT_ORDERS.all;
+    const collator = new Intl.Collator(I.getLanguage() === 'ru' ? 'ru' : 'en', { sensitivity: 'base', numeric: true });
+    return [...(materials || [])].sort((a, b) => {
+      const categoryA = order.indexOf(normalizeMaterialCategory(a.category));
+      const categoryB = order.indexOf(normalizeMaterialCategory(b.category));
+      if (categoryA !== categoryB) return categoryA - categoryB;
+      const rarityA = Number(a.rarity) || materialRarity(a) || 6;
+      const rarityB = Number(b.rarity) || materialRarity(b) || 6;
+      if (rarityA !== rarityB) return rarityA - rarityB;
+      return collator.compare(a.displayName || a.name || a.key || '', b.displayName || b.name || b.key || '');
+    });
+  }
+
   function localizedTalent(key) { return t(({ normal: 'normalAttack', skill: 'elementalSkill', burst: 'elementalBurst' })[key]); }
 
   function normalizeRoster(records) {
@@ -224,18 +266,26 @@
       const url = imageUrlFromAsset(row);
       if (!url || !row?.owner_id || !row?.asset_type) return;
       const type = String(row.asset_type).toLowerCase();
+      const ownerId = String(row.owner_id);
+      const ownerSlug = toSlug(ownerId);
       if (row.owner_type === 'character') {
-        catalog.characters[row.owner_id] = {
-          ...(catalog.characters[row.owner_id] || {}),
+        const record = {
+          ...(catalog.characters[ownerId] || catalog.characters[ownerSlug] || {}),
           [type]: url
         };
+        catalog.characters[ownerId] = record;
+        catalog.characters[ownerSlug] = record;
       } else if (row.owner_type === 'material' && type === 'icon') {
-        catalog.materials[row.owner_id] = {
-          ...(catalog.materials[row.owner_id] || {}),
+        const record = {
+          ...(catalog.materials[ownerId] || catalog.materials[ownerSlug] || {}),
           image: url
         };
+        catalog.materials[ownerId] = record;
+        catalog.materials[ownerSlug] = record;
       } else if (row.owner_type === 'element' && type === 'icon') {
-        catalog.elements[row.owner_id.toLowerCase()] = { image: url };
+        const record = { image: url };
+        catalog.elements[ownerId.toLowerCase()] = record;
+        catalog.elements[ownerSlug] = record;
       }
     });
     return catalog;
@@ -252,8 +302,8 @@
           row.asset_catalog || { characters: {}, materials: {}, betaPlans: {} },
           registeredAssets
         );
-        const characterAssetCount = Object.keys(state.assetCatalog.characters || {}).length;
-        const materialAssetCount = Object.keys(state.assetCatalog.materials || {}).length;
+        const characterAssetCount = new Set(Object.keys(state.assetCatalog.characters || {}).map(toSlug)).size;
+        const materialAssetCount = new Set(Object.keys(state.assetCatalog.materials || {}).map(toSlug)).size;
         const betaDetails = state.assetCatalog.betaCharacterDetails || {};
         const records = mergeCatalog(row.characters).map((character) => {
           const detail = betaDetails[character.key];
@@ -409,11 +459,9 @@
 
   function getElementImageUrl(character) {
     const elementKey = String(character?.vision || character?.element || '').toLowerCase();
-    // Prefer the local project SVG pack for stable, instant rendering in the UI and PNG export.
-    // Supabase element assets remain registered for catalogue/source tracking.
-    return ['anemo', 'cryo', 'dendro', 'electro', 'geo', 'hydro', 'pyro'].includes(elementKey)
-      ? `assets/elements/${elementKey}.svg`
-      : '';
+    const asset = state.assetCatalog?.elements?.[elementKey];
+    const candidate = imageUrlFromAsset(asset);
+    return candidate && isSafeImageUrl(candidate) ? candidate : '';
   }
 
   function getCharacterNamecardUrl(character) {
@@ -466,28 +514,77 @@
       if (!context) return null;
       context.drawImage(image, 0, 0, sampleWidth, sampleHeight);
       const pixels = context.getImageData(0, 0, sampleWidth, sampleHeight).data;
-      let minX = sampleWidth, minY = sampleHeight, maxX = -1, maxY = -1;
+      const pixelCount = sampleWidth * sampleHeight;
+      const mask = new Uint8Array(pixelCount);
       let visiblePixels = 0;
-      for (let y = 0; y < sampleHeight; y += 1) {
-        for (let x = 0; x < sampleWidth; x += 1) {
-          const alpha = pixels[(y * sampleWidth + x) * 4 + 3];
-          if (alpha < 56) continue;
+      for (let i = 0; i < pixelCount; i += 1) {
+        if (pixels[i * 4 + 3] >= 56) {
+          mask[i] = 1;
           visiblePixels += 1;
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
         }
       }
-      if (visiblePixels > sampleWidth * sampleHeight * 0.002 && maxX >= minX && maxY >= minY) {
-        const padX = Math.max(1, sampleWidth * 0.012);
-        const padY = Math.max(1, sampleHeight * 0.012);
-        result = {
-          left: Math.max(0, minX - padX) / sampleWidth,
-          top: Math.max(0, minY - padY) / sampleHeight,
-          right: Math.min(sampleWidth, maxX + 1 + padX) / sampleWidth,
-          bottom: Math.min(sampleHeight, maxY + 1 + padY) / sampleHeight
-        };
+
+      if (visiblePixels > pixelCount * 0.002) {
+        // Find connected opaque regions, so isolated transparent-edge flecks or
+        // detached weapon glints do not decide the scale of the character's body.
+        const stack = new Int32Array(pixelCount);
+        const components = [];
+        for (let start = 0; start < pixelCount; start += 1) {
+          if (!mask[start]) continue;
+          let stackSize = 1;
+          stack[0] = start;
+          mask[start] = 0;
+          let area = 0, minX = sampleWidth, minY = sampleHeight, maxX = -1, maxY = -1;
+          let sumX = 0, sumY = 0;
+          while (stackSize) {
+            const index = stack[--stackSize];
+            const x = index % sampleWidth;
+            const y = Math.floor(index / sampleWidth);
+            area += 1; sumX += x; sumY += y;
+            minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+            minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+            for (let dy = -1; dy <= 1; dy += 1) {
+              const ny = y + dy;
+              if (ny < 0 || ny >= sampleHeight) continue;
+              for (let dx = -1; dx <= 1; dx += 1) {
+                if (!dx && !dy) continue;
+                const nx = x + dx;
+                if (nx < 0 || nx >= sampleWidth) continue;
+                const neighbor = ny * sampleWidth + nx;
+                if (mask[neighbor]) {
+                  mask[neighbor] = 0;
+                  stack[stackSize++] = neighbor;
+                }
+              }
+            }
+          }
+          components.push({ area, minX, minY, maxX, maxY, centerX: sumX / area, centerY: sumY / area });
+        }
+
+        components.sort((a, b) => b.area - a.area);
+        const main = components[0];
+        if (main) {
+          const relevant = components.filter(component =>
+            component === main ||
+            (component.area >= main.area * 0.025 &&
+             component.centerX >= main.minX - sampleWidth * 0.16 &&
+             component.centerX <= main.maxX + sampleWidth * 0.16 &&
+             component.centerY >= main.minY - sampleHeight * 0.18 &&
+             component.centerY <= main.maxY + sampleHeight * 0.18)
+          );
+          const minX = Math.min(...relevant.map(component => component.minX));
+          const minY = Math.min(...relevant.map(component => component.minY));
+          const maxX = Math.max(...relevant.map(component => component.maxX));
+          const maxY = Math.max(...relevant.map(component => component.maxY));
+          const padX = Math.max(1, sampleWidth * 0.012);
+          const padY = Math.max(1, sampleHeight * 0.012);
+          result = {
+            left: Math.max(0, minX - padX) / sampleWidth,
+            top: Math.max(0, minY - padY) / sampleHeight,
+            right: Math.min(sampleWidth, maxX + 1 + padX) / sampleWidth,
+            bottom: Math.min(sampleHeight, maxY + 1 + padY) / sampleHeight
+          };
+        }
       }
     } catch {
       // Opaque or cross-origin images keep the standard contain behaviour.
@@ -497,6 +594,51 @@
     return result;
   }
 
+
+  const ARTWORK_UPPER_BODY_RATIO = 0.74;
+  const ARTWORK_FRAME_FILL = 0.91;
+  const ARTWORK_TOP_INSET = 0.035;
+
+  function getCharacterArtworkPlacement(image, frameWidth, frameHeight) {
+    const sourceWidth = image?.naturalWidth || image?.width || 0;
+    const sourceHeight = image?.naturalHeight || image?.height || 0;
+    if (!sourceWidth || !sourceHeight || !frameWidth || !frameHeight) return null;
+    const bounds = getCharacterArtworkBounds(image) || { left: 0, top: 0, right: 1, bottom: 1 };
+    const visibleHeight = Math.max(0.01, bounds.bottom - bounds.top) * sourceHeight;
+    const visibleWidth = Math.max(0.01, bounds.right - bounds.left) * sourceWidth;
+    const visibleCenterX = ((bounds.left + bounds.right) / 2) * sourceWidth;
+    const heightScale = (frameHeight * ARTWORK_FRAME_FILL) / (visibleHeight * ARTWORK_UPPER_BODY_RATIO);
+    const widthScale = (frameWidth * 0.94) / visibleWidth;
+    const scale = Math.min(heightScale, widthScale);
+    return {
+      left: frameWidth / 2 - visibleCenterX * scale,
+      top: frameHeight * ARTWORK_TOP_INSET - bounds.top * sourceHeight * scale,
+      width: sourceWidth * scale,
+      height: sourceHeight * scale,
+      scale,
+      bounds
+    };
+  }
+
+  function resetCharacterArtworkLayout(image) {
+    if (!image) return;
+    ['position', 'width', 'height', 'max-width', 'max-height', 'left', 'top', 'object-fit'].forEach((property) => image.style.removeProperty(property));
+  }
+
+  function applyCharacterArtworkLayout(image = el.posterImage) {
+    const frame = el.posterArt;
+    if (!image || image.hidden || !image.naturalWidth || !frame) return;
+    const placement = getCharacterArtworkPlacement(image, frame.clientWidth, frame.clientHeight);
+    if (!placement) return;
+    image.style.position = 'absolute';
+    image.style.width = `${placement.width}px`;
+    image.style.height = `${placement.height}px`;
+    image.style.maxWidth = 'none';
+    image.style.maxHeight = 'none';
+    image.style.left = `${placement.left}px`;
+    image.style.top = `${placement.top}px`;
+    image.style.objectFit = 'fill';
+  }
 
   function updateImage(url, candidates = []) {
     const queue = [...new Set([url, ...candidates].filter((item) => isSafeImageUrl(item)))];
@@ -511,21 +653,22 @@
       el.posterImage.hidden = false;
       el.placeholder.hidden = true;
       el.poster.classList.add('has-image');
-      el.posterImage.style.transform = 'none';
+      applyCharacterArtworkLayout(el.posterImage);
     };
     el.posterImage.onerror = () => {
       index += 1;
       if (index < queue.length) {
-        el.posterImage.style.transform = 'none';
+        resetCharacterArtworkLayout(el.posterImage);
         el.posterImage.src = queue[index];
         return;
       }
       el.posterImage.hidden = true;
-      el.posterImage.style.transform = 'none';
+      resetCharacterArtworkLayout(el.posterImage);
       el.placeholder.hidden = false;
       el.poster.classList.remove('has-image');
     };
     el.posterImage.src = queue[index];
+    if (el.posterImage.complete && el.posterImage.naturalWidth > 0) applyCharacterArtworkLayout(el.posterImage);
     return true;
   }
 
@@ -542,7 +685,7 @@
     if (candidates.length) updateImage(candidates[0], candidates.slice(1));
     else {
       el.posterImage.hidden = true;
-      el.posterImage.style.transform = 'none';
+      resetCharacterArtworkLayout(el.posterImage);
       el.placeholder.hidden = false;
       el.placeholder.querySelector('b').textContent = localizedCharacterName(character).toUpperCase();
       el.placeholder.querySelector('small').textContent = character.gachabaseUrl
@@ -664,11 +807,11 @@
   }
 
   function addMaterial(map, material, stepId, stepLabel) {
-    const key = material.key || toSlug(material.name);
+    const key = toSlug(material.key || material.name);
     if (!key || !material.name) return;
     if (!map.has(key)) {
       map.set(key, {
-        key, name: material.name, displayName: '', category: material.category || 'other', quantity: 0, steps: {},
+        key, name: material.name, displayName: '', category: normalizeMaterialCategory(material.category), quantity: 0, steps: {},
         source: material.source || null, droppedBy: material.dropped_by || '', rarity: Number(material.rarity) || null,
         image: material.image || material.icon || material.img || ''
       });
@@ -681,7 +824,7 @@
     if (!item.droppedBy && material.dropped_by) item.droppedBy = material.dropped_by;
     if (!item.image) item.image = material.image || material.icon || material.img || '';
     if (!item.rarity && Number(material.rarity)) item.rarity = Number(material.rarity);
-    if (material.category && item.category === 'other') item.category = material.category;
+    if (material.category && item.category === 'other') item.category = normalizeMaterialCategory(material.category);
     item.stepLabel = stepLabel;
   }
 
@@ -704,7 +847,7 @@
         key: item.key || toSlug(item.name),
         name: item.name,
         displayName: item.nameRu || getMaterialDisplayName(item),
-        category: item.category || 'other',
+        category: normalizeMaterialCategory(item.category),
         quantity: Number(item.quantity) || 0,
         rarity: Number(item.rarity) || null,
         image: item.image || '',
@@ -797,9 +940,7 @@
         name: form.characterName, displayName: form.displayName,
         characterKey: state.selectedCharacter.key,
         level: form.level, talents: form.talents, steps,
-        materials: [...materials.values()].filter((item) => item.quantity > 0).sort((a, b) => {
-          return CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.name.localeCompare(b.name);
-        }),
+        materials: sortMaterials([...materials.values()].filter((item) => item.quantity > 0)),
         mora: moraTotal, characterExp, crafting, craftingMora
       };
       state.lastPlan = result;
@@ -888,7 +1029,7 @@
     const override = MATERIAL_IMAGE_OVERRIDES[item.key] || MATERIAL_IMAGE_OVERRIDES[item.name] || '';
     // В PNG включаем только наши кешированные URL или локальные переопределения.
     // Внешние gi.deve.sh URL могут отображаться в браузере, но блокироваться Canvas по CORS.
-    const candidate = imageUrlFromAsset(asset) || override;
+    const candidate = imageUrlFromAsset(asset) || imageUrlFromAsset(item.image) || override;
     return isCanvasSafeImageUrl(candidate) ? candidate : '';
   }
 
@@ -950,9 +1091,9 @@
     const expBooksTotal = expBooks.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
     return {
-      level: level.sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category)),
-      talents: talents.sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category)),
-      shared,
+      level: sortMaterials(level, 'level'),
+      talents: sortMaterials(talents, 'talents'),
+      shared: sortMaterials(shared, 'shared'),
       levelMora,
       talentMora: unknownMora ? 0 : talentMora,
       totalMora: Number(plan.mora) || 0,
@@ -1257,21 +1398,16 @@
       let portrait = null;
       for (const candidate of characterImageCandidates) { portrait = await loadCanvasImage(candidate); if (portrait) break; }
       if (portrait) {
-        const bounds = getCharacterArtworkBounds(portrait);
-        const targetAspect = artW / artH;
-        const sourceX = bounds ? bounds.left * portrait.width : 0;
-        const sourceY = bounds ? bounds.top * portrait.height : 0;
-        const sourceW = bounds ? (bounds.right - bounds.left) * portrait.width : portrait.width;
-        const sourceH = bounds ? (bounds.bottom - bounds.top) * portrait.height : portrait.height;
-        const paddedX = Math.max(0, sourceX - sourceW * 0.025);
-        const paddedW = Math.min(portrait.width - paddedX, sourceW * 1.05);
-        const cropH = Math.min(sourceH, paddedW / targetAspect);
-        const topBias = bounds ? sourceH * 0.015 : portrait.height * 0.025;
-        const cropY = Math.max(0, Math.min(portrait.height - cropH, sourceY - topBias));
-        const cropW = Math.min(paddedW, cropH * targetAspect);
-        const cropX = Math.max(0, paddedX + (paddedW - cropW) / 2);
-        // Crop from the visible top of the character to feature the face and upper body.
-        ctx.drawImage(portrait, cropX, cropY, cropW, cropH, artX, artY, artW, artH);
+        const placement = getCharacterArtworkPlacement(portrait, artW, artH);
+        if (placement) {
+          ctx.drawImage(
+            portrait,
+            artX + placement.left,
+            artY + placement.top,
+            placement.width,
+            placement.height
+          );
+        }
       } else {
         const theme = state.selectedCharacter?.vision ? ELEMENT_THEME[state.selectedCharacter.vision] : NEUTRAL_THEME;
         const orb = ctx.createRadialGradient(width/2, artY+250, 12, width/2, artY+250, 260);
@@ -1460,6 +1596,12 @@
     I.apply();
     populateTalentSelects();
     bindEvents();
+    if ('ResizeObserver' in window && el.posterArt) {
+      state.artworkObserver = new ResizeObserver(() => applyCharacterArtworkLayout());
+      state.artworkObserver.observe(el.posterArt);
+    } else {
+      window.addEventListener('resize', () => applyCharacterArtworkLayout());
+    }
     state.characters = mergeCatalog([]);
     populateSelect();
     loadSavedPreferences();
