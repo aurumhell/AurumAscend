@@ -69,9 +69,10 @@
       if (value !== undefined) node.setAttribute('aria-label', value);
     });
     document.documentElement.lang = language.current;
-    document.title = getPath(dictionary, 'ui.documentTitle') || 'AurumAscend';
+    const isHomePage = document.body?.dataset.page === 'home';
+    document.title = getPath(dictionary, isHomePage ? 'ui.homeDocumentTitle' : 'ui.documentTitle') || 'AurumAscend';
     const description = document.querySelector('meta[name="description"]');
-    if (description) description.content = getPath(dictionary, 'ui.heroCopy') || '';
+    if (description) description.content = getPath(dictionary, isHomePage ? 'ui.homeDescription' : 'ui.heroCopy') || '';
     root.querySelectorAll('[data-i18n-alt]').forEach((node) => {
       const value = getPath(dictionary, node.dataset.i18nAlt);
       if (value !== undefined) node.setAttribute('alt', value);
