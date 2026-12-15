@@ -27,9 +27,7 @@ jobs:
       - name: Prepare static site folder
         shell: bash
         run: |
-          set -Eeuo pipefail
-          trap 'echo "BUILD FAILED at line ${LINENO}"' ERR
-          set -x
+          set -euo pipefail
           rm -rf _site
           mkdir -p _site
           cp index.html card.html weapons.html weapon.html banners.html builds.html _site/
@@ -47,14 +45,12 @@ jobs:
           test -s _site/tsaritsa-icon.png
           test -s _site/danica-icon.webp
           test -s _site/js/weapon-recommendations.js
-          echo "CHECKPOINT: required files present"
           node --check _site/js/weapon.js
           node --check _site/js/weapon-recommendations.js
           node --check _site/js/extra-weapons.js
           node --check _site/js/banners.js
           node --check _site/js/builds.js
           node -e "JSON.parse(require('fs').readFileSync('_site/i18n/ru.json','utf8')); JSON.parse(require('fs').readFileSync('_site/i18n/en.json','utf8'))"
-          echo "CHECKPOINT: scripts and translations valid"
           node - <<'NODE'
           global.window = {};
           require('./_site/js/extra-weapons.js');
@@ -69,7 +65,6 @@ jobs:
             }
           }
           NODE
-          echo "CHECKPOINT: weapon records valid"
           grep -Fq 'href="banners.html"' _site/index.html
           grep -Fq 'href="builds.html"' _site/index.html
           grep -Fq 'src="./avatar.png"' _site/index.html
@@ -80,9 +75,8 @@ jobs:
           grep -Fq 'd105138b3a5d34e0bd2a.webp' _site/banners.html
           grep -Fq '023fbf7a5c72c2c709f6.webp' _site/banners.html
           grep -Fq 'Как использовать это оружие' _site/weapon.html
-          grep -Fq 'Лучшие отряды' _site/builds.html
+          grep -Fq 'Лучшие отряды' _site/js/builds.js
           grep -Fq 'mystic-enhancement-ore' _site/js/extra-weapons.js
-          echo "CHECKPOINT: page links and expected content present"
           if grep -Fq 'weapon-detail-exp' _site/weapon.html; then echo "Unexpected weapon EXP summary"; exit 1; fi
           if grep -Fq '\\n.banners-shell' _site/css/style.css; then echo "Malformed banner CSS separator"; exit 1; fi
           node - <<'NODE'
@@ -96,7 +90,6 @@ jobs:
             throw new Error('Version 7.3 signature weapons must not be attributed to the 7.2 tier list');
           }
           NODE
-          echo "CHECKPOINT: recommendation catalogue valid"
           test -d _site/css
           test -d _site/js
           test -d _site/i18n
