@@ -219,7 +219,7 @@
     "weaponDetailsOpen": "Открыть подробности",
     "weaponLevelCapLabel": "Максимальный уровень",
     "weaponStarLabel": "звёзд",
-    "weaponEnhancementOreLabel": "Руды усиления уже включены в список материалов.",
+    "weaponEnhancementOreLabel": "Руды для опыта оружия указаны отдельными предметами; отдельный счётчик опыта не показывается.",
     "weaponImageFallback": "Изображение недоступно",
     "weaponMaterialsFallbackNote": "Показаны материалы возвышения. Полный расчёт опыта и руды усиления временно недоступен.",
     "weaponCompatibleCharactersEyebrow": "СОВМЕСТИМОСТЬ",
@@ -385,6 +385,9 @@
   },
   "materials": {
     "mora": "Мора",
+    "mystic-enhancement-ore": "Волшебная руда усиления",
+    "fine-enhancement-ore": "Руда усиления высокого качества",
+    "enhancement-ore": "Руда усиления",
     "character-exp-total": "Опыт персонажа",
     "hero's wit": "Опыт героя",
     "hero-wit": "Опыт героя",
