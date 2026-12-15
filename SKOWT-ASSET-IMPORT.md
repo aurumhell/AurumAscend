@@ -1,0 +1,91 @@
+# AurumAscend — источники и импорт изображений
+
+## Разделение источников
+
+Чтобы не скачивать дубликаты и не зависеть от одного каталога, используем источники по назначению:
+
+| Источник | Что берём |
+|---|---|
+| Skowt | Полнофигурные арты персонажей, портреты и варианты без фона |
+| GachaBase | Иконки материалов возвышения и талантов, редкость, названия и данные калькулятора |
+| Локальные переопределения | Только отсутствующие или спорные изображения, после ручной проверки |
+
+Skowt не используем как основной каталог материалов. GachaBase уже является источником для материалов в `scripts/sync-catalog.mjs`: сборщик открывает Upgrade Materials, собирает иконки и варианты редкости, затем кеширует найденные изображения в Supabase Storage. После успешной синхронизации workflow переносит эти записи в нормализованные таблицы AurumAssetManager.
+
+## Арты персонажей Skowt
+
+В подготовленном архиве `aurumascend-character-art-ready.zip` находятся 138 WebP-изображений — по одному на каждую запись персонажа в текущем `aa_characters`.
+
+При выборе изображения применён порядок:
+1. `Portrait` — прозрачный полнофигурный арт;
+2. `No Background` — вырезанный персонаж без фона;
+3. отдельный полнофигурный арт;
+4. Wish Splash Art — только если для персонажа не нашлось предыдущих вариантов.
+
+Изображения приведены к WebP с максимальной стороной 1400 px, альфа-канал сохранён. Основные пути:
+```text
+characters/furina/splash-art.webp
+characters/raiden/splash-art.webp
+characters/aino/splash-art.webp
+```
+
+Архив содержит `manifest.csv` с исходным именем, типом выбранного изображения, размерами и контрольной суммой.
+
+### Загрузка архива в Supabase
+
+Используй загрузчик из репозитория. Он сам отправит WebP-файлы в Storage `aurum-assets` и добавит строки в `public.aa_assets`.
+
+PowerShell:
+```powershell
+$env:SUPABASE_URL = "https://wbovmojglwjwfabejpxg.supabase.co"
+$env:SUPABASE_SECRET_KEY = "sb_secret_..."
+python scripts/upload-asset-archive.py .\aurumascend-character-art-ready.zip --dry-run
+python scripts/upload-asset-archive.py .\aurumascend-character-art-ready.zip
+```
+
+macOS / Linux:
+```bash
+export SUPABASE_URL="https://wbovmojglwjwfabejpxg.supabase.co"
+export SUPABASE_SECRET_KEY="sb_secret_..."
+python3 scripts/upload-asset-archive.py ./aurumascend-character-art-ready.zip --dry-run
+python3 scripts/upload-asset-archive.py ./aurumascend-character-art-ready.zip
+```
+
+Вместо `sb_secret_...` подставь собственный серверный ключ Supabase. Не присылай его в чат и не добавляй в `js/supabase-config.js` или GitHub-файлы. Для архива с WebP не нужны сторонние Python-библиотеки.
+
+Сначала запусти `--dry-run`: он проверит ZIP и покажет число файлов. Обычный запуск загрузит файлы и зарегистрирует их в `aa_assets`. Повторный запуск безопасен: используется upsert.
+
+## Изображения материалов и талантов из GachaBase
+
+Открой GitHub → Actions → **Sync Genshin character catalog** → **Run workflow**.
+
+Workflow:
+1. Получает каталог персонажей.
+2. Открывает GachaBase BETA через Playwright.
+3. Собирает картинки из Upgrade Materials и их редкость по фильтрам.
+4. Загружает найденные изображения в `aurum-assets`.
+5. При успешной синхронизации запускает `scripts/aurum-asset-manager/import-legacy.mjs`, который переносит персонажей, материалы, связи и зарегистрированные изображения в `aa_*`.
+
+Для workflow нужны GitHub Actions secrets:
+- `SUPABASE_URL`
+- `SUPABASE_SECRET_KEY` — серверный ключ Supabase.
+
+Сборщик намеренно проверяет минимальное число найденных портретов и иконок материалов. При неудачной загрузке он завершится с ошибкой и не заменит рабочий legacy-каталог неполным снимком. Открой лог Actions и проверь строки `Проверка медиа` и `Медиа-каталог Supabase Storage`.
+
+## Сопоставление на сайте
+
+Фронтенд читает `aa_assets`:
+- `character / splash-art` — полнофигурное изображение, центрируется и показывается через `object-fit: contain`;
+- `character / skill-normal`, `skill-elemental`, `skill-burst` — иконки трёх активных талантов, если источник их предоставит;
+- `material / icon` — иконка материала в блоках возвышения и талантов;
+- `element / icon` — изображение стихии за персонажем. Если отдельного файла нет, сайт показывает стилизованный символ стихии.
+
+## Права и атрибуция
+
+В исходном архиве Skowt находится `NOTICE.txt`: изображения принадлежат COGNOSPHERE/соответствующим правообладателям, а указанный режим использования — личный некоммерческий фанатский контент по правилам издателя. Сохраняй атрибуцию Skowt и авторов фан-арта. Не используй изображения коммерчески без разрешения правообладателя.
+
+Справка источников:
+- https://skowt.cc/faq
+- https://skowt.cc/games/genshin-impact/splash-art
+- https://gi.gachabase.net/inventory/upgrade-materials/beta?lang=en
+- https://gi.gachabase.net/characters/beta?lang=en

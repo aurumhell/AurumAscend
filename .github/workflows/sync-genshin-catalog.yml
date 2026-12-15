@@ -39,3 +39,10 @@ jobs:
           MIN_GACHABASE_CHARACTER_IMAGES: '20'
           MIN_GACHABASE_MATERIAL_IMAGES: '20'
         run: node scripts/sync-catalog.mjs
+
+      - name: Import synchronized GachaBase assets into AurumAssetManager
+        if: success()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/aurum-asset-manager/import-legacy.mjs

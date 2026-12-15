@@ -8,7 +8,8 @@ const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE
 const bucket = 'aurum-assets';
 if (!base || !key) throw new Error('Нужны SUPABASE_URL и SUPABASE_SECRET_KEY.');
 
-const headers = { apikey:key, Authorization:`Bearer ${key}`, 'Content-Type':'application/json' };
+const headers = { apikey:key, 'Content-Type':'application/json' };
+if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
 const request = async (path, options={}) => {
   const r = await fetch(`${base}/rest/v1/${path}`, { ...options, headers:{...headers,...options.headers} });
   if (!r.ok) throw new Error(`${options.method || 'GET'} ${path}: HTTP ${r.status} ${(await r.text()).slice(0,800)}`);
@@ -68,6 +69,10 @@ async function main(){
     addAsset('character',id,'portrait',a);
     if (a?.card) addAsset('character',id,'card',{image:a.card,sourceUrl:a.sourceUrl});
     if (a?.icon) addAsset('character',id,'icon',{image:a.icon,sourceUrl:a.sourceUrl});
+    // Optional GachaBase detail-page skill images. These are kept separate from the main portrait.
+    for (const assetType of ['skill-normal','skill-elemental','skill-burst','talent-passive-1','talent-passive-2','talent-passive-3']) {
+      if (a?.[assetType]) addAsset('character',id,assetType,a[assetType]);
+    }
   }
   for (const [id,a] of materialMap) {
     const m=assets.materials[id];

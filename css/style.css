@@ -733,3 +733,110 @@ body {
   .poster .materials-heading h3 { font-size: 8px; }
   .poster .material-text b { font-size: 5.8px; }
 }
+
+
+/* ─────────────────────────────────────────────────────────────
+   Character art: full-body centered composition with elemental crest.
+   The portrait uses contain at every breakpoint; it is never cropped.
+   ───────────────────────────────────────────────────────────── */
+.poster-art {
+  isolation: isolate;
+  align-items: center;
+  justify-content: center;
+}
+.element-emblem {
+  position: absolute;
+  z-index: 0;
+  top: 48%;
+  left: 50%;
+  display: grid;
+  width: min(76%, 310px);
+  aspect-ratio: 1;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  color: var(--poster-accent);
+  opacity: .8;
+  pointer-events: none;
+}
+.element-emblem::before,
+.element-emblem::after {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border: 1px solid rgba(var(--poster-accent-rgb), .23);
+  border-radius: 50%;
+  box-shadow: 0 0 0 16px rgba(var(--poster-accent-rgb), .035),
+              0 0 0 34px rgba(var(--poster-accent-rgb), .025),
+              inset 0 0 42px rgba(var(--poster-accent-rgb), .08);
+}
+.element-emblem::after {
+  inset: 21%;
+  border-style: dashed;
+  transform: rotate(22deg);
+}
+#poster-element-symbol {
+  position: relative;
+  z-index: 1;
+  color: var(--poster-accent);
+  font-family: Georgia, serif;
+  font-size: clamp(120px, 24vw, 245px);
+  line-height: 1;
+  opacity: .17;
+  text-shadow: 0 0 32px rgba(var(--poster-accent-rgb), .45);
+}
+#poster-element-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  opacity: .2;
+  filter: drop-shadow(0 0 20px rgba(var(--poster-accent-rgb), .24));
+}
+#poster-element-image[hidden],
+#poster-element-symbol[hidden] { display: none !important; }
+.poster-art img#poster-character-image {
+  position: relative;
+  z-index: 2;
+  display: block;
+  flex: 0 1 auto;
+  width: auto;
+  height: 100%;
+  max-width: min(82%, 390px);
+  max-height: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.art-vignette { z-index: 3; }
+.character-meta { z-index: 4; }
+.poster.has-image .art-placeholder { display: none; }
+@media (max-width: 760px) {
+  .element-emblem { width: min(82%, 290px); }
+  .poster-art img#poster-character-image { max-width: 86%; }
+}
+@media (max-width: 480px) {
+  .element-emblem { width: min(82%, 235px); }
+  .poster-art img#poster-character-image { max-width: 88%; }
+}
+
+
+/* Compact official skill icons beside the three talent controls. */
+.talent-field-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+}
+.talent-asset-icon {
+  display: block;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border: 1px solid rgba(216,189,131,.28);
+  border-radius: 6px;
+  background: rgba(5,12,29,.5);
+}
+.talent-asset-icon[hidden] { display: none !important; }
