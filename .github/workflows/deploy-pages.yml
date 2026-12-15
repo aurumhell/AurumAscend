@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
+  group: github-pages-release
   cancel-in-progress: true
 
 jobs:
@@ -27,7 +27,9 @@ jobs:
       - name: Prepare static site folder
         shell: bash
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'echo "BUILD FAILED at line ${LINENO}"' ERR
+          set -x
           rm -rf _site
           mkdir -p _site
           cp index.html card.html weapons.html weapon.html banners.html builds.html _site/
