@@ -209,7 +209,7 @@
     "weaponMoraLabel": "Мора",
     "weaponExpLabel": "Опыт оружия",
     "weaponCompatibleCharactersTitle": "Совместимые персонажи",
-    "weaponCompatibleCharactersCopy": "Это оружие могут экипировать все персонажи с типом оружия «{type}».",
+    "weaponCompatibleCharactersCopy": "Оружие могут экипировать персонажи, владеющие {type}.",
     "weaponCompatibleCharactersCount": "Подходит персонажам: {count}",
     "weaponNoCharacters": "Не удалось получить список совместимых персонажей.",
     "weaponNoMaterials": "Материалы для прокачки не найдены.",
@@ -222,7 +222,9 @@
     "weaponStarLabel": "звёзд",
     "weaponEnhancementOreLabel": "Руды усиления уже включены в список материалов.",
     "weaponImageFallback": "Изображение недоступно",
-    "weaponMaterialsFallbackNote": "Показаны материалы возвышения. Полный расчёт опыта и руды усиления временно недоступен."
+    "weaponMaterialsFallbackNote": "Показаны материалы возвышения. Полный расчёт опыта и руды усиления временно недоступен.",
+    "weaponCompatibleCharactersEyebrow": "СОВМЕСТИМОСТЬ",
+    "weaponCompatibleCharactersHeading": "Кто может использовать"
   },
   "elements": {
     "Anemo": "Анемо",
