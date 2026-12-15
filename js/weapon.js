@@ -14,6 +14,9 @@
     signature: $('#weapon-signature'),
     signatureImage: $('#weapon-signature-image'),
     signatureName: $('#weapon-signature-name'),
+    usagePanel: $('#weapon-usage-panel'),
+    usageSummary: $('#weapon-usage-summary'),
+    usageTips: $('#weapon-usage-tips'),
     signatureSource: $('#weapon-detail-source'),
     signatureSourceLink: $('#weapon-detail-source-link'),
     name: $('#weapon-detail-name'),
@@ -225,6 +228,66 @@
     return names.findIndex(name => identities.has(String(name).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()));
   }
 
+  function weaponUsageText(data) {
+    const language = I.getLanguage() === 'en' ? 'en' : 'ru';
+    const custom = data?.usage?.[language] || data?.usage?.ru || null;
+    if (custom?.summary) {
+      return {
+        summary: custom.summary,
+        tips: Array.isArray(custom.tips) ? custom.tips : []
+      };
+    }
+
+    const names = weaponRecommendationNames().slice(0, 3);
+    const displayNames = names.map(name => I.characterName({ key: recommendationSlug(name), name }));
+    const owners = displayNames.length
+      ? displayNames.join(', ')
+      : (language === 'ru'
+        ? 'персонажам, которым подходят пассивный эффект и дополнительная характеристика'
+        : 'characters whose build benefits from its passive and secondary stat');
+    const stat = localizedWeapon?.subStat || data?.sub_stat || '';
+    const passive = localizedWeapon?.passiveName || data?.passive_name || '';
+
+    if (language === 'ru') {
+      return {
+        summary: `Подбирай оружие по роли персонажа и условиям пассивного эффекта. В текущих сборках оно в первую очередь рассматривается для: ${owners}.`,
+        tips: [
+          stat ? `Дополнительная характеристика: ${stat}. Убедись, что она нужна выбранной сборке.` : 'Сверь дополнительную характеристику со статами персонажа.',
+          passive ? `Пассивный эффект «${passive}» нужно поддерживать в ротации: проверь условие активации и длительность.` : 'Проверь условие активации пассивного эффекта и поддерживай его в ротации.',
+          'Если персонаж носит оружие ради командного бонуса, используй его навык или взрыв стихии до выхода основного бойца.',
+          'Сравнивай не только личный урон, но и пользу команде, стоимость энергии и стабильность ротации.'
+        ]
+      };
+    }
+
+    return {
+      summary: `Choose this weapon based on the character’s role and passive conditions. Current build recommendations most often list: ${owners}.`,
+      tips: [
+        stat ? `Secondary stat: ${stat}. Check that it supports the character’s build.` : 'Compare the secondary stat with the character’s build priorities.',
+        passive ? `Keep “${passive}” active by meeting its trigger condition during the rotation.` : 'Check the passive trigger and duration, then build your rotation around it.',
+        'For team-buff weapons, use the carrier’s Skill or Burst before switching to the main damage dealer.',
+        'Compare team damage, Energy needs, and rotation consistency — not just the carrier’s personal damage.'
+      ]
+    };
+  }
+
+  function renderWeaponUsage(data) {
+    if (!el.usagePanel || !el.usageSummary || !el.usageTips) return;
+    const usage = weaponUsageText(data || weapon || {});
+    if (!usage?.summary) {
+      el.usagePanel.hidden = true;
+      return;
+    }
+    el.usageSummary.textContent = usage.summary;
+    el.usageTips.replaceChildren();
+    usage.tips.forEach(tip => {
+      const item = document.createElement('li');
+      item.textContent = tip;
+      el.usageTips.append(item);
+    });
+    el.usagePanel.hidden = false;
+  }
+
   function renderWeapon(weaponData) {
     const maxRow = statForMaxLevel(weaponData);
     const maxLevel = Number(weaponData.stats?.max_level || weaponData.growth?.max_level) || 90;
@@ -244,6 +307,7 @@
     }
     el.image.alt = weaponData.name || '';
     renderSignatureCharacter(weaponData);
+    renderWeaponUsage(weaponData);
     if (el.signatureSource && el.signatureSourceLink) {
       const sourceUrl = String(weaponData.materialsSourceUrl || '').trim();
       el.signatureSource.hidden = !sourceUrl;
@@ -304,6 +368,7 @@
     try {
       localizedWeapon = await I.localizeWeaponInfo(weapon);
       if (!weapon) return;
+      renderWeaponUsage(weapon);
       el.name.textContent = localizedWeapon.name || weapon.name;
       el.description.textContent = localizedWeapon.description || weapon.description || '';
       el.type.textContent = localizedWeapon.type || localizedType(weapon.type);
