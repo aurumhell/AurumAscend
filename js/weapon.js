@@ -336,11 +336,11 @@
     const token = ++materialTranslationToken;
     const materialMap = new Map();
     (Array.isArray(items) ? items : []).forEach((item) => {
-      if (!item || typeof item !== 'object' || String(item.category || '').toLowerCase() === 'weapon-exp') return;
+      if (!item || typeof item !== 'object') return;
       const key = String(item.key || item.slug || item.name || '').trim();
       const name = String(item.name || item.key || '').trim();
       const quantity = Number(item.quantity ?? item.amount ?? item.total ?? item.count) || 0;
-      if (!key || !name || quantity <= 0 || key.toLowerCase() === 'mora' || name.toLowerCase() === 'mora' || /enhancement[- ]ore/i.test(`${key} ${name}`)) return;
+      if (!key || !name || quantity <= 0 || key.toLowerCase() === 'mora' || name.toLowerCase() === 'mora') return;
       const current = materialMap.get(key);
       if (current) current.quantity += quantity;
       else materialMap.set(key, {...item,key,name,quantity});
