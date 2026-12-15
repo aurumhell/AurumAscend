@@ -820,3 +820,23 @@ body {
   .element-emblem { width: min(82%, 235px); }
   .poster-art img#poster-character-image { max-width: 88%; }
 }
+
+
+/* Compact official skill icons beside the three talent controls. */
+.talent-field-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+}
+.talent-asset-icon {
+  display: block;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border: 1px solid rgba(216,189,131,.28);
+  border-radius: 6px;
+  background: rgba(5,12,29,.5);
+}
+.talent-asset-icon[hidden] { display: none !important; }
