@@ -55,6 +55,34 @@ python3 scripts/upload-asset-archive.py ./aurumascend-character-art-ready.zip
 
 Сначала запусти `--dry-run`: он проверит ZIP и покажет число файлов. Обычный запуск загрузит файлы и зарегистрирует их в `aa_assets`. Повторный запуск безопасен: используется upsert.
 
+## Именные карточки дружбы и элементы
+
+Дополнительный подготовленный архив `aurumascend-elements-namecards-ready.zip` содержит 127 WebP-файлов:
+- 120 фоновых изображений именных карточек дружбы для персонажей, чьи карточки присутствуют в ZIP;
+- 7 иконок стихий: Anemo, Cryo, Dendro, Electro, Geo, Hydro, Pyro.
+
+Основные пути:
+```text
+characters/furina/namecard-background.webp
+characters/raiden/namecard-background.webp
+elements/hydro.webp
+elements/pyro.webp
+```
+
+Скопируй ZIP в ту же локальную папку, где находится `upload-asset-archive.py`, и запусти сначала проверку, затем обычную загрузку:
+```powershell
+py .\\upload-asset-archive.py .\\aurumascend-elements-namecards-ready.zip --dry-run
+py .\\upload-asset-archive.py .\\aurumascend-elements-namecards-ready.zip
+```
+
+Загрузчик сам создаст записи:
+- `character / namecard-background` — фон карточки дружбы, используемый позади персонажа в предпросмотре и PNG;
+- `element / icon` — иконка стихии для панели фильтра и эмблемы на карточке.
+
+В этом архиве 120 namecard-фонов, а не 138: для части персонажей исходных карточек нет. Для таких записей сайт оставляет штатный декоративный фон и символ стихии. Перед загрузкой можно выполнить `--dry-run`: ожидается `Validated 127 image files`.
+
+В исходных ZIP сохранены NOTICE-файлы. Эти игровые материалы предназначены для личного некоммерческого фан-использования в рамках применимых правил правообладателя; не используйте их коммерчески без разрешения.
+
 ## Изображения материалов и талантов из GachaBase
 
 Открой GitHub → Actions → **Sync Genshin character catalog** → **Run workflow**.
