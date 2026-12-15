@@ -1,7 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = resolve(process.cwd());
@@ -69,13 +68,20 @@ try {
       const panelRects = Object.fromEntries(panels.map(selector => [selector, rect(selector)]));
       const controls = [...document.querySelectorAll('.settings-panel input, .settings-panel select, .settings-panel button, .toolbar-actions button')];
       const outOfBoundsControls = controls
-        .map(node => ({ tag:node.tagName, id:node.id || '', right:node.getBoundingClientRect().right }))
-        .filter(item => item.right > viewportWidth + 1);
+        .map(node => {
+          const r = node.getBoundingClientRect();
+          return { tag:node.tagName, id:node.id || '', left:r.left, right:r.right };
+        })
+        .filter(item => item.left < -1 || item.right > viewportWidth + 1);
+      const outOfBoundsPanels = Object.entries(panelRects)
+        .filter(([, r]) => r && (r.left < -1 || r.right > viewportWidth + 1))
+        .map(([selector, r]) => ({ selector, left:r.left, right:r.right }));
       return {
         viewportWidth,
         documentScrollWidth:document.documentElement.scrollWidth,
         bodyScrollWidth:document.body.scrollWidth,
         panelRects,
+        outOfBoundsPanels,
         outOfBoundsControls,
         accentControlPresent:Boolean(document.querySelector('#accent-color')),
         elementPanelPresent:Boolean(document.querySelector('#element-panel')),
@@ -91,6 +97,7 @@ try {
       result.documentScrollWidth <= width + 1 &&
       result.bodyScrollWidth <= width + 1 &&
       !result.outOfBoundsControls.length &&
+      !result.outOfBoundsPanels.length &&
       !result.accentControlPresent &&
       !result.elementPanelPresent &&
       !result.stepsPanelPresent &&
