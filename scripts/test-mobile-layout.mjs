@@ -49,6 +49,14 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
     page.on('pageerror', error => failures.push(`[${width}px] ${error.message}`));
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.developer-card');
+    const homePageValid = await page.evaluate(() =>
+      Boolean(document.querySelector('.developer-card') &&
+        document.querySelector('.site-nav-link[href="card.html"]') &&
+        !document.querySelector('.settings-panel'))
+    );
+    await page.locator('.site-nav-link[href="card.html"]').click();
+    await page.waitForURL(/card\\.html(?:$|[?#])/);
     await page.waitForSelector('.settings-panel');
     await page.waitForFunction(() => {
       const icon = document.querySelector('.element-chip-icon');
@@ -94,6 +102,8 @@ try {
         .map(([selector, r]) => ({ selector, left:r.left, right:r.right }));
       return {
         viewportWidth,
+        homePageValid,
+        cardPageLoaded:location.pathname.endsWith('/card.html'),
         documentScrollWidth:document.documentElement.scrollWidth,
         bodyScrollWidth:document.body.scrollWidth,
         panelRects,
@@ -112,6 +122,8 @@ try {
     });
 
     const ok =
+      result.homePageValid &&
+      result.cardPageLoaded &&
       result.documentScrollWidth <= width + 1 &&
       result.bodyScrollWidth <= width + 1 &&
       !result.outOfBoundsControls.length &&
