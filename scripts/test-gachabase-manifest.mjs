@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 import {
   GACHABASE_EXTRA_MEDIA,
   GACHABASE_EXTRA_PLANS,
@@ -95,11 +96,33 @@ for (const [key, plan] of Object.entries(GACHABASE_EXTRA_PLANS)) {
   assert.equal(moraRows[0].quantity, plan.mora, `${key}: Mora row must equal total Mora`);
 }
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+const cardSource = await readFile(new URL('../card.html', import.meta.url), 'utf8');
+const printCssSource = await readFile(new URL('../css/style.css', import.meta.url), 'utf8');
+const extraWeaponSource = await readFile(new URL('../js/extra-weapons.js', import.meta.url), 'utf8');
+const extraWeaponContext = { window: {} };
+vm.runInNewContext(extraWeaponSource, extraWeaponContext);
+const extraWeapons = JSON.parse(JSON.stringify(extraWeaponContext.window.AURUM_EXTRA_WEAPONS || []));
+assert.deepEqual(extraWeapons.map((weapon) => weapon.key).sort(), ['silverdawn', 'torrents-of-spring']);
+assert.equal(extraWeapons.find((weapon) => weapon.key === 'silverdawn')?.base_atk, 674);
+assert.equal(extraWeapons.find((weapon) => weapon.key === 'torrents-of-spring')?.base_atk, 741);
+for (const weapon of extraWeapons) {
+  assert.equal(weapon.rarity, 5, `${weapon.key}: beta weapon rarity`);
+  assert.equal(weapon.mora, 225000, `${weapon.key}: GachaBase Mora total`);
+  assert.equal(weapon.materials.length, 10, `${weapon.key}: GachaBase ascension material rows`);
+  assert.equal(weapon.materials.reduce((sum, item) => sum + item.quantity, 0), 195, `${weapon.key}: ascension quantities`);
+  assert.equal(weapon.refinementLevels, 1, `${weapon.key}: only source-published R1 data must be shown`);
+  assert.equal(new URL(weapon.sourceUrl).hostname, 'gi.gachabase.net');
+}
+assert.ok(!cardSource.includes('print-button'), 'character card must not expose the print/PDF action');
+assert.ok(!appSource.includes('el.print') && !appSource.includes('window.print'), 'character card must not wire a print/PDF handler');
+assert.ok(printCssSource.includes('.poster-stage { display: none !important; }'), 'character poster must stay hidden in print mode');
 assert.ok(appSource.includes('if (isMoraMaterial(item)) continue;'), 'Mora must not be duplicated as a material tile');
 assert.ok(appSource.includes('snapshotMoraBreakdown.talents'), 'GachaBase snapshots must show their Mora breakdown');
 assert.ok(appSource.includes('state.artworkImageToken'), 'character artwork updates must ignore stale image requests');
 assert.ok(appSource.includes('isCanvasSafeImageUrl(item)'), 'artwork candidates must be safe for Canvas PNG export');
 assert.ok(appSource.includes("character?.key === 'anastasya' ? 1.16 : 1"), 'only Anastasya may receive a splash-art zoom');
 assert.ok(!appSource.includes('el.name.value'), 'removed character-name settings input must not be referenced');
+assert.ok(extraWeaponSource.includes('https://gi.gachabase.net/weapons/15517/silverdawn/beta?lang=en'));
+assert.ok(extraWeaponSource.includes('https://gi.gachabase.net/weapons/12517/torrents-of-spring/beta?lang=en'));
 
-console.log('GachaBase manifest verified: 4 characters, 4 full plans, 18 materials each, Russian translations, rarity metadata, and icon sources.');
+console.log('GachaBase manifests verified: 4 character plans, 2 beta weapons, 10 weapon materials each, and PDF removal.');
