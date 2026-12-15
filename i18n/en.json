@@ -134,7 +134,18 @@
     "levelMoraLabel": "Mora for level and ascension",
     "talentMoraLabel": "Mora for talents",
     "characterExpLabel": "Character EXP needed",
-    "expBooksLabel": "EXP books"
+    "expBooksLabel": "EXP books",
+    "workspaceSettings": "Settings",
+    "workspacePreview": "Card",
+    "workspaceElements": "Elements",
+    "elementsEyebrow": "TEYVAT ELEMENTS",
+    "elementsTitle": "Teyvat elements",
+    "elementFilterHint": "Filter characters by element",
+    "allElements": "All elements",
+    "navHome": "Home",
+    "navPlanner": "Planner",
+    "navCard": "Card",
+    "navElements": "Elements"
   },
   "elements": {
     "Anemo": "Anemo",
