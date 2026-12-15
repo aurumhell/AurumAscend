@@ -43,7 +43,7 @@
       if (type !== 'all' && weapon.type !== type) return false;
       if (rarity !== 'all' && Number(weapon.rarity) !== Number(rarity)) return false;
       if (!needle) return true;
-      return `${weapon.name} ${weapon.key} ${weapon.type} ${weapon.sub_stat || ''} ${weapon.passive_name || ''}`
+      return `${weapon.name} ${weapon.localizedName || ''} ${weapon.key} ${weapon.type} ${weapon.sub_stat || ''} ${weapon.passive_name || ''}`
         .toLocaleLowerCase().includes(needle);
     });
   }
