@@ -23,6 +23,7 @@
       <a class="site-nav-link" href="banners.html">Баннеры</a>
       <a class="site-nav-link is-active" href="builds.html">Билды</a>
     </nav>
+    <label class="builds-language-control" for="builds-language"><span>文</span><select id="builds-language" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option></select></label>
   </header>
 
   <main class="builds-shell">
@@ -33,19 +34,32 @@
       <div class="builds-intro-meta"><span>Актуальность: версия 7.3</span><span>Проверено: 16 декабря 2026</span></div>
     </section>
 
-    <section class="builds-library" aria-label="Выбор персонажа">
-      <div class="builds-library-heading">
-        <div><p class="eyebrow">БИБЛИОТЕКА</p><h2>Выбери персонажа</h2></div>
-        <span id="builds-count" class="builds-count">2 подробных сборки</span>
+
+    <section class="build-version-panel" aria-label="Сборка версии">
+      <div class="build-version-heading">
+        <div><p class="eyebrow">VERSION 7.3</p><h2>Сборка версии</h2><p>Быстрый доступ к персонажам текущих молитв.</p></div>
+        <span class="build-version-pill">Баннеры · Фаза I</span>
       </div>
-      <div id="build-character-list" class="build-character-list"></div>
+      <div id="build-version-list" class="build-version-list"></div>
     </section>
 
-    <section id="build-detail" class="build-detail" aria-live="polite">
-      <div class="build-detail-loading">Загружаем сборку…</div>
-    </section>
+    <div class="builds-workspace">
+      <aside class="builds-library" aria-label="Выбор персонажа">
+        <div class="builds-library-heading">
+          <div><p class="eyebrow">БИБЛИОТЕКА</p><h2>Выбор персонажа</h2></div>
+          <span id="builds-count" class="builds-count">6 сборок</span>
+        </div>
+        <label class="build-character-search-label" for="build-character-search">Найти персонажа</label>
+        <input id="build-character-search" class="build-character-search" type="search" placeholder="Имя персонажа…" autocomplete="off">
+        <div id="build-character-list" class="build-character-list"></div>
+      </aside>
 
-    <p class="builds-disclaimer">Сборки основаны на открытых руководствах и игровых данных версии 7.3. Это рекомендации под конкретные роли и отряды, а не универсальная формула для любого аккаунта. Требования к восстановлению энергии меняются в зависимости от состава команды и оружия.</p>
+      <section id="build-detail" class="build-detail" aria-live="polite">
+        <div class="build-detail-loading">Загружаем сборку…</div>
+      </section>
+    </div>
+
+    <p class="builds-disclaimer">Рекомендации зависят от состава отряда, экипировки и доступных созвездий. Для новых персонажей данные будут дополняться по мере проверки игровых механик.</p>
   </main>
 
   <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><span>Фанатский инструмент. Не связан с HoYoverse.</span></footer>

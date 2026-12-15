@@ -131,143 +131,352 @@
     }
   };
 
+
+  const standardBuilds = {
+    furina: {
+      key:'furina',name:'Фурина',englishName:'Furina',title:'Гидро-урон и усиление отряда',titleEn:'Off-field Hydro damage and team buffs',
+      element:'Гидро',weaponType:'Одноручный меч',rarity:'★★★★★',rarityLabel:'5★',image:'',
+      summary:'Поддержка и источник Гидро-урона вне поля. Навык призывает салонных участников и расходует HP союзников, а взрыв стихии усиливает отряд по мере изменения HP. Для стабильной ротации нужен надёжный целитель.',
+      roles:{support:{
+        label:'Поддержка и урон вне поля',subtitle:'Гидро-аппликация и командный бонус',
+        intro:'Используй навык в состоянии Усия, затем взрыв стихии. В команде нужен целитель, который помогает набирать фанфары и компенсирует потерю HP.',
+        weapons:[
+          {key:'splendor-of-tranquil-waters',name:'Блеск тихих вод',nameEn:'Splendor of Tranquil Waters',rank:'Сигнатура · 5★',note:'Крит. урон и бонус личного урона навыка.',noteEn:'CRIT DMG and Skill damage for Furina’s personal damage.'},
+          {key:'favonius-sword',name:'Меч Фавония',nameEn:'Favonius Sword',rank:'Поддержка энергии · 4★',note:'Помогает Фурине и союзникам чаще использовать взрывы стихии.',noteEn:'Generates team Energy and helps meet her Burst requirement.'},
+          {key:'fleuve-cendre-ferryman',name:'Перевозчик Флёв Сандр',nameEn:'Fleuve Cendre Ferryman',rank:'Бесплатная альтернатива · 4★',note:'Восстановление энергии и усиление навыка после попаданий.',noteEn:'A free Energy Recharge option that improves Skill consistency.'}
+        ],
+        artifacts:[
+          {key:'golden-troupe',name:'Золотая труппа',nameEn:'Golden Troupe',rank:'4 предмета · личный урон',note:'Усиливает навык — основной источник её урона вне поля.',noteEn:'Boosts her Skill, the source of most off-field damage.'},
+          {key:'noblesse-oblige',name:'Церемония древней знати',nameEn:'Noblesse Oblige',rank:'Командная альтернатива',note:'Подходит, если в отряде ещё нет носителя этого набора.',noteEn:'A team option when no one else carries Noblesse Oblige.'}
+        ],
+        mainStats:['Пески: HP% или Восстановление энергии','Кубок: HP%','Корона: Крит. шанс / крит. урон'],
+        substats:['Восстановление энергии до потребности отряда','Крит. шанс и крит. урон','HP%'],
+        targets:'Ориентир ВЭ: около 200% и выше в одиночном Гидро-слоте; в двойном Гидро обычно требуется меньше. Проверь ротацию перед заменой песков на HP%.',
+        teams:[
+          {name:'Пар · стандарт',members:[{key:'furina',name:'Фурина'},{key:'bennett',name:'Беннет'},{key:'xiangling',name:'Сян Лин'},{key:'xingqiu',name:'Син Цю'}],note:'Беннет лечит и усиливает атаку, Сян Лин наносит Пиро-урон из кармана, Син Цю добавляет Гидро и энергию.'},
+          {name:'Доступный состав · Гидро',budget:true,members:[{key:'furina',name:'Фурина'},{key:'barbara',name:'Барбара'},{key:'lynette',name:'Линетт'},{key:'xingqiu',name:'Син Цю'}],note:'Без лимитированных 5★ союзников: Барбара лечит весь отряд, Линетт носит Изумрудную тень, Син Цю добавляет Гидро-урон.'}
+        ],
+        rotation:['Навык Фурины в состоянии Усия → взрыв стихии.','Активируй навыки и взрывы поддержки; не забывай о лечении команды.','Выведи основного бойца и используй его окно урона.','Повторяй взрыв стихии по откату, сохраняя энергию на следующий цикл.'],
+        talent:'Навык > взрыв стихии > обычные атаки. Взрыв стихии важен для командного усиления, навык — для личного урона и Гидро-аппликации.',
+        usage:'Фурина обычно не занимает поле надолго: навык и взрыв стихии, затем переключение на основного бойца. Следи за HP и стабильной зарядкой.'
+      }}
+    },
+    nahida: {
+      key:'nahida',name:'Нахида',englishName:'Nahida',title:'Дендро-поддержка и драйвер реакций',titleEn:'Dendro support and reaction driver',
+      element:'Дендро',weaponType:'Катализатор',rarity:'★★★★★',rarityLabel:'5★',image:'',
+      summary:'Гибкая Дендро-поддержка: навык связывает противников и периодически наносит Дендро-урон, а обычные атаки позволяют играть на поле и запускать реакции. Набор артефактов зависит от того, кто в команде носит Воспоминания дремучего леса.',
+      roles:{support:{
+        label:'Поддержка / драйвер',subtitle:'Дендро-реакции и усиление команды',
+        intro:'Вне поля Нахида накладывает Дендро навыком, на поле использует обычные атаки для поддержания реакции. Важно, чтобы один участник команды носил Воспоминания дремучего леса.',
+        weapons:[
+          {key:'a-thousand-floating-dreams',name:'Тысяча ночей',nameEn:'A Thousand Floating Dreams',rank:'Сигнатура · 5★',note:'Мастерство стихий и усиления зависят от элементов союзников.',noteEn:'Elemental Mastery and team-dependent bonuses for reaction teams.'},
+          {key:'sacrificial-fragments',name:'Жертвенные нефритовые обломки',nameEn:'Sacrificial Fragments',rank:'Доступный вариант · 4★',note:'Даёт много мастерства стихий; сброс навыка может быть полезен.',noteEn:'High Elemental Mastery; the reset can provide another Skill use.'},
+          {key:'magic-guide',name:'Руководство по магии',nameEn:'Magic Guide',rank:'Дешёвый вариант · 3★',note:'Доступное мастерство стихий для команд с Гидро и Электро.',noteEn:'A cheap Elemental Mastery option for Hydro/Electro reaction teams.'}
+        ],
+        artifacts:[
+          {key:'deepwood-memories',name:'Воспоминания дремучего леса',nameEn:'Deepwood Memories',rank:'4 предмета · командный выбор',note:'Снижает сопротивление Дендро противников; Нахида поддерживает эффект навыком.',noteEn:'Reduces enemy Dendro RES and is easy for Nahida to maintain.'},
+          {key:'gilded-dreams',name:'Позолоченные сны',nameEn:'Gilded Dreams',rank:'Личная альтернатива',note:'Используй, если Воспоминания дремучего леса уже носит союзник.',noteEn:'A personal option when another teammate carries Deepwood.'}
+        ],
+        mainStats:['Пески: Мастерство стихий / Сила атаки %','Кубок: Мастерство стихий / Бонус Дендро урона','Корона: Мастерство стихий / Крит. шанс / крит. урон'],
+        substats:['Мастерство стихий до нужного значения команды','Крит. шанс и крит. урон','Восстановление энергии'],
+        targets:'Не собирай 1000 МС любой ценой: оптимальный баланс зависит от того, выходит ли Нахида на поле и кто уже даёт мастерство стихий.',
+        teams:[
+          {name:'Гиперцветение',members:[{key:'nahida',name:'Нахида'},{key:'xingqiu',name:'Син Цю'},{key:'kuki-shinobu',name:'Куки Синобу'},{key:'fischl',name:'Фишль'}],note:'Син Цю создаёт Дендро-ядра, Куки запускает Гиперцветение и лечит, Фишль добавляет Электро-урон.'},
+          {name:'Доступный состав · Гиперцветение',budget:true,members:[{key:'nahida',name:'Нахида'},{key:'xingqiu',name:'Син Цю'},{key:'lisa',name:'Лиза'},{key:'barbara',name:'Барбара'}],note:'Без лимитированных персонажей. Лиза запускает реакции, Барбара лечит и помогает с Гидро; следи за энергией взрывов стихии.'}
+        ],
+        rotation:['Отметь противников удержанием навыка Нахиды.','Используй взрывы стихии и навыки Гидро/Электро союзников.','Переключись на Нахиду для обычных атак либо на другого драйвера.','Повторяй навык, когда метки или эффекты заканчиваются.'],
+        talent:'Элементальный навык > взрыв стихии > обычные атаки. Для игры на поле обычные атаки можно поднять выше.',
+        usage:'Нахида работает на поле и из кармана. Убедись, что Воспоминания дремучего леса есть хотя бы у одного персонажа команды.'
+      }}
+    },
+    bennett: {
+      key:'bennett',name:'Беннет',englishName:'Bennett',title:'Лечение и усиление силы атаки',titleEn:'Healing and ATK buff support',
+      element:'Пиро',weaponType:'Одноручный меч',rarity:'★★★★',rarityLabel:'4★',image:'',
+      summary:'Универсальная 4★ поддержка. Взрыв стихии лечит активного персонажа и даёт фиксированный бонус силы атаки от базовой атаки Беннета и оружия. Короткий откат навыка помогает заряжать взрывы стихии союзников.',
+      roles:{support:{
+        label:'Поддержка',subtitle:'Лечение, бафф атаки и частицы',
+        intro:'Главные задачи Беннета — регулярно использовать взрыв стихии и усиливать союзников с масштабированием от силы атаки. Выбирай меч с высокой базовой атакой, но не забывай о восстановлении энергии.',
+        weapons:[
+          {key:'sapwood-blade',name:'Деревянный клинок',nameEn:'Sapwood Blade',rank:'Бесплатный вариант · 4★',note:'Высокая базовая атака для баффа и восстановление энергии; крафтовое оружие.',noteEn:'High Base ATK for his buff plus Energy Recharge; craftable.'},
+          {key:'favonius-sword',name:'Меч Фавония',nameEn:'Favonius Sword',rank:'Командная энергия · 4★',note:'Выбирай при высоких требованиях к энергии Беннета или союзников.',noteEn:'Useful when Bennett or his teammates have high Energy needs.'},
+          {key:'aquila-favonia',name:'Орлиный меч',nameEn:'Aquila Favonia',rank:'Высокая базовая атака · 5★',note:'Сильный бафф от высокой базовой атаки, если энергия уже закрыта.',noteEn:'A strong ATK buff from high Base ATK if Energy needs are met.'}
+        ],
+        artifacts:[
+          {key:'noblesse-oblige',name:'Церемония древней знати',nameEn:'Noblesse Oblige',rank:'4 предмета · стандарт поддержки',note:'После взрыва стихии усиливает силу атаки всего отряда.',noteEn:'Adds a teamwide ATK buff after Bennett’s Burst.'},
+          {key:'instructor',name:'Инструктор',nameEn:'Instructor',rank:'Доступная альтернатива',note:'Вариант для команд, которым важны реакции и мастерство стихий.',noteEn:'A low-rarity option for teams that value Elemental Mastery.'}
+        ],
+        mainStats:['Пески: Восстановление энергии / HP%','Кубок: HP%','Корона: Бонус лечения / HP%'],
+        substats:['Восстановление энергии до стабильного взрыва стихии','HP% для усиления лечения','Крит. шанс для оружия Фавония'],
+        targets:'Для поддержки часто требуется около 180–220% ВЭ и выше — в зависимости от состава и частоты использования навыка.',
+        teams:[
+          {name:'Классический Пиро-отряд',members:[{key:'bennett',name:'Беннет'},{key:'xiangling',name:'Сян Лин'},{key:'xingqiu',name:'Син Цю'},{key:'sucrose',name:'Сахароза'}],note:'Беннет усиливает и заряжает Сян Лин; Син Цю даёт Гидро, Сахароза помогает с реакциями.'},
+          {name:'Доступный состав · Пиро',budget:true,members:[{key:'bennett',name:'Беннет'},{key:'xiangling',name:'Сян Лин'},{key:'kaeya',name:'Кэйа'},{key:'barbara',name:'Барбара'}],note:'Доступная команда из бесплатных и 4★ персонажей. Кэйа даёт дополнительный урон, Барбара закрывает лечение.'}
+        ],
+        rotation:['Используй навык Беннета, если нужно получить частицы.','Поставь взрыв стихии перед выходом основного бойца.','Наноси урон внутри поля взрыва стихии.','Передавай частицы Сян Лин: навык Беннета → переключение на Сян Лин.'],
+        talent:'Взрыв стихии > элементальный навык. Обычные атаки не нужны в стандартной роли поддержки.',
+        usage:'Выбирай меч с высокой базовой атакой для максимального баффа. Если взрыв стихии не готов к следующему циклу, используй меч Фавония или добери восстановление энергии.'
+      }}
+    },
+    xiangling: {
+      key:'xiangling',name:'Сян Лин',englishName:'Xiangling',title:'Пиро-урон вне поля',titleEn:'Off-field Pyro damage',
+      element:'Пиро',weaponType:'Копьё',rarity:'★★★★',rarityLabel:'4★',image:'',
+      summary:'Бесплатный 4★ персонаж с мощным взрывом стихии, который продолжает наносить Пиро-урон после переключения. Ей требуется много восстановления энергии, а Беннет — один из лучших партнёров для генерации частиц.',
+      roles:{dps:{
+        label:'Урон вне поля',subtitle:'Взрыв стихии и Пар',
+        intro:'Основная часть урона Сян Лин приходится на взрыв стихии. Строй ротацию вокруг его готовности и передачи Пиро-частиц от Беннета.',
+        weapons:[
+          {key:'the-catch',name:'«Улов»',nameEn:'The Catch',rank:'Бесплатный вариант · 4★',note:'Восстановление энергии и бонус урона/крит. шанса взрыва стихии; можно получить рыбалкой.',noteEn:'Free fishing weapon with Energy Recharge and Burst bonuses.'},
+          {key:'favonius-lance',name:'Копьё Фавония',nameEn:'Favonius Lance',rank:'Энергетическая альтернатива · 4★',note:'Помогает Сян Лин и команде чаще использовать дорогие взрывы стихии.',noteEn:'Improves Energy for Xiangling and the whole team.'},
+          {key:'staff-of-the-scarlet-sands',name:'Посох алых песков',nameEn:'Staff of the Scarlet Sands',rank:'Сильная альтернатива · 5★',note:'Крит. шанс и высокий личный урон, если команда закрывает энергию.',noteEn:'CRIT Rate and high personal damage when Energy is covered.'}
+        ],
+        artifacts:[
+          {key:'emblem-of-severed-fate',name:'Эмблема рассечённой судьбы',nameEn:'Emblem of Severed Fate',rank:'4 предмета · универсальный набор',note:'Усиливает взрыв стихии и одновременно помогает с восстановлением энергии.',noteEn:'Boosts Burst damage while rewarding Energy Recharge.'},
+          {key:'crimson-witch-of-flames',name:'Горящая алая ведьма',nameEn:'Crimson Witch of Flames',rank:'Реакционная альтернатива',note:'Подходит реакционным командам, но обычно не стоит специально фармить вместо Эмблемы.',noteEn:'A reaction option; usually not worth farming over Emblem.'}
+        ],
+        mainStats:['Пески: Восстановление энергии / Мастерство стихий / Сила атаки %','Кубок: Бонус Пиро урона','Корона: Крит. шанс / крит. урон'],
+        substats:['Восстановление энергии до требования команды','Крит. шанс и крит. урон','Мастерство стихий','Сила атаки %'],
+        targets:'Потребность в энергии часто достигает 200–280% без дополнительной батарейки; с Беннетом и Фавонием может быть ниже. Проверяй готовность взрыва стихии в реальной ротации.',
+        teams:[
+          {name:'Пар · стандарт',members:[{key:'xiangling',name:'Сян Лин'},{key:'bennett',name:'Беннет'},{key:'xingqiu',name:'Син Цю'},{key:'sucrose',name:'Сахароза'}],note:'Син Цю поддерживает Гидро-ауру, Беннет усиливает и заряжает Сян Лин, Сахароза помогает с реакциями.'},
+          {name:'Доступный состав · Пиро и Крио',budget:true,members:[{key:'xiangling',name:'Сян Лин'},{key:'bennett',name:'Беннет'},{key:'kaeya',name:'Кэйа'},{key:'barbara',name:'Барбара'}],note:'Доступная сборка с Кэйа вместо лимитированных персонажей. Урон ниже оптимальных команд через Пар, зато состав проще собрать.'}
+        ],
+        rotation:['Используй взрыв стихии Беннета и его навык.','Переключись на Сян Лин, поймай частицы и активируй её взрыв стихии.','Примени Гидро/Крио и выведи основного бойца или драйвера.','В конце ротации снова используй навык Беннета и передай частицы Сян Лин.'],
+        talent:'Взрыв стихии > элементальный навык. Обычные атаки не важны для стандартной игры вне поля.',
+        usage:'Не активируй взрыв стихии без подготовки энергии. В команде с Беннетом используй его навык и переключайся на Сян Лин, чтобы она поймала частицы.'
+      }}
+    }
+  };
+  Object.assign(builds,standardBuilds);
+  builds.anastasya.roles.dps.teams.push({name:'Доступный состав · Крио и Электро',budget:true,members:[{key:'anastasya',name:'Анастасия'},{key:'layla',name:'Лайла'},{key:'dori',name:'Дори'},{key:'sucrose',name:'Сахароза'}],note:'Бюджетная команда без дополнительных лимитированных 5★: Лайла даёт щит, Дори — лечение и Электро, Сахароза помогает с контролем.'});
+  builds.anastasya.roles.support.teams.push({name:'Доступный состав · поддержка',budget:true,members:[{key:'anastasya',name:'Анастасия'},{key:'layla',name:'Лайла'},{key:'fischl',name:'Фишль'},{key:'sucrose',name:'Сахароза'}],note:'Состав из 4★ партнёров: Лайла защищает, Фишль даёт Электро из кармана, Сахароза помогает с контролем.'});
+  builds.danica.roles.support.teams.push({name:'Доступный состав · Электро-поддержка',budget:true,members:[{key:'danica',name:'Даника'},{key:'xiangling',name:'Сян Лин'},{key:'xingqiu',name:'Син Цю'},{key:'sucrose',name:'Сахароза'}],note:'Даника занимает слот Электро-поддержки, остальные участники — доступные 4★ персонажи.'});
+
+
   const $ = (selector) => document.querySelector(selector);
   const characterList = $('#build-character-list');
   const detail = $('#build-detail');
   const count = $('#builds-count');
+  const versionList = $('#build-version-list');
+  const searchInput = $('#build-character-search');
+  const languageSelect = $('#builds-language');
   const params = new URLSearchParams(location.search);
+  let buildLanguage = 'ru';
+  try { buildLanguage = localStorage.getItem('aurumascend-language') === 'en' ? 'en' : 'ru'; } catch { /* optional */ }
+  let searchTerm = '';
   let currentCharacter = builds[params.get('character')] ? params.get('character') : 'anastasya';
-  let currentRole = 'dps';
+  let currentRole = builds[currentCharacter].roles[params.get('role')] ? params.get('role') : Object.keys(builds[currentCharacter].roles)[0];
 
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[char]);
-
+  const API_BASE = 'https://genshin-api.deve.sh';
+  const assetCatalog = {characters:new Map(),weapons:new Map(),artifacts:new Map()};
+  const localCharacterIcons = {anastasya:'tsaritsa-icon.png',danica:'danica-icon.webp'};
+  const characterNames = {
+    'анастасия':['Anastasya','Анастасия'],'даника':['Danica','Даника'],'фурина':['Furina','Фурина'],'нахида':['Nahida','Нахида'],
+    'беннет':['Bennett','Беннет'],'сян лин':['Xiangling','Сян Лин'],'син цю':['Xingqiu','Син Цю'],'сахароза':['Sucrose','Сахароза'],
+    'лайла':['Layla','Лайла'],'дори':['Dori','Дори'],'фишль':['Fischl','Фишль'],'барбара':['Barbara','Барбара'],
+    'линнетт':['Lynette','Линетт'],'куки синобу':['Kuki Shinobu','Куки Синобу'],'лиза':['Lisa','Лиза'],'кэйа':['Kaeya','Кэйа'],
+    'одэтта':['Odette','Одэтта'],'яэ мико':['Yae Miko','Яэ Мико'],'сандроне':['Sandrone','Сандроне'],'алюша c6':['Alyosha','Алёша C6']
+  };
+  const itemNameMap = {
+    'серебряный рассвет':['Silverdawn','Серебряный рассвет'],'нефритовый вид':['Jade Vista','Нефритовый вид'],
+    'элегия погибели':['Elegy for the End','Элегия погибели'],'боевой лук фавония':['Favonius Warbow','Боевой лук Фавония'],
+    'рождённая ветром мелодия':['Breezeborne Refrain','Рождённая ветром мелодия'],'меч фавония':['Favonius Greatsword','Меч Фавония'],
+    '«мега-меч высшего владыки магии»':["Ultimate Overlord's Mega Magic Sword",'«Мега-меч высшего владыки магии»'],
+    'пламенный львиный клык':['Flame-Forged Insight','Пламенный львиный клык'],'небесное величие':['Skyward Pride','Небесное величие'],
+    'стойкость миллелита':['Tenacity of the Millelith','Стойкость Миллелита'],'инструктор':['Instructor','Инструктор'],
+    'церемония древней знати':['Noblesse Oblige','Церемония древней знати'],'золотая труппа':['Golden Troupe','Золотая труппа'],
+    'воспоминания дремучего леса':['Deepwood Memories','Воспоминания дремучего леса'],'позолоченные сны':['Gilded Dreams','Позолоченные сны'],
+    'эмблема рассечённой судьбы':['Emblem of Severed Fate','Эмблема рассечённой судьбы'],'горящая алая ведьма':['Crimson Witch of Flames','Горящая алая ведьма']
+  };
+  const normalizeText = value => String(value || '').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
+  const normalizeKey = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  function localizedItem(item) {
+    const raw = item.name || item.nameRu || item.nameEn || '';
+    const match = itemNameMap[normalizeText(raw)];
+    if (buildLanguage === 'en') return item.nameEn || match?.[0] || raw;
+    return item.nameRu || match?.[1] || raw;
+  }
+  function localizedNote(item) { return buildLanguage === 'en' ? (item.noteEn || item.note || '') : (item.note || item.noteEn || ''); }
+  function itemKey(item) {
+    if (item.key) return item.key;
+    const match = itemNameMap[normalizeText(item.name)];
+    return normalizeKey(item.nameEn || match?.[0] || item.name);
+  }
+  function memberKey(member) {
+    if (member && typeof member === 'object' && member.key) return member.key;
+    const raw = String(member || '').trim();
+    return normalizeKey(characterNames[normalizeText(raw)]?.[0] || raw);
+  }
+  function memberName(member) {
+    if (member && typeof member === 'object') {
+      if (buildLanguage === 'en') return member.nameEn || characterNames[normalizeText(member.name)]?.[0] || member.name || member.key;
+      return member.nameRu || member.name || characterNames[normalizeText(member.nameEn)]?.[1] || member.key;
+    }
+    const match = characterNames[normalizeText(member)];
+    return buildLanguage === 'en' ? (match?.[0] || member) : (match?.[1] || member);
+  }
+  function selectCharacter(key) {
+    if (!builds[key]) return;
+    currentCharacter = key;
+    if (!builds[key].roles[currentRole]) currentRole = Object.keys(builds[key].roles)[0];
+    params.set('character',currentCharacter); params.set('role',currentRole);
+    history.replaceState(null,'',location.pathname + '?' + params.toString());
+    renderVersionList(); renderCharacterList(); renderDetail();
+  }
+  function rowsOf(payload, kind) {
+    const rows = payload?.[kind] || payload?.data?.[kind] || payload?.result?.[kind] || payload;
+    return Array.isArray(rows) ? rows : [];
+  }
+  function addRecords(kind, rows) {
+    rows.forEach(row => {
+      if (!row || typeof row !== 'object') return;
+      [row.key,row.name,row.slug].filter(Boolean).forEach(key => assetCatalog[kind].set(normalizeKey(key),row));
+    });
+  }
+  function assetFor(kind,key,hero=false) {
+    const row = assetCatalog[kind]?.get(normalizeKey(key));
+    if (!row) return '';
+    const img = row.img || row.images || {};
+    if (kind === 'characters') return hero
+      ? (img.banner || img.card || img.full || img['icon-big'] || img.icon || img.portrait || '')
+      : (img.icon || img.portrait || img['icon-big'] || img.iconBig || '');
+    if (kind === 'weapons') return img.icon || img['icon-awaken'] || img.full || row.icon || '';
+    if (kind === 'artifacts') return typeof img === 'string' ? img : (img.icon || img.image || img.piece || row.icon || row.image || '');
+    return '';
+  }
+  function renderAssetImage(kind,key,local='') {
+    const source = local ? ' src="' + escapeHtml(local) + '"' : '';
+    return '<img data-asset-kind="' + kind + '" data-asset-key="' + escapeHtml(key) + '"' + source + ' alt="" loading="lazy" decoding="async">';
+  }
+  function applyAssetImages(root=document) {
+    root.querySelectorAll('img[data-asset-kind]').forEach(img => {
+      if (img.getAttribute('src') && (img.dataset.assetKind !== 'character-hero' || img.dataset.assetLocal === 'true')) return;
+      const kind = img.dataset.assetKind === 'character-hero' ? 'characters' : img.dataset.assetKind;
+      const url = assetFor(kind,img.dataset.assetKey,img.dataset.assetKind === 'character-hero');
+      if (url) {
+        img.src = url;
+        img.hidden = false;
+        img.onerror = () => { img.closest('.build-choice-art,.build-option-icon,.build-team-member,.build-hero-art,.build-version-choice-art')?.classList.add('image-unavailable'); img.hidden = true; };
+      } else {
+        img.hidden = true;
+        img.closest('.build-choice-art,.build-option-icon,.build-team-member,.build-hero-art,.build-version-choice-art')?.classList.add('image-unavailable');
+      }
+    });
+  }
+  async function loadAssetCatalog() {
+    const endpoints = [
+      ['characters',API_BASE + '/characters?details=true'],
+      ['weapons',API_BASE + '/weapons?details=true'],
+      ['artifacts',API_BASE + '/artifacts?details=true']
+    ];
+    await Promise.allSettled(endpoints.map(async ([kind,url]) => {
+      const response = await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      addRecords(kind,rowsOf(await response.json(),kind));
+    }));
+    applyAssetImages();
+  }
+  function renderVersionList() {
+    versionList.innerHTML = ['anastasya','danica'].filter(key=>builds[key]).map(key => {
+      const person = builds[key];
+      const label = buildLanguage === 'en' ? person.englishName : person.name;
+      return '<button class="build-version-choice ' + (currentCharacter===key?'is-active':'') + '" type="button" data-version-character="' + key + '">' +
+        '<span class="build-version-choice-art">' + renderAssetImage('characters',key,localCharacterIcons[key] || '') + '</span>' +
+        '<span><b>' + escapeHtml(label) + '</b><small>' + (buildLanguage==='en'?'Featured · Version 7.3':'В баннере · Версия 7.3') + '</small></span><i>↗</i></button>';
+    }).join('');
+    versionList.querySelectorAll('[data-version-character]').forEach(button=>button.addEventListener('click',()=>selectCharacter(button.dataset.versionCharacter)));
+    applyAssetImages(versionList);
+  }
   function renderCharacterList() {
-    const entries = Object.values(builds);
-    count.textContent = entries.length + ' подробные сборки';
-    characterList.innerHTML = entries.map((character) => `
-      <button class="build-character-choice ${character.key === currentCharacter ? 'is-active' : ''}" type="button" data-character="${escapeHtml(character.key)}">
-        <span class="build-choice-art"><img src="${escapeHtml(character.image)}" alt="" loading="lazy" decoding="async"></span>
-        <span class="build-choice-copy"><b>${escapeHtml(character.name)}</b><small>${escapeHtml(character.element)} · ${escapeHtml(character.weaponType)} · 5★</small></span>
-        <span class="build-choice-arrow" aria-hidden="true">↗</span>
-      </button>`).join('');
-    characterList.querySelectorAll('[data-character]').forEach((button) => {
-      button.addEventListener('click', () => {
-        currentCharacter = button.dataset.character;
-        const character = builds[currentCharacter];
-        currentRole = character.roles[currentRole] ? currentRole : Object.keys(character.roles)[0];
-        params.set('character', currentCharacter);
-        params.set('role', currentRole);
-        history.replaceState(null, '', location.pathname + '?' + params.toString());
-        renderCharacterList();
-        renderDetail();
-      });
+    const entries = Object.values(builds).filter(person => {
+      const label = buildLanguage === 'en' ? (person.englishName || person.name) : person.name;
+      return !searchTerm || normalizeText(label).includes(normalizeText(searchTerm)) || normalizeText(person.englishName).includes(normalizeText(searchTerm));
     });
+    count.textContent = entries.length + (buildLanguage==='en'?' builds':' сборок');
+    characterList.innerHTML = entries.map(person => {
+      const key = person.key;
+      const label = buildLanguage==='en'?(person.englishName||person.name):person.name;
+      return '<button class="build-character-choice ' + (key===currentCharacter?'is-active':'') + '" type="button" data-character="' + escapeHtml(key) + '">' +
+        '<span class="build-choice-art">' + renderAssetImage('characters',key,localCharacterIcons[key] || '') + '</span>' +
+        '<span class="build-choice-copy"><b>' + escapeHtml(label) + '</b><small>' + escapeHtml(person.element) + ' · ' + escapeHtml(person.weaponType) + ' · ' + escapeHtml(person.rarityLabel || '5★') + '</small></span><span class="build-choice-arrow">↗</span></button>';
+    }).join('') || '<p class="build-empty-state">' + (buildLanguage==='en'?'No matching character.':'Персонаж не найден.') + '</p>';
+    characterList.querySelectorAll('[data-character]').forEach(button=>button.addEventListener('click',()=>selectCharacter(button.dataset.character)));
+    applyAssetImages(characterList);
   }
-
-  function renderList(items, className = '') {
-    return '<ul class="build-bullet-list ' + className + '">' + (items || []).map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul>';
+  function renderList(items,className='') {
+    return '<ul class="build-bullet-list ' + className + '">' + (items||[]).map(item=>'<li>' + escapeHtml(item) + '</li>').join('') + '</ul>';
   }
-
   function renderWeapons(items) {
-    return '<div class="build-option-list">' + items.map((item, index) => `
-      <article class="build-option">
-        <div class="build-option-rank">${index + 1}</div>
-        <div><b>${escapeHtml(item.name)}</b><span class="build-option-tag">${escapeHtml(item.rank)}</span><p>${escapeHtml(item.note)}</p></div>
-      </article>`).join('') + '</div>';
+    return '<div class="build-option-list">' + items.map(item => {
+      const key = itemKey(item);
+      return '<article class="build-option"><div class="build-option-icon">' + renderAssetImage('weapons',key) + '<span aria-hidden="true">⚔</span></div>' +
+        '<div><b>' + escapeHtml(localizedItem(item)) + '</b><span class="build-option-tag">' + escapeHtml(item.rank) + '</span><p>' + escapeHtml(localizedNote(item)) + '</p></div></article>';
+    }).join('') + '</div>';
   }
-
   function renderArtifacts(items) {
-    return '<div class="build-option-list">' + items.map((item) => `
-      <article class="build-option build-artifact-option">
-        <div class="build-artifact-mark" aria-hidden="true">✦</div>
-        <div><b>${escapeHtml(item.name)}</b><span class="build-option-tag">${escapeHtml(item.rank)}</span><p>${escapeHtml(item.note)}</p></div>
-      </article>`).join('') + '</div>';
+    return '<div class="build-option-list">' + items.map(item => {
+      const key = itemKey(item);
+      return '<article class="build-option build-artifact-option"><div class="build-option-icon build-artifact-icon">' + renderAssetImage('artifacts',key) + '<span aria-hidden="true">✦</span></div>' +
+        '<div><b>' + escapeHtml(localizedItem(item)) + '</b><span class="build-option-tag">' + escapeHtml(item.rank) + '</span><p>' + escapeHtml(localizedNote(item)) + '</p></div></article>';
+    }).join('') + '</div>';
   }
-
   function renderTeams(teams) {
-    return '<div class="build-team-list">' + teams.map((team, index) => `
-      <article class="build-team-card">
-        <div class="build-team-header"><span>ОТРЯД ${index + 1}</span><b>${escapeHtml(team.name)}</b></div>
-        <div class="build-team-members">${team.members.map((member, slot) => `<span class="build-team-member"><i>${slot + 1}</i>${escapeHtml(member)}</span>`).join('')}</div>
-        <p>${escapeHtml(team.note)}</p>
-      </article>`).join('') + '</div>';
+    return '<div class="build-team-list">' + teams.map((team,index) => {
+      const members = team.members.map(member => {
+        const key = memberKey(member);
+        const local = localCharacterIcons[key] || '';
+        return '<span class="build-team-member">' + renderAssetImage('characters',key,local) + '<b>' + escapeHtml(memberName(member)) + '</b></span>';
+      }).join('');
+      return '<article class="build-team-card ' + (team.budget?'is-budget':'') + '"><div class="build-team-header"><span>' +
+        (team.budget?(buildLanguage==='en'?'LOW-COST TEAM':'ДОСТУПНЫЙ СОСТАВ'):(buildLanguage==='en'?'TEAM '+(index+1):'ОТРЯД '+(index+1))) +
+        '</span><b>' + escapeHtml(team.name) + '</b></div><div class="build-team-members">' + members + '</div><p>' + escapeHtml(team.note) + '</p></article>';
+    }).join('') + '</div>';
   }
-
   function renderDetail() {
-    const character = builds[currentCharacter];
-    const role = character.roles[currentRole] || character.roles[Object.keys(character.roles)[0]];
-    const roleKeys = Object.keys(character.roles);
-    detail.innerHTML = `
-      <section class="build-hero">
-        <div class="build-hero-art"><img src="${escapeHtml(character.image)}" alt="Splash art: ${escapeHtml(character.name)}" loading="eager" decoding="async"></div>
-        <div class="build-hero-copy">
-          <p class="eyebrow">ПЕРСОНАЖ · ВЕРСИЯ 7.3</p>
-          <div class="build-hero-stars">${character.rarity}</div>
-          <h2>${escapeHtml(character.name)}</h2>
-          <p class="build-hero-title">${escapeHtml(character.title)}</p>
-          <div class="build-hero-tags"><span>${escapeHtml(character.element)}</span><span>${escapeHtml(character.weaponType)}</span><span>5★</span></div>
-          <p class="build-hero-summary">${escapeHtml(character.summary)}</p>
-        </div>
-      </section>
-
-      <section class="build-role-section">
-        <div class="build-section-heading"><div><p class="eyebrow">ВАРИАНТ СБОРКИ</p><h3>Выбери роль</h3></div></div>
-        <div class="build-role-switch">${roleKeys.map((key) => `<button type="button" class="build-role-button ${key === currentRole ? 'is-active' : ''}" data-role="${escapeHtml(key)}">${escapeHtml(character.roles[key].label)}</button>`).join('')}</div>
-        <div class="build-role-summary"><b>${escapeHtml(role.subtitle)}</b><p>${escapeHtml(role.intro)}</p></div>
-      </section>
-
-      <div class="build-content-grid">
-        <section class="build-info-panel">
-          <p class="eyebrow">ОРУЖИЕ</p><h3>Лучшие варианты</h3>
-          ${renderWeapons(role.weapons)}
-        </section>
-        <section class="build-info-panel">
-          <p class="eyebrow">АРТЕФАКТЫ</p><h3>Наборы и альтернативы</h3>
-          ${renderArtifacts(role.artifacts)}
-        </section>
-        <section class="build-info-panel">
-          <p class="eyebrow">ХАРАКТЕРИСТИКИ</p><h3>Главные статы</h3>
-          ${renderList(role.mainStats)}
-          <h4>Приоритет дополнительных характеристик</h4>
-          ${renderList(role.substats)}
-          <p class="build-target-note">${escapeHtml(role.targets)}</p>
-        </section>
-        <section class="build-info-panel">
-          <p class="eyebrow">ТАЛАНТЫ</p><h3>Приоритет прокачки</h3>
-          <p class="build-talent-priority">${escapeHtml(role.talent)}</p>
-          <h4>Что делать в бою</h4>
-          <p class="build-rotation-intro">${escapeHtml(role.usage)}</p>
-          ${renderList(role.rotation,'build-rotation-list')}
-        </section>
-      </div>
-
-      <section class="build-teams-section">
-        <div class="build-section-heading"><div><p class="eyebrow">КОМАНДЫ</p><h3>Лучшие отряды</h3></div></div>
-        ${renderTeams(role.teams)}
-      </section>
-
-      <section class="build-sources">
-        <div><p class="eyebrow">ПРОВЕРКА ДАННЫХ</p><h3>Источники сборки</h3><p>Роли, наборы и приоритеты сверены по независимым руководствам версии 7.3. Рекомендации могут отличаться при смене команды, оружия и требований к энергии.</p></div>
-        <div class="build-source-links">${character.sources.map((source) => `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer"><b>${escapeHtml(source.name)}</b><small>${escapeHtml(source.date)}</small></a>`).join('')}</div>
-      </section>`;
-
-    detail.querySelectorAll('[data-role]').forEach((button) => {
-      button.addEventListener('click', () => {
-        currentRole = button.dataset.role;
-        params.set('character', currentCharacter);
-        params.set('role', currentRole);
-        history.replaceState(null, '', location.pathname + '?' + params.toString());
-        renderDetail();
-      });
-    });
-    detail.querySelectorAll('.build-hero-art img').forEach((img) => {
-      img.addEventListener('error', () => { img.closest('.build-hero-art')?.classList.add('image-unavailable'); }, { once: true });
-    });
+    const person = builds[currentCharacter];
+    const roleKeys = Object.keys(person.roles);
+    if (!person.roles[currentRole]) currentRole = roleKeys[0];
+    const role = person.roles[currentRole];
+    const name = buildLanguage==='en'?(person.englishName||person.name):person.name;
+    const title = buildLanguage==='en'?(person.titleEn||person.title||''):(person.title||'');
+    const local = localCharacterIcons[person.key] || '';
+    const heroImg = person.image
+      ? '<img src="' + escapeHtml(person.image) + '" alt="" loading="eager" decoding="async">'
+      : renderAssetImage('character-hero',person.key,local);
+    detail.innerHTML = '<section class="build-hero"><div class="build-hero-art">' + heroImg + '</div><div class="build-hero-copy">' +
+      '<p class="eyebrow">' + (buildLanguage==='en'?'CHARACTER BUILD':'СБОРКА ПЕРСОНАЖА') + '</p><div class="build-hero-stars">' + escapeHtml(person.rarity) + '</div>' +
+      '<h2>' + escapeHtml(name) + '</h2><p class="build-hero-title">' + escapeHtml(title) + '</p>' +
+      '<div class="build-hero-tags"><span>' + escapeHtml(person.element) + '</span><span>' + escapeHtml(person.weaponType) + '</span><span>' + escapeHtml(person.rarityLabel||'5★') + '</span></div>' +
+      '<p class="build-hero-summary">' + escapeHtml(person.summary) + '</p></div></section>' +
+      '<section class="build-role-section"><div class="build-section-heading"><div><p class="eyebrow">' + (buildLanguage==='en'?'BUILD VARIANT':'ВАРИАНТ СБОРКИ') + '</p><h3>' + (buildLanguage==='en'?'Choose a role':'Выбери роль') + '</h3></div></div>' +
+      '<div class="build-role-switch">' + roleKeys.map(key=>'<button type="button" class="build-role-button ' + (key===currentRole?'is-active':'') + '" data-role="' + escapeHtml(key) + '">' + escapeHtml(person.roles[key].label) + '</button>').join('') + '</div>' +
+      '<div class="build-role-summary"><b>' + escapeHtml(role.subtitle) + '</b><p>' + escapeHtml(role.intro) + '</p></div></section>' +
+      '<div class="build-content-grid"><section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'WEAPONS':'ОРУЖИЕ') + '</p><h3>' + (buildLanguage==='en'?'Best options':'Лучшие варианты') + '</h3>' + renderWeapons(role.weapons) + '</section>' +
+      '<section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'ARTIFACTS':'АРТЕФАКТЫ') + '</p><h3>' + (buildLanguage==='en'?'Sets and alternatives':'Наборы и альтернативы') + '</h3>' + renderArtifacts(role.artifacts) + '</section>' +
+      '<section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'STATS':'ХАРАКТЕРИСТИКИ') + '</p><h3>' + (buildLanguage==='en'?'Main stats':'Главные статы') + '</h3>' + renderList(role.mainStats) +
+      '<h4>' + (buildLanguage==='en'?'Substat priority':'Приоритет дополнительных характеристик') + '</h4>' + renderList(role.substats) + '<p class="build-target-note">' + escapeHtml(role.targets) + '</p></section>' +
+      '<section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'TALENTS':'ТАЛАНТЫ') + '</p><h3>' + (buildLanguage==='en'?'Upgrade priority':'Приоритет прокачки') + '</h3>' +
+      '<p class="build-talent-priority">' + escapeHtml(role.talent) + '</p><h4>' + (buildLanguage==='en'?'Combat rotation':'Что делать в бою') + '</h4>' +
+      '<p class="build-rotation-intro">' + escapeHtml(role.usage) + '</p>' + renderList(role.rotation,'build-rotation-list') + '</section></div>' +
+      '<section class="build-teams-section"><div class="build-section-heading"><div><p class="eyebrow">' + (buildLanguage==='en'?'TEAMS':'КОМАНДЫ') + '</p><h3>' + (buildLanguage==='en'?'Recommended teams':'Рекомендуемые отряды') + '</h3></div></div>' + renderTeams(role.teams) + '</section>';
+    detail.querySelectorAll('[data-role]').forEach(button=>button.addEventListener('click',()=>{
+      currentRole=button.dataset.role; params.set('character',currentCharacter);params.set('role',currentRole);
+      history.replaceState(null,'',location.pathname+'?'+params.toString());renderDetail();
+    }));
+    detail.querySelectorAll('.build-hero-art img').forEach(img=>img.addEventListener('error',()=>img.closest('.build-hero-art')?.classList.add('image-unavailable'),{once:true}));
+    applyAssetImages(detail);
   }
-
-  if (params.get('role') && builds[currentCharacter]?.roles[params.get('role')]) currentRole = params.get('role');
-  renderCharacterList();
-  renderDetail();
+  function refreshLanguage() {
+    if (languageSelect) languageSelect.value=buildLanguage;
+    try { localStorage.setItem('aurumascend-language',buildLanguage); } catch { /* optional */ }
+    renderVersionList();renderCharacterList();renderDetail();
+  }
+  if (languageSelect) {
+    languageSelect.value=buildLanguage;
+    languageSelect.addEventListener('change',()=>{buildLanguage=languageSelect.value==='en'?'en':'ru';refreshLanguage();});
+  }
+  if (searchInput) searchInput.addEventListener('input',()=>{searchTerm=searchInput.value||'';renderCharacterList();});
+  document.addEventListener('aurum-language-change',event=>{buildLanguage=event.detail?.language==='en'?'en':'ru';refreshLanguage();});
+  renderVersionList();renderCharacterList();renderDetail();
+  loadAssetCatalog().catch(()=>{ /* API images are progressive enhancement; text remains available. */ });
 })();
