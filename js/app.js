@@ -761,7 +761,7 @@
 
   function resetCharacterArtworkLayout(image) {
     if (!image) return;
-    ['position', 'width', 'height', 'max-width', 'max-height', 'left', 'top', 'object-fit'].forEach((property) => image.style.removeProperty(property));
+    ['position', 'width', 'height', 'max-width', 'max-height', 'left', 'top', 'margin', 'object-fit'].forEach((property) => image.style.removeProperty(property));
   }
 
   function applyCharacterArtworkLayout(image = el.posterImage) {
@@ -776,6 +776,7 @@
     image.style.maxHeight = 'none';
     image.style.left = `${placement.left}px`;
     image.style.top = `${placement.top}px`;
+    image.style.margin = '0';
     image.style.objectFit = 'fill';
   }
 
