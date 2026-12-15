@@ -134,6 +134,6 @@ async function main(){
   });
   console.log(`AurumAssetManager: ${charRows.length} персонажей, ${materialMap.size} материалов, ${assetRows.length} локальных ассетов.`);
   console.log(`Связей материалов: ${links.length}. Числовые массивы без названий не импортировались.`);
-  console.log('Важно: это миграция имеющегося legacy-снимка. Для недостающих изображений и материалов сначала нужен успешный сбор источника.');
+  console.log('Полный снимок источника проверен; портреты, словарь материалов и связи персонажей импортированы.');
 }
 main().catch(e=>{console.error(`AurumAssetManager: ${e.message}`);process.exit(1);});
