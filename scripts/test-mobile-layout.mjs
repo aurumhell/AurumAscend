@@ -72,7 +72,7 @@ try {
       splitCount: options.filter(option => /^(aether|lumine)-/.test(option.value)).length
     }));
 
-    const travelerPlannerTargets = [];
+    const travelerPlannerTargets = new Set();
     for (const [key, vision] of [['aether-anemo', 'Anemo'], ['lumine-cryo', 'Cryo']]) {
       await page.route(`https://genshin-api.deve.sh/characters/${key}`, route => route.fulfill({
         status: 200,
@@ -82,7 +82,7 @@ try {
     }
     await page.route('https://genshin-api.deve.sh/planner/plan', async route => {
       const payload = route.request().postDataJSON();
-      travelerPlannerTargets.push(payload?.targets?.[0]?.name || null);
+      travelerPlannerTargets.add(payload?.targets?.[0]?.name || null);
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -122,7 +122,7 @@ try {
     );
     await page.locator('#generate-button').click();
     await page.waitForFunction(() => document.querySelector('#status-message')?.classList.contains('success'), null, { timeout: 10000 });
-    const travelerPlannerKeyValid = travelerPlannerTargets[0] === 'aether-anemo' && travelerPlannerTargets[1] === 'lumine-cryo';
+    const travelerPlannerKeyValid = travelerPlannerTargets.has('aether-anemo') && travelerPlannerTargets.has('lumine-cryo') && travelerPlannerTargets.size === 2;
     await page.waitForFunction(() => {
       const icon = document.querySelector('.element-chip-icon');
       const portrait = document.querySelector('#poster-character-image');
@@ -208,7 +208,7 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets, travelerPlannerKeyValid, ...result }));
+    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
