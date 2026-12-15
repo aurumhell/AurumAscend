@@ -1862,6 +1862,16 @@ body {
   .toolbar-actions .secondary-button span { display: none; }
   .weapons-shell { width: calc(100% - 24px); padding-top: 28px; }
 }
+@media (max-width: 960px) {
+  /* Keep the new page navigable on compact screens where the calculator header hides nav. */
+  body[data-page="weapons"] .topbar { flex-wrap: wrap; }
+  body[data-page="weapons"] .site-nav {
+    display: flex;
+    flex: 1 1 100%;
+    order: 3;
+    justify-content: flex-start;
+  }
+}
 @media print {
   .preview-toolbar-actions, .poster-zoom-controls { display: none !important; }
   .poster-stage { display: block; width: 100%; max-width: none; overflow: visible; padding: 0; }
