@@ -1,0 +1,429 @@
+/* Страница подробностей оружия AurumAscend. */
+(() => {
+  'use strict';
+
+  const API_BASE = 'https://genshin-api.deve.sh';
+  const I = window.AurumI18n;
+  const $ = (selector) => document.querySelector(selector);
+  const el = {
+    loading: $('#weapon-detail-loading'),
+    error: $('#weapon-detail-error'),
+    retry: $('#weapon-detail-retry'),
+    content: $('#weapon-detail-content'),
+    image: $('#weapon-detail-image'),
+    name: $('#weapon-detail-name'),
+    rarity: $('#weapon-detail-rarity'),
+    type: $('#weapon-detail-type'),
+    maxLevel: $('#weapon-detail-max-level'),
+    description: $('#weapon-detail-description'),
+    atk: $('#weapon-detail-atk'),
+    subStat: $('#weapon-detail-substat'),
+    subStatLabel: $('#weapon-detail-substat-label'),
+    passiveName: $('#weapon-detail-passive-name'),
+    passiveDescription: $('#weapon-detail-passive-description'),
+    refinement: $('#weapon-refinement'),
+    lorePanel: $('#weapon-detail-lore-panel'),
+    lore: $('#weapon-detail-lore'),
+    mora: $('#weapon-detail-mora'),
+    exp: $('#weapon-detail-exp'),
+    materialsLoading: $('#weapon-materials-loading'),
+    materialsGrid: $('#weapon-materials-grid'),
+    materialsNote: $('#weapon-materials-note'),
+    compatibleTitle: $('#weapon-compatible-title'),
+    compatibleCount: $('#weapon-compatible-count'),
+    compatibleCopy: $('#weapon-compatible-copy'),
+    compatibleGrid: $('#weapon-compatible-grid')
+  };
+
+  let weapon = null;
+  let localizedWeapon = null;
+  let plannerResult = null;
+  let compatibleCharacters = [];
+  let loading = false;
+  let materialTranslationToken = 0;
+
+  const params = new URLSearchParams(window.location.search);
+  const weaponKey = (params.get('weapon') || params.get('key') || '').trim();
+
+  const t = (key, vars) => I.t(`ui.${key}`, vars || {});
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  const safeImageUrl = (value) => {
+    try {
+      const url = new URL(String(value || ''), window.location.href);
+      return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+    } catch { return ''; }
+  };
+  const numberFormat = (value) => new Intl.NumberFormat(I.getLanguage() === 'ru' ? 'ru-RU' : 'en-US')
+    .format(Math.round(Number(value) || 0));
+
+  function localizedType(type) {
+    const key = `weapons.${type}`;
+    const value = I.t(key);
+    return value === key ? String(type || '') : value;
+  }
+
+  function compatibleType(type) {
+    const key = `weaponCompatibleTypes.${type}`;
+    const value = I.t(key);
+    return value === key ? localizedType(type) : value;
+  }
+
+  async function fetchJson(url, options = {}) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers: { Accept: 'application/json', ...(options.headers || {}) },
+        signal: controller.signal
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+      return payload;
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  function setLoading(isLoading) {
+    loading = isLoading;
+    el.loading.hidden = !isLoading;
+    if (isLoading) {
+      el.error.hidden = true;
+      el.content.hidden = true;
+    }
+  }
+
+  function statForMaxLevel(data) {
+    const levels = data?.stats?.levels;
+    if (!Array.isArray(levels) || !levels.length) return null;
+    const maxLevel = Number(data.stats.max_level || data.growth?.max_level) || 90;
+    return [...levels].reverse().find((row) => Number(row.level) === maxLevel) || levels[levels.length - 1];
+  }
+
+  function renderWeapon(weaponData) {
+    const maxRow = statForMaxLevel(weaponData);
+    const maxLevel = Number(weaponData.stats?.max_level || weaponData.growth?.max_level) || 90;
+    const rarity = Math.max(1, Math.min(5, Number(weaponData.rarity) || 1));
+    const images = weaponData.img || {};
+    const imageUrl = safeImageUrl(images.full || images.wish || images['icon-awaken'] || images.icon);
+    el.image.parentElement.querySelector('.weapon-detail-image-fallback')?.remove();
+    if (imageUrl) {
+      el.image.src = imageUrl;
+      el.image.hidden = false;
+    } else {
+      el.image.removeAttribute('src');
+      el.image.hidden = true;
+    }
+    el.image.alt = weaponData.name || '';
+    el.image.onerror = () => {
+      el.image.hidden = true;
+      const fallback = document.createElement('span');
+      fallback.className = 'weapon-card-fallback weapon-detail-image-fallback';
+      fallback.setAttribute('aria-hidden', 'true');
+      fallback.textContent = '✦';
+      el.image.parentElement.append(fallback);
+    };
+    el.name.textContent = weaponData.name || t('weaponUnknown');
+    el.rarity.textContent = '★'.repeat(rarity);
+    el.type.textContent = localizedType(weaponData.type);
+    el.maxLevel.textContent = `${t('weaponLevelCapLabel')}: ${maxLevel}`;
+    el.description.textContent = weaponData.description || '';
+    el.atk.textContent = maxRow?.atk ? numberFormat(maxRow.atk) : (weaponData.base_atk ? numberFormat(weaponData.base_atk) : '—');
+    const sub = weaponData.stats?.sub_stat;
+    const subValue = maxRow?.sub_stat;
+    el.subStat.textContent = subValue === null || subValue === undefined
+      ? '—'
+      : `${new Intl.NumberFormat(I.getLanguage() === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: 1 }).format(subValue)}${sub?.percent ? '%' : ''}`;
+    el.subStatLabel.textContent = localizedWeapon?.subStat || weaponData.sub_stat || '';
+    el.passiveName.textContent = localizedWeapon?.passiveName || weaponData.passive_name || '';
+    updateRefinementDescription();
+    if (localizedWeapon?.story) {
+      el.lore.textContent = localizedWeapon.story;
+      el.lorePanel.hidden = false;
+    } else {
+      el.lorePanel.hidden = true;
+    }
+  }
+
+  function updateRefinementDescription() {
+    if (!weapon) return;
+    const rank = Number(el.refinement.value) || 0;
+    const localizedUpgrades = localizedWeapon?.passiveUpgrades || [];
+    const rawUpgrades = weapon.passive_upgrades || [];
+    const description = localizedUpgrades[rank] || rawUpgrades[rank] ||
+      localizedWeapon?.passiveDescription || weapon.passive_desc || weapon.description || '';
+    el.passiveDescription.textContent = description;
+  }
+
+  async function localizeWeapon() {
+    if (!weapon) return;
+    try {
+      localizedWeapon = await I.localizeWeaponInfo(weapon);
+      if (!weapon) return;
+      el.name.textContent = localizedWeapon.name || weapon.name;
+      el.description.textContent = localizedWeapon.description || weapon.description || '';
+      el.type.textContent = localizedWeapon.type || localizedType(weapon.type);
+      el.subStatLabel.textContent = localizedWeapon.subStat || weapon.sub_stat || '';
+      el.passiveName.textContent = localizedWeapon.passiveName || weapon.passive_name || '';
+      updateRefinementDescription();
+      if (localizedWeapon.story) {
+        el.lore.textContent = localizedWeapon.story;
+        el.lorePanel.hidden = false;
+      }
+      document.title = `${localizedWeapon.name || weapon.name} | AurumAscend`;
+    } catch (error) {
+      console.warn('Weapon translation unavailable:', error);
+    }
+  }
+
+  function materialSourceText(item) {
+    const source = item?.source;
+    if (typeof source === 'string') return source;
+    const values = [
+      item?.dropped_by,
+      source?.region,
+      source?.domain,
+      source?.type
+    ].filter((value) => typeof value === 'string' && value.trim());
+    return [...new Set(values)].join(' · ');
+  }
+
+  function renderMaterials(items) {
+    const token = ++materialTranslationToken;
+    const usable = (Array.isArray(items) ? items : []).filter((item) => {
+      const key = String(item.key || '').toLowerCase();
+      const name = String(item.name || '').toLowerCase();
+      return Number(item.quantity) > 0 && key !== 'mora' && name !== 'mora';
+    });
+
+    if (!usable.length) {
+      el.materialsGrid.innerHTML = '';
+      el.materialsNote.hidden = false;
+      el.materialsNote.textContent = t('weaponNoMaterials');
+      el.materialsLoading.hidden = true;
+      return;
+    }
+    el.materialsNote.hidden = false;
+    el.materialsNote.textContent = t('weaponEnhancementOreLabel');
+    el.materialsGrid.innerHTML = usable.map((item) => {
+      const key = escapeHtml(item.key || item.name || '');
+      const image = safeImageUrl(item.image || item.icon || item.img);
+      const rarity = Math.max(1, Math.min(5, Number(item.rarity) || 1));
+      return `<article class="weapon-material-card" data-material-key="${key}">
+        <div class="weapon-material-art rarity-${rarity}">
+          ${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async">` : '<span aria-hidden="true">✦</span>'}
+        </div>
+        <div class="weapon-material-info">
+          <b class="weapon-material-name">${escapeHtml(item.name || t('weaponUnknownMaterial'))}</b>
+          <small class="weapon-material-source">${escapeHtml(materialSourceText(item))}</small>
+        </div>
+        <strong class="weapon-material-quantity">×${numberFormat(item.quantity)}</strong>
+      </article>`;
+    }).join('');
+
+    el.materialsLoading.hidden = true;
+    el.materialsGrid.querySelectorAll('.weapon-material-card img').forEach((image) => {
+      image.addEventListener('error', () => {
+        const fallback = document.createElement('span');
+        fallback.setAttribute('aria-hidden', 'true');
+        fallback.textContent = '✦';
+        image.replaceWith(fallback);
+      }, { once: true });
+    });
+
+    const currentLanguage = I.getLanguage();
+    Promise.all(usable.map(async (item) => {
+      try {
+        const localized = await I.localizeMaterialInfo(item);
+        return { key: String(item.key || item.name || ''), localized };
+      } catch {
+        return { key: String(item.key || item.name || ''), localized: null };
+      }
+    })).then((translations) => {
+      if (token !== materialTranslationToken || currentLanguage !== I.getLanguage()) return;
+      translations.forEach(({ key, localized }) => {
+        if (!localized) return;
+        const card = [...el.materialsGrid.querySelectorAll('.weapon-material-card')]
+          .find((node) => node.dataset.materialKey === key);
+        if (!card) return;
+        const name = card.querySelector('.weapon-material-name');
+        if (name && localized.name) name.textContent = localized.name;
+        const image = safeImageUrl(localized.image);
+        const art = card.querySelector('.weapon-material-art');
+        if (image && art && !art.querySelector('img')) {
+          const img = document.createElement('img');
+          img.src = image;
+          img.alt = '';
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.addEventListener('error', () => img.remove(), { once: true });
+          art.prepend(img);
+        }
+      });
+      el.materialsLoading.hidden = true;
+    });
+  }
+
+  function buildAscensionFallback(weaponData) {
+    const phases = Array.isArray(weaponData.ascension_costs) ? weaponData.ascension_costs : [];
+    const materials = new Map();
+    let mora = 0;
+    phases.forEach((phase) => {
+      mora += Number(phase.mora) || 0;
+      (phase.materials || []).forEach((item) => {
+        const key = String(item.slug || item.key || item.name || '');
+        if (!key) return;
+        const current = materials.get(key) || {
+          key,
+          name: String(item.name || key.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')),
+          quantity: 0,
+          rarity: Number(item.rarity) || 0
+        };
+        current.quantity += Number(item.quantity) || 0;
+        materials.set(key, current);
+      });
+    });
+    return { mora, materials: [...materials.values()] };
+  }
+
+  async function loadUpgradePlan(weaponData) {
+    el.materialsLoading.hidden = false;
+    el.materialsNote.hidden = true;
+    const result = await fetchJson(`${API_BASE}/planner/plan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        targets: [{
+          type: 'weapon',
+          name: weaponData.name,
+          level: { from: 1, to: Number(weaponData.stats?.max_level || weaponData.growth?.max_level) || 90 }
+        }]
+      })
+    });
+    plannerResult = result;
+    const moraTotal = Number(result.mora?.total) ||
+      (Number(result.mora?.leveling) + Number(result.mora?.ascension) + Number(result.mora?.crafting));
+    el.mora.textContent = moraTotal > 0 ? numberFormat(moraTotal) : '—';
+    const weaponExp = Number(result.exp?.weapon) || 0;
+    el.exp.textContent = weaponExp > 0 ? numberFormat(weaponExp) : '—';
+    renderMaterials(result.materials || []);
+  }
+
+  function renderCompatibleCharacters(records) {
+    const list = (Array.isArray(records) ? records : [])
+      .filter((character) => character && (character.key || character.name))
+      .sort((a, b) => I.characterName(a).localeCompare(I.characterName(b), I.getLanguage()));
+    compatibleCharacters = list;
+    const typeLabel = compatibleType(weapon?.type || '');
+    el.compatibleTitle.textContent = t('weaponCompatibleCharactersHeading');
+    el.compatibleCount.textContent = t('weaponCompatibleCharactersCount', { count: list.length });
+    el.compatibleCopy.textContent = t('weaponCompatibleCharactersCopy', { type: typeLabel });
+    if (!list.length) {
+      el.compatibleGrid.innerHTML = `<div class="weapon-characters-empty">${escapeHtml(t('weaponNoCharacters'))}</div>`;
+      return;
+    }
+    el.compatibleGrid.innerHTML = list.map((character) => {
+      const img = safeImageUrl(character.img?.icon || character.img?.portrait || character.img?.card || '');
+      const elementKey = character.vision || character.element || '';
+      const element = elementKey ? I.t(`elements.${elementKey}`) : '';
+      const name = I.characterName(character);
+      return `<article class="weapon-character-card">
+        <div class="weapon-character-art">${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">` : '<span aria-hidden="true">✦</span>'}</div>
+        <div class="weapon-character-info">
+          <b>${escapeHtml(name)}</b>
+          <small>${escapeHtml(element || elementKey)}</small>
+        </div>
+      </article>`;
+    }).join('');
+    el.compatibleGrid.querySelectorAll('img').forEach((image) => {
+      image.addEventListener('error', () => image.remove(), { once: true });
+    });
+  }
+
+  async function loadCompatibleCharacters(type) {
+    const payload = await fetchJson(`${API_BASE}/characters?weapon=${encodeURIComponent(type)}&details=true&sort=name&order=asc`);
+    const records = Array.isArray(payload) ? payload : payload.characters;
+    if (!Array.isArray(records)) throw new Error('Invalid character list');
+    renderCompatibleCharacters(records);
+  }
+
+  async function loadWeapon() {
+    if (loading) return;
+    if (!weaponKey) {
+      el.loading.hidden = true;
+      el.error.hidden = false;
+      el.content.hidden = true;
+      el.error.querySelector('p').textContent = t('weaponUnknown');
+      return;
+    }
+    setLoading(true);
+    try {
+      const payload = await fetchJson(`${API_BASE}/weapons/${encodeURIComponent(weaponKey)}`);
+      weapon = payload.weapon || payload;
+      if (!weapon?.name) throw new Error(t('weaponUnknown'));
+      renderWeapon(weapon);
+      el.content.hidden = false;
+      setLoading(false);
+      void localizeWeapon();
+
+      const [planner, characters] = await Promise.allSettled([
+        loadUpgradePlan(weapon),
+        loadCompatibleCharacters(weapon.type)
+      ]);
+      if (planner.status === 'rejected') {
+        const fallback = buildAscensionFallback(weapon);
+        el.materialsLoading.hidden = true;
+        if (fallback.materials.length) {
+          el.mora.textContent = fallback.mora > 0 ? numberFormat(fallback.mora) : '—';
+          el.exp.textContent = '—';
+          renderMaterials(fallback.materials);
+          el.materialsNote.hidden = false;
+          el.materialsNote.textContent = t('weaponMaterialsFallbackNote');
+        } else {
+          el.materialsNote.hidden = false;
+          el.materialsNote.textContent = t('weaponLoadError');
+        }
+        console.error('AurumAscend weapon planner:', planner.reason);
+      }
+      if (characters.status === 'rejected') {
+        renderCompatibleCharacters([]);
+        console.error('AurumAscend compatible characters:', characters.reason);
+      }
+    } catch (error) {
+      console.error('AurumAscend weapon detail:', error);
+      el.loading.hidden = true;
+      el.content.hidden = true;
+      el.error.hidden = false;
+    } finally {
+      loading = false;
+    }
+  }
+
+  function bind() {
+    el.retry.addEventListener('click', loadWeapon);
+    el.refinement.addEventListener('change', updateRefinementDescription);
+    document.addEventListener('aurum-language-change', () => {
+      if (!weapon) return;
+      renderWeapon(weapon);
+      void localizeWeapon();
+      if (plannerResult) renderMaterials(plannerResult.materials || []);
+      if (compatibleCharacters.length) renderCompatibleCharacters(compatibleCharacters);
+      if (weapon.img?.full || weapon.img?.wish || weapon.img?.icon) {
+        el.image.alt = localizedWeapon?.name || weapon.name || '';
+      }
+    });
+  }
+
+  I.ready.then(() => {
+    I.apply(document);
+    bind();
+    loadWeapon();
+  }).catch((error) => {
+    console.error('AurumAscend language initialization:', error);
+    bind();
+    loadWeapon();
+  });
+})();

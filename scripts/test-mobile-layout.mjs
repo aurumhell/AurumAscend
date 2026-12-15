@@ -65,6 +65,81 @@ try {
         { key: 'staff-of-homa', name: 'Staff of Homa', type: 'Polearm', rarity: 5, img: {} }
       ] })
     }));
+    await page.route('https://genshin-db-api.vercel.app/api/v5/weapons**', async route => {
+      const query = new URL(route.request().url()).searchParams.get('query') || '';
+      const names = { "Amos' Bow": 'Лук Амос', 'Staff of Homa': 'Посох Хомы', 'Favonius Sword': 'Меч Фавония' };
+      const localizedName = names[query] || query;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ result: {
+          name: localizedName,
+          description: 'Русское описание оружия.',
+          weaponText: 'Стрелковое',
+          mainStatText: 'Сила атаки',
+          effectName: 'Волевая стрела',
+          story: 'История оружия.',
+          r1: { description: 'Увеличивает урон на 12%.' },
+          r2: { description: 'Увеличивает урон на 15%.' },
+          r3: { description: 'Увеличивает урон на 18%.' },
+          r4: { description: 'Увеличивает урон на 21%.' },
+          r5: { description: 'Увеличивает урон на 24%.' }
+        } })
+      });
+    });
+    await page.route('https://genshin-db-api.vercel.app/api/v5/materials**', async route => {
+      const query = new URL(route.request().url()).searchParams.get('query') || '';
+      const names = {
+        'Grain of Aerosiderite': 'Зерно чёрного сидерита',
+        'Slime Condensate': 'Слизь слайма'
+      };
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ result: { name: names[query] || query, rarity: 2 } })
+      });
+    });
+    await page.route('https://genshin-api.deve.sh/weapons/amos-bow', route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 15502, key: 'amos-bow', name: "Amos' Bow", type: 'Bow', rarity: 5,
+        description: 'An ancient bow.',
+        sub_stat: 'ATK%', base_atk: 45.9,
+        passive_name: "Strong-Willed", passive_desc: 'Increases normal attack damage.',
+        passive_upgrades: [
+          'R1 English effect', 'R2 English effect', 'R3 English effect', 'R4 English effect', 'R5 English effect'
+        ],
+        img: {},
+        growth: { max_level: 90 },
+        stats: {
+          max_level: 90,
+          sub_stat: { key: 'atk', name: 'ATK%', percent: true },
+          levels: [{ level: 90, ascension: 6, atk: 608, sub_stat: 49.6 }]
+        }
+      })
+    }));
+    await page.route('https://genshin-api.deve.sh/planner/plan', route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        targets: [{ type: 'weapon', key: 'amos-bow', name: "Amos' Bow", mora: 1131480 }],
+        materials: [
+          { key: 'grain-of-aerosiderite', name: 'Grain of Aerosiderite', category: 'weapon-ascension', rarity: 4, quantity: 6 },
+          { key: 'slime-condensate', name: 'Slime Condensate', category: 'common', rarity: 1, quantity: 15 }
+        ],
+        mora: { leveling: 0, ascension: 225000, crafting: 0, total: 1131480 },
+        exp: { weapon: 9064450 },
+        crafting: []
+      })
+    }));
+    await page.route('https://genshin-api.deve.sh/characters?weapon=Bow&details=true&sort=name&order=asc', route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ characters: [
+        { key: 'amber', name: 'Amber', vision: 'Pyro', weapon: 'Bow', rarity: 4, img: {} }
+      ] })
+    }));
     await page.locator('.site-nav-link[href="weapons.html"]').click();
     await page.waitForFunction(() => location.pathname.endsWith('/weapons.html'));
     await page.waitForSelector('#weapons-grid .weapon-card', { timeout: 10000 });
@@ -74,19 +149,46 @@ try {
       document.querySelectorAll('#weapons-grid .weapon-card').length === 3 &&
       document.querySelector('#weapon-type-filter') && !document.querySelector('.settings-panel')
     );
+    await page.waitForFunction(() => [...document.querySelectorAll('#weapons-grid .weapon-card-title')].some(node => node.textContent.trim() === 'Посох Хомы'), null, { timeout: 10000 });
     await page.locator('#weapon-search').fill('Staff');
     const weaponSearchValid = await page.locator('#weapons-grid .weapon-card').count() === 1 &&
-      await page.locator('#weapons-grid .weapon-card h2').first().textContent() === 'Staff of Homa';
+      await page.locator('#weapons-grid .weapon-card h2').first().textContent() === 'Посох Хомы';
     await page.locator('#weapon-search').fill('');
     await page.selectOption('#weapon-type-filter', 'Bow');
     const weaponTypeFilterValid = await page.locator('#weapons-grid .weapon-card').count() === 1 &&
-      await page.locator('#weapons-grid .weapon-card h2').first().textContent() === "Amos' Bow";
+      await page.locator('#weapons-grid .weapon-card h2').first().textContent() === 'Лук Амос';
+
+    await page.locator('#weapons-grid a.weapon-card-link[href*="amos-bow"]').click();
+    await page.waitForFunction(() => location.pathname.endsWith('/weapon.html'));
+    await page.waitForFunction(() => document.querySelector('#weapon-detail-content')?.hidden === false, null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Лук Амос', null, { timeout: 10000 });
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
+      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 1 &&
+      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480'
+    , null, { timeout: 10000 });
+    const weaponDetailValid = await page.evaluate(() =>
+      document.body.dataset.page === 'weapon' &&
+      document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Лук Амос' &&
+      document.querySelector('#weapon-detail-passive-name')?.textContent.trim() === 'Волевая стрела' &&
+      document.querySelector('#weapon-detail-atk')?.textContent === '608' &&
+      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480' &&
+      document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
+      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
+      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 1 &&
+      document.querySelector('#weapon-compatible-grid .weapon-character-info b')?.textContent === 'Эмбер'
+    );
+    await page.selectOption('#weapon-refinement', '1');
+    const refinementValid = await page.locator('#weapon-detail-passive-description').textContent() === 'Увеличивает урон на 15%.';
+
     await page.locator('.site-nav-link[href="card.html"]').click();
     await page.waitForFunction(() => location.pathname.endsWith('/card.html'));
     await page.waitForSelector('.settings-panel');
     if (!weaponsPageValid) failures.push(`[${width}px] Weapons page smoke test failed`);
     if (!weaponSearchValid) failures.push(`[${width}px] Weapon name search failed`);
     if (!weaponTypeFilterValid) failures.push(`[${width}px] Weapon type filter failed`);
+    if (!weaponDetailValid) failures.push(`[${width}px] Weapon detail page did not render stats, materials, translations or compatible characters`);
+    if (!refinementValid) failures.push(`[${width}px] Weapon refinement selector did not update passive text`);
     await page.waitForFunction(() => {
       const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
       return ['anastasya', 'danica', 'qingping', 'pingmo', 'mitya', 'ayato'].every(key => values.includes(key));

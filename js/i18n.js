@@ -70,8 +70,12 @@
     });
     document.documentElement.lang = language.current;
     const page = document.body?.dataset.page || 'card';
-    const titleKey = page === 'home' ? 'ui.homeDocumentTitle' : page === 'weapons' ? 'ui.weaponsDocumentTitle' : 'ui.documentTitle';
-    const descriptionKey = page === 'home' ? 'ui.homeDescription' : page === 'weapons' ? 'ui.weaponsDescription' : 'ui.heroCopy';
+    const titleKey = page === 'home' ? 'ui.homeDocumentTitle'
+      : page === 'weapons' ? 'ui.weaponsDocumentTitle'
+        : page === 'weapon' ? 'ui.weaponDetailDocumentTitle' : 'ui.documentTitle';
+    const descriptionKey = page === 'home' ? 'ui.homeDescription'
+      : page === 'weapons' ? 'ui.weaponsDescription'
+        : page === 'weapon' ? 'ui.weaponDetailDescription' : 'ui.heroCopy';
     document.title = getPath(dictionary, titleKey) || 'AurumAscend';
     const description = document.querySelector('meta[name="description"]');
     if (description) description.content = getPath(dictionary, descriptionKey) || '';
@@ -97,7 +101,10 @@
       } catch { /* Хранилище не является обязательным. */ }
       const resultLanguage = language.current === 'ru' ? 'Russian' : 'English';
       const url = `${base}/${encodeURIComponent(folder)}?query=${encodeURIComponent(rawName)}&queryLanguages=English&resultLanguage=${resultLanguage}&dumpResult=true`;
-      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(12000)
+      });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       let result = payload?.result || payload?.data || payload;
@@ -163,6 +170,30 @@
       if (known) return known;
       const display = character?.nameRu || character?.name || t('ui.unknownCharacter');
       return /[А-Яа-яЁё]/.test(display) ? display : transliterate(display);
+    },
+    async localizeWeaponInfo(weapon) {
+      const rawName = weapon?.name || weapon?.key || '';
+      const result = await remoteGameData('weapons', rawName);
+      const refinements = [1, 2, 3, 4, 5]
+        .map((rank) => result?.[`r${rank}`]?.description)
+        .filter((value) => typeof value === 'string' && value.trim());
+      const typeKey = String(weapon?.type || '').trim();
+      const translatedType = typeKey ? t(`weapons.${typeKey}`) : '';
+      const statKey = String(weapon?.sub_stat || '').trim();
+      const translatedStat = statKey ? t(`weaponStats.${statKey}`) : '';
+      return {
+        name: result?.name || weapon?.name || rawName,
+        description: result?.description || weapon?.description || '',
+        type: result?.weaponText || (translatedType !== `weapons.${typeKey}` ? translatedType : typeKey),
+        subStat: result?.mainStatText || (translatedStat && !translatedStat.startsWith('weaponStats.') ? translatedStat : statKey),
+        passiveName: result?.effectName || weapon?.passive_name || '',
+        passiveDescription: result?.r1?.description || weapon?.passive_desc || '',
+        passiveUpgrades: refinements.length ? refinements : (weapon?.passive_upgrades || []),
+        story: result?.story || ''
+      };
+    },
+    async localizeWeaponName(weapon) {
+      return (await this.localizeWeaponInfo(weapon)).name;
     },
     async localizeMaterial(item) {
       const known = knownName('materials', item?.name || '', item?.key || '');
