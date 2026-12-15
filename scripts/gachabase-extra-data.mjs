@@ -136,7 +136,7 @@ export const GACHABASE_EXTRA_PLANS = {
       item('symbiotic-chimeric-nucleus', 'Symbiotic Chimeric Nucleus', 96, 'common-ascension'),
       item('prime-chimeric-nexus', 'Prime Chimeric Nexus', 129, 'common-ascension'),
       item('shattered-stability-anchor', 'Shattered Stability Anchor', 46, 'boss-material'),
-      item('effulgent-illusion-s-crown', "Effulgent Illusion's Crown", 18, 'talent-boss')
+      item('effulgent-illusion-s-crown', "Effulgent Illusion's Crown", 18, 'talent-boss'),
       item('heros-wit', "Hero's Wit", 415, 'character-experience'),
       item('adventurers-experience', "Adventurer's Experience", 11, 'character-experience'),
       item('wanderers-advice', "Wanderer's Advice", 12, 'character-experience')
@@ -164,7 +164,7 @@ export const GACHABASE_EXTRA_PLANS = {
       item('ethereal-crystal', 'Ethereal Crystal', 96, 'common-ascension'),
       item('ethereal-crystalscale-stone', 'Ethereal Crystalscale Stone', 129, 'common-ascension'),
       item('twisted-withered-branch', 'Twisted Withered Branch', 18, 'talent-boss'),
-      item('damaged-flint', 'Damaged Flint', 46, 'boss-material')
+      item('damaged-flint', 'Damaged Flint', 46, 'boss-material'),
       item('heros-wit', "Hero's Wit", 415, 'character-experience'),
       item('adventurers-experience', "Adventurer's Experience", 11, 'character-experience'),
       item('wanderers-advice', "Wanderer's Advice", 12, 'character-experience')
@@ -192,7 +192,7 @@ export const GACHABASE_EXTRA_PLANS = {
       item('sergeants-insignia', "Sergeant's Insignia", 96, 'common-ascension'),
       item('lieutenants-insignia', "Lieutenant's Insignia", 129, 'common-ascension'),
       item('profaned-sprout', 'Profaned Sprout', 18, 'talent-boss'),
-      item('vagabond-s-cracked-armor', "Vagabond's Cracked Armor", 46, 'boss-material')
+      item('vagabond-s-cracked-armor', "Vagabond's Cracked Armor", 46, 'boss-material'),
       item('heros-wit', "Hero's Wit", 415, 'character-experience'),
       item('adventurers-experience', "Adventurer's Experience", 11, 'character-experience'),
       item('wanderers-advice', "Wanderer's Advice", 12, 'character-experience')
@@ -220,7 +220,7 @@ export const GACHABASE_EXTRA_PLANS = {
       item('sharp-arrowhead', 'Sharp Arrowhead', 96, 'common-ascension'),
       item('weathered-arrowhead', 'Weathered Arrowhead', 129, 'common-ascension'),
       item('effulgent-illusion-s-essence', "Effulgent Illusion's Essence", 18, 'talent-boss'),
-      item('ravager-s-broken-horn', "Ravager's Broken Horn", 46, 'boss-material')
+      item('ravager-s-broken-horn', "Ravager's Broken Horn", 46, 'boss-material'),
       item('heros-wit', "Hero's Wit", 415, 'character-experience'),
       item('adventurers-experience', "Adventurer's Experience", 11, 'character-experience'),
       item('wanderers-advice', "Wanderer's Advice", 12, 'character-experience')
