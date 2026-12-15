@@ -74,7 +74,7 @@ try {
     ];
     await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/aa_assets**', async route => {
       const url = new URL(route.request().url());
-      const ownerFilter = (url.searchParams.get('owner_type') || '').replace(/^eq\./, '');
+      const ownerFilter = (url.searchParams.get('owner_type') || '').replace(/^eq\\./, '');
       const filtered = ownerFilter
         ? registryFixtures.filter(asset => asset.owner_type === ownerFilter)
         : registryFixtures;
@@ -198,10 +198,9 @@ try {
       await page.locator('#weapons-grid .weapon-card h2').first().textContent() === 'Посох Хомы';
     await page.locator('#weapon-search').fill('');
     await page.selectOption('#weapon-type-filter', 'Bow');
-    await page.waitForFunction(() => [...document.querySelectorAll('#weapons-grid .weapon-card-title')].some(node => node.textContent.trim() === 'Серебряный рассвет'), null, { timeout: 10000 });
     const weaponTypeFilterValid = await page.locator('#weapons-grid .weapon-card').count() === 2 &&
       [...await page.locator('#weapons-grid .weapon-card h2').allTextContents()].includes('Лук Амос') &&
-      [...await page.locator('#weapons-grid .weapon-card h2').allTextContents()].includes('Silverdawn');
+      [...await page.locator('#weapons-grid .weapon-card h2').allTextContents()].includes('Серебряный рассвет');
 
     await page.locator('#weapons-grid a.weapon-card-link[href*="amos-bow"]').click();
     await page.waitForFunction(() => location.pathname.endsWith('/weapon.html'));
