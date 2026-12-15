@@ -58,6 +58,16 @@ try {
     }, null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(250);
 
+    const registryAudit = width === 360 ? await page.evaluate(async () => {
+      const rows = await window.GenshinSupabase.getRegisteredAssets();
+      return {
+        total: rows.length,
+        materialIcons: rows.filter(row => row.owner_type === 'material' && row.asset_type === 'icon').length,
+        elementIcons: rows.filter(row => row.owner_type === 'element' && row.asset_type === 'icon').length,
+        uniqueMaterialIds: new Set(rows.filter(row => row.owner_type === 'material' && row.asset_type === 'icon').map(row => row.owner_id)).size
+      };
+    }) : null;
+
     const result = await page.evaluate(() => {
       const viewportWidth = document.documentElement.clientWidth;
       const rect = selector => {
@@ -117,8 +127,11 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, ...result }));
+    console.log(JSON.stringify({ width, ok, registryAudit, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
+    if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
+      failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
+    }
     await page.close();
   }
 } finally {
