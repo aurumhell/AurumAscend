@@ -83,6 +83,32 @@ py .\\upload-asset-archive.py .\\aurumascend-elements-namecards-ready.zip
 
 В исходных ZIP сохранены NOTICE-файлы. Эти игровые материалы предназначены для личного некоммерческого фан-использования в рамках применимых правил правообладателя; не используйте их коммерчески без разрешения.
 
+## Иконки предметов Skowt для карточек материалов
+
+Категория [Genshin Impact Items на Skowt](https://skowt.cc/games/genshin-impact/items) содержит сотни файлов. Скачай её через **Sign in → Download All**; загрузка файлов на Skowt требует авторизации. В ZIP ожидаются пути вида `genshin-impact/items/Название предмета · Genshin Impact.png`.
+
+Подготовка ZIP к структуре AurumAscend:
+```powershell
+py .\\prepare-skowt-items.py .\\genshin-impact-items.zip -o .\\aurumascend-items-ready.zip
+```
+
+Скрипт:
+- берёт изображения только из папки `items`;
+- убирает суффикс `· Genshin Impact` и технические дубликаты `-2`, `-3`;
+- создаёт ключи по тому же правилу slug, что использует `js/app.js`;
+- если в архиве есть дубликаты одного ключа, оставляет крупнейший файл;
+- сохраняет `manifest.csv` и исходный `NOTICE.txt`, если он был в ZIP.
+
+Проверка и загрузка:
+```powershell
+py .\\upload-asset-archive.py .\\aurumascend-items-ready.zip --dry-run --source skowt-items
+py .\\upload-asset-archive.py .\\aurumascend-items-ready.zip --source skowt-items
+```
+
+Загрузчик регистрирует каждый файл как `owner_type=material`, `asset_type=icon` в `aa_assets`, а URL сохраняет в публичном Storage `aurum-assets`. В интерфейсе `materialAsset()` сопоставляет эти ключи с `item.key` и названием предмета из расчёта; поэтому лишние предметы из общей категории не попадут в план, если они не используются калькулятором.
+
+Для этой команды нужен тот же локальный `SUPABASE_URL` и `SUPABASE_SECRET_KEY`, что и для загрузки артов персонажей. Не вставляй ключ в GitHub или в файлы сайта. Уведомление `NOTICE.txt` нужно сохранить; правила использования игровых файлов смотри в карточках Skowt и в условиях правообладателя.
+
 ## Изображения материалов и талантов из GachaBase
 
 Открой GitHub → Actions → **Sync Genshin character catalog** → **Run workflow**.
