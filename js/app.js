@@ -736,7 +736,7 @@
   const ARTWORK_SIDE_FILL = 0.90;
   const ARTWORK_BOTTOM_INSET = 0.965;
 
-  function getCharacterArtworkPlacement(image, frameWidth, frameHeight) {
+  function getCharacterArtworkPlacement(image, frameWidth, frameHeight, character = state.selectedCharacter) {
     const sourceWidth = image?.naturalWidth || image?.width || 0;
     const sourceHeight = image?.naturalHeight || image?.height || 0;
     if (!sourceWidth || !sourceHeight || !frameWidth || !frameHeight) return null;
@@ -744,10 +744,14 @@
     const visibleHeight = Math.max(0.01, bounds.bottom - bounds.top) * sourceHeight;
     const visibleWidth = Math.max(0.01, bounds.right - bounds.left) * sourceWidth;
     const visibleCenterX = ((bounds.left + bounds.right) / 2) * sourceWidth;
-    const scale = Math.min(
+    const fitScale = Math.min(
       (frameHeight * ARTWORK_FRAME_FILL) / visibleHeight,
       (frameWidth * ARTWORK_SIDE_FILL) / visibleWidth
     );
+    // Only the Tsaritsa (Anastasya) splash art gets a closer crop.
+    // Other three beta characters keep the same fitted scale as before.
+    const characterZoom = character?.key === 'anastasya' ? 1.16 : 1;
+    const scale = fitScale * characterZoom;
     if (!Number.isFinite(scale) || scale <= 0) return null;
     return {
       left: frameWidth / 2 - visibleCenterX * scale,
