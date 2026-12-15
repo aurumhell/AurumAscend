@@ -1,0 +1,47 @@
+name: Probe Anastasya item icon sources
+
+on:
+  push:
+    paths:
+      - ".github/workflows/probe-anastasya-item-icons.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check candidate icon sources
+        run: |
+          python - <<'PY'
+          import urllib.request
+          candidates = [
+              "https://gi.yatta.moe/assets/UI/item/UI_ItemIcon_113095.png",
+              "https://enka.network/ui/UI_ItemIcon_113095.png",
+              "https://api.ambr.top/assets/UI/item/UI_ItemIcon_113095.png",
+              "https://gi.gachabase.net/assets/UI/item/UI_ItemIcon_113095.png",
+              "https://gi.yatta.moe/assets/UI/item/UI_ItemIcon_113095.webp",
+          ]
+          for url in candidates:
+              try:
+                  request = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      data = response.read()
+                      content_type = response.headers.get("Content-Type","")
+                      valid = data.startswith(b"\\x89PNG\\r\\n\\x1a\\n") or (len(data)>12 and data[:4]==b"RIFF" and data[8:12]==b"WEBP")
+                      print(f"ICON_PROBE: status={response.status} type={content_type} bytes={len(data)} valid={valid} url={url}")
+              except Exception as error:
+                  print(f"ICON_PROBE: failed url={url} error={type(error).__name__}: {error}")
+          page_url = "https://gi.gachabase.net/inventory/upgrade-materials/113095/effulgent-illusions-crown/release?lang=en"
+          try:
+              request = urllib.request.Request(page_url, headers={"User-Agent":"Mozilla/5.0"})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  data = response.read().decode("utf-8","replace")
+                  import re
+                  found = sorted(set(re.findall(r"https?://i\\.gachabase\\.net/[^\\\"' <>]+", data)))
+                  print(f"GACHABASE_PAGE: status={response.status} html_bytes={len(data)} direct_images={len(found)}")
+                  for url in found[:10]: print("GACHABASE_IMAGE:",url)
+          except Exception as error:
+              print(f"GACHABASE_PAGE_FAILED: {type(error).__name__}: {error}")
+          PY
