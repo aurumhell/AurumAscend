@@ -124,6 +124,39 @@
     const result = I.t(`categories.${value}`);
     return result.startsWith('categories.') ? t('unknownCategory') : result;
   }
+
+  const MATERIAL_CATEGORY_ALIASES = {
+    ascension: 'character-ascension',
+    'elemental-gemstone': 'character-ascension',
+    'local-specialties': 'local-specialty',
+    'boss': 'boss-material',
+    'weekly-boss': 'talent-boss',
+    'weekly-boss-material': 'talent-boss',
+    'talent-books': 'talent-book',
+    'character-exp': 'character-experience',
+    'experience': 'character-experience',
+    'common-material': 'common-ascension'
+  };
+
+  function normalizeMaterialCategory(value) {
+    const raw = String(value || 'other').trim().toLowerCase().replace(/[ _]+/g, '-');
+    const normalized = MATERIAL_CATEGORY_ALIASES[raw] || raw;
+    return CATEGORY_ORDER.includes(normalized) ? normalized : 'other';
+  }
+
+  function sortMaterials(materials) {
+    const collator = new Intl.Collator(I.getLanguage() === 'ru' ? 'ru' : 'en', { sensitivity: 'base', numeric: true });
+    return [...(materials || [])].sort((a, b) => {
+      const categoryA = CATEGORY_ORDER.indexOf(normalizeMaterialCategory(a.category));
+      const categoryB = CATEGORY_ORDER.indexOf(normalizeMaterialCategory(b.category));
+      if (categoryA !== categoryB) return categoryA - categoryB;
+      const rarityA = Number(a.rarity) || materialRarity(a) || 6;
+      const rarityB = Number(b.rarity) || materialRarity(b) || 6;
+      if (rarityA !== rarityB) return rarityA - rarityB;
+      return collator.compare(a.displayName || a.name || a.key || '', b.displayName || b.name || b.key || '');
+    });
+  }
+
   function localizedTalent(key) { return t(({ normal: 'normalAttack', skill: 'elementalSkill', burst: 'elementalBurst' })[key]); }
 
   function normalizeRoster(records) {
@@ -224,18 +257,26 @@
       const url = imageUrlFromAsset(row);
       if (!url || !row?.owner_id || !row?.asset_type) return;
       const type = String(row.asset_type).toLowerCase();
+      const ownerId = String(row.owner_id);
+      const ownerSlug = toSlug(ownerId);
       if (row.owner_type === 'character') {
-        catalog.characters[row.owner_id] = {
-          ...(catalog.characters[row.owner_id] || {}),
+        const record = {
+          ...(catalog.characters[ownerId] || catalog.characters[ownerSlug] || {}),
           [type]: url
         };
+        catalog.characters[ownerId] = record;
+        catalog.characters[ownerSlug] = record;
       } else if (row.owner_type === 'material' && type === 'icon') {
-        catalog.materials[row.owner_id] = {
-          ...(catalog.materials[row.owner_id] || {}),
+        const record = {
+          ...(catalog.materials[ownerId] || catalog.materials[ownerSlug] || {}),
           image: url
         };
+        catalog.materials[ownerId] = record;
+        catalog.materials[ownerSlug] = record;
       } else if (row.owner_type === 'element' && type === 'icon') {
-        catalog.elements[row.owner_id.toLowerCase()] = { image: url };
+        const record = { image: url };
+        catalog.elements[ownerId.toLowerCase()] = record;
+        catalog.elements[ownerSlug] = record;
       }
     });
     return catalog;
@@ -253,7 +294,7 @@
           registeredAssets
         );
         const characterAssetCount = Object.keys(state.assetCatalog.characters || {}).length;
-        const materialAssetCount = Object.keys(state.assetCatalog.materials || {}).length;
+        const materialAssetCount = new Set(Object.keys(state.assetCatalog.materials || {}).map(toSlug)).size;
         const betaDetails = state.assetCatalog.betaCharacterDetails || {};
         const records = mergeCatalog(row.characters).map((character) => {
           const detail = betaDetails[character.key];
@@ -409,11 +450,9 @@
 
   function getElementImageUrl(character) {
     const elementKey = String(character?.vision || character?.element || '').toLowerCase();
-    // Prefer the local project SVG pack for stable, instant rendering in the UI and PNG export.
-    // Supabase element assets remain registered for catalogue/source tracking.
-    return ['anemo', 'cryo', 'dendro', 'electro', 'geo', 'hydro', 'pyro'].includes(elementKey)
-      ? `assets/elements/${elementKey}.svg`
-      : '';
+    const asset = state.assetCatalog?.elements?.[elementKey];
+    const candidate = imageUrlFromAsset(asset);
+    return candidate && isSafeImageUrl(candidate) ? candidate : '';
   }
 
   function getCharacterNamecardUrl(character) {
@@ -498,6 +537,48 @@
   }
 
 
+  const ARTWORK_UPPER_BODY_RATIO = 0.74;
+  const ARTWORK_FRAME_FILL = 0.91;
+  const ARTWORK_TOP_INSET = 0.035;
+
+  function getCharacterArtworkPlacement(image, frameWidth, frameHeight) {
+    const sourceWidth = image?.naturalWidth || image?.width || 0;
+    const sourceHeight = image?.naturalHeight || image?.height || 0;
+    if (!sourceWidth || !sourceHeight || !frameWidth || !frameHeight) return null;
+    const bounds = getCharacterArtworkBounds(image) || { left: 0, top: 0, right: 1, bottom: 1 };
+    const visibleHeight = Math.max(0.01, bounds.bottom - bounds.top) * sourceHeight;
+    const visibleCenterX = ((bounds.left + bounds.right) / 2) * sourceWidth;
+    const scale = (frameHeight * ARTWORK_FRAME_FILL) / (visibleHeight * ARTWORK_UPPER_BODY_RATIO);
+    return {
+      left: frameWidth / 2 - visibleCenterX * scale,
+      top: frameHeight * ARTWORK_TOP_INSET - bounds.top * sourceHeight * scale,
+      width: sourceWidth * scale,
+      height: sourceHeight * scale,
+      scale,
+      bounds
+    };
+  }
+
+  function resetCharacterArtworkLayout(image) {
+    if (!image) return;
+    ['position', 'width', 'height', 'max-width', 'max-height', 'left', 'top', 'object-fit'].forEach((property) => image.style.removeProperty(property));
+  }
+
+  function applyCharacterArtworkLayout(image = el.posterImage) {
+    const frame = el.posterArt;
+    if (!image || image.hidden || !image.naturalWidth || !frame) return;
+    const placement = getCharacterArtworkPlacement(image, frame.clientWidth, frame.clientHeight);
+    if (!placement) return;
+    image.style.position = 'absolute';
+    image.style.width = `${placement.width}px`;
+    image.style.height = `${placement.height}px`;
+    image.style.maxWidth = 'none';
+    image.style.maxHeight = 'none';
+    image.style.left = `${placement.left}px`;
+    image.style.top = `${placement.top}px`;
+    image.style.objectFit = 'fill';
+  }
+
   function updateImage(url, candidates = []) {
     const queue = [...new Set([url, ...candidates].filter((item) => isSafeImageUrl(item)))];
     if (!queue.length) return false;
@@ -511,21 +592,22 @@
       el.posterImage.hidden = false;
       el.placeholder.hidden = true;
       el.poster.classList.add('has-image');
-      el.posterImage.style.transform = 'none';
+      applyCharacterArtworkLayout(el.posterImage);
     };
     el.posterImage.onerror = () => {
       index += 1;
       if (index < queue.length) {
-        el.posterImage.style.transform = 'none';
+        resetCharacterArtworkLayout(el.posterImage);
         el.posterImage.src = queue[index];
         return;
       }
       el.posterImage.hidden = true;
-      el.posterImage.style.transform = 'none';
+      resetCharacterArtworkLayout(el.posterImage);
       el.placeholder.hidden = false;
       el.poster.classList.remove('has-image');
     };
     el.posterImage.src = queue[index];
+    if (el.posterImage.complete && el.posterImage.naturalWidth > 0) applyCharacterArtworkLayout(el.posterImage);
     return true;
   }
 
@@ -542,7 +624,7 @@
     if (candidates.length) updateImage(candidates[0], candidates.slice(1));
     else {
       el.posterImage.hidden = true;
-      el.posterImage.style.transform = 'none';
+      resetCharacterArtworkLayout(el.posterImage);
       el.placeholder.hidden = false;
       el.placeholder.querySelector('b').textContent = localizedCharacterName(character).toUpperCase();
       el.placeholder.querySelector('small').textContent = character.gachabaseUrl
@@ -664,11 +746,11 @@
   }
 
   function addMaterial(map, material, stepId, stepLabel) {
-    const key = material.key || toSlug(material.name);
+    const key = toSlug(material.key || material.name);
     if (!key || !material.name) return;
     if (!map.has(key)) {
       map.set(key, {
-        key, name: material.name, displayName: '', category: material.category || 'other', quantity: 0, steps: {},
+        key, name: material.name, displayName: '', category: normalizeMaterialCategory(material.category), quantity: 0, steps: {},
         source: material.source || null, droppedBy: material.dropped_by || '', rarity: Number(material.rarity) || null,
         image: material.image || material.icon || material.img || ''
       });
@@ -681,7 +763,7 @@
     if (!item.droppedBy && material.dropped_by) item.droppedBy = material.dropped_by;
     if (!item.image) item.image = material.image || material.icon || material.img || '';
     if (!item.rarity && Number(material.rarity)) item.rarity = Number(material.rarity);
-    if (material.category && item.category === 'other') item.category = material.category;
+    if (material.category && item.category === 'other') item.category = normalizeMaterialCategory(material.category);
     item.stepLabel = stepLabel;
   }
 
@@ -704,7 +786,7 @@
         key: item.key || toSlug(item.name),
         name: item.name,
         displayName: item.nameRu || getMaterialDisplayName(item),
-        category: item.category || 'other',
+        category: normalizeMaterialCategory(item.category),
         quantity: Number(item.quantity) || 0,
         rarity: Number(item.rarity) || null,
         image: item.image || '',
@@ -797,9 +879,7 @@
         name: form.characterName, displayName: form.displayName,
         characterKey: state.selectedCharacter.key,
         level: form.level, talents: form.talents, steps,
-        materials: [...materials.values()].filter((item) => item.quantity > 0).sort((a, b) => {
-          return CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.name.localeCompare(b.name);
-        }),
+        materials: sortMaterials([...materials.values()].filter((item) => item.quantity > 0)),
         mora: moraTotal, characterExp, crafting, craftingMora
       };
       state.lastPlan = result;
@@ -888,7 +968,7 @@
     const override = MATERIAL_IMAGE_OVERRIDES[item.key] || MATERIAL_IMAGE_OVERRIDES[item.name] || '';
     // В PNG включаем только наши кешированные URL или локальные переопределения.
     // Внешние gi.deve.sh URL могут отображаться в браузере, но блокироваться Canvas по CORS.
-    const candidate = imageUrlFromAsset(asset) || override;
+    const candidate = imageUrlFromAsset(asset) || imageUrlFromAsset(item.image) || override;
     return isCanvasSafeImageUrl(candidate) ? candidate : '';
   }
 
@@ -950,9 +1030,9 @@
     const expBooksTotal = expBooks.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
     return {
-      level: level.sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category)),
-      talents: talents.sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category)),
-      shared,
+      level: sortMaterials(level),
+      talents: sortMaterials(talents),
+      shared: sortMaterials(shared),
       levelMora,
       talentMora: unknownMora ? 0 : talentMora,
       totalMora: Number(plan.mora) || 0,
@@ -1257,21 +1337,16 @@
       let portrait = null;
       for (const candidate of characterImageCandidates) { portrait = await loadCanvasImage(candidate); if (portrait) break; }
       if (portrait) {
-        const bounds = getCharacterArtworkBounds(portrait);
-        const targetAspect = artW / artH;
-        const sourceX = bounds ? bounds.left * portrait.width : 0;
-        const sourceY = bounds ? bounds.top * portrait.height : 0;
-        const sourceW = bounds ? (bounds.right - bounds.left) * portrait.width : portrait.width;
-        const sourceH = bounds ? (bounds.bottom - bounds.top) * portrait.height : portrait.height;
-        const paddedX = Math.max(0, sourceX - sourceW * 0.025);
-        const paddedW = Math.min(portrait.width - paddedX, sourceW * 1.05);
-        const cropH = Math.min(sourceH, paddedW / targetAspect);
-        const topBias = bounds ? sourceH * 0.015 : portrait.height * 0.025;
-        const cropY = Math.max(0, Math.min(portrait.height - cropH, sourceY - topBias));
-        const cropW = Math.min(paddedW, cropH * targetAspect);
-        const cropX = Math.max(0, paddedX + (paddedW - cropW) / 2);
-        // Crop from the visible top of the character to feature the face and upper body.
-        ctx.drawImage(portrait, cropX, cropY, cropW, cropH, artX, artY, artW, artH);
+        const placement = getCharacterArtworkPlacement(portrait, artW, artH);
+        if (placement) {
+          ctx.drawImage(
+            portrait,
+            artX + placement.left,
+            artY + placement.top,
+            placement.width,
+            placement.height
+          );
+        }
       } else {
         const theme = state.selectedCharacter?.vision ? ELEMENT_THEME[state.selectedCharacter.vision] : NEUTRAL_THEME;
         const orb = ctx.createRadialGradient(width/2, artY+250, 12, width/2, artY+250, 260);
@@ -1460,6 +1535,12 @@
     I.apply();
     populateTalentSelects();
     bindEvents();
+    if ('ResizeObserver' in window && el.posterArt) {
+      const artworkObserver = new ResizeObserver(() => applyCharacterArtworkLayout());
+      artworkObserver.observe(el.posterArt);
+    } else {
+      window.addEventListener('resize', () => applyCharacterArtworkLayout());
+    }
     state.characters = mergeCatalog([]);
     populateSelect();
     loadSavedPreferences();
