@@ -17,8 +17,6 @@
     usagePanel: $('#weapon-usage-panel'),
     usageSummary: $('#weapon-usage-summary'),
     usageTips: $('#weapon-usage-tips'),
-    signatureSource: $('#weapon-detail-source'),
-    signatureSourceLink: $('#weapon-detail-source-link'),
     name: $('#weapon-detail-name'),
     rarity: $('#weapon-detail-rarity'),
     type: $('#weapon-detail-type'),
@@ -308,17 +306,6 @@
     el.image.alt = weaponData.name || '';
     renderSignatureCharacter(weaponData);
     renderWeaponUsage(weaponData);
-    if (el.signatureSource && el.signatureSourceLink) {
-      const sourceUrl = String(weaponData.materialsSourceUrl || '').trim();
-      el.signatureSource.hidden = !sourceUrl;
-      if (sourceUrl) {
-        el.signatureSourceLink.href = sourceUrl;
-        el.signatureSourceLink.textContent = t('weaponMaterialsSourceName');
-      } else {
-        el.signatureSourceLink.removeAttribute('href');
-        el.signatureSourceLink.textContent = '';
-      }
-    }
     const refinementLevels = Math.max(1, Math.min(5, Number(weaponData.refinementLevels || weaponData.refinement_levels) || 5));
     if (el.refinement.parentElement) el.refinement.parentElement.hidden = refinementLevels === 1;
     [...el.refinement.options].forEach((option, index) => { option.disabled = index >= refinementLevels; });
