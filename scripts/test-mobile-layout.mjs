@@ -82,6 +82,19 @@ try {
     }));
 
     const travelerPlannerTargets = new Set();
+    // Simulate a secondary API returning the wrong character metadata for these keys.
+    // The catalog must remain authoritative for names, elements, weapons and planner IDs.
+    const mismatchedCharacterDetails = {
+      mitya: { name: 'Kamisato Ayato', apiName: 'Kamisato Ayato', vision: 'Hydro', weapon: 'Sword', rarity: 5, nation: 'Inazuma' },
+      ayato: { name: 'Mitya', apiName: 'Mitya', vision: 'Electro', weapon: 'Catalyst', rarity: 5, nation: 'Snezhnaya' }
+    };
+    for (const [key, details] of Object.entries(mismatchedCharacterDetails)) {
+      await page.route(`https://genshin-api.deve.sh/characters/${key}`, route => route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(details)
+      }));
+    }
     for (const [key, vision] of [['aether-anemo', 'Anemo'], ['lumine-cryo', 'Cryo']]) {
       await page.route(`https://genshin-api.deve.sh/characters/${key}`, route => route.fulfill({
         status: 200,
@@ -151,22 +164,26 @@ try {
     await page.waitForFunction(() =>
       document.querySelector('#character-name')?.value === 'Митя' &&
       document.querySelector('#character-meta .element-chip b')?.textContent === 'ЭЛЕКТРО' &&
+      document.querySelector('#character-meta .weapon-chip')?.textContent === 'КАТАЛИЗАТОР' &&
       document.querySelector('#poster-character-image')?.src.includes('/characters/mitya/splash-art.webp')
     , null, { timeout: 10000 });
     const mityaIdentityValid = await page.evaluate(() =>
       document.querySelector('#character-name')?.value === 'Митя' &&
       document.querySelector('#character-meta .element-chip b')?.textContent === 'ЭЛЕКТРО' &&
+      document.querySelector('#character-meta .weapon-chip')?.textContent === 'КАТАЛИЗАТОР' &&
       document.querySelector('#poster-character-image')?.src.includes('/characters/mitya/splash-art.webp')
     );
     await page.selectOption('#character-select', 'ayato');
     await page.waitForFunction(() =>
       document.querySelector('#character-name')?.value === 'Аято' &&
       document.querySelector('#character-meta .element-chip b')?.textContent === 'ГИДРО' &&
+      document.querySelector('#character-meta .weapon-chip')?.textContent === 'ОДНОРУЧНЫЙ МЕЧ' &&
       document.querySelector('#poster-character-image')?.src.includes('/characters/ayato/splash-art.webp')
     , null, { timeout: 10000 });
     const ayatoIdentityValid = await page.evaluate(() =>
       document.querySelector('#character-name')?.value === 'Аято' &&
       document.querySelector('#character-meta .element-chip b')?.textContent === 'ГИДРО' &&
+      document.querySelector('#character-meta .weapon-chip')?.textContent === 'ОДНОРУЧНЫЙ МЕЧ' &&
       document.querySelector('#poster-character-image')?.src.includes('/characters/ayato/splash-art.webp')
     );
     await page.locator('#poster-zoom-in').click();
