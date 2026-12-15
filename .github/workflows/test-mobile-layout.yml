@@ -39,6 +39,7 @@ jobs:
           node --check js/extra-weapons.js
           node --check js/supabase-client.js
           python -m py_compile scripts/upload-asset-archive.py
+          python -m py_compile scripts/test-weapon-asset-import.py
           node --check scripts/sync-catalog.mjs
           node --check scripts/gachabase-extra-data.mjs
           node --check scripts/aurum-asset-manager/import-legacy.mjs
@@ -47,6 +48,15 @@ jobs:
 
       - name: Verify GachaBase character plans and image sources
         run: node scripts/test-gachabase-manifest.mjs
+
+      - name: Verify transparent weapon image archives
+        env:
+          SUPABASE_URL: https://example.supabase.co
+        run: |
+          python scripts/test-weapon-asset-import.py
+          for archive in genshin-weapon-icon-2.zip weapon-icon-3.zip weapon-icons.zip; do
+            python scripts/upload-asset-archive.py "$archive" --source weapon-archive --dry-run
+          done
 
       - name: Run viewport checks
         run: |
