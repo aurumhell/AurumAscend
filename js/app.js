@@ -409,9 +409,8 @@
 
   function getElementImageUrl(character) {
     const elementKey = String(character?.vision || character?.element || '').toLowerCase();
-    const asset = state.assetCatalog?.elements?.[elementKey];
-    const candidate = imageUrlFromAsset(asset);
-    if (candidate && isCanvasSafeImageUrl(candidate)) return candidate;
+    // Prefer the local project SVG pack for stable, instant rendering in the UI and PNG export.
+    // Supabase element assets remain registered for catalogue/source tracking.
     return ['anemo', 'cryo', 'dendro', 'electro', 'geo', 'hydro', 'pyro'].includes(elementKey)
       ? `assets/elements/${elementKey}.svg`
       : '';
