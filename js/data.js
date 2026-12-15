@@ -1,6 +1,6 @@
 /*
  * Основные настройки AurumAscend.
- * Карточки новых персонажей и ссылки на GachaBase основаны на ветке 7.3.50 BETA.
+ * Дополнительные персонажи и ссылки на GachaBase синхронизируются с каталогом ресурсов.
  * Материалы и иконки дополняются синхронизацией из GachaBase в Supabase.
  */
 const APP_CONFIG = {
@@ -19,14 +19,14 @@ const APP_CONFIG = {
     { key: 'bennett', name: 'Bennett', nameRu: 'Беннет', vision: 'Pyro', weapon: 'Sword', rarity: 4, nation: 'Mondstadt' },
     { key: 'xiangling', name: 'Xiangling', nameRu: 'Сян Лин', vision: 'Pyro', weapon: 'Polearm', rarity: 4, nation: 'Liyue' }
   ],
-  /* Поля взяты из GachaBase 7.3.50 BETA. Неизвестные данные не выдумываются. */
+  /* Поля взяты из GachaBase 7.3.50. Неизвестные данные не выдумываются. */
   additionalCharacters: [
     {
       key: 'anastasya', name: 'Anastasya', apiName: 'Anastasya', nameRu: 'Царица', aliasRu: 'Анастасия',
       title: 'Frostcrown Revival', vision: 'Cryo', weapon: 'Bow', rarity: 5, nation: 'Snezhnaya',
-      gachabaseId: 10000149, gachabaseRevision: '7.3.50 BETA',
+      gachabaseId: 10000149, gachabaseRevision: '7.3.50',
       gachabaseUrl: 'https://gi.gachabase.net/characters/10000149/anastasya/beta?lang=ru',
-      dataStatus: 'gachabase-beta', plannerAvailable: true,
+      dataStatus: 'gachabase', plannerAvailable: true,
       baseStats: { hp: 12736, atk: 356, def: 779, ascensionStat: 'Крит. урон', ascensionValue: '38,4%' },
       talents: { normal: 'Рассвет после вечной зимы', skill: 'Священный суд Полярной звезды', burst: 'За новый мир' },
       materialTotals: [5377500, 168, 1, 9, 9, 6, 3, 9, 63, 114, 36, 96, 129, 46, 18],
@@ -35,9 +35,9 @@ const APP_CONFIG = {
     {
       key: 'danica', name: 'Danica', apiName: 'Danica', nameRu: 'Даника',
       title: "Тень Зимнего дворца", vision: 'Electro', weapon: 'Claymore', rarity: 5, nation: 'Snezhnaya',
-      gachabaseId: 10000147, gachabaseRevision: '7.3.50 BETA',
+      gachabaseId: 10000147, gachabaseRevision: '7.3.50',
       gachabaseUrl: 'https://gi.gachabase.net/characters/10000147/danica/beta?lang=ru',
-      dataStatus: 'gachabase-beta', plannerAvailable: true,
+      dataStatus: 'gachabase', plannerAvailable: true,
       baseStats: { hp: 13042, atk: 337, def: 776, ascensionStat: 'Сила атаки', ascensionValue: '28,8%' },
       talents: { normal: 'Канон чистоты', skill: 'Якорь очищения', burst: 'Ритуал очищения мира' },
       materialTotals: [5377500, 168, 1, 9, 9, 6, 3, 9, 63, 114, 36, 96, 129, 18, 46],
@@ -46,20 +46,20 @@ const APP_CONFIG = {
     {
       key: 'qingping', name: 'Qingping', apiName: 'Qingping', nameRu: 'Цинпин',
       title: null, vision: 'Cryo', weapon: 'Catalyst', rarity: 4, nation: 'Liyue',
-      gachabaseId: 10000144, gachabaseRevision: '7.3.50 BETA',
+      gachabaseId: 10000144, gachabaseRevision: '7.3.50',
       gachabaseUrl: 'https://gi.gachabase.net/characters/10000144/qingping/beta?lang=ru',
-      dataStatus: 'gachabase-beta', plannerAvailable: true,
+      dataStatus: 'gachabase', plannerAvailable: true,
       baseStats: { hp: 9081, atk: 268, def: 570, ascensionStat: 'Сила атаки', ascensionValue: '24,0%' },
       talents: { normal: 'Перехваченная инициатива', skill: 'Битва за трон', burst: 'Формация крыла феникса' },
       materialTotals: [5377500, 168, 1, 9, 9, 6, 9, 63, 114, 3, 36, 96, 129, 18, 46],
       sourceUrl: 'https://gi.gachabase.net/characters/10000144/qingping/beta?lang=ru', img: {}
     },
     {
-      key: 'pingmo', name: 'Pingmo', apiName: 'Pingmo', nameRu: 'Пин Мо',
+      key: 'pingmo', name: 'Pingmo', apiName: 'Pingmo', nameRu: 'Пинмо', aliasRu: 'Пин Мо',
       title: null, vision: 'Hydro', weapon: 'Polearm', rarity: 5, nation: 'Liyue',
-      gachabaseId: 10000142, gachabaseRevision: '7.3.50 BETA',
+      gachabaseId: 10000142, gachabaseRevision: '7.3.50',
       gachabaseUrl: 'https://gi.gachabase.net/characters/10000142/pingmo/beta?lang=ru',
-      dataStatus: 'gachabase-beta', plannerAvailable: true,
+      dataStatus: 'gachabase', plannerAvailable: true,
       baseStats: { hp: 12368, atk: 359, def: 811, ascensionStat: 'Крит. урон', ascensionValue: '38,4%' },
       talents: { normal: 'Шёпот очищения', skill: 'Освящающие напевы', burst: 'Тройные струны сердца' },
       materialTotals: [5377500, 168, 1, 9, 9, 6, 9, 63, 114, 3, 36, 96, 129, 18, 46],
