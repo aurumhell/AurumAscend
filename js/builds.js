@@ -293,7 +293,7 @@
   const translationCache = new Map();
   function baseItemName(item) {
     return String(item.name || item.nameRu || item.nameEn || '')
-      .replace(/\\s*[·•]\\s*(?:2|4)\\s*(?:предмета|pieces?)?$/i,'').trim();
+      .replace(/\s*[·•]\s*(?:2|4)\s*(?:предмета|pieces?)?$/i,'').trim();
   }
   function localizedItem(item) {
     const raw = baseItemName(item);
