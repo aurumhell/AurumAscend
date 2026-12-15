@@ -43,9 +43,24 @@ async function main(){
     source_revision:c.gachabaseRevision || null, data_status:c.dataStatus || 'imported',
     updated_at:new Date().toISOString()
   })).filter(c=>c.id);
+  const requiredKeys=['anastasya','danica','qingping','pingmo'];
+  const requiredMaterialIds = new Set();
+  const addRequiredMaterials = (items) => {
+    for (const item of items || []) {
+      const id = item.key || slug(item.nameEn || item.name);
+      if (id) requiredMaterialIds.add(id);
+    }
+  };
+  for (const character of chars) {
+    addRequiredMaterials(character.ascensionMaterials);
+    addRequiredMaterials(character.talentMaterials);
+    const plan = assets.characterPlans?.[character.key] || assets['betaPlans']?.[character.key];
+    addRequiredMaterials(plan?.materials);
+  }
+
   const materialMap = new Map();
   for (const [k,m] of Object.entries(assets.materials || {})) {
-    if (!m || k !== m.key || !m.name) continue;
+    if (!m || k !== m.key || !m.name || !requiredMaterialIds.has(m.key)) continue;
     materialMap.set(m.key,{
       id:m.key, name_en:m.nameEn || m.name, name_ru:m.nameRu || null,
       category:m.category || 'other', rarity:m.rarity || null,
@@ -53,7 +68,6 @@ async function main(){
       updated_at:new Date().toISOString()
     });
   }
-  const requiredKeys=['anastasya','danica','qingping','pingmo'];
   const missingCharacters=requiredKeys.filter(id=>!chars.some(c=>c.key===id));
   if(missingCharacters.length) throw new Error('Не найдены записи персонажей: ' + missingCharacters.join(', '));
   for(const id of requiredKeys){
