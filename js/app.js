@@ -35,7 +35,7 @@
     posterSubtitle: $('#poster-character-subtitle'), characterMeta: $('#character-meta'), posterWatermark: $('#poster-watermark'),
     summaryLevel: $('#summary-level'), summaryTalents: $('#summary-talents'), summaryMora: $('#summary-mora'),
     posterZoomOut: $('#poster-zoom-out'), posterZoomReset: $('#poster-zoom-reset'), posterZoomIn: $('#poster-zoom-in'),
-    ascensionGrid: $('#ascension-grid'), talentGrid: $('#talent-grid'), sharedGrid: $('#shared-grid'), sharedSection: $('#shared-materials-section'), levelMora: $('#level-mora'), talentMora: $('#talent-mora'), expBooksCount: $('#exp-books-count'), print: $('#print-button'), png: $('#download-png-button')
+    ascensionGrid: $('#ascension-grid'), talentGrid: $('#talent-grid'), sharedGrid: $('#shared-grid'), sharedSection: $('#shared-materials-section'), levelMora: $('#level-mora'), talentMora: $('#talent-mora'), expBooksCount: $('#exp-books-count'), png: $('#download-png-button')
   };
 
   const TALENT_KEYS = { normal: 'normal_attack', skill: 'elemental_skill', burst: 'elemental_burst' };
@@ -1105,7 +1105,6 @@
       const snapshotPlan = buildGachaBaseSnapshotPlan(form);
       if (!snapshotPlan) {
         setStatus(t('characterFullPlanOnly'), 'error');
-        el.print.disabled = true;
         el.png.disabled = true;
         return;
       }
@@ -1115,13 +1114,11 @@
         state.lastPlan = snapshotPlan;
         snapshotPlan.materials.forEach((item) => { item.displayName = getMaterialDisplayName(item); });
         renderPlan(snapshotPlan);
-        el.print.disabled = false;
         el.png.disabled = false;
         setStatus(t('characterPlanReady', { count: snapshotPlan.materials.length }), 'success');
         localizePlanMaterials(snapshotPlan);
       } catch (error) {
         setStatus(t('calculationError', { error: error.message }), 'error');
-        el.print.disabled = true;
         el.png.disabled = true;
       } finally {
         el.generate.disabled = false;
@@ -1159,7 +1156,6 @@
         state.lastPlan = snapshotPlan;
         snapshotPlan.materials.forEach((item) => { item.displayName = getMaterialDisplayName(item); });
         renderPlan(snapshotPlan);
-        el.print.disabled = false;
         el.png.disabled = false;
         setStatus(t('characterPlanReady', { count: snapshotPlan.materials.length }), 'success');
         localizePlanMaterials(snapshotPlan);
@@ -1202,7 +1198,6 @@
       state.lastPlan = result;
       result.materials.forEach((item) => { item.displayName = getMaterialDisplayName(item); });
       renderPlan(result);
-      el.print.disabled = false;
       el.png.disabled = false;
       setStatus(t('done', { materials: result.materials.length, steps: steps.length }), 'success');
       localizePlanMaterials(result);
@@ -1211,7 +1206,6 @@
       const extra = isLikelyCors ? t('corsHint') : '';
       const sourceLink = state.selectedCharacter?.gachabaseUrl ? ` ${I.getLanguage() === 'ru' ? 'Проверь данные и материалы в GachaBase.' : 'Check the character data and materials in GachaBase.'}` : '';
       setStatus(t('calculationError', { error: `${error.message}.${extra}${sourceLink}` }), 'error');
-      el.print.disabled = true;
       el.png.disabled = true;
     } finally {
       el.generate.disabled = false;
@@ -1483,7 +1477,6 @@
     el.posterZoomOut?.addEventListener('click', () => setPosterZoom(state.posterZoom - 0.1));
     el.posterZoomReset?.addEventListener('click', () => setPosterZoom(1));
     el.posterZoomIn?.addEventListener('click', () => setPosterZoom(state.posterZoom + 0.1));
-    el.print.addEventListener('click', () => window.print());
     el.png.addEventListener('click', downloadPng);
     el.language.addEventListener('change', () => I.setLanguage(el.language.value));
     document.querySelectorAll('[data-talent-preset]').forEach((button) => {
