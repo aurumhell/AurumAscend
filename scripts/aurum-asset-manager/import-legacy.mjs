@@ -27,7 +27,7 @@ const upsert = async (table, rows, conflict) => {
 };
 const slug = v => String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const storagePrefix = `${base}/storage/v1/object/public/${bucket}/`;
-const assetUrl = a => typeof a==='string' ? a : a?.image || a?.portrait || a?.icon || '';
+const assetUrl = a => typeof a==='string' ? a : a?.image || a?.portrait || a?.splashArt || a?.['splash-art'] || a?.icon || '';
 const validStorageUrl = u => typeof u==='string' && u.startsWith(storagePrefix);
 
 async function main(){
@@ -58,7 +58,10 @@ async function main(){
   if(missingCharacters.length) throw new Error('Не найдены записи персонажей: ' + missingCharacters.join(', '));
   for(const id of requiredKeys){
     const portrait=assets.characters?.[id];
-    if(!validStorageUrl(assetUrl(portrait))) throw new Error('Для ' + id + ' отсутствует загруженный портрет в Storage.');
+    const splash=portrait?.['splash-art'] || portrait?.splashArt || assetUrl(portrait);
+    const namecard=portrait?.['namecard-background'];
+    if(!validStorageUrl(splash)) throw new Error('Для ' + id + ' отсутствует splash-art в Storage.');
+    if(!validStorageUrl(namecard)) throw new Error('Для ' + id + ' отсутствует фон namecard в Storage.');
     const plan=assets.characterPlans?.[id] || assets['betaPlans']?.[id];
     if(!plan?.materials?.length) throw new Error('Для ' + id + ' отсутствует полный список материалов.');
     const missingMaterials=plan.materials.filter(item=>{
@@ -82,7 +85,9 @@ async function main(){
     });
   };
   for (const [id,a] of Object.entries(assets.characters || {})) {
-    addAsset('character',id,'portrait',a);
+    const splash = a?.['splash-art'] || a?.splashArt || a?.portrait || assetUrl(a);
+    if (splash) addAsset('character',id,'splash-art',{image:splash,sourceUrl:a?.sourceUrl || null});
+    if (a?.['namecard-background']) addAsset('character',id,'namecard-background',{image:a['namecard-background'],sourceUrl:a.namecardSourceUrl || null});
     if (a?.card) addAsset('character',id,'card',{image:a.card,sourceUrl:a.sourceUrl});
     if (a?.icon) addAsset('character',id,'icon',{image:a.icon,sourceUrl:a.sourceUrl});
     // Optional GachaBase detail-page skill images. These are kept separate from the main portrait.
