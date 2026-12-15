@@ -549,14 +549,17 @@
         state.characterDetails = details;
         // Не подставляем внешние gi.deve.sh URL: их CDN не отдаёт CORS-заголовки,
         // поэтому такие картинки ломают Canvas PNG. Используем кеш GachaBase из Supabase Storage.
+        // Treat the registered catalog as the source of truth for character identity.
+        // The secondary API is useful for filling missing fields, but a stale or
+        // incorrectly keyed response must not turn Ayato into an Electro character.
         const enriched = {
           ...character,
-          apiName: isTravelerVariant(character) ? character.key : (details.apiName || character.apiName),
+          apiName: isTravelerVariant(character) ? character.key : (character.apiName || details.apiName || character.name || character.key),
           plannerKey: isTravelerVariant(character) ? character.key : character.plannerKey,
-          vision: details.vision || character.vision,
-          weapon: details.weapon || character.weapon,
-          rarity: Number(details.rarity) || character.rarity,
-          nation: details.nation || character.nation
+          vision: character.vision || details.vision || null,
+          weapon: character.weapon || details.weapon || null,
+          rarity: Number(character.rarity) || Number(details.rarity) || null,
+          nation: character.nation || details.nation || null
         };
         state.selectedCharacter = enriched;
         updatePosterIdentity(enriched);
