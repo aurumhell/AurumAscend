@@ -141,7 +141,11 @@
     "elementsEyebrow": "TEYVAT ELEMENTS",
     "elementsTitle": "Teyvat elements",
     "elementFilterHint": "Filter characters by element",
-    "allElements": "All elements"
+    "allElements": "All elements",
+    "navHome": "Home",
+    "navPlanner": "Planner",
+    "navCard": "Card",
+    "navElements": "Elements"
   },
   "elements": {
     "Anemo": "Anemo",
