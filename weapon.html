@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a3c">
+  <meta name="description" content="Характеристики, эффект и материалы прокачки оружия в Genshin Impact.">
+  <title>AurumAscend — Оружие</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="weapon">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="AurumAscend — на главную" data-i18n-aria="ui.homeLabel">
+      <span class="brand-mark">✦</span><span data-i18n="ui.brand">AurumAscend</span><small data-i18n="ui.brandSub">проект AurumHell</small>
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a class="site-nav-link" href="index.html" data-i18n="ui.navHome">Главная</a>
+      <a class="site-nav-link" href="card.html" data-i18n="ui.navCard">Карточка</a>
+      <a class="site-nav-link is-active" href="weapons.html" data-i18n="ui.navWeapons">Оружие</a>
+    </nav>
+    <div class="topbar-right">
+      <label class="language-picker" for="language-select">
+        <span class="language-glyph">文</span>
+        <select id="language-select" class="language-select" aria-label="Выбор языка" data-i18n-aria="ui.languageLabel">
+          <option value="ru" selected>Русский</option><option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="weapon-detail-shell">
+    <a class="weapon-back-link" href="weapons.html"><span aria-hidden="true">←</span> <span data-i18n="ui.weaponBackToCatalog">Назад к каталогу оружия</span></a>
+
+    <div id="weapon-detail-loading" class="weapons-state-card weapon-detail-state" role="status" aria-live="polite">
+      <span class="weapons-loading-mark">✦</span>
+      <b data-i18n="ui.weaponLoading">Загружаем данные оружия…</b>
+    </div>
+    <div id="weapon-detail-error" class="weapons-error" role="alert" hidden>
+      <p data-i18n="ui.weaponLoadError">Не удалось загрузить информацию об оружии.</p>
+      <button id="weapon-detail-retry" class="secondary-button" type="button" data-i18n="ui.weaponRetry">Повторить загрузку</button>
+    </div>
+
+    <div id="weapon-detail-content" hidden>
+      <section class="weapon-detail-hero">
+        <div class="weapon-detail-art">
+          <span id="weapon-detail-rarity" class="weapon-detail-rarity" aria-label="Редкость оружия">★★★★★</span>
+          <img id="weapon-detail-image" class="weapon-detail-image" alt="" decoding="async">
+        </div>
+        <div class="weapon-detail-heading">
+          <p class="eyebrow" data-i18n="ui.weaponsCatalogEyebrow">КАТАЛОГ ТЕЙВАТА</p>
+          <h1 id="weapon-detail-name">—</h1>
+          <div class="weapon-detail-meta">
+            <span id="weapon-detail-type" class="weapon-detail-chip">—</span>
+            <span id="weapon-detail-max-level" class="weapon-detail-chip">—</span>
+          </div>
+          <p id="weapon-detail-description" class="weapon-detail-description"></p>
+          <div class="weapon-hero-stats">
+            <div class="weapon-stat-tile">
+              <small data-i18n="ui.weaponBaseAtk">Базовая атака</small>
+              <b id="weapon-detail-atk">—</b>
+              <span data-i18n="ui.weaponStatLevel90">На 90 уровне</span>
+            </div>
+            <div class="weapon-stat-tile">
+              <small data-i18n="ui.weaponSecondaryStat">Дополнительная характеристика</small>
+              <b id="weapon-detail-substat">—</b>
+              <span id="weapon-detail-substat-label">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="weapon-detail-panel">
+        <div class="weapon-section-heading">
+          <div>
+            <p class="eyebrow" data-i18n="ui.weaponPassiveTitle">ПАССИВНАЯ СПОСОБНОСТЬ</p>
+            <h2 id="weapon-detail-passive-name">—</h2>
+          </div>
+          <label class="weapon-refinement-picker">
+            <span data-i18n="ui.weaponRefinementLabel">Пробуждение</span>
+            <select id="weapon-refinement" class="select-input">
+              <option value="0">R1</option><option value="1">R2</option><option value="2">R3</option><option value="3">R4</option><option value="4">R5</option>
+            </select>
+          </label>
+        </div>
+        <p id="weapon-detail-passive-description" class="weapon-passive-description"></p>
+      </section>
+
+      <section id="weapon-detail-lore-panel" class="weapon-detail-panel weapon-lore-panel" hidden>
+        <details>
+          <summary data-i18n="ui.weaponLoreTitle">История оружия</summary>
+          <p id="weapon-detail-lore"></p>
+        </details>
+      </section>
+
+      <section class="weapon-detail-panel">
+        <div class="weapon-section-heading weapon-materials-heading">
+          <div>
+            <p class="eyebrow" data-i18n="ui.weaponAscensionMaterialsTitle">МАТЕРИАЛЫ ДЛЯ ВОЗВЫШЕНИЯ</p>
+            <h2 data-i18n="ui.weaponAscensionSubtitle">Полный расчёт прокачки с 1 до 90 уровня</h2>
+          </div>
+        </div>
+        <div class="weapon-upgrade-summary">
+          <div class="weapon-upgrade-stat">
+            <span class="weapon-upgrade-icon" aria-hidden="true">◈</span>
+            <small data-i18n="ui.weaponMoraLabel">Мора</small>
+            <b id="weapon-detail-mora">—</b>
+          </div>
+          <div class="weapon-upgrade-stat">
+            <span class="weapon-upgrade-icon" aria-hidden="true">✦</span>
+            <small data-i18n="ui.weaponExpLabel">Опыт оружия</small>
+            <b id="weapon-detail-exp">—</b>
+          </div>
+        </div>
+        <p id="weapon-materials-loading" class="weapon-materials-loading" data-i18n="ui.weaponMaterialsLoading">Рассчитываем материалы…</p>
+        <div id="weapon-materials-grid" class="weapon-materials-grid"></div>
+        <p id="weapon-materials-note" class="weapon-materials-note" hidden></p>
+      </section>
+
+      <section class="weapon-detail-panel">
+        <div class="weapon-section-heading">
+          <div>
+            <p class="eyebrow" data-i18n="ui.weaponCompatibleCharactersTitle">СОВМЕСТИМЫЕ ПЕРСОНАЖИ</p>
+            <h2 id="weapon-compatible-title">—</h2>
+          </div>
+          <span id="weapon-compatible-count" class="weapon-compatible-count"></span>
+        </div>
+        <p id="weapon-compatible-copy" class="weapon-compatible-copy"></p>
+        <div id="weapon-compatible-grid" class="weapon-compatible-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span data-i18n="ui.homeFooter">AurumAscend — независимый фанатский проект.</span>
+    <span data-i18n="ui.fanDisclaimer">Фанатский инструмент. Не связан с HoYoverse.</span>
+  </footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/weapon.js"></script>
+  <script>
+    (() => {
+      const picker = document.getElementById('language-select');
+      if (!picker) return;
+      window.AurumI18n.ready.then(() => {
+        picker.value = window.AurumI18n.getLanguage();
+        picker.addEventListener('change', () => window.AurumI18n.setLanguage(picker.value));
+      }).catch(() => {});
+      document.addEventListener('aurum-language-change', event => { picker.value = event.detail.language; });
+    })();
+  </script>
+</body>
+</html>
