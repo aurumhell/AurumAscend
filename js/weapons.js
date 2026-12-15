@@ -70,7 +70,7 @@
           ${imageMarkup}
         </div>
         <div class="weapon-card-content">
-          <h2 class="weapon-card-title">${escapeHtml(weapon.localizedName || weapon.name || weapon.key)}</h2>
+          <h2 class="weapon-card-title">${escapeHtml((I.getLanguage() === 'ru' ? weapon.localizedName : '') || weapon.name || weapon.key)}</h2>
           <p class="weapon-type">${escapeHtml(type)}</p>
           ${weapon.sub_stat ? `<p class="weapon-substat">${escapeHtml(weapon.sub_stat)}</p>` : ''}
           <span class="weapon-card-open-hint" aria-hidden="true">${escapeHtml(t('weaponDetailsOpen'))} ↗</span>
