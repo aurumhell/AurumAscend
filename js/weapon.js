@@ -272,7 +272,7 @@
         if (!key) return;
         const current = materials.get(key) || {
           key,
-          name: String(item.name || key.replace(/-/g, ' ').replace(/\\b[a-z]/g, (letter) => letter.toUpperCase())),
+          name: String(item.name || key.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')),
           quantity: 0,
           rarity: Number(item.rarity) || 0
         };
