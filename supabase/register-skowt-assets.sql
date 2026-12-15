@@ -21,9 +21,9 @@ with source_objects as (
     o.metadata,
     split_part(o.name, '/', 1) as folder_name,
     split_part(o.name, '/', 2) as owner_slug,
-    regexp_replace(split_part(o.name, '/', 3), '[.][^.]+, '') as character_asset_type,
-    regexp_replace(split_part(o.name, '/', 2), '\\.[^.]+$', '') as root_asset_slug,
-    lower(regexp_replace(o.name, '[.]', '')) as file_extension,
+    regexp_replace(split_part(o.name, '/', 3), '[.][^.]+$', '') as character_asset_type,
+    regexp_replace(split_part(o.name, '/', 2), '[.][^.]+$', '') as root_asset_slug,
+    lower(substring(o.name from '[.]([^.]+)$')) as file_extension,
     array_length(string_to_array(o.name, '/'), 1) as path_depth
   from storage.objects o
   where o.bucket_id = 'aurum-assets'
@@ -104,9 +104,9 @@ on conflict (id) do update set
   source = excluded.source,
   source_url = excluded.source_url,
   updated_at = now();
-, '') as character_asset_type,
-    regexp_replace(split_part(o.name, '/', 2), '[.][^.]+, '') as root_asset_slug,
-    lower(regexp_replace(o.name, '[.]', '')) as file_extension,
+    regexp_replace(split_part(o.name, '/', 3), '[.][^.]+$', '') as character_asset_type,
+    regexp_replace(split_part(o.name, '/', 2), '[.][^.]+$', '') as root_asset_slug,
+    lower(substring(o.name from '[.]([^.]+)$')) as file_extension,
     array_length(string_to_array(o.name, '/'), 1) as path_depth
   from storage.objects o
   where o.bucket_id = 'aurum-assets'
@@ -187,8 +187,8 @@ on conflict (id) do update set
   source = excluded.source,
   source_url = excluded.source_url,
   updated_at = now();
-, '') as root_asset_slug,
-    lower(regexp_replace(o.name, '[.]', '')) as file_extension,
+    regexp_replace(split_part(o.name, '/', 2), '[.][^.]+$', '') as root_asset_slug,
+    lower(substring(o.name from '[.]([^.]+)$')) as file_extension,
     array_length(string_to_array(o.name, '/'), 1) as path_depth
   from storage.objects o
   where o.bucket_id = 'aurum-assets'
