@@ -109,8 +109,14 @@
     const rarity = Math.max(1, Math.min(5, Number(weaponData.rarity) || 1));
     const images = weaponData.img || {};
     const imageUrl = safeImageUrl(images.full || images.wish || images['icon-awaken'] || images.icon);
-    el.image.src = imageUrl || '';
-    el.image.hidden = !imageUrl;
+    el.image.parentElement.querySelector('.weapon-detail-image-fallback')?.remove();
+    if (imageUrl) {
+      el.image.src = imageUrl;
+      el.image.hidden = false;
+    } else {
+      el.image.removeAttribute('src');
+      el.image.hidden = true;
+    }
     el.image.alt = weaponData.name || '';
     el.image.onerror = () => {
       el.image.hidden = true;
