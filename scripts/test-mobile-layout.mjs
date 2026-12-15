@@ -110,9 +110,7 @@ try {
         .map(([selector, r]) => ({ selector, left:r.left, right:r.right }));
       return {
         viewportWidth,
-        homePageValid,
         cardPageLoaded:location.pathname.endsWith('/card.html'),
-        targetCharactersPresent,
         documentScrollWidth:document.documentElement.scrollWidth,
         bodyScrollWidth:document.body.scrollWidth,
         panelRects,
@@ -131,9 +129,9 @@ try {
     });
 
     const ok =
-      result.homePageValid &&
+      homePageValid &&
       result.cardPageLoaded &&
-      result.targetCharactersPresent &&
+      targetCharactersPresent &&
       result.documentScrollWidth <= width + 1 &&
       result.bodyScrollWidth <= width + 1 &&
       !result.outOfBoundsControls.length &&
@@ -149,7 +147,7 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, registryAudit, ...result }));
+    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
