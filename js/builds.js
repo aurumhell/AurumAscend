@@ -245,6 +245,159 @@
         usage:'Не активируй взрыв стихии без подготовки энергии. В команде с Беннетом используй его навык и переключайся на Сян Лин, чтобы она поймала частицы.'
       }}
     }
+
+    fischl: {
+      key:'fischl',name:'Фишль',englishName:'Fischl',title:'Принцесса осуждения',titleEn:'Prinzessin der Verurteilung',
+      element:'Электро',elementEn:'Electro',weaponType:'Лук',weaponTypeEn:'Bow',rarity:'★★★★',rarityLabel:'4★',image:'',
+      summary:'Персонаж Электро для урона вне поля. Оз наносит частый урон, создаёт частицы и хорошо сочетается с Гидро, Дендро и другими Электро-персонажами.',
+      summaryEn:'Off-field Electro damage dealer. Oz provides frequent damage and particles, pairing well with Hydro, Dendro, and other Electro characters.',
+      roles:{offfield:{
+        label:'Урон вне поля',labelEn:'Off-field DPS',subtitle:'Оз, Электро-урон и частицы',subtitleEn:'Oz, Electro damage, and Energy particles',
+        intro:'Поддерживай Оз на поле через навык и взрыв стихии. В командах Разрастания мастерство стихий полезно, но обычно не нужно жертвовать критами и силой атаки ради полного набора МС.',
+        introEn:'Keep Oz active by alternating Fischl’s Skill and Burst. In Aggravate teams, Elemental Mastery helps, but do not sacrifice too much CRIT or ATK to stack EM.',
+        weapons:[
+          {key:'polar-star',name:'Полярная звезда',nameEn:'Polar Star',rank:'Сильнейший вариант · 5★',rankEn:'Top option · 5★',note:'Крит. шанс, сила атаки и усиление навыка/взрыва стихии.',noteEn:'CRIT Rate, ATK, and Skill/Burst damage.'},
+          {key:'the-stringless',name:'Бесструнный',nameEn:'The Stringless',rank:'Отличный 4★ для Разрастания',rankEn:'Excellent 4★ in Aggravate',note:'Мастерство стихий и усиление навыка. Особенно хороша в командах с Дендро.',noteEn:'Elemental Mastery and Skill damage; especially strong in Dendro teams.'},
+          {key:'alley-hunter',name:'Охотник во тьме',nameEn:'Alley Hunter',rank:'Сильный 4★ для карманного урона',rankEn:'Strong 4★ off-field option',note:'Хорошо работает, когда Фишль большую часть ротации находится вне поля.',noteEn:'Performs well when Fischl spends most of the rotation off-field.'},
+          {key:'prototype-crescent',name:'Прототип: Полумесяц',nameEn:'Prototype Crescent',rank:'Бесплатный крафтовый вариант',rankEn:'Free craftable option',note:'Нужно активировать попадание по слабому месту до призыва Оза, чтобы он сохранил бонус.',noteEn:'Hit a weak point before summoning Oz so he snapshots the buff.'}
+        ],
+        artifacts:[
+          {key:'golden-troupe',name:'Золотая труппа · 4 предмета',nameEn:'Golden Troupe · 4-piece',rank:'Лучший набор вне поля',rankEn:'Best off-field set',note:'Сильно усиливает урон элементального навыка Оза.',noteEn:'Greatly increases Oz’s Elemental Skill damage.'},
+          {key:'thundering-fury',name:'Громогласный рёв ярости · 4 предмета',nameEn:'Thundering Fury · 4-piece',rank:'Альтернатива для Разрастания',rankEn:'Aggravate alternative',note:'Подходит, если важны реакции и Фишль часто активирует Разрастание.',noteEn:'Useful when Fischl frequently triggers Aggravate.'}
+        ],
+        mainStats:['Пески: Сила атаки %','Кубок: Бонус Электро урона','Корона: Крит. шанс / крит. урон'],
+        mainStatsEn:['Sands: ATK%','Goblet: Electro DMG Bonus','Circlet: CRIT Rate / CRIT DMG'],
+        substats:['ВЭ до комфортного взрыва стихии','Крит. шанс и крит. урон','Сила атаки %','Мастерство стихий в командах Разрастания'],
+        substatsEn:['Energy Recharge until Burst is comfortable','CRIT Rate and CRIT DMG','ATK%','Elemental Mastery in Aggravate teams'],
+        targets:'Ориентир ВЭ: около 120–140%, если используешь взрыв стихии каждый цикл; около 100%, если чередуешь его с навыком. Точная потребность зависит от команды и созвездий.',
+        targetsEn:'ER guide: around 120–140% if you Burst every rotation, and about 100% if you alternate Burst and Skill. Exact needs depend on the team and constellations.',
+        teams:[
+          {name:'Тизер · стандарт',nameEn:'Taser · standard',members:[{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'beidou',name:'Бэй Доу',nameEn:'Beidou'},{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'}],note:'Сахароза играет на поле и рассеивает элементы; Фишль помогает заряжать Бэй Доу и наносит урон из кармана.',noteEn:'Sucrose drives on-field Swirls; Fischl batteries Beidou and deals off-field damage.'},
+          {name:'Доступный состав · Разрастание',nameEn:'Budget team · Aggravate',budget:true,members:[{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'collei',name:'Коллеи',nameEn:'Collei'},{key:'lisa',name:'Лиза',nameEn:'Lisa'},{key:'barbara',name:'Барбара',nameEn:'Barbara'}],note:'Все персонажи 4★ или доступны бесплатно. Коллеи поддерживает Дендро-ауру, Лиза помогает с Электро, Барбара закрывает лечение.',noteEn:'All members are 4-star or freely obtainable. Collei enables Dendro, Lisa adds Electro, and Barbara provides healing.'}
+        ],
+        rotation:['Призови Оза навыком или взрывом стихии.','Обновляй Оза вторым источником, когда первый заканчивается.','Используй навыки союзников и возвращайся к драйверу команды.','В Разрастании старайся поддерживать Дендро-ауру и не терять время действия Оза.'],
+        rotationEn:['Summon Oz with Fischl’s Skill or Burst.','Refresh Oz with the other ability when the first summon ends.','Use support abilities and return to the team’s on-field driver.','In Aggravate teams, maintain Dendro aura and avoid gaps in Oz uptime.'],
+        talent:'Элементальный навык > взрыв стихии. Обычные атаки нужны только для отдельной игры Фишль на поле.',
+        talentEn:'Skill > Burst. Normal Attacks matter only for dedicated on-field Fischl builds.',
+        usage:'Главное — максимально поддерживать Оза на поле. Взрыв стихии используй также как второй способ призыва, чтобы закрывать простой навыка.',
+        usageEn:'Prioritize Oz uptime. Use Fischl’s Burst as a second way to summon Oz and cover the Skill cooldown.'
+      }},
+      sources:[{name:'KQM Fischl Quick Guide',url:'https://keqingmains.com/q/fischl-quickguide/'}]
+    },
+    xingqiu: {
+      key:'xingqiu',name:'Син Цю',englishName:'Xingqiu',title:'Мастер меча Гухуа',titleEn:'Guhua Geek',
+      element:'Гидро',elementEn:'Hydro',weaponType:'Одноручный меч',weaponTypeEn:'Sword',rarity:'★★★★',rarityLabel:'4★',image:'',
+      summary:'Один из лучших Гидро-персонажей вне поля. Взрыв стихии поддерживает Гидро-урон и реакции, а навык даёт много частиц и снижает входящий урон.',
+      summaryEn:'One of the strongest off-field Hydro supports. His Burst enables Hydro reactions and damage, while his Skill generates particles and provides damage reduction.',
+      roles:{offfield:{
+        label:'Урон вне поля',labelEn:'Off-field DPS',subtitle:'Гидро-аппликация и поддержка',subtitleEn:'Hydro application and defensive utility',
+        intro:'Син Цю почти всегда строится вокруг взрыва стихии. Сначала закрой его потребность в энергии, а затем улучшай критические характеристики и силу атаки.',
+        introEn:'Xingqiu is built around his Elemental Burst. Meet his Energy requirements first, then improve CRIT and ATK.',
+        weapons:[
+          {key:'sacrificial-sword',name:'Церемониальный меч',nameEn:'Sacrificial Sword',rank:'Сильный вариант · 4★',rankEn:'Strong option · 4★',note:'Дополнительное восстановление энергии и шанс повторно использовать навык.',noteEn:'Energy Recharge and a chance to reset his Skill.'},
+          {key:'favonius-sword',name:'Меч Фавония',nameEn:'Favonius Sword',rank:'Командная энергия · 4★',rankEn:'Team Energy option · 4★',note:'Даёт частицы всему отряду. Нужен достаточный крит. шанс для активации пассивного эффекта.',noteEn:'Generates particles for the team. Build enough CRIT Rate to trigger its passive.'},
+          {key:'fleuve-cendre-ferryman',name:'Перевозчик Флёв Сандр',nameEn:'Fleuve Cendre Ferryman',rank:'Бесплатный вариант за рыбалку',rankEn:'Free fishing option',note:'Восстановление энергии и крит. шанс навыка помогают стабильной ротации.',noteEn:'Energy Recharge and Skill CRIT Rate help stabilize rotations.'},
+          {key:'primordial-jade-cutter',name:'Драгоценный омут',nameEn:'Primordial Jade Cutter',rank:'Личный урон · 5★',rankEn:'Personal damage · 5★',note:'Сильный критический меч, но требования к энергии придётся закрывать артефактами и командой.',noteEn:'A strong CRIT weapon, but Energy needs must be covered by artifacts and the team.'}
+        ],
+        artifacts:[
+          {key:'emblem-of-severed-fate',name:'Эмблема рассечённой судьбы · 4 предмета',nameEn:'Emblem of Severed Fate · 4-piece',rank:'Лучший набор',rankEn:'Best set',note:'Даёт восстановление энергии и усиливает взрыв стихии.',noteEn:'Provides Energy Recharge and increases Burst damage.'},
+          {key:'noblesse-oblige',name:'Церемония древней знати · 4 предмета',nameEn:'Noblesse Oblige · 4-piece',rank:'Командная альтернатива',rankEn:'Team support option',note:'Подходит, если Син Цю нужен в первую очередь как поддержка, а набор не занят другим персонажем.',noteEn:'Useful for a more supportive build if no teammate already carries the set.'}
+        ],
+        mainStats:['Пески: Восстановление энергии или сила атаки %','Кубок: Бонус Гидро урона','Корона: Крит. шанс / крит. урон'],
+        mainStatsEn:['Sands: Energy Recharge or ATK%','Goblet: Hydro DMG Bonus','Circlet: CRIT Rate / CRIT DMG'],
+        substats:['Восстановление энергии до потребности ротации','Крит. шанс и крит. урон','Сила атаки %'],
+        substatsEn:['Energy Recharge until rotation needs are met','CRIT Rate and CRIT DMG','ATK%'],
+        targets:'Ориентир при C0–C5: около 190–220% ВЭ с Мечом Фавония, 150–180% с Церемониальным мечом R3+ и примерно 220–260% с другим оружием. С C6 требования обычно ниже.',
+        targetsEn:'At C0–C5, guide values are about 190–220% ER with Favonius Sword, 150–180% with R3+ Sacrificial Sword, and 220–260% with other weapons. C6 generally lowers requirements.',
+        teams:[
+          {name:'Национальная команда',nameEn:'National team',members:[{key:'xiangling',name:'Сян Лин',nameEn:'Xiangling'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'bennett',name:'Беннет',nameEn:'Bennett'},{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'}],note:'Син Цю даёт Гидро для Паров, Беннет усиливает и заряжает Сян Лин, Сахароза рассеивает элементы.',noteEn:'Xingqiu enables Vaporize; Bennett buffs and batteries Xiangling, while Sucrose provides Swirl and grouping.'},
+          {name:'Доступный состав · Электро-заряжен',nameEn:'Budget team · Electro-Charged',budget:true,members:[{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'beidou',name:'Бэй Доу',nameEn:'Beidou'},{key:'barbara',name:'Барбара',nameEn:'Barbara'}],note:'Команда из 4★ персонажей: Фишль заряжает Бэй Доу, Син Цю поддерживает Гидро, Барбара лечит.',noteEn:'A 4-star team: Fischl batteries Beidou, Xingqiu maintains Hydro, and Barbara provides healing.'}
+        ],
+        rotation:['Используй навык Син Цю и поймай частицы им самим.','Активируй взрыв стихии перед выходом основного бойца.','Переключись на основного бойца и вызывай Гидро-мечи обычными атаками.','По возможности используй навык повторно после сброса Церемониального меча.'],
+        rotationEn:['Use Xingqiu’s Skill and catch the particles with him.','Cast his Burst before switching to the on-field character.','Drive the Rain Swords with Normal Attacks from your main character.','Use Skill again when Sacrificial Sword resets it.'],
+        talent:'Взрыв стихии > элементальный навык. Обычные атаки не приоритетны для стандартной игры вне поля.',
+        talentEn:'Burst > Skill. Normal Attacks are low priority for standard off-field play.',
+        usage:'Не переключайся сразу после навыка: Син Цю должен поймать частицы, иначе ему потребуется заметно больше восстановления энергии.',
+        usageEn:'Do not swap immediately after his Skill. Let Xingqiu catch the particles or he will need substantially more Energy Recharge.'
+      }},
+      sources:[{name:'KQM Xingqiu Quick Guide',url:'https://keqingmains.com/q/xingqiu-quickguide/'}]
+    },
+    'kuki-shinobu': {
+      key:'kuki-shinobu',name:'Куки Синобу',englishName:'Kuki Shinobu',title:'Священный храм Гёэй',titleEn:'Kukishin',
+      element:'Электро',elementEn:'Electro',weaponType:'Одноручный меч',weaponTypeEn:'Sword',rarity:'★★★★',rarityLabel:'4★',image:'',
+      summary:'Лучший доступный триггер Гиперцветения для многих аккаунтов: кольцо навыка наносит Электро по Дендро-ядрам и одновременно лечит активного персонажа. Для урона реакции важны уровень 90 и мастерство стихий.',
+      summaryEn:'A highly accessible Hyperbloom trigger: her Skill ring hits Dendro Cores with Electro while healing the active character. Level 90 and Elemental Mastery are key for reaction damage.',
+      roles:{hyperbloom:{
+        label:'Гиперцветение',labelEn:'Hyperbloom',subtitle:'Триггер реакции и лечение',subtitleEn:'Reaction trigger and healing',
+        intro:'Собирай максимум мастерства стихий и поднимай Куки до 90 уровня: урон Гиперцветения зависит от уровня персонажа и МС. Не обменивай мастерство на восстановление энергии ради частого взрыва стихии.',
+        introEn:'Stack Elemental Mastery and level Kuki to 90: Hyperbloom damage scales with character level and EM. Do not trade EM for Energy Recharge just to Burst more often.',
+        weapons:[
+          {key:'freedom-sworn',name:'Клятва свободы',nameEn:'Freedom-Sworn',rank:'Сильный вариант · 5★',rankEn:'Strong option · 5★',note:'Даёт много мастерства стихий и командный бонус атаки, хотя сам Гиперцветень не масштабируется от ATK.',noteEn:'Provides substantial EM and a team ATK buff, although Hyperbloom itself does not scale with ATK.'},
+          {key:'xiphos-moonlight',name:'Лунное сияние Ксифоса',nameEn:'Xiphos’ Moonlight',rank:'Командная энергия · 4★',rankEn:'Team Energy · 4★',note:'Мастерство стихий повышает личный урон реакции, а пассивный эффект помогает с энергией команды.',noteEn:'EM improves reaction damage while the passive helps the team’s Energy.'},
+          {key:'iron-sting',name:'Стальное жало',nameEn:'Iron Sting',rank:'Бесплатный крафтовый вариант · 4★',rankEn:'Free craftable option · 4★',note:'Простой доступный меч на мастерство стихий. Повышения пробуждения не обязательны.',noteEn:'An accessible EM sword. Refinements are not necessary.'}
+        ],
+        artifacts:[
+          {key:'flower-of-paradise-lost',name:'Цветок потерянного рая · 4 предмета',nameEn:'Flower of Paradise Lost · 4-piece',rank:'Максимум урона реакции',rankEn:'Highest reaction damage',note:'Наиболее сильный профиль для личного урона Гиперцветения.',noteEn:'The strongest set profile for Kuki’s personal Hyperbloom damage.'},
+          {key:'gilded-dreams',name:'Позолоченные сны · 4 предмета',nameEn:'Gilded Dreams · 4-piece',rank:'Удобный фарм',rankEn:'Efficient to farm',note:'Хорошая альтернатива, особенно если параллельно нужен комплект Воспоминаний дремучего леса.',noteEn:'A strong alternative, especially when farming Deepwood Memories for a Dendro teammate.'},
+          {key:'wanderers-troupe',name:'Странствующий ансамбль · 2 предмета + другой набор МС · 2 предмета',nameEn:'Wanderer’s Troupe + another 2-piece EM set',rank:'Бюджетная сборка',rankEn:'Budget build',note:'Используй лучшие предметы с мастерством стихий, пока не соберёшь полный набор.',noteEn:'Use your best Elemental Mastery pieces until a full set is ready.'}
+        ],
+        mainStats:['Пески: Мастерство стихий','Кубок: Мастерство стихий','Корона: Мастерство стихий'],
+        mainStatsEn:['Sands: Elemental Mastery','Goblet: Elemental Mastery','Circlet: Elemental Mastery'],
+        substats:['Мастерство стихий','HP% для дополнительного лечения','Восстановление энергии — только если взрыв стихии нужен ротации'],
+        substatsEn:['Elemental Mastery','HP% for additional healing','Energy Recharge only if the rotation needs her Burst'],
+        targets:'Главная цель — как можно больше МС и 90 уровень. Не существует обязательной цифры ВЭ: в типичной команде Гиперцветения взрыв стихии необязателен. Дендро-сет должен быть на другом союзнике.',
+        targetsEn:'Prioritize EM and level 90. There is no universal ER target: Kuki’s Burst is optional in many Hyperbloom teams. Have another teammate hold Deepwood Memories.',
+        teams:[
+          {name:'Гиперцветение · стандарт',nameEn:'Hyperbloom · standard',members:[{key:'nahida',name:'Нахида',nameEn:'Nahida'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'kuki-shinobu',name:'Куки Синобу',nameEn:'Kuki Shinobu'},{key:'fischl',name:'Фишль',nameEn:'Fischl'}],note:'Нахида даёт Дендро, Син Цю создаёт ядра, Куки запускает Гиперцветение и лечит; Фишль добавляет урон.',noteEn:'Nahida applies Dendro, Xingqiu creates Cores, Kuki triggers Hyperbloom and heals, and Fischl adds damage.'},
+          {name:'Доступный состав · Гиперцветение',nameEn:'Budget team · Hyperbloom',budget:true,members:[{key:'collei',name:'Коллеи',nameEn:'Collei'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'kuki-shinobu',name:'Куки Синобу',nameEn:'Kuki Shinobu'},{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'}],note:'Все персонажи 4★. Коллеи накладывает Дендро, Син Цю создаёт ядра, Куки активирует Гиперцветение и лечит, Сахароза усиливает урон и группирует врагов.',noteEn:'All members are 4-star. Collei applies Dendro, Xingqiu creates Cores, Kuki triggers Hyperbloom and heals, and Sucrose buffs and groups enemies.'}
+        ],
+        rotation:['Примени Дендро и Гидро, чтобы создать ядра.','Активируй навык Куки рядом с противниками и ядрами.','Используй навыки поддержки и атакуй активным персонажем, пока кольцо Куки действует.','Обновляй навык Куки, не теряя время действия реакции.'],
+        rotationEn:['Apply Dendro and Hydro to create Dendro Cores.','Activate Kuki’s Skill near enemies and the Cores.','Use support abilities and attack with your on-field character while Kuki’s ring is active.','Refresh Kuki’s Skill without losing Hyperbloom uptime.'],
+        talent:'Уровень персонажа 90 > элементальный навык > взрыв стихии. Обычные атаки можно не прокачивать.',
+        talentEn:'Character Level 90 > Skill > Burst. Normal Attacks can be left unleveled.',
+        usage:'Кольцо навыка должно задевать ядра. Куки не обязана наносить урон на поле и не нуждается в дорогом оружии с пробуждениями.',
+        usageEn:'Make sure her Skill ring hits Dendro Cores. Kuki does not need field time or an expensive refined weapon.'
+      }},
+      sources:[{name:'KQM Kuki Shinobu Quick Guide',url:'https://keqingmains.com/q/shinobu-quickguide/'}]
+    },
+    sucrose: {
+      key:'sucrose',name:'Сахароза',englishName:'Sucrose',title:'Альбедо алхимии',titleEn:'Harmless Sweetie',
+      element:'Анемо',elementEn:'Anemo',weaponType:'Катализатор',weaponTypeEn:'Catalyst',rarity:'★★★★',rarityLabel:'4★',image:'',
+      summary:'Анемо-поддержка, которая группирует врагов, рассеивает элементы и раздаёт мастерство стихий. Может играть на поле как драйвер в отрядах Электро-заряжен.',
+      summaryEn:'Anemo support who groups enemies, Swirls elements, and shares Elemental Mastery. She can also act as an on-field driver in Electro-Charged teams.',
+      roles:{support:{
+        label:'Поддержка / драйвер',labelEn:'Support / driver',subtitle:'Рассеивание, контроль и мастерство стихий',subtitleEn:'Swirl, grouping, and Elemental Mastery',
+        intro:'В большинстве команд Сахароза носит 4 предмета Изумрудной тени и три главных стата на мастерство стихий. В Электро-заряженных отрядах может проводить много времени на поле и запускать рассеивание.',
+        introEn:'In most teams, Sucrose uses 4-piece Viridescent Venerer with triple Elemental Mastery main stats. In Electro-Charged teams she can stay on-field to drive Swirls.',
+        weapons:[
+          {key:'sacrificial-fragments',name:'Жертвенные нефриты',nameEn:'Sacrificial Fragments',rank:'Сильный вариант · 4★',rankEn:'Strong option · 4★',note:'Мастерство стихий и шанс сбросить откат навыка.',noteEn:'Elemental Mastery and a chance to reset her Skill cooldown.'},
+          {key:'hakushin-ring',name:'Кольцо Хакусин',nameEn:'Hakushin Ring',rank:'Командный бонус · 4★',rankEn:'Team buff · 4★',note:'Хорошо подходит Электро-командам, где Сахароза может запускать реакции.',noteEn:'Useful in Electro teams where Sucrose can trigger reactions.'},
+          {key:'thrilling-tales-of-dragon-slayers',name:'Эпос о драконоборцах',nameEn:'Thrilling Tales of Dragon Slayers',rank:'Бесплатный 3★ бафф атаки',rankEn:'Free 3★ ATK buff',note:'Передавай бонус персонажу с масштабированием от силы атаки; не лучший вариант для Гиперцветения.',noteEn:'Pass the buff to an ATK-scaling carry; it is not useful for Hyperbloom damage.'},
+          {key:'magic-guide',name:'Руководство по магии',nameEn:'Magic Guide',rank:'Дешёвый 3★ вариант на МС',rankEn:'Cheap 3★ EM option',note:'Даёт мастерство стихий и помогает на раннем этапе.',noteEn:'Provides Elemental Mastery and is easy to obtain early.'}
+        ],
+        artifacts:[
+          {key:'viridescent-venerer',name:'Изумрудная тень · 4 предмета',nameEn:'Viridescent Venerer · 4-piece',rank:'Лучший набор поддержки',rankEn:'Best support set',note:'Снижает сопротивление врагов к элементу, который Сахароза рассеяла.',noteEn:'Shreds enemy RES to the element Sucrose Swirls.'},
+          {key:'instructor',name:'Инструктор · 4 предмета',nameEn:'Instructor · 4-piece',rank:'Альтернатива для реакций',rankEn:'Reaction support alternative',note:'Доступный набор для команд, которым особенно важно мастерство стихий.',noteEn:'An accessible set for teams that value Elemental Mastery.'}
+        ],
+        mainStats:['Пески: Мастерство стихий','Кубок: Мастерство стихий','Корона: Мастерство стихий'],
+        mainStatsEn:['Sands: Elemental Mastery','Goblet: Elemental Mastery','Circlet: Elemental Mastery'],
+        substats:['Мастерство стихий','Восстановление энергии при необходимости','Крит. шанс, если носит оружие Фавония'],
+        substatsEn:['Elemental Mastery','Energy Recharge if needed','CRIT Rate if using a Favonius weapon'],
+        targets:'Взрыв стихии не обязателен в каждой команде. Сначала добери мастерство стихий; восстановление энергии нужно только если ты регулярно используешь взрыв стихии в ротации.',
+        targetsEn:'Her Burst is not mandatory in every team. Prioritize Elemental Mastery; build Energy Recharge only if your rotation consistently uses her Burst.',
+        teams:[
+          {name:'Тизер · стандарт',nameEn:'Taser · standard',members:[{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'beidou',name:'Бэй Доу',nameEn:'Beidou'}],note:'Сахароза играет на поле, поддерживает рассеивание и активирует атаки Син Цю; Фишль заряжает Бэй Доу.',noteEn:'Sucrose drives Swirl and Xingqiu’s coordinated attacks; Fischl batteries Beidou.'},
+          {name:'Доступный состав · Электро-заряжен',nameEn:'Budget team · Electro-Charged',budget:true,members:[{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'},{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'lisa',name:'Лиза',nameEn:'Lisa'},{key:'barbara',name:'Барбара',nameEn:'Barbara'}],note:'Доступный состав из 4★ персонажей: Сахароза наносит урон на поле и рассеивает Электро, Барбара лечит и поддерживает Гидро-ауру.',noteEn:'An accessible 4-star team: Sucrose drives on-field damage and Swirls Electro, while Barbara heals and provides Hydro.'}
+        ],
+        rotation:['Наложи элемент навыком или взрывом поддержки.','Используй навык Сахарозы для рассеивания и сбора врагов.','В Тизере оставайся на поле и проводи обычные атаки между навыками союзников.','Следи, чтобы Изумрудная тень снижала сопротивление нужному элементу.'],
+        rotationEn:['Apply an element with a support Skill or Burst.','Use Sucrose’s Skill to Swirl and group enemies.','In Taser, stay on-field and weave Normal Attacks between teammate abilities.','Make sure Viridescent Venerer shreds the resistance of the element your team deals.'],
+        talent:'Элементальный навык и взрыв стихии можно прокачивать по желанию; приоритет у уровня персонажа и мастерства стихий для урона Рассеивания.',
+        talentEn:'Skill and Burst can be leveled as desired; character level and Elemental Mastery matter most for Swirl damage.',
+        usage:'Сначала вызывай Рассеивание нужного элемента, затем переключайся на основного бойца. В Тизере Сахароза сама может оставаться на поле и наносить частые Анемо-попадания.',
+        usageEn:'Swirl the element your carry needs before swapping. In Taser teams, Sucrose can stay on-field and trigger frequent Anemo hits.'
+      }},
+      sources:[{name:'KQM Sucrose Quick Guide',url:'https://keqingmains.com/q/sucrose-quickguide/'}]
+    },
   };
   Object.assign(builds,standardBuilds);
   builds.anastasya.roles.dps.teams.push({name:'Доступный состав · Крио и Электро',budget:true,members:[{key:'anastasya',name:'Анастасия'},{key:'layla',name:'Лайла'},{key:'dori',name:'Дори'},{key:'sucrose',name:'Сахароза'}],note:'Бюджетная команда без дополнительных лимитированных 5★: Лайла даёт щит, Дори — лечение и Электро, Сахароза помогает с контролем.'});
@@ -302,6 +455,8 @@
     return item.nameRu || match?.[1] || raw;
   }
   function localizedNote(item) { return buildLanguage === 'en' ? (item.noteEn || item.note || '') : (item.note || item.noteEn || ''); }
+  function localizedRank(item) { return buildLanguage === 'en' ? (item.rankEn || item.rank || '') : (item.rank || item.rankEn || ''); }
+  function localeValue(data, field) { return buildLanguage === 'en' ? (data?.[field + 'En'] || data?.[field] || '') : (data?.[field] || data?.[field + 'En'] || ''); }
   function itemKey(item) {
     if (item.key) return item.key;
     const raw = baseItemName(item);
@@ -445,20 +600,21 @@
       const label = buildLanguage==='en'?(person.englishName||person.name):person.name;
       return '<button class="build-character-choice ' + (key===currentCharacter?'is-active':'') + '" type="button" data-character="' + escapeHtml(key) + '">' +
         '<span class="build-choice-art">' + renderAssetImage('characters',key,localCharacterIcons[key] || '') + '</span>' +
-        '<span class="build-choice-copy"><b>' + escapeHtml(label) + '</b><small>' + escapeHtml(person.element) + ' · ' + escapeHtml(person.weaponType) + ' · ' + escapeHtml(person.rarityLabel || '5★') + '</small></span><span class="build-choice-arrow">↗</span></button>';
+        '<span class="build-choice-copy"><b>' + escapeHtml(label) + '</b><small>' + escapeHtml(localeValue(person,'element')) + ' · ' + escapeHtml(localeValue(person,'weaponType')) + ' · ' + escapeHtml(person.rarityLabel || '5★') + '</small></span><span class="build-choice-arrow">↗</span></button>';
     }).join('') || '<p class="build-empty-state">' + (buildLanguage==='en'?'No matching character.':'Персонаж не найден.') + '</p>';
     characterList.querySelectorAll('[data-character]').forEach(button=>button.addEventListener('click',()=>selectCharacter(button.dataset.character)));
     applyAssetImages(characterList);
   }
-  function renderList(items,className='') {
-    return '<ul class="build-bullet-list ' + className + '">' + (items||[]).map(item=>'<li>' + escapeHtml(item) + '</li>').join('') + '</ul>';
+  function renderList(items,className='',itemsEn=null) {
+    const values = buildLanguage === 'en' && Array.isArray(itemsEn) ? itemsEn : (items || []);
+    return '<ul class="build-bullet-list ' + className + '">' + values.map(item=>'<li>' + escapeHtml(item) + '</li>').join('') + '</ul>';
   }
   function renderWeapons(items) {
     return '<div class="build-option-list">' + items.map(item => {
       const key = itemKey(item);
       const image = key === 'silverdawn' ? '<img src="Silverdawn-splash-art.webp" alt="" loading="lazy" decoding="async">' : renderAssetImage('weapons',key);
       return '<article class="build-option"><div class="build-option-icon">' + image + '<span aria-hidden="true">⚔</span></div>' +
-        '<div><b>' + escapeHtml(localizedItem(item)) + '</b><span class="build-option-tag">' + escapeHtml(item.rank) + '</span><p>' + escapeHtml(localizedNote(item)) + '</p></div></article>';
+        '<div><b>' + escapeHtml(localizedItem(item)) + '</b><span class="build-option-tag">' + escapeHtml(localizedRank(item)) + '</span><p>' + escapeHtml(localizedNote(item)) + '</p></div></article>';
     }).join('') + '</div>';
   }
   function renderArtifacts(items) {
@@ -475,9 +631,11 @@
         const local = localCharacterIcons[key] || '';
         return '<span class="build-team-member">' + renderAssetImage('characters',key,local) + '<b>' + escapeHtml(memberName(member)) + '</b></span>';
       }).join('');
+      const teamName = buildLanguage === 'en' ? (team.nameEn || team.name) : team.name;
+      const teamNote = buildLanguage === 'en' ? (team.noteEn || team.note || '') : (team.note || team.noteEn || '');
       return '<article class="build-team-card ' + (team.budget?'is-budget':'') + '"><div class="build-team-header"><span>' +
         (team.budget?(buildLanguage==='en'?'LOW-COST TEAM':'ДОСТУПНЫЙ СОСТАВ'):(buildLanguage==='en'?'TEAM '+(index+1):'ОТРЯД '+(index+1))) +
-        '</span><b>' + escapeHtml(team.name) + '</b></div><div class="build-team-members">' + members + '</div><p>' + escapeHtml(team.note) + '</p></article>';
+        '</span><b>' + escapeHtml(teamName) + '</b></div><div class="build-team-members">' + members + '</div><p>' + escapeHtml(teamNote) + '</p></article>';
     }).join('') + '</div>';
   }
   function renderDetail() {
@@ -494,18 +652,18 @@
     detail.innerHTML = '<section class="build-hero"><div class="build-hero-art">' + heroImg + '</div><div class="build-hero-copy">' +
       '<p class="eyebrow">' + (buildLanguage==='en'?'CHARACTER BUILD':'СБОРКА ПЕРСОНАЖА') + '</p><div class="build-hero-stars">' + escapeHtml(person.rarity) + '</div>' +
       '<h2>' + escapeHtml(name) + '</h2><p class="build-hero-title">' + escapeHtml(title) + '</p>' +
-      '<div class="build-hero-tags"><span>' + escapeHtml(person.element) + '</span><span>' + escapeHtml(person.weaponType) + '</span><span>' + escapeHtml(person.rarityLabel||'5★') + '</span></div>' +
-      '<p class="build-hero-summary">' + escapeHtml(person.summary) + '</p></div></section>' +
+      '<div class="build-hero-tags"><span>' + escapeHtml(localeValue(person,'element')) + '</span><span>' + escapeHtml(localeValue(person,'weaponType')) + '</span><span>' + escapeHtml(person.rarityLabel||'5★') + '</span></div>' +
+      '<p class="build-hero-summary">' + escapeHtml(localeValue(person,'summary')) + '</p></div></section>' +
       '<section class="build-role-section"><div class="build-section-heading"><div><p class="eyebrow">' + (buildLanguage==='en'?'BUILD VARIANT':'ВАРИАНТ СБОРКИ') + '</p><h3>' + (buildLanguage==='en'?'Choose a role':'Выбери роль') + '</h3></div></div>' +
-      '<div class="build-role-switch">' + roleKeys.map(key=>'<button type="button" class="build-role-button ' + (key===currentRole?'is-active':'') + '" data-role="' + escapeHtml(key) + '">' + escapeHtml(person.roles[key].label) + '</button>').join('') + '</div>' +
-      '<div class="build-role-summary"><b>' + escapeHtml(role.subtitle) + '</b><p>' + escapeHtml(role.intro) + '</p></div></section>' +
+      '<div class="build-role-switch">' + roleKeys.map(key=>'<button type="button" class="build-role-button ' + (key===currentRole?'is-active':'') + '" data-role="' + escapeHtml(key) + '">' + escapeHtml(localeValue(person.roles[key],'label')) + '</button>').join('') + '</div>' +
+      '<div class="build-role-summary"><b>' + escapeHtml(localeValue(role,'subtitle')) + '</b><p>' + escapeHtml(localeValue(role,'intro')) + '</p></div></section>' +
       '<div class="build-content-grid"><section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'WEAPONS':'ОРУЖИЕ') + '</p><h3>' + (buildLanguage==='en'?'Best options':'Лучшие варианты') + '</h3>' + renderWeapons(role.weapons) + '</section>' +
       '<section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'ARTIFACTS':'АРТЕФАКТЫ') + '</p><h3>' + (buildLanguage==='en'?'Sets and alternatives':'Наборы и альтернативы') + '</h3>' + renderArtifacts(role.artifacts) + '</section>' +
-      '<section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'STATS':'ХАРАКТЕРИСТИКИ') + '</p><h3>' + (buildLanguage==='en'?'Main stats':'Главные статы') + '</h3>' + renderList(role.mainStats) +
-      '<h4>' + (buildLanguage==='en'?'Substat priority':'Приоритет дополнительных характеристик') + '</h4>' + renderList(role.substats) + '<p class="build-target-note">' + escapeHtml(role.targets) + '</p></section>' +
+      '<section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'STATS':'ХАРАКТЕРИСТИКИ') + '</p><h3>' + (buildLanguage==='en'?'Main stats':'Главные статы') + '</h3>' + renderList(role.mainStats,'',role.mainStatsEn) +
+      '<h4>' + (buildLanguage==='en'?'Substat priority':'Приоритет дополнительных характеристик') + '</h4>' + renderList(role.substats,'',role.substatsEn) + '<p class="build-target-note">' + escapeHtml(localeValue(role,'targets')) + '</p></section>' +
       '<section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'TALENTS':'ТАЛАНТЫ') + '</p><h3>' + (buildLanguage==='en'?'Upgrade priority':'Приоритет прокачки') + '</h3>' +
-      '<p class="build-talent-priority">' + escapeHtml(role.talent) + '</p><h4>' + (buildLanguage==='en'?'Combat rotation':'Что делать в бою') + '</h4>' +
-      '<p class="build-rotation-intro">' + escapeHtml(role.usage) + '</p>' + renderList(role.rotation,'build-rotation-list') + '</section></div>' +
+      '<p class="build-talent-priority">' + escapeHtml(localeValue(role,'talent')) + '</p><h4>' + (buildLanguage==='en'?'Combat rotation':'Что делать в бою') + '</h4>' +
+      '<p class="build-rotation-intro">' + escapeHtml(localeValue(role,'usage')) + '</p>' + renderList(role.rotation,'build-rotation-list',role.rotationEn) + '</section></div>' +
       '<section class="build-teams-section"><div class="build-section-heading"><div><p class="eyebrow">' + (buildLanguage==='en'?'TEAMS':'КОМАНДЫ') + '</p><h3>' + (buildLanguage==='en'?'Recommended teams':'Лучшие отряды') + '</h3></div></div>' + renderTeams(role.teams) + '</section>';
     detail.querySelectorAll('[data-role]').forEach(button=>button.addEventListener('click',()=>{
       currentRole=button.dataset.role; params.set('character',currentCharacter);params.set('role',currentRole);
