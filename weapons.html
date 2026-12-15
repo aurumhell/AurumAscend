@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a3c">
+  <meta name="description" content="Раздел оружия проекта AurumAscend.">
+  <title>AurumAscend — Оружие | проект AurumHell</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="weapons">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="AurumAscend — на главную" data-i18n-aria="ui.homeLabel">
+      <span class="brand-mark">✦</span><span data-i18n="ui.brand">AurumAscend</span><small data-i18n="ui.brandSub">проект AurumHell</small>
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a class="site-nav-link" href="index.html" data-i18n="ui.navHome">Главная</a>
+      <a class="site-nav-link" href="card.html" data-i18n="ui.navCard">Карточка</a>
+      <a class="site-nav-link is-active" href="weapons.html" data-i18n="ui.navWeapons">Оружие</a>
+    </nav>
+    <div class="topbar-right">
+      <label class="language-picker" for="language-select">
+        <span class="language-glyph">文</span>
+        <select id="language-select" class="language-select" aria-label="Выбор языка" data-i18n-aria="ui.languageLabel">
+          <option value="ru" selected>Русский</option><option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main class="weapons-shell" aria-label="Оружие">
+    <h1 data-i18n="ui.weaponsPageHeading">Оружие</h1>
+  </main>
+  <footer class="site-footer">
+    <span data-i18n="ui.homeFooter">AurumAscend — независимый фанатский проект.</span>
+    <span data-i18n="ui.fanDisclaimer">Фанатский инструмент. Не связан с HoYoverse.</span>
+  </footer>
+  <script src="js/i18n.js"></script>
+  <script>
+    (() => {
+      const picker = document.getElementById('language-select');
+      if (!picker) return;
+      window.AurumI18n.ready.then(() => {
+        picker.value = window.AurumI18n.getLanguage();
+        picker.addEventListener('change', () => window.AurumI18n.setLanguage(picker.value));
+      }).catch(() => {});
+      document.addEventListener('aurum-language-change', event => { picker.value = event.detail.language; });
+    })();
+  </script>
+</body>
+</html>
