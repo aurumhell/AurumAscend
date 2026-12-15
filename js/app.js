@@ -1155,7 +1155,8 @@
   function getMaterialDisplayName(item) {
     const asset = materialAsset(item);
     const known = I.getKnownName('materials', item.name, item.key);
-    if (I.getLanguage() === 'ru' && asset?.nameRu) return asset.nameRu;
+    const russianName = item?.nameRu || asset?.nameRu;
+    if (I.getLanguage() === 'ru' && russianName) return russianName;
     return known || (I.getLanguage() === 'ru' ? I.transliterate(item.name) : item.name);
   }
 
@@ -1167,14 +1168,15 @@
         const item = items[index++];
         try {
           const asset = materialAsset(item) || {};
-          const info = asset.nameRu && I.getLanguage() === 'ru' && asset.image ? null : await I.localizeMaterialInfo(item);
-          if (asset.nameRu && I.getLanguage() === 'ru') item.displayName = asset.nameRu;
+          const russianName = item?.nameRu || asset.nameRu;
+          const info = russianName && I.getLanguage() === 'ru' && asset.image ? null : await I.localizeMaterialInfo(item);
+          if (russianName && I.getLanguage() === 'ru') item.displayName = russianName;
           else if (info?.name) item.displayName = info.name;
           if (!item.image && (asset.image || info?.image) && isSafeImageUrl(asset.image || info?.image)) item.image = asset.image || info.image;
           if (!item.rarity && (asset.rarity || info?.rarity)) item.rarity = asset.rarity || info.rarity;
           plan.steps.forEach((step) => step.materials.forEach((stepItem) => {
             if ((stepItem.key || toSlug(stepItem.name)) === item.key) {
-              if (asset.nameRu && I.getLanguage() === 'ru') stepItem.displayName = asset.nameRu;
+              if (russianName && I.getLanguage() === 'ru') stepItem.displayName = russianName;
               else if (info?.name) stepItem.displayName = info.name;
               if (!stepItem.image && (asset.image || info?.image) && isSafeImageUrl(asset.image || info?.image)) stepItem.image = asset.image || info.image;
               if (!stepItem.rarity && (asset.rarity || info?.rarity)) stepItem.rarity = asset.rarity || info.rarity;
