@@ -27,6 +27,8 @@ with source_objects as (
     array_length(string_to_array(o.name, '/'), 1) as path_depth
   from storage.objects o
   where o.bucket_id = 'aurum-assets'
+    -- Existing legacy placeholder, not a Genshin item image.
+    and o.name <> 'materials/gi-gachabase-net.webp'
 ),
 parsed as (
   select
