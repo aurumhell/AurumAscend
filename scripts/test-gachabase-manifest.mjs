@@ -17,6 +17,11 @@ const expected = {
 
 assert.deepEqual(Object.keys(GACHABASE_EXTRA_PLANS).sort(), Object.keys(expected).sort());
 assert.deepEqual(Object.keys(GACHABASE_EXTRA_MEDIA).sort(), Object.keys(expected).sort());
+const syncCatalogSource = await readFile(new URL('./sync-catalog.mjs', import.meta.url), 'utf8');
+assert.ok(
+  syncCatalogSource.includes('plan.materials.length !== expectedPlan.materials.length'),
+  'sync validation must follow the actual full-plan manifest length rather than a stale hard-coded count'
+);
 
 for (const [key, quantities] of Object.entries(expected)) {
   const plan = GACHABASE_EXTRA_PLANS[key];
