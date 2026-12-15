@@ -35,7 +35,7 @@ ALLOWED_PATH = re.compile(
     r"^(?:characters/[a-z0-9-]+/[a-z0-9-]+\.(?:webp|png|jpe?g)|"
     r"materials/[a-z0-9-]+\.(?:webp|png|jpe?g)|"
     r"elements/[a-z0-9-]+\.(?:webp|png|jpe?g)|"
-    r"weapons/[a-z0-9-]+/(?:artwork|transparent-art|cutout|icon|full|wish|splash-art|ascended-icon|portrait)\.(?:webp|png|jpe?g))$",
+    r"weapons/[a-z0-9-]+(?:/(?:artwork|transparent-art|cutout|icon|full|wish|splash-art|ascended-icon|portrait))?\.(?:webp|png|jpe?g))$",
     re.IGNORECASE,
 )
 WEAPON_ARCHIVE_ROOTS = {"weapon-icons", "genshin-weapon-icon-2", "weapon-icon-3"}
@@ -214,8 +214,14 @@ def main() -> int:
             owner_type, owner_id, file_name = "material", parts[1].rsplit(".", 1)[0].lower(), parts[1]
             asset_type = "icon"
         elif parts[0].lower() == "weapons":
-            owner_type, owner_id, file_name = "weapon", parts[1].lower(), parts[2]
-            asset_type = file_name.rsplit(".", 1)[0].lower()
+            owner_type = "weapon"
+            if len(parts) == 2:
+                owner_id = parts[1].rsplit(".", 1)[0].lower()
+                asset_type = "artwork"
+                file_name = parts[1]
+            else:
+                owner_id, file_name = parts[1].lower(), parts[2]
+                asset_type = file_name.rsplit(".", 1)[0].lower()
         else:
             owner_type, owner_id, file_name = "element", parts[1].rsplit(".", 1)[0].lower(), parts[1]
             asset_type = "icon"
