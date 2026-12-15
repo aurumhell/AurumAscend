@@ -70,8 +70,12 @@
     });
     document.documentElement.lang = language.current;
     const page = document.body?.dataset.page || 'card';
-    const titleKey = page === 'home' ? 'ui.homeDocumentTitle' : page === 'weapons' ? 'ui.weaponsDocumentTitle' : 'ui.documentTitle';
-    const descriptionKey = page === 'home' ? 'ui.homeDescription' : page === 'weapons' ? 'ui.weaponsDescription' : 'ui.heroCopy';
+    const titleKey = page === 'home' ? 'ui.homeDocumentTitle'
+      : page === 'weapons' ? 'ui.weaponsDocumentTitle'
+        : page === 'weapon' ? 'ui.weaponDetailDocumentTitle' : 'ui.documentTitle';
+    const descriptionKey = page === 'home' ? 'ui.homeDescription'
+      : page === 'weapons' ? 'ui.weaponsDescription'
+        : page === 'weapon' ? 'ui.weaponDetailDescription' : 'ui.heroCopy';
     document.title = getPath(dictionary, titleKey) || 'AurumAscend';
     const description = document.querySelector('meta[name="description"]');
     if (description) description.content = getPath(dictionary, descriptionKey) || '';
