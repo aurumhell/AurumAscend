@@ -283,6 +283,7 @@ function buildExtraCharacterPlans(materialAssets) {
       source: 'GachaBase calculator · full target',
       character: key,
       level: plan.level,
+      characterExp: Number(plan.characterExp) || 0,
       talents: plan.talents,
       mora: plan.mora,
       moraBreakdown: plan.moraBreakdown || null,
