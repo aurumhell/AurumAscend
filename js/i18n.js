@@ -179,11 +179,13 @@
         .filter((value) => typeof value === 'string' && value.trim());
       const typeKey = String(weapon?.type || '').trim();
       const translatedType = typeKey ? t(`weapons.${typeKey}`) : '';
+      const statKey = String(weapon?.sub_stat || '').trim();
+      const translatedStat = statKey ? t(`weaponStats.${statKey}`) : '';
       return {
         name: result?.name || weapon?.name || rawName,
         description: result?.description || weapon?.description || '',
         type: result?.weaponText || (translatedType !== `weapons.${typeKey}` ? translatedType : typeKey),
-        subStat: result?.mainStatText || t(`weaponStats.${weapon?.sub_stat || ''}`) || weapon?.sub_stat || '',
+        subStat: result?.mainStatText || (translatedStat && !translatedStat.startsWith('weaponStats.') ? translatedStat : statKey),
         passiveName: result?.effectName || weapon?.passive_name || '',
         passiveDescription: result?.r1?.description || weapon?.passive_desc || '',
         passiveUpgrades: refinements.length ? refinements : (weapon?.passive_upgrades || []),
