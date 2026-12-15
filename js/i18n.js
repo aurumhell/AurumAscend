@@ -97,7 +97,10 @@
       } catch { /* Хранилище не является обязательным. */ }
       const resultLanguage = language.current === 'ru' ? 'Russian' : 'English';
       const url = `${base}/${encodeURIComponent(folder)}?query=${encodeURIComponent(rawName)}&queryLanguages=English&resultLanguage=${resultLanguage}&dumpResult=true`;
-      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(12000)
+      });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       let result = payload?.result || payload?.data || payload;
@@ -163,6 +166,28 @@
       if (known) return known;
       const display = character?.nameRu || character?.name || t('ui.unknownCharacter');
       return /[А-Яа-яЁё]/.test(display) ? display : transliterate(display);
+    },
+    async localizeWeaponInfo(weapon) {
+      const rawName = weapon?.name || weapon?.key || '';
+      const result = await remoteGameData('weapons', rawName);
+      const refinements = [1, 2, 3, 4, 5]
+        .map((rank) => result?.[`r${rank}`]?.description)
+        .filter((value) => typeof value === 'string' && value.trim());
+      const typeKey = String(weapon?.type || '').trim();
+      const translatedType = typeKey ? t(`weapons.${typeKey}`) : '';
+      return {
+        name: result?.name || weapon?.name || rawName,
+        description: result?.description || weapon?.description || '',
+        type: result?.weaponText || (translatedType !== `weapons.${typeKey}` ? translatedType : typeKey),
+        subStat: result?.mainStatText || t(`weaponStats.${weapon?.sub_stat || ''}`) || weapon?.sub_stat || '',
+        passiveName: result?.effectName || weapon?.passive_name || '',
+        passiveDescription: result?.r1?.description || weapon?.passive_desc || '',
+        passiveUpgrades: refinements.length ? refinements : (weapon?.passive_upgrades || []),
+        story: result?.story || ''
+      };
+    },
+    async localizeWeaponName(weapon) {
+      return (await this.localizeWeaponInfo(weapon)).name;
     },
     async localizeMaterial(item) {
       const known = knownName('materials', item?.name || '', item?.key || '');
