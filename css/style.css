@@ -1545,3 +1545,212 @@ body {
   max-height: none;
   object-fit: fill;
 }
+
+
+/* Unified Traveler selection dialog. */
+.traveler-change-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin-top: 8px;
+  padding: 7px 12px;
+  color: #e4d1a2;
+  border: 1px solid rgba(216,189,131,.32);
+  border-radius: 6px;
+  background: rgba(216,189,131,.07);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.traveler-change-button:hover {
+  border-color: rgba(216,189,131,.7);
+  background: rgba(216,189,131,.13);
+  transform: translateY(-1px);
+}
+.traveler-change-button[hidden] { display: none; }
+
+.traveler-dialog {
+  width: min(560px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  max-height: min(88vh, 760px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: #ecf1fb;
+  border: 1px solid rgba(216,189,131,.45);
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(216,189,131,.13), transparent 38%),
+    linear-gradient(145deg, #1a2848, #0b142d 75%);
+  box-shadow: 0 28px 90px rgba(0,0,0,.62), inset 0 1px rgba(255,255,255,.04);
+}
+.traveler-dialog::backdrop {
+  background: rgba(3,7,19,.78);
+  backdrop-filter: blur(7px);
+}
+.traveler-dialog-shell { padding: 26px; }
+.traveler-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.traveler-dialog-heading .eyebrow {
+  margin: 0 0 8px;
+  font-size: 8px;
+}
+.traveler-dialog-heading h2 {
+  margin: 0;
+  color: #f0dfb8;
+  font-family: 'Cinzel',serif;
+  font-size: clamp(20px, 4vw, 26px);
+  line-height: 1.2;
+}
+.traveler-dialog-close {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #d7c59f;
+  border: 1px solid rgba(216,189,131,.28);
+  border-radius: 50%;
+  background: rgba(5,12,29,.48);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.traveler-dialog-copy {
+  max-width: 470px;
+  margin: 13px 0 21px;
+  color: #aab8d2;
+  font-size: 10px;
+  line-height: 1.7;
+}
+.traveler-dialog-section { margin-top: 18px; }
+.traveler-dialog-section h3 {
+  margin: 0 0 10px;
+  color: #cbb98e;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.traveler-side-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+}
+.traveler-side-button {
+  min-width: 0;
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: 39px minmax(0,1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 11px;
+  padding: 11px 13px;
+  text-align: left;
+  color: #dbe5f5;
+  border: 1px solid rgba(165,188,228,.19);
+  border-radius: 9px;
+  background: rgba(4,11,29,.38);
+  cursor: pointer;
+  transition: .18s ease;
+}
+.traveler-side-button[aria-pressed="true"] {
+  color: #f3e5c4;
+  border-color: rgba(216,189,131,.75);
+  background: linear-gradient(125deg, rgba(216,189,131,.16), rgba(216,189,131,.05));
+  box-shadow: inset 0 0 0 1px rgba(216,189,131,.11), 0 5px 20px rgba(0,0,0,.16);
+}
+.traveler-side-emblem {
+  grid-row: 1 / span 2;
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  color: #e5ce9a;
+  border: 1px solid rgba(216,189,131,.4);
+  border-radius: 50%;
+  background: rgba(216,189,131,.07);
+  font-size: 20px;
+}
+.traveler-side-name { align-self: end; font-size: 13px; font-weight: 800; }
+.traveler-side-button small { align-self: start; color: #8798b8; font-size: 8px; }
+.traveler-element-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 8px;
+}
+.traveler-element-button {
+  min-width: 0;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 4px;
+  color: #bdcbe1;
+  border: 1px solid rgba(165,188,228,.16);
+  border-radius: 8px;
+  background: rgba(4,11,29,.36);
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .18s ease;
+}
+.traveler-element-button img,
+.traveler-element-symbol {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  object-fit: contain;
+  font-size: 22px;
+}
+.traveler-element-button[aria-pressed="true"] {
+  color: #f4e3bc;
+  border-color: rgba(216,189,131,.78);
+  background: linear-gradient(145deg, rgba(216,189,131,.18), rgba(216,189,131,.05));
+  box-shadow: inset 0 0 0 1px rgba(216,189,131,.12);
+}
+.traveler-element-button:disabled { opacity: .35; cursor: not-allowed; }
+.traveler-availability {
+  min-height: 16px;
+  margin: 13px 0 0;
+  font-size: 9px;
+  line-height: 1.5;
+}
+.traveler-availability.is-ready { color: #94d9b8; }
+.traveler-availability.is-unavailable { color: #ffaaaa; }
+.traveler-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 16px;
+}
+.traveler-dialog-actions button {
+  width: auto;
+  min-width: 122px;
+  min-height: 42px;
+  margin: 0;
+  padding: 10px 15px;
+}
+.traveler-confirm-button { flex: 1; }
+@media (max-width: 480px) {
+  .traveler-dialog-shell { padding: 20px 16px 16px; }
+  .traveler-dialog-copy { font-size: 9px; }
+  .traveler-side-grid { gap: 7px; }
+  .traveler-side-button { min-height: 69px; grid-template-columns: 32px minmax(0,1fr); gap: 8px; padding: 8px; }
+  .traveler-side-emblem { width: 31px; height: 31px; font-size: 17px; }
+  .traveler-side-name { font-size: 11px; }
+  .traveler-element-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+  .traveler-element-button { min-height: 66px; font-size: 8px; }
+  .traveler-element-button img, .traveler-element-symbol { width: 25px; height: 25px; }
+  .traveler-dialog-actions button { min-width: 0; font-size: 9px; }
+}
