@@ -12,7 +12,7 @@
     lastPlan: null,
     isApiRoster: false,
     isSupabaseRoster: false,
-    assetCatalog: { characters: {}, materials: {} },
+    assetCatalog: { characters: {}, materials: {}, elements: {} },
     selectionToken: 0
   };
 
@@ -281,7 +281,7 @@
     try {
       const result = await fetchJson(`${API}/characters?details=true&sort=name&order=asc`);
       const records = mergeCatalog(result.characters || []);
-      state.assetCatalog = { characters: {}, materials: {} };
+      state.assetCatalog = { characters: {}, materials: {}, elements: {} };
       if (!records.length) throw new Error(t('apiNoCharacters'));
       state.characters = records;
       state.isApiRoster = true;
@@ -493,6 +493,7 @@
     [...el.poster.classList].filter((name) => name.startsWith('element-')).forEach((name) => el.poster.classList.remove(name));
     el.poster.classList.add(`element-${String(character.vision || 'anemo').toLowerCase()}`);
     el.poster.classList.toggle('has-image', !el.posterImage.hidden);
+    updateElementEmblem(character);
   }
   function hexToRgb(hex) {
     const clean = String(hex).replace('#', '');
