@@ -13,7 +13,6 @@
     isApiRoster: false,
     isSupabaseRoster: false,
     assetCatalog: { characters: {}, materials: {}, elements: {} },
-    activeElementFilter: null,
     selectionToken: 0
   };
 
@@ -28,7 +27,7 @@
     elementImage: $('#poster-element-image'), elementSymbol: $('#poster-element-symbol'),
     posterSubtitle: $('#poster-character-subtitle'), baseStats: $('#poster-base-stats'), characterMeta: $('#character-meta'), posterWatermark: $('#poster-watermark'),
     summaryLevel: $('#summary-level'), summaryTalents: $('#summary-talents'), summaryMora: $('#summary-mora'),
-    ascensionGrid: $('#ascension-grid'), talentGrid: $('#talent-grid'), sharedGrid: $('#shared-grid'), sharedSection: $('#shared-materials-section'), levelMora: $('#level-mora'), talentMora: $('#talent-mora'), characterExp: $('#character-exp'), expBooksCount: $('#exp-books-count'), stepSection: $('#steps-section'), stepList: $('#step-list'), print: $('#print-button'), png: $('#download-png-button')
+    ascensionGrid: $('#ascension-grid'), talentGrid: $('#talent-grid'), sharedGrid: $('#shared-grid'), sharedSection: $('#shared-materials-section'), levelMora: $('#level-mora'), talentMora: $('#talent-mora'), characterExp: $('#character-exp'), expBooksCount: $('#exp-books-count'), print: $('#print-button'), png: $('#download-png-button')
   };
 
   const TALENT_KEYS = { normal: 'normal_attack', skill: 'elemental_skill', burst: 'elemental_burst' };
@@ -176,10 +175,7 @@
 
   function populateSelect() {
     const previousKey = el.select.value || state.selectedCharacter?.key;
-    const visibleCharacters = state.activeElementFilter
-      ? state.characters.filter((character) => String(character.vision || '').toLowerCase() === state.activeElementFilter.toLowerCase())
-      : state.characters;
-    const sorted = [...visibleCharacters].sort((a, b) => localizedCharacterName(a).localeCompare(localizedCharacterName(b), I.getLanguage()));
+    const sorted = [...state.characters].sort((a, b) => localizedCharacterName(a).localeCompare(localizedCharacterName(b), I.getLanguage()));
     el.select.innerHTML = sorted.map((character) => {
       const meta = [character.vision ? localizedElement(character.vision) : '', character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join(' · ');
       const label = `${localizedCharacterName(character)}${meta ? ` · ${meta}` : ''}`;
@@ -195,54 +191,6 @@
     } else {
       el.select.disabled = true;
     }
-    renderElementFilterButtons();
-  }
-
-  function renderElementFilterButtons() {
-    document.querySelectorAll('.element-filter-button').forEach((button) => {
-      const element = button.dataset.elementFilter;
-      const isActive = state.activeElementFilter === element;
-      const isCurrent = String(state.selectedCharacter?.vision || '').toLowerCase() === String(element || '').toLowerCase();
-      button.classList.toggle('is-active', isActive);
-      button.classList.toggle('is-current', !state.activeElementFilter && isCurrent);
-      button.setAttribute('aria-pressed', String(isActive));
-
-      const label = button.querySelector('[data-element-filter-label]');
-      if (label) label.textContent = localizedElement(element);
-
-      const image = button.querySelector('img[data-element-filter-icon]');
-      const fallback = image?.nextElementSibling;
-      const imageUrl = getElementImageUrl({ vision: element });
-      if (image && imageUrl) {
-        image.onerror = () => {
-          image.hidden = true;
-          if (fallback) fallback.hidden = false;
-        };
-        image.onload = () => {
-          image.hidden = false;
-          if (fallback) fallback.hidden = true;
-        };
-        image.src = imageUrl;
-        image.hidden = false;
-      } else if (image) {
-        image.hidden = true;
-        image.removeAttribute('src');
-        if (fallback) fallback.hidden = false;
-      }
-    });
-
-    const reset = document.querySelector('.element-reset-button');
-    if (reset) {
-      reset.classList.toggle('is-active', !state.activeElementFilter);
-      reset.setAttribute('aria-pressed', String(!state.activeElementFilter));
-    }
-  }
-
-  function setElementFilter(value) {
-    const requested = value === 'all' ? null : value;
-    state.activeElementFilter = requested && requested === state.activeElementFilter ? null : requested;
-    el.search.value = '';
-    populateSelect();
   }
 
   async function localizeRosterNames() {
@@ -390,7 +338,6 @@
     const token = ++state.selectionToken;
     state.selectedCharacter = character;
     state.characterDetails = null;
-    renderElementFilterButtons();
     el.name.value = localizedCharacterName(character);
     el.rarity.value = character.rarity ? String(character.rarity) : 'unknown';
     setCharacterDataNotice(character);
@@ -505,18 +452,22 @@
     el.placeholder.hidden = true;
     el.poster.classList.add('has-image');
     el.posterImage.referrerPolicy = 'strict-origin-when-cross-origin';
+    el.posterImage.crossOrigin = 'anonymous';
     el.posterImage.onload = () => {
       el.posterImage.hidden = false;
       el.placeholder.hidden = true;
       el.poster.classList.add('has-image');
+      applyCharacterArtworkScale(el.posterImage);
     };
     el.posterImage.onerror = () => {
       index += 1;
       if (index < queue.length) {
+        el.posterImage.style.transform = 'none';
         el.posterImage.src = queue[index];
         return;
       }
       el.posterImage.hidden = true;
+      el.posterImage.style.transform = 'none';
       el.placeholder.hidden = false;
       el.poster.classList.remove('has-image');
     };
@@ -537,6 +488,7 @@
     if (candidates.length) updateImage(candidates[0], candidates.slice(1));
     else {
       el.posterImage.hidden = true;
+      el.posterImage.style.transform = 'none';
       el.placeholder.hidden = false;
       el.placeholder.querySelector('b').textContent = localizedCharacterName(character).toUpperCase();
       el.placeholder.querySelector('small').textContent = character.gachabaseUrl
@@ -1008,19 +960,6 @@
       : '—';
     el.expBooksCount.title = expBookBreakdown || (I.getLanguage() === 'ru' ? 'Книги опыта не требуются' : 'No character EXP books required');
 
-    el.stepList.innerHTML = plan.steps.map((step) => {
-      const list = step.materials.map((item) => `${item.displayName || getMaterialDisplayName(item)}: ${numberFormat(item.quantity)}`).join(' · ');
-      const m = step.moraBreakdown || {};
-      const hasBreakdown = m.leveling || m.ascension || m.talents;
-      const moraText = hasBreakdown
-        ? `${t('moraLabel')}: ${numberFormat(step.mora)} (${t('levelLabel')}: ${numberFormat(m.leveling)}, ${t('ascensionLabel')}: ${numberFormat(m.ascension)}, ${t('talentsLabel')}: ${numberFormat(m.talents)})`
-        : `${t('moraLabel')}: ${numberFormat(step.mora)}`;
-      const stepLabel = step.label || (step.id === 'level'
-        ? `${t('levelLabel')} ${plan.level.from} → ${plan.level.to}`
-        : `${localizedTalent(step.id)} · 1 → ${plan.talents[step.id]}`);
-      return `<div class="step-card"><h4>${escapeHtml(stepLabel)}</h4><p>${escapeHtml(moraText)}${step.exp ? ` · ${escapeHtml(t('experienceLabel'))}: ${numberFormat(step.exp)}` : ''}</p><p>${escapeHtml(list || t('noStepMaterials'))}</p></div>`;
-    }).join('');
-    el.stepSection.hidden = plan.steps.length === 0;
     el.posterWatermark.textContent = APP_CONFIG.defaultWatermark;
     updateCharacterArtwork(state.selectedCharacter);
     applyTheme(state.selectedCharacter);
@@ -1028,9 +967,6 @@
 
   function bindEvents() {
     el.select.addEventListener('change', () => selectCharacter(el.select.value));
-    document.querySelectorAll('[data-element-filter]').forEach((button) => {
-      button.addEventListener('click', () => setElementFilter(button.dataset.elementFilter));
-    });
     el.search.addEventListener('input', () => {
       const needle = el.search.value.trim().toLowerCase();
       [...el.select.options].forEach((option) => { option.hidden = Boolean(needle) && !option.textContent.toLowerCase().includes(needle); });
@@ -1264,10 +1200,16 @@
       let portrait = null;
       for (const candidate of characterImageCandidates) { portrait = await loadCanvasImage(candidate); if (portrait) break; }
       if (portrait) {
-        const marginX = 70, marginY = 12;
-        const scale = Math.min((artW - marginX * 2) / portrait.width, (artH - marginY * 2) / portrait.height);
-        const drawW = portrait.width * scale, drawH = portrait.height * scale;
-        ctx.drawImage(portrait, (width - drawW) / 2, artY + (artH - drawH) / 2, drawW, drawH);
+        const bounds = getCharacterArtworkBounds(portrait) || { left: 0, top: 0, right: 1, bottom: 1 };
+        const padX = portrait.width * 0.015, padY = portrait.height * 0.012;
+        const sx = Math.max(0, bounds.left * portrait.width - padX);
+        const sy = Math.max(0, bounds.top * portrait.height - padY);
+        const sw = Math.min(portrait.width - sx, (bounds.right - bounds.left) * portrait.width + padX * 2);
+        const sh = Math.min(portrait.height - sy, (bounds.bottom - bounds.top) * portrait.height + padY * 2);
+        const marginX = 56, marginY = 8;
+        const scale = Math.min((artW - marginX * 2) / sw, (artH - marginY * 2) / sh);
+        const drawW = sw * scale, drawH = sh * scale;
+        ctx.drawImage(portrait, sx, sy, sw, sh, (width - drawW) / 2, artY + artH - marginY - drawH, drawW, drawH);
       } else {
         const theme = state.selectedCharacter?.vision ? ELEMENT_THEME[state.selectedCharacter.vision] : NEUTRAL_THEME;
         const orb = ctx.createRadialGradient(width/2, artY+250, 12, width/2, artY+250, 260);
