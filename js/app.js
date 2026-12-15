@@ -444,6 +444,79 @@
     }
   }
 
+  const ARTWORK_BOUNDS_CACHE = new Map();
+
+  // Detect transparent padding so characters from different Skowt canvases
+  // occupy a more consistent visible area without distorting their proportions.
+  function getCharacterArtworkBounds(image) {
+    if (!image || !image.naturalWidth || !image.naturalHeight) return null;
+    const cacheKey = image.currentSrc || image.src;
+    if (ARTWORK_BOUNDS_CACHE.has(cacheKey)) return ARTWORK_BOUNDS_CACHE.get(cacheKey);
+
+    let result = null;
+    try {
+      const sampleScale = Math.min(1, 192 / image.naturalWidth, 320 / image.naturalHeight);
+      const sampleWidth = Math.max(1, Math.round(image.naturalWidth * sampleScale));
+      const sampleHeight = Math.max(1, Math.round(image.naturalHeight * sampleScale));
+      const canvas = document.createElement('canvas');
+      canvas.width = sampleWidth;
+      canvas.height = sampleHeight;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (!context) return null;
+      context.drawImage(image, 0, 0, sampleWidth, sampleHeight);
+      const pixels = context.getImageData(0, 0, sampleWidth, sampleHeight).data;
+      let minX = sampleWidth, minY = sampleHeight, maxX = -1, maxY = -1;
+      let visiblePixels = 0;
+      for (let y = 0; y < sampleHeight; y += 1) {
+        for (let x = 0; x < sampleWidth; x += 1) {
+          const alpha = pixels[(y * sampleWidth + x) * 4 + 3];
+          if (alpha < 56) continue;
+          visiblePixels += 1;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+      if (visiblePixels > sampleWidth * sampleHeight * 0.002 && maxX >= minX && maxY >= minY) {
+        const padX = Math.max(1, sampleWidth * 0.012);
+        const padY = Math.max(1, sampleHeight * 0.012);
+        result = {
+          left: Math.max(0, minX - padX) / sampleWidth,
+          top: Math.max(0, minY - padY) / sampleHeight,
+          right: Math.min(sampleWidth, maxX + 1 + padX) / sampleWidth,
+          bottom: Math.min(sampleHeight, maxY + 1 + padY) / sampleHeight
+        };
+      }
+    } catch {
+      // Opaque or cross-origin images keep the standard contain behaviour.
+      result = null;
+    }
+    ARTWORK_BOUNDS_CACHE.set(cacheKey, result);
+    return result;
+  }
+
+  function applyCharacterArtworkScale(image) {
+    const bounds = getCharacterArtworkBounds(image);
+    const box = image?.getBoundingClientRect?.();
+    if (!bounds || !box?.width || !box?.height) {
+      if (image) image.style.transform = 'none';
+      return;
+    }
+    const fitScale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
+    const drawWidth = image.naturalWidth * fitScale;
+    const drawHeight = image.naturalHeight * fitScale;
+    const drawLeft = (box.width - drawWidth) / 2;
+    const drawTop = box.height - drawHeight; // object-position: center bottom
+    const visibleWidth = (bounds.right - bounds.left) * drawWidth / box.width;
+    const visibleHeight = (bounds.bottom - bounds.top) * drawHeight / box.height;
+    const scale = Math.max(1, Math.min(1.38, 0.93 / visibleHeight, 0.93 / visibleWidth));
+    const originX = drawLeft + ((bounds.left + bounds.right) / 2) * drawWidth;
+    const originY = drawTop + bounds.bottom * drawHeight;
+    image.style.transformOrigin = `${(originX / box.width) * 100}% ${(originY / box.height) * 100}%`;
+    image.style.transform = scale > 1.015 ? `scale(${scale.toFixed(3)})` : 'none';
+  }
+
   function updateImage(url, candidates = []) {
     const queue = [...new Set([url, ...candidates].filter((item) => isSafeImageUrl(item)))];
     if (!queue.length) return false;
