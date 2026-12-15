@@ -237,7 +237,7 @@ try {
     await page.waitForFunction(() => document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Лук Амос', null, { timeout: 10000 });
     await page.waitForFunction(() =>
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
-      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 1 &&
+      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 4 &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480'
     , null, { timeout: 10000 });
     const weaponDetailValid = await page.evaluate(() =>
