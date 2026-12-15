@@ -84,7 +84,7 @@ def normalize_weapon_archive_path(path: str) -> str | None:
         name, *descriptors = [part.strip() for part in stem.split(" · ")]
         descriptor = " ".join(descriptors).lower()
         if "wish art" in descriptor:
-            asset_type = "wish"
+            return None
         elif "awakened icon" in descriptor:
             asset_type = "ascended-icon"
         elif "genshin impact" in descriptor or not descriptor:
