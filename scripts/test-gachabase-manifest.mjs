@@ -64,7 +64,7 @@ for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
   if (media.imageUrl) {
     const image = new URL(media.imageUrl);
     if (key === 'effulgent-illusion-s-crown') {
-      assert.equal(image.href, 'https://wikistatic.bittopup.com/assets/UI/UI_ItemIcon_113095.png', 'Crown of Effulgent Illusion must use its verified item icon');
+      assert.equal(image.href, 'https://kaption.one/img/characters/genshin/material/UI_ItemIcon_113095.webp', 'Crown of Effulgent Illusion must use its verified item icon');
     } else {
       assert.equal(image.hostname, 'i.gachabase.net', `${key}: image must come from GachaBase CDN`);
       assert.ok(image.pathname.includes('/plain/gi/assets/'), `${key}: image must be a GachaBase asset`);

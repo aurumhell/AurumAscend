@@ -252,7 +252,7 @@ export const GACHABASE_EXTRA_MATERIAL_MEDIA = {
   'ravager-s-broken-horn': { characterKey: 'pingmo' },
   'effulgent-illusion-s-essence': { characterKey: 'pingmo' },
   'effulgent-illusion-s-crown': {
-    imageUrl: 'https://wikistatic.bittopup.com/assets/UI/UI_ItemIcon_113095.png'
+    imageUrl: 'https://kaption.one/img/characters/genshin/material/UI_ItemIcon_113095.webp'
   }
 };
 

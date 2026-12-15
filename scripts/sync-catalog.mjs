@@ -138,7 +138,7 @@ async function uploadToStorage(sourceUrl, storagePath) {
   try {
     const sourceResponse = await fetch(sourceUrl, {
       headers: {
-        Referer: isApprovedExternalMaterialIcon ? 'https://wiki.bittopup.com/' : `${GACHABASE_BASE}/`,
+        Referer: isApprovedExternalMaterialIcon ? `${parsedSource.origin}/` : `${GACHABASE_BASE}/`,
         'User-Agent': 'Mozilla/5.0 AurumAscend/2.0'
       },
       signal: AbortSignal.timeout(30_000)
@@ -314,8 +314,17 @@ function mergeExtraMaterialMetadata(materialAssets) {
 }
 
 const ALLOWED_EXTERNAL_MATERIAL_ICON_URLS = new Set([
-  'https://wikistatic.bittopup.com/assets/UI/UI_ItemIcon_113095.png'
+  'https://kaption.one/img/characters/genshin/material/UI_ItemIcon_113095.webp'
 ]);
+
+function parsedMaterialExtension(sourceUrl) {
+  try {
+    const extension = new URL(sourceUrl).pathname.split('.').pop().toLowerCase();
+    return ['png', 'webp', 'jpg', 'jpeg'].includes(extension) ? extension : 'webp';
+  } catch {
+    return 'webp';
+  }
+}
 
 function approvedMaterialSourceUrl(value) {
   const gachaBase = gachaBaseAssetUrl(value);
@@ -455,7 +464,7 @@ async function uploadExtraMaterialIcons(materialAssets) {
       console.warn(`  Пропущен неожиданный URL иконки ${material.name}: ${sourceUrl}`);
       continue;
     }
-    const storageExtension = ALLOWED_EXTERNAL_MATERIAL_ICON_URLS.has(sourceUrl) ? 'png' : 'webp';
+    const storageExtension = parsedMaterialExtension(sourceUrl);
     const storagePath = `materials/${key}.${storageExtension}`;
     const publicUrl = await uploadToStorage(sourceUrl, storagePath);
     if (!publicUrl) {
