@@ -197,6 +197,26 @@ export const GACHABASE_EXTRA_PLANS = {
   }
 };
 
+/**
+ * Exact item pages and the CDN image URL captured from GachaBase beta inventory.
+ * Unknown, unpublished weekly-drop name is intentionally excluded.
+ */
+export const GACHABASE_EXTRA_MATERIAL_MEDIA = {
+  'shattered-stability-anchor': {
+    imageUrl: 'https://i.gachabase.net/YSFZft6oQ7xNq-6jcxrcq_NsIfCyfb8vjIHZ9aqSlKw/q%3A50/f%3Awebp/plain/gi/assets/e29b25b8b0781014bb2c7500b03d6a2f.png',
+    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113093/shattered-stability-anchor/beta?lang=en'
+  },
+  'damaged-flint': {
+    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113097/damaged-flint/beta?lang=en'
+  },
+  'ravager-s-broken-horn': {
+    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113098/ravagers-broken-horn/beta?lang=en'
+  },
+  'effulgent-illusion-s-essence': {
+    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113096/effulgent-illusions-essence/beta?lang=en'
+  }
+};
+
 export const GACHABASE_EXTRA_MATERIALS = Object.values(GACHABASE_EXTRA_PLANS)
   .flatMap((plan) => plan.materials)
   .reduce((map, material) => {
