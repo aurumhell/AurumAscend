@@ -30,7 +30,8 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html card.html weapons.html weapon.html _site/
+          cp index.html card.html weapons.html weapon.html banners.html _site/
+          cp avatar.png tsaritsa-icon.png danica-icon.webp _site/
           cp -R css js assets i18n _site/
           echo "Files prepared for GitHub Pages:"
           find _site -maxdepth 2 -type f | sort
@@ -38,6 +39,16 @@ jobs:
           test -s _site/card.html
           test -s _site/weapons.html
           test -s _site/weapon.html
+          test -s _site/banners.html
+          test -s _site/avatar.png
+          test -s _site/tsaritsa-icon.png
+          test -s _site/danica-icon.webp
+          test -s _site/js/weapon-recommendations.js
+          node --check _site/js/weapon.js
+          node --check _site/js/weapon-recommendations.js
+          node --check _site/js/banners.js
+          grep -Fq 'href="banners.html"' _site/index.html
+          grep -Fq 'src="./avatar.png"' _site/index.html
           test -d _site/css
           test -d _site/js
           test -d _site/i18n
