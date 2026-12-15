@@ -5,7 +5,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { GACHABASE_EXTRA_MEDIA, GACHABASE_EXTRA_PLANS, GACHABASE_EXTRA_MATERIALS } from './gachabase-extra-data.mjs';
+import { GACHABASE_EXTRA_MEDIA, GACHABASE_EXTRA_PLANS, GACHABASE_EXTRA_MATERIALS, GACHABASE_EXTRA_MATERIAL_MEDIA } from './gachabase-extra-data.mjs';
 
 const API_BASE = (process.env.GENSHIN_API_BASE || 'https://genshin-api.deve.sh').replace(/\/$/, '');
 const GACHABASE_BASE = 'https://gi.gachabase.net';
@@ -286,7 +286,7 @@ function buildExtraCharacterPlans(materialAssets) {
       talents: plan.talents,
       mora: plan.mora,
       materials,
-      note: 'GachaBase totals for level 1→90 and all three talents 1→10. Some boss icons are not present in the existing asset registry.'
+      note: 'GachaBase totals for level 1→90 and all three talents 1→10. The Anastasya weekly-boss item is left unnamed until GachaBase publishes its name.'
     }];
   }));
 }
@@ -304,6 +304,96 @@ function mergeExtraMaterialMetadata(materialAssets) {
     };
   }
   return merged;
+}
+
+function extractGachaBaseMaterialImageUrl(html, expectedName) {
+  const decode = (value) => String(value || '')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&nbsp;/gi, ' ');
+  const safeImage = (value) => {
+    try {
+      const parsed = new URL(decode(value), GACHABASE_BASE);
+      return parsed.protocol === 'https:' &&
+        parsed.hostname === 'i.gachabase.net' &&
+        /\/plain\/gi\/assets\//i.test(parsed.pathname)
+        ? parsed.toString()
+        : '';
+    } catch { return ''; }
+  };
+  const expected = String(expectedName || '').trim().toLowerCase();
+  const anchors = String(html || '').matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi);
+  for (const [, attributes, body] of anchors) {
+    const href = attributes.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2] || '';
+    const text = decode(body.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().toLowerCase();
+    if (text === `image: ${expected}`) {
+      const result = safeImage(href);
+      if (result) return result;
+    }
+  }
+  const images = String(html || '').matchAll(/<img\b([^>]*)>/gi);
+  for (const [, attributes] of images) {
+    const alt = decode(attributes.match(/\balt\s*=\s*(["'])(.*?)\1/i)?.[2] || '').trim().toLowerCase();
+    if (alt !== expected) continue;
+    const imageSource = attributes.match(/\b(?:src|data-src)\s*=\s*(["'])(.*?)\1/i)?.[2] || '';
+    const result = safeImage(imageSource);
+    if (result) return result;
+  }
+  return '';
+}
+
+async function resolveGachaBaseMaterialImageUrl(media, material) {
+  if (media.imageUrl) return media.imageUrl;
+  if (!media.pageUrl) return '';
+  try {
+    const response = await fetch(media.pageUrl, {
+      headers: {
+        Accept: 'text/html,application/xhtml+xml',
+        'User-Agent': 'Mozilla/5.0 AurumAscend-CatalogSync/2.1'
+      },
+      signal: AbortSignal.timeout(30_000)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const html = await response.text();
+    const imageUrl = extractGachaBaseMaterialImageUrl(html, material.name);
+    if (!imageUrl) throw new Error('на странице не найдено Image-ссылка на i.gachabase.net');
+    return imageUrl;
+  } catch (error) {
+    console.warn(`  Не удалось получить иконку GachaBase для ${material.name}: ${error.message}`);
+    return '';
+  }
+}
+
+async function uploadExtraMaterialIcons(materialAssets) {
+  const storagePrefix = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
+  let uploaded = 0;
+  for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
+    const currentAsset = materialAssets[key] || {};
+    const existingUrl = currentAsset.image || currentAsset.icon || '';
+    if (typeof existingUrl === 'string' && existingUrl.startsWith(storagePrefix)) continue;
+    const material = GACHABASE_EXTRA_MATERIALS[key];
+    if (!material) continue;
+    const sourceUrl = await resolveGachaBaseMaterialImageUrl(media, material);
+    if (!sourceUrl) continue;
+    const storagePath = `materials/${key}.webp`;
+    const publicUrl = await uploadToStorage(sourceUrl, storagePath);
+    if (!publicUrl) continue;
+    const metadata = UPLOADED_ASSET_METADATA.get(storagePath) || {};
+    materialAssets[key] = {
+      ...currentAsset,
+      ...material,
+      key,
+      image: publicUrl,
+      icon: publicUrl,
+      sourceUrl,
+      ...metadata
+    };
+    uploaded += 1;
+    console.log(`  Иконка материала GachaBase загружена: ${material.name} → ${storagePath}`);
+  }
+  console.log(`GachaBase: загружено ${uploaded} новых иконок материалов из ${Object.keys(GACHABASE_EXTRA_MATERIAL_MEDIA).length} проверяемых.`);
+  return uploaded;
 }
 
 async function collectPageMedia(page, url) {
@@ -960,6 +1050,7 @@ async function main() {
   const manualCharacterMedia = await uploadGachaBaseCharacterMedia(assetCatalog.characters);
   assetCatalog.characters = { ...assetCatalog.characters, ...manualCharacterMedia };
   assetCatalog.materials = mergeExtraMaterialMetadata(assetCatalog.materials);
+  await uploadExtraMaterialIcons(assetCatalog.materials);
   assetCatalog.characterPlans = buildExtraCharacterPlans(assetCatalog.materials);
   assetCatalog.characterDetails = {
     ...(assetCatalog.characterDetails || {}),
