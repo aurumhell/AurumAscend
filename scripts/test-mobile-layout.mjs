@@ -72,15 +72,17 @@ try {
       splitCount: options.filter(option => /^(aether|lumine)-/.test(option.value)).length
     }));
 
-    let travelerPlannerTarget = null;
-    await page.route('https://genshin-api.deve.sh/characters/lumine-cryo', route => route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ name: 'Traveler', vision: 'Cryo', weapon: 'Sword', rarity: 5 })
-    }));
+    const travelerPlannerTargets = [];
+    for (const [key, vision] of [['aether-anemo', 'Anemo'], ['lumine-cryo', 'Cryo']]) {
+      await page.route(`https://genshin-api.deve.sh/characters/${key}`, route => route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ name: 'Traveler', vision, weapon: 'Sword', rarity: 5 })
+      }));
+    }
     await page.route('https://genshin-api.deve.sh/planner/plan', async route => {
       const payload = route.request().postDataJSON();
-      travelerPlannerTarget = payload?.targets?.[0]?.name || null;
+      travelerPlannerTargets.push(payload?.targets?.[0]?.name || null);
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -97,6 +99,19 @@ try {
     await page.selectOption('#character-select', 'traveler');
     await page.waitForSelector('#traveler-dialog[open]');
     const travelerDialogOpened = await page.locator('#traveler-dialog').evaluate(dialog => dialog.open);
+    await page.locator('[data-traveler-side="aether"]').click();
+    await page.locator('[data-traveler-element="Anemo"]').click();
+    await page.locator('#traveler-confirm').click();
+    await page.waitForFunction(() =>
+      document.querySelector('#character-name')?.value === 'Итер' &&
+      document.querySelector('#character-select')?.value === 'traveler' &&
+      !document.querySelector('#traveler-dialog')?.open
+    );
+    await page.locator('#generate-button').click();
+    await page.waitForFunction(() => document.querySelector('#status-message')?.classList.contains('success'), null, { timeout: 10000 });
+
+    await page.locator('#traveler-change').click();
+    await page.waitForSelector('#traveler-dialog[open]');
     await page.locator('[data-traveler-side="lumine"]').click();
     await page.locator('[data-traveler-element="Cryo"]').click();
     await page.locator('#traveler-confirm').click();
@@ -106,10 +121,8 @@ try {
       !document.querySelector('#traveler-dialog')?.open
     );
     await page.locator('#generate-button').click();
-    await page.waitForFunction(() =>
-      /Готово:|Done:/.test(document.querySelector('#status-message')?.textContent || '')
-    , null, { timeout: 10000 });
-    const travelerPlannerKeyValid = travelerPlannerTarget === 'lumine-cryo';
+    await page.waitForFunction(() => document.querySelector('#status-message')?.classList.contains('success'), null, { timeout: 10000 });
+    const travelerPlannerKeyValid = travelerPlannerTargets[0] === 'aether-anemo' && travelerPlannerTargets[1] === 'lumine-cryo';
     await page.waitForFunction(() => {
       const icon = document.querySelector('.element-chip-icon');
       const portrait = document.querySelector('#poster-character-image');
@@ -195,7 +208,7 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTarget, travelerPlannerKeyValid, ...result }));
+    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets, travelerPlannerKeyValid, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
