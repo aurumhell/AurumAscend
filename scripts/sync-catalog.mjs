@@ -306,13 +306,24 @@ function mergeExtraMaterialMetadata(materialAssets) {
   return merged;
 }
 
-function isGachaBaseAssetUrl(value) {
+function gachaBaseAssetUrl(value) {
   try {
-    const parsed = new URL(String(value || ''));
-    return parsed.protocol === 'https:' &&
-      parsed.hostname === 'i.gachabase.net' &&
-      /\/plain\/gi\/assets\//i.test(parsed.pathname);
-  } catch { return false; }
+    const parsed = new URL(String(value || ''), GACHABASE_BASE);
+    if (parsed.protocol !== 'https:' ||
+        !(parsed.hostname === 'gachabase.net' || parsed.hostname.endsWith('.gachabase.net'))) return '';
+    const candidates = [parsed];
+    const nested = parsed.searchParams.get('url') || parsed.searchParams.get('src') || parsed.searchParams.get('path');
+    if (nested) {
+      try { candidates.unshift(new URL(decodeURIComponent(nested), parsed.origin)); }
+      catch { candidates.unshift(new URL(nested, parsed.origin)); }
+    }
+    const asset = candidates.find((candidate) =>
+      candidate.protocol === 'https:' &&
+      candidate.hostname === 'i.gachabase.net' &&
+      /\/plain\/gi\/assets\//i.test(candidate.pathname)
+    );
+    return asset ? asset.toString() : '';
+  } catch { return ''; }
 }
 
 function pageMaterialImageFromRow(row, material) {
@@ -330,7 +341,7 @@ function pageMaterialImageFromRow(row, material) {
     row.src,
     row.href
   ].filter(Boolean);
-  const imageUrl = candidates.find(isGachaBaseAssetUrl);
+  const imageUrl = candidates.map(gachaBaseAssetUrl).find(Boolean);
   if (!imageUrl) return null;
   const score =
     (primaryMatch ? 100 : 0) +
@@ -345,7 +356,7 @@ function findMaterialImageOnCharacterPage(pageMedia, material) {
     const text = slug(String(link.text || '').replace(/^image\s*[:：]?\s*/i, ''));
     const wanted = slug(material.name || material.key);
     if (!wanted || !text || !(text === wanted || text.includes(wanted))) return null;
-    const imageUrl = [link.href, ...(link.imageSources || [])].find(isGachaBaseAssetUrl);
+    const imageUrl = [link.href, ...(link.imageSources || [])].map(gachaBaseAssetUrl).find(Boolean);
     return imageUrl ? { imageUrl, score: 1000, source: link.href, text: link.text || '' } : null;
   }).filter(Boolean);
   const rows = (pageMedia?.images || [])
@@ -410,7 +421,8 @@ async function uploadExtraMaterialIcons(materialAssets) {
       console.warn(`  Не удалось сопоставить иконку ${material.name} ни на одной beta-странице персонажа.`);
       continue;
     }
-    if (!isGachaBaseAssetUrl(sourceUrl)) {
+    sourceUrl = gachaBaseAssetUrl(sourceUrl);
+    if (!sourceUrl) {
       unresolved.push(key);
       console.warn(`  Пропущен неожиданный URL иконки ${material.name}: ${sourceUrl}`);
       continue;
