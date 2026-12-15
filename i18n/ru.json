@@ -221,7 +221,8 @@
     "weaponLevelCapLabel": "Максимальный уровень",
     "weaponStarLabel": "звёзд",
     "weaponEnhancementOreLabel": "Руды усиления уже включены в список материалов.",
-    "weaponImageFallback": "Изображение недоступно"
+    "weaponImageFallback": "Изображение недоступно",
+    "weaponMaterialsFallbackNote": "Показаны материалы возвышения. Полный расчёт опыта и руды усиления временно недоступен."
   },
   "elements": {
     "Anemo": "Анемо",
