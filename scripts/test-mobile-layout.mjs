@@ -60,7 +60,8 @@ try {
     await page.waitForFunction(() => location.pathname.endsWith('/weapons.html'));
     const weaponsPageValid = await page.evaluate(() =>
       document.body.dataset.page === 'weapons' &&
-      document.querySelector('.weapons-shell h1')?.textContent.trim() === 'Оружие' &&
+      document.querySelector('.weapons-shell h1')?.textContent.trim() === 'Оружие Тейвата' &&
+      document.querySelector('#weapons-grid') && document.querySelector('#weapon-type-filter') &&
       !document.querySelector('.settings-panel')
     );
     await page.locator('.site-nav-link[href="card.html"]').click();
@@ -75,6 +76,23 @@ try {
       const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
       return ['anastasya', 'danica', 'qingping', 'pingmo', 'mitya', 'ayato'].every(key => values.includes(key));
     });
+
+    const redundantCardSettingsRemoved = await page.evaluate(() =>
+      !document.querySelector('#character-name') &&
+      !document.querySelector('#rarity') &&
+      !document.querySelector('.watermark-lock') &&
+      !document.querySelector('#poster-base-stats') &&
+      Boolean(document.querySelector('#poster-watermark')) &&
+      Boolean(document.querySelector('#character-element-filter'))
+    );
+    await page.selectOption('#character-element-filter', 'Hydro');
+    const elementFilterValid = await page.evaluate(() => {
+      const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
+      return values.includes('ayato') && !values.includes('mitya');
+    });
+    await page.selectOption('#character-element-filter', 'all');
+    if (!redundantCardSettingsRemoved) failures.push(`[${width}px] Redundant character settings or base stats are still present`);
+    if (!elementFilterValid) failures.push(`[${width}px] Element filter did not reduce the character list`);
 
     const travelerOptions = await page.locator('#character-select option').evaluateAll(options => ({
       unifiedCount: options.filter(option => option.value === 'traveler').length,
@@ -125,7 +143,7 @@ try {
     await page.locator('[data-traveler-element="Anemo"]').click();
     await page.locator('#traveler-confirm').click();
     await page.waitForFunction(() =>
-      document.querySelector('#character-name')?.value === 'Итер' &&
+      document.querySelector('#poster-character-name')?.textContent === 'ИТЕР' &&
       document.querySelector('#character-select')?.value === 'traveler' &&
       !document.querySelector('#traveler-dialog')?.open
     );
@@ -138,7 +156,7 @@ try {
     await page.locator('[data-traveler-element="Cryo"]').click();
     await page.locator('#traveler-confirm').click();
     await page.waitForFunction(() =>
-      document.querySelector('#character-name')?.value === 'Люмин' &&
+      document.querySelector('#poster-character-name')?.textContent === 'ЛЮМИН' &&
       document.querySelector('#character-select')?.value === 'traveler' &&
       !document.querySelector('#traveler-dialog')?.open
     );
@@ -162,26 +180,26 @@ try {
     await page.locator('[data-traveler-close]').first().click();
     await page.selectOption('#character-select', 'mitya');
     await page.waitForFunction(() =>
-      document.querySelector('#character-name')?.value === 'Митя' &&
+      document.querySelector('#poster-character-name')?.textContent === 'МИТЯ' &&
       document.querySelector('#character-meta .element-chip b')?.textContent === 'ЭЛЕКТРО' &&
       document.querySelector('#character-meta .weapon-chip')?.textContent === 'КАТАЛИЗАТОР' &&
       document.querySelector('#poster-character-image')?.src.includes('/characters/mitya/splash-art.webp')
     , null, { timeout: 10000 });
     const mityaIdentityValid = await page.evaluate(() =>
-      document.querySelector('#character-name')?.value === 'Митя' &&
+      document.querySelector('#poster-character-name')?.textContent === 'МИТЯ' &&
       document.querySelector('#character-meta .element-chip b')?.textContent === 'ЭЛЕКТРО' &&
       document.querySelector('#character-meta .weapon-chip')?.textContent === 'КАТАЛИЗАТОР' &&
       document.querySelector('#poster-character-image')?.src.includes('/characters/mitya/splash-art.webp')
     );
     await page.selectOption('#character-select', 'ayato');
     await page.waitForFunction(() =>
-      document.querySelector('#character-name')?.value === 'Аято' &&
+      document.querySelector('#poster-character-name')?.textContent === 'АЯТО' &&
       document.querySelector('#character-meta .element-chip b')?.textContent === 'ГИДРО' &&
       document.querySelector('#character-meta .weapon-chip')?.textContent === 'ОДНОРУЧНЫЙ МЕЧ' &&
       document.querySelector('#poster-character-image')?.src.includes('/characters/ayato/splash-art.webp')
     , null, { timeout: 10000 });
     const ayatoIdentityValid = await page.evaluate(() =>
-      document.querySelector('#character-name')?.value === 'Аято' &&
+      document.querySelector('#poster-character-name')?.textContent === 'АЯТО' &&
       document.querySelector('#character-meta .element-chip b')?.textContent === 'ГИДРО' &&
       document.querySelector('#character-meta .weapon-chip')?.textContent === 'ОДНОРУЧНЫЙ МЕЧ' &&
       document.querySelector('#poster-character-image')?.src.includes('/characters/ayato/splash-art.webp')
