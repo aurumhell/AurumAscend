@@ -56,11 +56,36 @@ try {
         document.querySelector('.site-nav-link[href="weapons.html"]') &&
         !document.querySelector('.settings-panel'))
     );
-    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/aa_assets**', route => route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: '[]'
-    }));
+    const registryFixtures = [
+      ...Array.from({ length: 1000 }, (_, index) => ({
+        owner_type: 'material',
+        owner_id: `fixture-material-${index + 1}`,
+        asset_type: 'icon',
+        storage_path: `materials/fixture-material-${index + 1}.webp`,
+        public_url: `https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/materials/fixture-material-${index + 1}.webp`
+      })),
+      ...['anemo', 'cryo', 'dendro', 'electro', 'geo', 'hydro', 'pyro'].map(key => ({
+        owner_type: 'element',
+        owner_id: key,
+        asset_type: 'icon',
+        storage_path: `elements/${key}.webp`,
+        public_url: `https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/elements/${key}.webp`
+      }))
+    ];
+    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/aa_assets**', async route => {
+      const url = new URL(route.request().url());
+      const ownerFilter = (url.searchParams.get('owner_type') || '').replace(/^eq\\./, '');
+      const filtered = ownerFilter
+        ? registryFixtures.filter(asset => asset.owner_type === ownerFilter)
+        : registryFixtures;
+      const offset = Number(url.searchParams.get('offset')) || 0;
+      const limit = Number(url.searchParams.get('limit')) || 500;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(filtered.slice(offset, offset + limit))
+      });
+    });
     await page.route('https://genshin-api.deve.sh/weapons?details=true&sort=name&order=asc', route => route.fulfill({
       status: 200,
       contentType: 'application/json',
