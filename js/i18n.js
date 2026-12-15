@@ -173,7 +173,11 @@
     },
     async localizeWeaponInfo(weapon) {
       const rawName = weapon?.name || weapon?.key || '';
-      const result = await remoteGameData('weapons', rawName);
+      const localName = knownName('weapons', rawName, weapon?.key) ||
+        (language.current === 'ru' ? weapon?.nameRu || '' : '');
+      const localRu = language.current === 'ru' && Boolean(localName &&
+        (weapon?.descriptionRu || weapon?.passive_desc_ru || weapon?.passive_name_ru));
+      const result = localRu ? null : await remoteGameData('weapons', rawName);
       const refinements = [1, 2, 3, 4, 5]
         .map((rank) => result?.[`r${rank}`]?.description)
         .filter((value) => typeof value === 'string' && value.trim());
@@ -182,13 +186,14 @@
       const statKey = String(weapon?.sub_stat || '').trim();
       const translatedStat = statKey ? t(`weaponStats.${statKey}`) : '';
       return {
-        name: result?.name || weapon?.name || rawName,
-        description: result?.description || weapon?.description || '',
+        name: localName || result?.name || weapon?.name || rawName,
+        description: (language.current === 'ru' && weapon?.descriptionRu) || result?.description || weapon?.description || '',
         type: result?.weaponText || (translatedType !== `weapons.${typeKey}` ? translatedType : typeKey),
         subStat: result?.mainStatText || (translatedStat && !translatedStat.startsWith('weaponStats.') ? translatedStat : statKey),
-        passiveName: result?.effectName || weapon?.passive_name || '',
-        passiveDescription: result?.r1?.description || weapon?.passive_desc || '',
-        passiveUpgrades: refinements.length ? refinements : (weapon?.passive_upgrades || []),
+        passiveName: (language.current === 'ru' && weapon?.passive_name_ru) || result?.effectName || weapon?.passive_name || '',
+        passiveDescription: (language.current === 'ru' && weapon?.passive_desc_ru) || result?.r1?.description || weapon?.passive_desc || '',
+        passiveUpgrades: (language.current === 'ru' && weapon?.passive_upgrades_ru?.length)
+          ? weapon.passive_upgrades_ru : (refinements.length ? refinements : (weapon?.passive_upgrades || [])),
         story: result?.story || ''
       };
     },

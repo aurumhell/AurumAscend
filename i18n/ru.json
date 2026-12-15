@@ -224,7 +224,13 @@
     "weaponImageFallback": "Изображение недоступно",
     "weaponMaterialsFallbackNote": "Показаны материалы возвышения. Полный расчёт опыта и руды усиления временно недоступен.",
     "weaponCompatibleCharactersEyebrow": "СОВМЕСТИМОСТЬ",
-    "weaponCompatibleCharactersHeading": "Кто может использовать"
+    "weaponCompatibleCharactersHeading": "Кто может использовать",
+    "weaponSignatureLabel": "СИГНАТУРНОЕ ОРУЖИЕ",
+    "weaponMaterialsSourceLabel": "Источник материалов:",
+    "weaponMaterialsSourceName": "Руководство по материалам (версия 7.3)",
+    "weaponCompatibleCharactersRankedCopy": "Сначала показаны персонажи, которым оружие рекомендовано в открытых билдах; далее — остальные герои, владеющие типом «{type}».",
+    "weaponBestRecommendation": "лучший вариант",
+    "weaponRecommendationRank": "рекомендация №{rank}"
   },
   "elements": {
     "Anemo": "Анемо",
@@ -240,7 +246,9 @@
     "Claymore": "Двуручный меч",
     "Polearm": "Копьё",
     "Bow": "Лук",
-    "Catalyst": "Катализатор"
+    "Catalyst": "Катализатор",
+    "silverdawn": "Серебряный рассвет",
+    "torrents-of-spring": "Весенние потоки"
   },
   "nations": {
     "Mondstadt": "Мондштадт",
@@ -504,7 +512,22 @@
     "firm arrowhead": "Прочный наконечник стрелы",
     "sharp arrowhead": "Острый наконечник стрелы",
     "weathered arrowhead": "Старый наконечник стрелы",
-    "effulgent illusion's crown": "Корона сияющей иллюзии"
+    "effulgent illusion's crown": "Корона сияющей иллюзии",
+    "snowborn heartshard": "Осколок снегорождённого сердца",
+    "snowborn mirrorheart": "Зеркальное сердце снегорождённых",
+    "snowborn heart of ignorance": "Сердце невежества снегорождённых",
+    "the frost emperor s revival": "Возрождение Ледяного императора",
+    "the frost emperor s ceremony": "Церемония Ледяного императора",
+    "the frost emperor s lament": "Плач Ледяного императора",
+    "the frost emperor s farewell": "Прощание Ледяного императора",
+    "mystic enhancement ore": "Мистическая руда усиления",
+    "rise of the pale star army": "Подъём армии Бледной звезды",
+    "muster of the pale star army": "Сбор армии Бледной звезды",
+    "clarion of the pale star army": "Глас армии Бледной звезды",
+    "triumph of the pale star army": "Триумф армии Бледной звезды",
+    "accreted fragment": "Сросшийся фрагмент",
+    "accreted mass": "Сросшаяся масса",
+    "accreted growth": "Сросшееся разрастание"
   },
   "weaponStats": {
     "CRIT DMG": "Крит. урон",

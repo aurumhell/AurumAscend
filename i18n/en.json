@@ -224,7 +224,13 @@
     "weaponImageFallback": "Image unavailable",
     "weaponMaterialsFallbackNote": "Ascension materials are shown. Full weapon EXP and enhancement ore calculation is temporarily unavailable.",
     "weaponCompatibleCharactersEyebrow": "WEAPON COMPATIBILITY",
-    "weaponCompatibleCharactersHeading": "Who can use this weapon"
+    "weaponCompatibleCharactersHeading": "Who can use this weapon",
+    "weaponSignatureLabel": "SIGNATURE WEAPON",
+    "weaponMaterialsSourceLabel": "Materials source:",
+    "weaponMaterialsSourceName": "Version 7.3 material guide",
+    "weaponCompatibleCharactersRankedCopy": "Characters recommended by public build guides appear first; other characters who use {type} follow.",
+    "weaponBestRecommendation": "best fit",
+    "weaponRecommendationRank": "recommendation #{rank}"
   },
   "elements": {
     "Anemo": "Anemo",
@@ -240,7 +246,9 @@
     "Claymore": "Claymore",
     "Polearm": "Polearm",
     "Bow": "Bow",
-    "Catalyst": "Catalyst"
+    "Catalyst": "Catalyst",
+    "silverdawn": "Silverdawn",
+    "torrents-of-spring": "Torrents of Spring"
   },
   "nations": {
     "Mondstadt": "Mondstadt",
