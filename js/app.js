@@ -610,7 +610,6 @@
         character.nameRu = localized;
         if (state.selectedCharacter?.key === character.key) {
           state.selectedCharacter.nameRu = localized;
-          el.name.value = localized;
           el.posterName.textContent = localized.toUpperCase();
         }
         const currentOption = [...el.select.options].find((option) => option.value === character.key);
