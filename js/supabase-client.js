@@ -11,7 +11,7 @@
       );
     },
 
-    async getRegisteredAssets() {
+    async getRegisteredAssets(ownerType = null) {
       if (!this.isConfigured()) return [];
       const base = SUPABASE_CONFIG.url.replace(/\/$/, '');
       const pageSize = 500;
@@ -28,6 +28,9 @@
           limit: String(pageSize),
           offset: String(offset)
         });
+        if (typeof ownerType === 'string' && ownerType.trim()) {
+          params.set('owner_type', `eq.${ownerType.trim()}`);
+        }
         const response = await fetch(`${base}/rest/v1/aa_assets?${params.toString()}`, {
           headers,
           signal: AbortSignal.timeout(15000)
