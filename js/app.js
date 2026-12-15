@@ -1019,6 +1019,38 @@
   async function calculate() {
     let form;
     try { form = readForm(); } catch (error) { setStatus(error.message, 'error'); return; }
+
+    // GachaBase-only characters are not present in the public planner API.
+    // Use their named GachaBase snapshot first; never send "Anastasya"/"Danica" as an API character.
+    if (state.selectedCharacter?.gachabaseId) {
+      const snapshotPlan = buildGachaBaseSnapshotPlan(form);
+      if (!snapshotPlan) {
+        setStatus(t('characterFullPlanOnly'), 'error');
+        el.print.disabled = true;
+        el.png.disabled = true;
+        return;
+      }
+      el.generate.disabled = true;
+      el.generate.innerHTML = `<span>◌</span> <span>${escapeHtml(t('calculating'))}</span>`;
+      try {
+        state.lastPlan = snapshotPlan;
+        snapshotPlan.materials.forEach((item) => { item.displayName = getMaterialDisplayName(item); });
+        renderPlan(snapshotPlan);
+        el.print.disabled = false;
+        el.png.disabled = false;
+        setStatus(t('characterPlanReady', { count: snapshotPlan.materials.length }), 'success');
+        localizePlanMaterials(snapshotPlan);
+      } catch (error) {
+        setStatus(t('calculationError', { error: error.message }), 'error');
+        el.print.disabled = true;
+        el.png.disabled = true;
+      } finally {
+        el.generate.disabled = false;
+        el.generate.innerHTML = `<span>✦</span> <span>${escapeHtml(t('calculate'))}</span>`;
+      }
+      return;
+    }
+
     el.generate.disabled = true;
     el.generate.innerHTML = `<span>◌</span> <span>${escapeHtml(t('calculating'))}</span>`;
     setStatus(t('fetchingPlans'));
