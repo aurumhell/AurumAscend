@@ -134,7 +134,18 @@
     "levelMoraLabel": "Мора на уровень и возвышение",
     "talentMoraLabel": "Мора на таланты",
     "characterExpLabel": "Необходимый опыт",
-    "expBooksLabel": "Книги опыта"
+    "expBooksLabel": "Книги опыта",
+    "workspaceSettings": "Параметры",
+    "workspacePreview": "Карточка",
+    "workspaceElements": "Стихии",
+    "elementsEyebrow": "ЭЛЕМЕНТЫ ТЕЙВАТА",
+    "elementsTitle": "Элементы Тейвата",
+    "elementFilterHint": "Подбор персонажей по стихии",
+    "allElements": "Все стихии",
+    "navHome": "Главная",
+    "navPlanner": "Планировщик",
+    "navCard": "Карточка",
+    "navElements": "Элементы"
   },
   "elements": {
     "Anemo": "Анемо",
