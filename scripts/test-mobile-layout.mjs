@@ -64,6 +64,24 @@ try {
         storage_path: `materials/fixture-material-${index + 1}.webp`,
         public_url: `https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/materials/fixture-material-${index + 1}.webp`
       })),
+      ...[
+        'ethereal-glimmershard','ethereal-crystal','ethereal-crystalscale-stone',
+        'snowborn-heartshard','snowborn-mirrorheart','snowborn-heart-of-ignorance',
+        'the-frost-emperor-s-revival','the-frost-emperor-s-ceremony','the-frost-emperor-s-lament',
+        'the-frost-emperor-s-farewell','mystic-enhancement-ore',
+        'rise-of-the-pale-star-army','muster-of-the-pale-star-army','clarion-of-the-pale-star-army',
+        'triumph-of-the-pale-star-army','accreted-fragment','accreted-mass','accreted-growth',
+        'chimeric-core','symbiotic-chimeric-nucleus','prime-chimeric-nexus'
+      ].map(key => ({
+        owner_type:'material', owner_id:key, asset_type:'icon',
+        storage_path:`materials/${key}.png`,
+        public_url:`https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/materials/${key}.png`
+      })),
+      ...['silverdawn','torrents-of-spring'].map(key => ({
+        owner_type:'weapon', owner_id:key, asset_type:'artwork',
+        storage_path:`weapons/${key}/artwork.webp`,
+        public_url:`https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/weapons/${key}/artwork.webp`
+      })),
       ...['anemo', 'cryo', 'dendro', 'electro', 'geo', 'hydro', 'pyro'].map(key => ({
         owner_type: 'element',
         owner_id: key,
@@ -72,9 +90,14 @@ try {
         public_url: `https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/elements/${key}.webp`
       }))
     ];
+    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/**', route => route.fulfill({
+      status: 200,
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'base64')
+    }));
     await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/aa_assets**', async route => {
       const url = new URL(route.request().url());
-      const ownerFilter = (url.searchParams.get('owner_type') || '').replace(/^eq\\./, '');
+      const ownerFilter = (url.searchParams.get('owner_type') || '').replace(/^eq\./, '');
       const filtered = ownerFilter
         ? registryFixtures.filter(asset => asset.owner_type === ownerFilter)
         : registryFixtures;
@@ -167,14 +190,19 @@ try {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({ characters: [
-        { key: 'amber', name: 'Amber', vision: 'Pyro', weapon: 'Bow', rarity: 4, img: {} }
+        { key: 'amber', name: 'Amber', vision: 'Pyro', weapon: 'Bow', rarity: 4, img: {} },
+        { key: 'ganyu', name: 'Ganyu', vision: 'Cryo', weapon: 'Bow', rarity: 5, img: {} },
+        { key: 'ororon', name: 'Ororon', vision: 'Electro', weapon: 'Bow', rarity: 5, img: {} },
+        { key: 'sethos', name: 'Sethos', vision: 'Electro', weapon: 'Bow', rarity: 4, img: {} }
       ] })
     }));
     await page.route('https://genshin-api.deve.sh/characters?weapon=Claymore&details=true&sort=name&order=asc', route => route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({ characters: [
-        { key: 'noelle', name: 'Noelle', vision: 'Geo', weapon: 'Claymore', rarity: 4, img: {} }
+        { key: 'noelle', name: 'Noelle', vision: 'Geo', weapon: 'Claymore', rarity: 4, img: {} },
+        { key: 'beidou', name: 'Beidou', vision: 'Electro', weapon: 'Claymore', rarity: 4, img: {} },
+        { key: 'sayu', name: 'Sayu', vision: 'Anemo', weapon: 'Claymore', rarity: 4, img: {} }
       ] })
     }));
     await page.route('https://genshin-api.deve.sh/weapons/silverdawn', route => route.fulfill({
@@ -198,6 +226,7 @@ try {
       await page.locator('#weapons-grid .weapon-card h2').first().textContent() === 'Посох Хомы';
     await page.locator('#weapon-search').fill('');
     await page.selectOption('#weapon-type-filter', 'Bow');
+    await page.waitForFunction(() => [...document.querySelectorAll('#weapons-grid .weapon-card-title')].some(node => node.textContent.trim() === 'Серебряный рассвет'), null, { timeout: 10000 });
     const weaponTypeFilterValid = await page.locator('#weapons-grid .weapon-card').count() === 2 &&
       [...await page.locator('#weapons-grid .weapon-card h2').allTextContents()].includes('Лук Амос') &&
       [...await page.locator('#weapons-grid .weapon-card h2').allTextContents()].includes('Серебряный рассвет');
@@ -219,8 +248,8 @@ try {
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480' &&
       document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
-      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 1 &&
-      document.querySelector('#weapon-compatible-grid .weapon-character-info b')?.textContent === 'Эмбер'
+      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 4 &&
+      [...document.querySelectorAll('#weapon-compatible-grid .weapon-character-info b')].slice(0,3).map(node => node.textContent).join('|') === 'Оророн|Гань Юй|Сетос'
     );
     await page.selectOption('#weapon-refinement', '1');
     const refinementValid = await page.locator('#weapon-detail-passive-description').textContent() === 'Увеличивает урон на 15%.';
@@ -229,35 +258,43 @@ try {
     await page.waitForFunction(() => location.pathname.endsWith('/weapons.html'));
     await page.locator('#weapons-grid a.weapon-card-link[href*="silverdawn"]').click();
     await page.waitForFunction(() => document.querySelector('#weapon-detail-content')?.hidden === false, null, { timeout: 10000 });
-    await page.waitForFunction(() => document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Silverdawn', null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Серебряный рассвет', null, { timeout: 10000 });
     await page.waitForFunction(() =>
-      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 10 &&
-      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '225000'
+      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 11 &&
+      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131445'
     , null, { timeout: 10000 });
     const silverdawnDetailValid = await page.evaluate(() =>
       document.querySelector('#weapon-detail-atk')?.textContent === '674' &&
       document.querySelector('#weapon-detail-substat')?.textContent === '44,1%' &&
-      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '225000' &&
+      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131445' &&
       document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
-      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 10 &&
-      [...document.querySelectorAll('#weapon-compatible-grid .weapon-character-info b')].some(node => /Anastasya|Анастасия/.test(node.textContent))
+      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 11 &&
+      [...document.querySelectorAll('#weapon-materials-grid .weapon-material-card img')].length === 11 &&
+      document.querySelector('#weapon-detail-image')?.src.includes('/weapons/silverdawn/artwork.webp') &&
+      document.querySelector('#weapon-signature-name')?.textContent === 'Анастасия (Царица)' &&
+      document.querySelector('#weapon-signature-image')?.src.endsWith('tsaritsa-icon.png') &&
+      document.querySelector('#weapon-compatible-grid .weapon-character-info b')?.textContent === 'Анастасия (Царица)'
     );
     await page.locator('.weapon-back-link').click();
     await page.waitForFunction(() => location.pathname.endsWith('/weapons.html'));
     await page.locator('#weapons-grid a.weapon-card-link[href*="torrents-of-spring"]').click();
     await page.waitForFunction(() => document.querySelector('#weapon-detail-content')?.hidden === false, null, { timeout: 10000 });
-    await page.waitForFunction(() => document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Torrents of Spring', null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Весенние потоки', null, { timeout: 10000 });
     await page.waitForFunction(() =>
-      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 10 &&
-      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '225000'
+      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 11 &&
+      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131445'
     , null, { timeout: 10000 });
     const torrentsDetailValid = await page.evaluate(() =>
       document.querySelector('#weapon-detail-atk')?.textContent === '741' &&
       document.querySelector('#weapon-detail-substat')?.textContent === '16,5%' &&
-      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '225000' &&
+      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131445' &&
       document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
-      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 10 &&
-      [...document.querySelectorAll('#weapon-compatible-grid .weapon-character-info b')].some(node => /Danica|Даника/.test(node.textContent))
+      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 11 &&
+      [...document.querySelectorAll('#weapon-materials-grid .weapon-material-card img')].length === 11 &&
+      document.querySelector('#weapon-detail-image')?.src.includes('/weapons/torrents-of-spring/artwork.webp') &&
+      document.querySelector('#weapon-signature-name')?.textContent === 'Даника' &&
+      document.querySelector('#weapon-signature-image')?.src.endsWith('danica-icon.webp') &&
+      document.querySelector('#weapon-compatible-grid .weapon-character-info b')?.textContent === 'Даника'
     );
 
     await page.locator('.site-nav-link[href="card.html"]').click();
