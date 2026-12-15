@@ -1099,3 +1099,114 @@ body {
 @media (max-width: 960px) {
   .site-nav { display: none; }
 }
+
+
+/* Official Teyvat landscape hero — Cognosphere press image, with readable text overlay. */
+.intro {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 286px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 22px;
+  padding: 38px 42px;
+  border: 1px solid rgba(222, 201, 153, .34);
+  border-radius: 17px;
+  background:
+    linear-gradient(90deg, rgba(6, 14, 39, .96) 0%, rgba(8, 18, 45, .82) 38%, rgba(8, 18, 45, .18) 100%),
+    linear-gradient(0deg, rgba(4, 10, 30, .32), transparent 55%),
+    url("https://prcdn.freetls.fastly.net/release_image/96124/25/96124-25-c349972ca904fd90dee0a7e9882df3d6-3840x2160.jpg");
+  background-position: center, center, center 54%;
+  background-size: cover;
+  box-shadow: 0 22px 65px rgba(0,0,0,.32), inset 0 0 70px rgba(4,10,31,.18);
+}
+.intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 12px;
+  border: 1px solid rgba(232, 214, 174, .18);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.intro .eyebrow { color: #e6cc91; text-shadow: 0 1px 9px rgba(0,0,0,.6); }
+.intro h1 {
+  max-width: 650px;
+  color: #f8edda;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(32px, 4.1vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -.025em;
+  text-shadow: 0 4px 24px rgba(0,0,0,.58);
+}
+.intro h1 span,
+.intro h1 em { display: block; }
+.intro h1 span { color: #f1d59d; }
+.intro h1 em { color: #fff3da; font-style: italic; }
+.intro-copy {
+  max-width: 490px;
+  margin-top: 12px;
+  color: #f1f3fb;
+  font-size: 13px;
+  line-height: 1.65;
+  text-shadow: 0 2px 9px rgba(0,0,0,.75);
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 19px;
+  padding: 12px 19px;
+  color: #18203a;
+  border: 1px solid rgba(255,244,218,.88);
+  border-radius: 999px;
+  background: linear-gradient(115deg, #f8dfac, #d9b978);
+  box-shadow: 0 9px 24px rgba(2, 8, 29, .35), inset 0 1px 0 rgba(255,255,255,.62);
+  font-size: 11px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.hero-cta:hover { transform: translateY(-2px); box-shadow: 0 13px 28px rgba(2,8,29,.43); filter: brightness(1.05); }
+.hero-cta-mark { font-family: Georgia,serif; font-size: 18px; }
+.hero-credit {
+  position: absolute;
+  right: 24px;
+  bottom: 17px;
+  margin: 0;
+  color: rgba(245,238,222,.72);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-shadow: 0 1px 6px rgba(0,0,0,.7);
+}
+@media (max-width: 1000px) {
+  .intro { min-height: 248px; padding: 30px 28px; }
+  .intro h1 { font-size: clamp(30px, 4.7vw, 44px); }
+}
+@media (max-width: 760px) {
+  .intro {
+    min-height: 235px;
+    margin-bottom: 17px;
+    padding: 25px 22px;
+    background-position: center, center, 60% center;
+  }
+  .intro h1 { max-width: 72%; font-size: clamp(26px, 7vw, 38px); }
+  .intro-copy { max-width: 68%; font-size: 11px; }
+  .hero-cta { margin-top: 13px; padding: 10px 14px; font-size: 10px; }
+  .hero-credit { right: 16px; bottom: 13px; font-size: 6px; }
+}
+@media (max-width: 480px) {
+  .intro {
+    min-height: 218px;
+    padding: 21px 17px;
+    background-position: center, center, 64% center;
+  }
+  .intro h1 { max-width: 78%; font-size: clamp(23px, 7.3vw, 31px); }
+  .intro-copy { max-width: 76%; font-size: 10px; line-height: 1.45; }
+  .hero-cta { margin-top: 11px; padding: 9px 12px; }
+  .hero-credit { right: 12px; bottom: 10px; }
+}
