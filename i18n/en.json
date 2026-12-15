@@ -146,7 +146,8 @@
     "navPlanner": "Planner",
     "navCard": "Card",
     "navElements": "Elements",
-    "heroCta": "Start planning"
+    "heroCta": "Start planning",
+    "heroCredit": "SCENERY · © COGNOSPHERE ↗"
   },
   "elements": {
     "Anemo": "Anemo",
