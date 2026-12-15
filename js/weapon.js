@@ -503,8 +503,9 @@
         const itemIdentity = normalizedCharacterNames(item);
         return [...signatureIdentity].some(value => itemIdentity.has(value));
       });
-      const merged = index >= 0
-        ? {...list.splice(index, 1)[0], ...signature, img:{...(list[index]?.img || {}), ...(signature.img || {})}}
+      const matchedSignature = index >= 0 ? list.splice(index, 1)[0] : null;
+      const merged = matchedSignature
+        ? {...matchedSignature, ...signature, img:{...(matchedSignature.img || {}), ...(signature.img || {})}}
         : {...signature, img:{...(signature.img || {})}};
       // A signature owner is the first recommendation, regardless of API order.
       list.unshift(merged);
