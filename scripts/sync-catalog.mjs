@@ -80,7 +80,7 @@ function normalizeCharacter(record) {
 // Записи взяты из GachaBase 7.3.50. Неподтверждённые в источнике поля не подменяем.
 const GACHABASE_EXTRA_CHARACTERS = [
   {
-    key: 'anastasya', name: 'Anastasya', apiName: 'Anastasya', nameRu: 'Царица', aliasRu: 'Анастасия',
+    key: 'anastasya', name: 'Anastasya', apiName: 'Anastasya', nameRu: 'Анастасия', aliasRu: 'Царица',
     title: 'Frostcrown Revival', titleRu: 'Возрождение морозного венца', vision: 'Cryo', weapon: 'Bow', rarity: 5, nation: 'Snezhnaya',
     gachabaseId: 10000149, gachabaseRevision: '7.3.50',
     gachabaseUrl: `${GACHABASE_BASE}/characters/10000149/anastasya/release?lang=ru`, dataStatus: 'gachabase', plannerAvailable: false,
@@ -110,7 +110,7 @@ const GACHABASE_EXTRA_CHARACTERS = [
     sourceUrl: `${GACHABASE_BASE}/characters/10000144/qingping/beta?lang=ru`, img: {}
   },
   {
-    key: 'pingmo', name: 'Pingmo', apiName: 'Pingmo', nameRu: 'Пинмо',
+    key: 'pingmo', name: 'Pingmo', apiName: 'Pingmo', nameRu: 'Пин Мо', aliasRu: 'Пинмо',
     title: '', titleRu: '', vision: 'Hydro', weapon: 'Polearm', rarity: 5, nation: 'Liyue',
     gachabaseId: 10000142, gachabaseRevision: '7.3.50',
     gachabaseUrl: `${GACHABASE_BASE}/characters/10000142/pingmo?lang=ru`, dataStatus: 'gachabase', plannerAvailable: false,
@@ -1109,6 +1109,13 @@ async function main() {
   }
 
   if (process.env.REQUIRE_EXTRA_CHARACTERS === 'true') {
+    const missingExtraMaterialIcons = Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)
+      .filter(([key]) => !isCachedAsset(assetCatalog.materials?.[key]?.image || assetCatalog.materials?.[key]?.icon))
+      .map(([key]) => key);
+    if (missingExtraMaterialIcons.length) {
+      throw new Error('Синхронизация отменена — не загружены иконки материалов GachaBase: ' +
+        missingExtraMaterialIcons.join(', ') + '. Ни character_catalog, ни нормализованный реестр не перезаписаны.');
+    }
     const missingPortraits = GACHABASE_EXTRA_CHARACTERS
       .filter((character) => !isCachedAsset(assetCatalog.characters?.[character.key]));
     const missingNamecards = GACHABASE_EXTRA_CHARACTERS
