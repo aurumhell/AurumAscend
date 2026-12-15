@@ -436,11 +436,10 @@
       const result = {
         materials: weaponData.materials,
         mora: { total: Number(weaponData.mora) },
-        exp: { weapon: Number(weaponData.weaponExp) || 0 }
       };
       plannerResult = result;
       el.mora.textContent = numberFormat(result.mora.total);
-            renderMaterials(result.materials);
+      renderMaterials(result.materials);
       return;
     }
     const result = await fetchJson(`${API_BASE}/planner/plan`, {
@@ -564,7 +563,7 @@
         el.materialsLoading.hidden = true;
         if (fallback.materials.length) {
           el.mora.textContent = fallback.mora > 0 ? numberFormat(fallback.mora) : '—';
-                    renderMaterials(fallback.materials);
+          renderMaterials(fallback.materials);
           el.materialsNote.hidden = false;
           el.materialsNote.textContent = t('weaponMaterialsFallbackNote');
         } else {
