@@ -1,0 +1,118 @@
+/**
+ * AurumAssetManager: миграция уже собранного legacy-каталога в нормализованные таблицы.
+ * Источник истины для первого этапа — public.character_catalog.
+ * Скрипт не выдумывает названия материалов из числовых сводок.
+ */
+const base = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const bucket = 'aurum-assets';
+if (!base || !key) throw new Error('Нужны SUPABASE_URL и SUPABASE_SECRET_KEY.');
+
+const headers = { apikey:key, Authorization:`Bearer ${key}`, 'Content-Type':'application/json' };
+const request = async (path, options={}) => {
+  const r = await fetch(`${base}/rest/v1/${path}`, { ...options, headers:{...headers,...options.headers} });
+  if (!r.ok) throw new Error(`${options.method || 'GET'} ${path}: HTTP ${r.status} ${(await r.text()).slice(0,800)}`);
+  if (r.status === 204) return null;
+  return r.json().catch(()=>null);
+};
+const upsert = async (table, rows, conflict) => {
+  if (!rows.length) return;
+  for (let i=0;i<rows.length;i+=250) {
+    await request(`${table}?on_conflict=${conflict}`, {
+      method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify(rows.slice(i,i+250))
+    });
+  }
+};
+const slug = v => String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const storagePrefix = `${base}/storage/v1/object/public/${bucket}/`;
+const assetUrl = a => typeof a==='string' ? a : a?.image || a?.portrait || a?.icon || '';
+const validStorageUrl = u => typeof u==='string' && u.startsWith(storagePrefix);
+
+async function main(){
+  const legacy = await request('character_catalog?select=characters,asset_catalog,synced_at,source&id=eq.1');
+  if (!legacy?.[0]?.characters?.length) throw new Error('В public.character_catalog нет legacy-каталога. Сначала выполните старую синхронизацию персонажей.');
+  const snapshot = legacy[0], assets = snapshot.asset_catalog || {};
+  const chars = snapshot.characters;
+  const charRows = chars.map(c=>({
+    id:c.key, name_en:c.name || c.apiName || c.key, name_ru:c.nameRu || c.aliasRu || null,
+    element:c.vision || null, weapon:c.weapon || null, rarity:c.rarity || null,
+    region:c.nation || null, stats:c.baseStats || {}, talents:c.talents || {},
+    source_url:c.sourceUrl || c.gachabaseUrl || null,
+    source_revision:c.gachabaseRevision || null, data_status:c.dataStatus || 'imported',
+    updated_at:new Date().toISOString()
+  })).filter(c=>c.id);
+  const materialMap = new Map();
+  for (const [k,m] of Object.entries(assets.materials || {})) {
+    if (!m || k !== m.key || !m.name) continue;
+    materialMap.set(m.key,{
+      id:m.key, name_en:m.nameEn || m.name, name_ru:m.nameRu || null,
+      category:m.category || 'other', rarity:m.rarity || null,
+      description:m.description || null, source_url:m.sourceUrl || null,
+      updated_at:new Date().toISOString()
+    });
+  }
+  const assetRows = [];
+  const addAsset = (ownerType,ownerId,assetType,obj) => {
+    const url=assetUrl(obj);
+    if (!validStorageUrl(url)) return;
+    const path=url.slice(storagePrefix.length);
+    assetRows.push({
+      id:`${ownerType}:${ownerId}:${assetType}`, owner_type:ownerType, owner_id:ownerId,
+      asset_type:assetType, storage_path:path, public_url:url,
+      source_url:obj?.sourceUrl || null, mime_type:null, file_size:null,
+      checksum:null, source:'GachaBase cached / legacy snapshot', updated_at:new Date().toISOString()
+    });
+  };
+  for (const [id,a] of Object.entries(assets.characters || {})) {
+    addAsset('character',id,'portrait',a);
+    if (a?.card) addAsset('character',id,'card',{image:a.card,sourceUrl:a.sourceUrl});
+    if (a?.icon) addAsset('character',id,'icon',{image:a.icon,sourceUrl:a.sourceUrl});
+  }
+  for (const [id,a] of materialMap) {
+    const m=assets.materials[id];
+    addAsset('material',id,'icon',m);
+  }
+  const links=[];
+  const pushPlan=(characterId,plan,purpose)=>{
+    for(const item of plan || []){
+      const id=item.key || slug(item.nameEn || item.name);
+      if(!id || !materialMap.has(id)) continue;
+      links.push({
+        character_id:characterId, material_id:id, purpose,
+        quantity:Number(item.quantity)||0, source:'GachaBase calculator',
+        confidence:'verified'
+      });
+    }
+  };
+  for(const c of chars){
+    pushPlan(c.key,c.ascensionMaterials,'ascension');
+    pushPlan(c.key,c.talentMaterials,'talent');
+    const plan=assets.betaPlans?.[c.key];
+    if(plan?.materials){
+      // betaPlans — единый итоговый план; не делим его на секции без исходных этапов.
+      for(const item of plan.materials){
+        const id=item.key || slug(item.nameEn || item.name);
+        if(!id || !materialMap.has(id)) continue;
+        links.push({character_id:c.key,material_id:id,purpose:'shared',
+          quantity:Number(item.quantity)||0,source:'GachaBase BETA calculator',confidence:'verified'});
+      }
+    }
+  }
+  // Импортируем строки только после успешного чтения и подготовки всего снимка.
+  await upsert('aa_characters',charRows,'id');
+  await upsert('aa_materials',[...materialMap.values()],'id');
+  await upsert('aa_character_materials',links,'character_id,material_id,purpose');
+  await upsert('aa_assets',assetRows,'id');
+  const version=`legacy-${snapshot.synced_at || new Date().toISOString()}`;
+  await request('aa_catalog_state?on_conflict=singleton',{
+    method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify({singleton:true,active_version:version,status:'ready',
+      character_count:charRows.length,material_count:materialMap.size,asset_count:assetRows.length,
+      last_success_at:new Date().toISOString(),source_revision:assets.source || snapshot.source || 'legacy'})
+  });
+  console.log(`AurumAssetManager: ${charRows.length} персонажей, ${materialMap.size} материалов, ${assetRows.length} локальных ассетов.`);
+  console.log(`Связей материалов: ${links.length}. Числовые массивы без названий не импортировались.`);
+  console.log('Важно: это миграция имеющегося legacy-снимка. Для недостающих изображений и материалов сначала нужен успешный сбор источника.');
+}
+main().catch(e=>{console.error(`AurumAssetManager: ${e.message}`);process.exit(1);});
