@@ -53,6 +53,22 @@ async function main(){
       updated_at:new Date().toISOString()
     });
   }
+  const requiredKeys=['anastasya','danica','qingping','pingmo'];
+  const missingCharacters=requiredKeys.filter(id=>!chars.some(c=>c.key===id));
+  if(missingCharacters.length) throw new Error('Не найдены записи персонажей: ' + missingCharacters.join(', '));
+  for(const id of requiredKeys){
+    const portrait=assets.characters?.[id];
+    if(!validStorageUrl(assetUrl(portrait))) throw new Error('Для ' + id + ' отсутствует загруженный портрет в Storage.');
+    const plan=assets.characterPlans?.[id] || assets['betaPlans']?.[id];
+    if(!plan?.materials?.length) throw new Error('Для ' + id + ' отсутствует полный список материалов.');
+    const missingMaterials=plan.materials.filter(item=>{
+      const materialId=item.key || slug(item.nameEn || item.name);
+      return !materialId || !materialMap.has(materialId);
+    });
+    if(missingMaterials.length){
+      throw new Error('Для ' + id + ' не импортированы материалы: ' + missingMaterials.map(item=>item.name || item.key || 'unknown').join(', '));
+    }
+  }
   const assetRows = [];
   const addAsset = (ownerType,ownerId,assetType,obj) => {
     const url=assetUrl(obj);
@@ -62,7 +78,7 @@ async function main(){
       id:`${ownerType}:${ownerId}:${assetType}`, owner_type:ownerType, owner_id:ownerId,
       asset_type:assetType, storage_path:path, public_url:url,
       source_url:obj?.sourceUrl || null, mime_type:null, file_size:null,
-      checksum:null, source:'GachaBase cached / legacy snapshot', updated_at:new Date().toISOString()
+      checksum:null, source:'GachaBase cached catalog', updated_at:new Date().toISOString()
     });
   };
   for (const [id,a] of Object.entries(assets.characters || {})) {
@@ -93,14 +109,14 @@ async function main(){
   for(const c of chars){
     pushPlan(c.key,c.ascensionMaterials,'ascension');
     pushPlan(c.key,c.talentMaterials,'talent');
-    const plan=assets.betaPlans?.[c.key];
+    const plan=assets.characterPlans?.[c.key] || assets['betaPlans']?.[c.key];
     if(plan?.materials){
-      // betaPlans — единый итоговый план; не делим его на секции без исходных этапов.
+      // characterPlans — единый итоговый план; не делим его на секции без исходных этапов.
       for(const item of plan.materials){
         const id=item.key || slug(item.nameEn || item.name);
         if(!id || !materialMap.has(id)) continue;
         links.push({character_id:c.key,material_id:id,purpose:'shared',
-          quantity:Number(item.quantity)||0,source:'GachaBase BETA calculator',confidence:'verified'});
+          quantity:Number(item.quantity)||0,source:'GachaBase calculator',confidence:'verified'});
       }
     }
   }
@@ -118,6 +134,6 @@ async function main(){
   });
   console.log(`AurumAssetManager: ${charRows.length} персонажей, ${materialMap.size} материалов, ${assetRows.length} локальных ассетов.`);
   console.log(`Связей материалов: ${links.length}. Числовые массивы без названий не импортировались.`);
-  console.log('Важно: это миграция имеющегося legacy-снимка. Для недостающих изображений и материалов сначала нужен успешный сбор источника.');
+  console.log('Полный снимок источника проверен; портреты, словарь материалов и связи персонажей импортированы.');
 }
 main().catch(e=>{console.error(`AurumAssetManager: ${e.message}`);process.exit(1);});

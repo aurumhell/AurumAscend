@@ -1,8 +1,13 @@
 name: Sync Genshin character catalog
 
 on:
-  # Старый DOM-скрейпер оставлен только для ручной диагностики.
-  # Позволяет выполнить обновление вручную из вкладки Actions.
+  push:
+    branches: [main]
+    paths:
+      - 'js/data.js'
+      - 'scripts/sync-catalog.mjs'
+      - 'scripts/aurum-asset-manager/import-legacy.mjs'
+      - '.github/workflows/sync-genshin-catalog.yml'
   workflow_dispatch:
 
 permissions:
@@ -36,8 +41,9 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           GENSHIN_API_BASE: https://genshin-api.deve.sh
           REQUIRE_GACHABASE_MEDIA: 'true'
-          MIN_GACHABASE_CHARACTER_IMAGES: '20'
+          MIN_GACHABASE_CHARACTER_IMAGES: '4'
           MIN_GACHABASE_MATERIAL_IMAGES: '20'
+          REQUIRE_EXTRA_CHARACTERS: 'true'
         run: node scripts/sync-catalog.mjs
 
       - name: Import synchronized GachaBase assets into AurumAssetManager

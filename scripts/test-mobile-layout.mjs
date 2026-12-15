@@ -49,7 +49,23 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
     page.on('pageerror', error => failures.push(`[${width}px] ${error.message}`));
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.developer-card');
+    const homePageValid = await page.evaluate(() =>
+      Boolean(document.querySelector('.developer-card') &&
+        document.querySelector('.site-nav-link[href="card.html"]') &&
+        !document.querySelector('.settings-panel'))
+    );
+    await page.locator('.site-nav-link[href="card.html"]').click();
+    await page.waitForFunction(() => location.pathname.endsWith('/card.html'));
     await page.waitForSelector('.settings-panel');
+    await page.waitForFunction(() => {
+      const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
+      return ['anastasya', 'danica', 'qingping', 'pingmo'].every(key => values.includes(key));
+    }, null, { timeout: 15000 });
+    const targetCharactersPresent = await page.evaluate(() => {
+      const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
+      return ['anastasya', 'danica', 'qingping', 'pingmo'].every(key => values.includes(key));
+    });
     await page.waitForFunction(() => {
       const icon = document.querySelector('.element-chip-icon');
       const portrait = document.querySelector('#poster-character-image');
@@ -94,6 +110,7 @@ try {
         .map(([selector, r]) => ({ selector, left:r.left, right:r.right }));
       return {
         viewportWidth,
+        cardPageLoaded:location.pathname.endsWith('/card.html'),
         documentScrollWidth:document.documentElement.scrollWidth,
         bodyScrollWidth:document.body.scrollWidth,
         panelRects,
@@ -112,6 +129,9 @@ try {
     });
 
     const ok =
+      homePageValid &&
+      result.cardPageLoaded &&
+      targetCharactersPresent &&
       result.documentScrollWidth <= width + 1 &&
       result.bodyScrollWidth <= width + 1 &&
       !result.outOfBoundsControls.length &&
@@ -127,7 +147,7 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, registryAudit, ...result }));
+    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
