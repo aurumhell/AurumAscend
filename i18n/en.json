@@ -219,7 +219,7 @@
     "weaponDetailsOpen": "View details",
     "weaponLevelCapLabel": "Maximum level",
     "weaponStarLabel": "stars",
-    "weaponEnhancementOreLabel": "Enhancement ores are included in the material list.",
+    "weaponEnhancementOreLabel": "Weapon EXP materials are listed as items; no separate EXP counter is shown.",
     "weaponImageFallback": "Image unavailable",
     "weaponMaterialsFallbackNote": "Ascension materials are shown. Full weapon EXP and enhancement ore calculation is temporarily unavailable.",
     "weaponCompatibleCharactersEyebrow": "WEAPON COMPATIBILITY",
