@@ -41,6 +41,9 @@
   let compatibleCharacters = [];
   let loading = false;
   let materialTranslationToken = 0;
+  let weaponAssets = {};
+  let materialAssets = {};
+  let characterAssets = {};
 
   const params = new URLSearchParams(window.location.search);
   const weaponKey = (params.get('weapon') || params.get('key') || '').trim();
@@ -96,6 +99,36 @@
     }
   }
 
+
+  function groupRegisteredAssets(rows) {
+    const grouped = {};
+    (Array.isArray(rows) ? rows : []).forEach((asset) => {
+      if (!asset.owner_id || !asset.public_url) return;
+      const owner = grouped[asset.owner_id] || (grouped[asset.owner_id] = {});
+      owner[String(asset.asset_type || '').toLowerCase()] = asset.public_url;
+    });
+    return grouped;
+  }
+
+  function registeredAssetUrl(group, key, kinds) {
+    const assets = group?.[key] || {};
+    for (const kind of kinds) if (assets[kind]) return assets[kind];
+    return '';
+  }
+
+  async function loadRegisteredAssets() {
+    const client = window.GenshinSupabase;
+    if (!client?.getRegisteredAssets) return;
+    const [weapons, materials, characters] = await Promise.all([
+      client.getRegisteredAssets('weapon').catch(() => []),
+      client.getRegisteredAssets('material').catch(() => []),
+      client.getRegisteredAssets('character').catch(() => [])
+    ]);
+    weaponAssets = groupRegisteredAssets(weapons);
+    materialAssets = groupRegisteredAssets(materials);
+    characterAssets = groupRegisteredAssets(characters);
+  }
+
   function statForMaxLevel(data) {
     const levels = data?.stats?.levels;
     if (!Array.isArray(levels) || !levels.length) return null;
@@ -108,7 +141,8 @@
     const maxLevel = Number(weaponData.stats?.max_level || weaponData.growth?.max_level) || 90;
     const rarity = Math.max(1, Math.min(5, Number(weaponData.rarity) || 1));
     const images = weaponData.img || {};
-    const imageUrl = safeImageUrl(images.full || images.wish || images['icon-awaken'] || images.icon);
+    const registeredImage = registeredAssetUrl(weaponAssets, weaponData.key, ['artwork', 'transparent-art', 'cutout', 'icon', 'splash-art', 'full', 'wish']);
+    const imageUrl = safeImageUrl(registeredImage || images.full || images.wish || images['icon-awaken'] || images.icon);
     el.image.parentElement.querySelector('.weapon-detail-image-fallback')?.remove();
     if (imageUrl) {
       el.image.src = imageUrl;
@@ -118,6 +152,10 @@
       el.image.hidden = true;
     }
     el.image.alt = weaponData.name || '';
+    const refinementLevels = Math.max(1, Math.min(5, Number(weaponData.refinementLevels || weaponData.refinement_levels) || 5));
+    if (el.refinement.parentElement) el.refinement.parentElement.hidden = refinementLevels === 1;
+    [...el.refinement.options].forEach((option, index) => { option.disabled = index >= refinementLevels; });
+    el.refinement.value = '0';
     el.image.onerror = () => {
       el.image.hidden = true;
       const fallback = document.createElement('span');
@@ -210,7 +248,8 @@
     el.materialsNote.textContent = t('weaponEnhancementOreLabel');
     el.materialsGrid.innerHTML = usable.map((item) => {
       const key = escapeHtml(item.key || item.name || '');
-      const image = safeImageUrl(item.image || item.icon || item.img);
+      const databaseImage = registeredAssetUrl(materialAssets, item.key, ['icon', 'artwork']);
+      const image = safeImageUrl(databaseImage || item.image || item.icon || item.img);
       const rarity = Math.max(1, Math.min(5, Number(item.rarity) || 1));
       return `<article class="weapon-material-card" data-material-key="${key}">
         <div class="weapon-material-art rarity-${rarity}">
@@ -292,6 +331,18 @@
   async function loadUpgradePlan(weaponData) {
     el.materialsLoading.hidden = false;
     el.materialsNote.hidden = true;
+    if (Array.isArray(weaponData.materials) && Number.isFinite(Number(weaponData.mora))) {
+      const result = {
+        materials: weaponData.materials,
+        mora: { total: Number(weaponData.mora) },
+        exp: { weapon: Number(weaponData.weaponExp) || 0 }
+      };
+      plannerResult = result;
+      el.mora.textContent = numberFormat(result.mora.total);
+      el.exp.textContent = result.exp.weapon > 0 ? numberFormat(result.exp.weapon) : '—';
+      renderMaterials(result.materials);
+      return;
+    }
     const result = await fetchJson(`${API_BASE}/planner/plan`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -317,6 +368,12 @@
       .filter((character) => character && (character.key || character.name))
       .sort((a, b) => I.characterName(a).localeCompare(I.characterName(b), I.getLanguage()));
     compatibleCharacters = list;
+    const signature = weapon?.signatureCharacter;
+    if (signature?.key && !list.some((item) => item.key === signature.key)) {
+      const portrait = registeredAssetUrl(characterAssets, signature.key, ['icon', 'portrait', 'splash-art', 'icon-big']);
+      list.push({ ...signature, img: { icon: portrait } });
+      list.sort((a, b) => I.characterName(a).localeCompare(I.characterName(b), I.getLanguage()));
+    }
     const typeLabel = compatibleType(weapon?.type || '');
     el.compatibleTitle.textContent = t('weaponCompatibleCharactersHeading');
     el.compatibleCount.textContent = t('weaponCompatibleCharactersCount', { count: list.length });
@@ -361,9 +418,22 @@
     }
     setLoading(true);
     try {
-      const payload = await fetchJson(`${API_BASE}/weapons/${encodeURIComponent(weaponKey)}`);
-      weapon = payload.weapon || payload;
+      const extraWeapon = (Array.isArray(window.AURUM_EXTRA_WEAPONS) ? window.AURUM_EXTRA_WEAPONS : [])
+        .find((item) => item.key === weaponKey) || null;
+      let apiWeapon = null;
+      try {
+        const payload = await fetchJson(`${API_BASE}/weapons/${encodeURIComponent(weaponKey)}`);
+        apiWeapon = payload.weapon || payload;
+      } catch (apiError) {
+        if (!extraWeapon) throw apiError;
+        console.info('Using the verified GachaBase beta weapon record:', weaponKey);
+      }
+      if (!apiWeapon && !extraWeapon) throw new Error(t('weaponUnknown'));
+      weapon = extraWeapon
+        ? { ...(apiWeapon || {}), ...extraWeapon, key: weaponKey, img: { ...(apiWeapon?.img || {}), ...(extraWeapon.img || {}) } }
+        : apiWeapon;
       if (!weapon?.name) throw new Error(t('weaponUnknown'));
+      await loadRegisteredAssets();
       renderWeapon(weapon);
       el.content.hidden = false;
       setLoading(false);
