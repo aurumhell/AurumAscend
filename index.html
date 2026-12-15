@@ -25,7 +25,6 @@
       <a class="site-nav-link is-active" href="#top" data-i18n="ui.navHome">Главная</a>
       <a class="site-nav-link" href="#settings-panel" data-i18n="ui.navPlanner">Планировщик</a>
       <a class="site-nav-link" href="#preview-panel" data-i18n="ui.navCard">Карточка</a>
-      <a class="site-nav-link" href="#element-panel" data-i18n="ui.navElements">Элементы</a>
     </nav>
     <div class="topbar-right">
       <span class="live-dot"></span>
@@ -53,7 +52,6 @@
     <nav class="workspace-shortcuts" aria-label="Навигация по редактору">
       <a href="#settings-panel" data-i18n="ui.workspaceSettings">Параметры</a>
       <a href="#preview-panel" data-i18n="ui.workspacePreview">Карточка</a>
-      <a href="#element-panel" data-i18n="ui.workspaceElements">Стихии</a>
     </nav>
 
     <div class="workspace">
@@ -264,55 +262,9 @@
           </footer>
         </article>
 
-        <section class="steps-section" id="steps-section" hidden>
-          <div class="materials-heading"><span>✦</span><h3 data-i18n="ui.stepsTitle">РАСЧЁТ ПО ЭТАПАМ</h3><span>✦</span></div>
-          <div id="step-list" class="step-list"></div>
-        </section>
-
         <div class="preview-footnote"><span class="footnote-star">✧</span> <span data-i18n="ui.previewFootnote">Карточка адаптируется под выбранного персонажа. PNG сохраняется без потерь в разрешении 1080 px по ширине.</span></div>
       </section>
 
-      <aside class="element-filter-panel panel" id="element-panel">
-        <div class="panel-heading element-panel-heading">
-          <div>
-            <p class="eyebrow" data-i18n="ui.elementsEyebrow">ЭЛЕМЕНТЫ ТЕЙВАТА</p>
-            <h2 data-i18n="ui.elementsTitle">Элементы Тейвата</h2>
-          </div>
-          <span class="step-badge">03</span>
-        </div>
-        <p class="element-filter-copy" data-i18n="ui.elementFilterHint">Фильтр персонажей по стихии</p>
-        <div class="element-filter-grid" role="group" aria-label="Фильтр по стихии">
-          <button type="button" class="element-filter-button" data-element-filter="Pyro" aria-pressed="false">
-            <span class="element-filter-icon"><img data-element-filter-icon="pyro" alt="" hidden><span class="element-filter-fallback">♨</span></span>
-            <span data-element-filter-label>Пиро</span>
-          </button>
-          <button type="button" class="element-filter-button" data-element-filter="Hydro" aria-pressed="false">
-            <span class="element-filter-icon"><img data-element-filter-icon="hydro" alt="" hidden><span class="element-filter-fallback">≈</span></span>
-            <span data-element-filter-label>Гидро</span>
-          </button>
-          <button type="button" class="element-filter-button" data-element-filter="Electro" aria-pressed="false">
-            <span class="element-filter-icon"><img data-element-filter-icon="electro" alt="" hidden><span class="element-filter-fallback">ϟ</span></span>
-            <span data-element-filter-label>Электро</span>
-          </button>
-          <button type="button" class="element-filter-button" data-element-filter="Dendro" aria-pressed="false">
-            <span class="element-filter-icon"><img data-element-filter-icon="dendro" alt="" hidden><span class="element-filter-fallback">✿</span></span>
-            <span data-element-filter-label>Дендро</span>
-          </button>
-          <button type="button" class="element-filter-button" data-element-filter="Anemo" aria-pressed="false">
-            <span class="element-filter-icon"><img data-element-filter-icon="anemo" alt="" hidden><span class="element-filter-fallback">❋</span></span>
-            <span data-element-filter-label>Анемо</span>
-          </button>
-          <button type="button" class="element-filter-button" data-element-filter="Cryo" aria-pressed="false">
-            <span class="element-filter-icon"><img data-element-filter-icon="cryo" alt="" hidden><span class="element-filter-fallback">❄</span></span>
-            <span data-element-filter-label>Крио</span>
-          </button>
-          <button type="button" class="element-filter-button" data-element-filter="Geo" aria-pressed="false">
-            <span class="element-filter-icon"><img data-element-filter-icon="geo" alt="" hidden><span class="element-filter-fallback">◇</span></span>
-            <span data-element-filter-label>Гео</span>
-          </button>
-        </div>
-        <button type="button" class="element-reset-button" data-element-filter="all" data-i18n="ui.allElements">Все стихии</button>
-      </aside>
     </div>
 
     <section class="info-strip">
