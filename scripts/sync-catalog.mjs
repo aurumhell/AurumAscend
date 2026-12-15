@@ -5,7 +5,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { GACHABASE_EXTRA_MEDIA, GACHABASE_EXTRA_PLANS, GACHABASE_EXTRA_MATERIALS, GACHABASE_EXTRA_MATERIAL_MEDIA } from './gachabase-extra-data.mjs';
+import { GACHABASE_EXTRA_MEDIA, GACHABASE_EXTRA_PLANS, GACHABASE_EXTRA_MATERIALS, GACHABASE_EXTRA_MATERIAL_MEDIA, GACHABASE_EXTRA_CHARACTER_PAGES } from './gachabase-extra-data.mjs';
 
 const API_BASE = (process.env.GENSHIN_API_BASE || 'https://genshin-api.deve.sh').replace(/\/$/, '');
 const GACHABASE_BASE = 'https://gi.gachabase.net';
@@ -306,79 +306,121 @@ function mergeExtraMaterialMetadata(materialAssets) {
   return merged;
 }
 
-function extractGachaBaseMaterialImageUrl(html, expectedName) {
-  const decode = (value) => String(value || '')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&nbsp;/gi, ' ');
-  const safeImage = (value) => {
-    try {
-      const parsed = new URL(decode(value), GACHABASE_BASE);
-      return parsed.protocol === 'https:' &&
-        parsed.hostname === 'i.gachabase.net' &&
-        /\/plain\/gi\/assets\//i.test(parsed.pathname)
-        ? parsed.toString()
-        : '';
-    } catch { return ''; }
-  };
-  const expected = String(expectedName || '').trim().toLowerCase();
-  const anchors = String(html || '').matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi);
-  for (const [, attributes, body] of anchors) {
-    const href = attributes.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2] || '';
-    const text = decode(body.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().toLowerCase();
-    if (text === `image: ${expected}`) {
-      const result = safeImage(href);
-      if (result) return result;
-    }
-  }
-  const images = String(html || '').matchAll(/<img\b([^>]*)>/gi);
-  for (const [, attributes] of images) {
-    const alt = decode(attributes.match(/\balt\s*=\s*(["'])(.*?)\1/i)?.[2] || '').trim().toLowerCase();
-    if (alt !== expected) continue;
-    const imageSource = attributes.match(/\b(?:src|data-src)\s*=\s*(["'])(.*?)\1/i)?.[2] || '';
-    const result = safeImage(imageSource);
-    if (result) return result;
-  }
-  return '';
+function isGachaBaseAssetUrl(value) {
+  try {
+    const parsed = new URL(String(value || ''));
+    return parsed.protocol === 'https:' &&
+      parsed.hostname === 'i.gachabase.net' &&
+      /\/plain\/gi\/assets\//i.test(parsed.pathname);
+  } catch { return false; }
 }
 
-async function resolveGachaBaseMaterialImageUrl(media, material) {
-  if (media.imageUrl) return media.imageUrl;
-  if (!media.pageUrl) return '';
+function pageMaterialImageFromRow(row, material) {
+  if (!row || row.className === 'network-image') return null;
+  const wanted = slug(material.name || material.key);
+  if (!wanted) return null;
+  const primary = slug([row.alt, row.text].filter(Boolean).join(' '));
+  const contextRows = (row.context || []).map((value) => slug(value)).filter(Boolean);
+  const contextIndex = contextRows.findIndex((value) => value.includes(wanted));
+  const primaryMatch = primary.includes(wanted);
+  if (!primaryMatch && contextIndex < 0) return null;
+  const candidates = [
+    ...(row.sources || []),
+    ...String(row.srcset || '').split(',').map((part) => part.trim().split(/\s+/)[0]),
+    row.src,
+    row.href
+  ].filter(Boolean);
+  const imageUrl = candidates.find(isGachaBaseAssetUrl);
+  if (!imageUrl) return null;
+  const score =
+    (primaryMatch ? 100 : 0) +
+    (contextIndex >= 0 ? Math.max(0, 50 - contextIndex * 10) : 0) +
+    (isGachaBaseAssetUrl(row.href) ? 80 : 0) +
+    (row.width && row.height ? 10 - Math.min(10, Math.abs(row.width - row.height) / Math.max(row.width, row.height) * 10) : 0);
+  return { imageUrl, score, source: row.href || row.src, alt: row.alt || '', text: row.text || '' };
+}
+
+function findMaterialImageOnCharacterPage(pageMedia, material) {
+  const links = (pageMedia?.imageLinks || []).map((link) => {
+    const text = slug(String(link.text || '').replace(/^image\s*[:：]?\s*/i, ''));
+    const wanted = slug(material.name || material.key);
+    if (!wanted || !text || !(text === wanted || text.includes(wanted))) return null;
+    const imageUrl = [link.href, ...(link.imageSources || [])].find(isGachaBaseAssetUrl);
+    return imageUrl ? { imageUrl, score: 1000, source: link.href, text: link.text || '' } : null;
+  }).filter(Boolean);
+  const rows = (pageMedia?.images || [])
+    .map((row) => pageMaterialImageFromRow(row, material))
+    .filter(Boolean);
+  return [...links, ...rows].sort((a, b) => b.score - a.score)[0]?.imageUrl || '';
+}
+
+async function collectExtraCharacterPageMedia() {
+  let chromium;
   try {
-    const response = await fetch(media.pageUrl, {
-      headers: {
-        Accept: 'text/html,application/xhtml+xml',
-        'User-Agent': 'Mozilla/5.0 AurumAscend-CatalogSync/2.1'
-      },
-      signal: AbortSignal.timeout(30_000)
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const html = await response.text();
-    const imageUrl = extractGachaBaseMaterialImageUrl(html, material.name);
-    if (!imageUrl) throw new Error('на странице не найдено Image-ссылка на i.gachabase.net');
-    return imageUrl;
+    ({ chromium } = await import('playwright'));
   } catch (error) {
-    console.warn(`  Не удалось получить иконку GachaBase для ${material.name}: ${error.message}`);
-    return '';
+    throw new Error(`Playwright необходим для сбора материалов с beta-страниц персонажей: ${error.message}`);
+  }
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, deviceScaleFactor: 1 });
+    page.setDefaultNavigationTimeout(75_000);
+    page.setDefaultTimeout(25_000);
+    const mediaByCharacter = {};
+    for (const [key, url] of Object.entries(GACHABASE_EXTRA_CHARACTER_PAGES)) {
+      console.log(`  Читаю калькулятор материалов GachaBase: ${key}…`);
+      mediaByCharacter[key] = await collectPageMedia(page, url);
+      const media = mediaByCharacter[key];
+      console.log(`  ${key}: найдено DOM-изображений ${media.images?.length || 0}, подписанных image-ссылок ${media.imageLinks?.length || 0}.`);
+    }
+    return mediaByCharacter;
+  } finally {
+    if (browser) await browser.close().catch(() => {});
   }
 }
 
 async function uploadExtraMaterialIcons(materialAssets) {
   const storagePrefix = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
+  const pageMedia = await collectExtraCharacterPageMedia();
   let uploaded = 0;
+  const unresolved = [];
   for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
     const currentAsset = materialAssets[key] || {};
     const existingUrl = currentAsset.image || currentAsset.icon || '';
     if (typeof existingUrl === 'string' && existingUrl.startsWith(storagePrefix)) continue;
     const material = GACHABASE_EXTRA_MATERIALS[key];
-    if (!material) continue;
-    const sourceUrl = await resolveGachaBaseMaterialImageUrl(media, material);
-    if (!sourceUrl) continue;
+    if (!material) {
+      unresolved.push(key);
+      continue;
+    }
+    let sourceUrl = media.imageUrl || '';
+    if (!sourceUrl && media.characterKey) {
+      sourceUrl = findMaterialImageOnCharacterPage(pageMedia[media.characterKey], material);
+    }
+    // A requested material may appear on more than one of the four pages.
+    if (!sourceUrl) {
+      for (const detail of Object.values(pageMedia)) {
+        sourceUrl = findMaterialImageOnCharacterPage(detail, material);
+        if (sourceUrl) break;
+      }
+    }
+    if (!sourceUrl) {
+      unresolved.push(key);
+      console.warn(`  Не удалось сопоставить иконку ${material.name} ни на одной beta-странице персонажа.`);
+      continue;
+    }
+    if (!isGachaBaseAssetUrl(sourceUrl)) {
+      unresolved.push(key);
+      console.warn(`  Пропущен неожиданный URL иконки ${material.name}: ${sourceUrl}`);
+      continue;
+    }
     const storagePath = `materials/${key}.webp`;
     const publicUrl = await uploadToStorage(sourceUrl, storagePath);
-    if (!publicUrl) continue;
+    if (!publicUrl) {
+      unresolved.push(key);
+      continue;
+    }
     const metadata = UPLOADED_ASSET_METADATA.get(storagePath) || {};
     materialAssets[key] = {
       ...currentAsset,
@@ -393,6 +435,7 @@ async function uploadExtraMaterialIcons(materialAssets) {
     console.log(`  Иконка материала GachaBase загружена: ${material.name} → ${storagePath}`);
   }
   console.log(`GachaBase: загружено ${uploaded} новых иконок материалов из ${Object.keys(GACHABASE_EXTRA_MATERIAL_MEDIA).length} проверяемых.`);
+  if (unresolved.length) throw new Error(`Не удалось получить материалы с beta-страниц персонажей GachaBase: ${unresolved.join(', ')}.`);
   return uploaded;
 }
 
@@ -547,6 +590,13 @@ async function collectPageMedia(page, url) {
         headings: Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6')).map((node) => ({ level: Number(node.tagName.slice(1)), text: (node.innerText || '').trim() })).filter((item) => item.text),
         bodyText: (document.body?.innerText || '').slice(0, 120_000),
         images: [...imageRows, ...backgroundRows],
+        imageLinks: Array.from(document.querySelectorAll('a[href]')).map((anchor) => ({
+          href: absolute(anchor.href),
+          text: (anchor.innerText || anchor.textContent || '').replace(/\\s+/g, ' ').trim(),
+          imageSources: Array.from(anchor.querySelectorAll('img')).map((img) =>
+            absolute(img.currentSrc || img.getAttribute('data-src') || img.getAttribute('src') || '')
+          ).filter(Boolean)
+        })).filter((link) => /\\bimage\\s*[:：]/i.test(link.text) || /i\\.gachabase\\.net\\/.*\\/plain\\/gi\\/assets\\//i.test(link.href)),
         meta
       };
     });
@@ -564,7 +614,7 @@ async function collectPageMedia(page, url) {
     return result;
   } catch (error) {
     console.warn(`  GachaBase страница недоступна ${url}: ${error.message}`);
-    return { title: '', bodyText: '', images: networkImages, meta: {} };
+    return { title: '', bodyText: '', images: networkImages, imageLinks: [], meta: {} };
   } finally {
     page.off('response', onResponse);
   }
