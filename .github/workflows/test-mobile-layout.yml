@@ -37,6 +37,7 @@ jobs:
           node --check js/weapons.js
           node --check js/weapon.js
           node --check js/extra-weapons.js
+          node --check js/weapon-recommendations.js
           node --check js/supabase-client.js
           python -m py_compile scripts/upload-asset-archive.py
           python -m py_compile scripts/test-weapon-asset-import.py
