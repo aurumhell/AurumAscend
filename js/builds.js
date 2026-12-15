@@ -244,8 +244,7 @@
         talent:'Взрыв стихии > элементальный навык. Обычные атаки не важны для стандартной игры вне поля.',
         usage:'Не активируй взрыв стихии без подготовки энергии. В команде с Беннетом используй его навык и переключайся на Сян Лин, чтобы она поймала частицы.'
       }}
-    }
-
+    },
     fischl: {
       key:'fischl',name:'Фишль',englishName:'Fischl',title:'Принцесса осуждения',titleEn:'Prinzessin der Verurteilung',
       element:'Электро',elementEn:'Electro',weaponType:'Лук',weaponTypeEn:'Bow',rarity:'★★★★',rarityLabel:'4★',image:'',
@@ -370,7 +369,7 @@
         intro:'В большинстве команд Сахароза носит 4 предмета Изумрудной тени и три главных стата на мастерство стихий. В Электро-заряженных отрядах может проводить много времени на поле и запускать рассеивание.',
         introEn:'In most teams, Sucrose uses 4-piece Viridescent Venerer with triple Elemental Mastery main stats. In Electro-Charged teams she can stay on-field to drive Swirls.',
         weapons:[
-          {key:'sacrificial-fragments',name:'Жертвенные нефриты',nameEn:'Sacrificial Fragments',rank:'Сильный вариант · 4★',rankEn:'Strong option · 4★',note:'Мастерство стихий и шанс сбросить откат навыка.',noteEn:'Elemental Mastery and a chance to reset her Skill cooldown.'},
+          {key:'sacrificial-fragments',name:'Жертвенные фрагменты',nameEn:'Sacrificial Fragments',rank:'Сильный вариант · 4★',rankEn:'Strong option · 4★',note:'Мастерство стихий и шанс сбросить откат навыка.',noteEn:'Elemental Mastery and a chance to reset her Skill cooldown.'},
           {key:'hakushin-ring',name:'Кольцо Хакусин',nameEn:'Hakushin Ring',rank:'Командный бонус · 4★',rankEn:'Team buff · 4★',note:'Хорошо подходит Электро-командам, где Сахароза может запускать реакции.',noteEn:'Useful in Electro teams where Sucrose can trigger reactions.'},
           {key:'thrilling-tales-of-dragon-slayers',name:'Эпос о драконоборцах',nameEn:'Thrilling Tales of Dragon Slayers',rank:'Бесплатный 3★ бафф атаки',rankEn:'Free 3★ ATK buff',note:'Передавай бонус персонажу с масштабированием от силы атаки; не лучший вариант для Гиперцветения.',noteEn:'Pass the buff to an ATK-scaling carry; it is not useful for Hyperbloom damage.'},
           {key:'magic-guide',name:'Руководство по магии',nameEn:'Magic Guide',rank:'Дешёвый 3★ вариант на МС',rankEn:'Cheap 3★ EM option',note:'Даёт мастерство стихий и помогает на раннем этапе.',noteEn:'Provides Elemental Mastery and is easy to obtain early.'}
