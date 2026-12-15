@@ -285,8 +285,9 @@ function buildExtraCharacterPlans(materialAssets) {
       level: plan.level,
       talents: plan.talents,
       mora: plan.mora,
+      moraBreakdown: plan.moraBreakdown || null,
       materials,
-      note: 'GachaBase totals for level 1→90 and all three talents 1→10. The Anastasya weekly-boss item is left unnamed until GachaBase publishes its name.'
+      note: 'GachaBase full target for level 1→90 and all three talents 1→10.'
     }];
   }));
 }
