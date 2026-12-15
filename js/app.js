@@ -23,6 +23,7 @@
     charImage: $('#character-image'), bgImage: $('#background-image'), accent: $('#accent-color'), language: $('#language-select'),
     generate: $('#generate-button'), status: $('#status-message'), connection: $('#connection-label'), rosterHint: $('#roster-hint'), dataStatus: $('#character-data-status'),
     poster: $('#poster'), posterImage: $('#poster-character-image'), placeholder: $('#art-placeholder'), posterName: $('#poster-character-name'),
+    elementImage: $('#poster-element-image'), elementSymbol: $('#poster-element-symbol'),
     posterSubtitle: $('#poster-character-subtitle'), baseStats: $('#poster-base-stats'), characterMeta: $('#character-meta'), posterWatermark: $('#poster-watermark'),
     summaryLevel: $('#summary-level'), summaryTalents: $('#summary-talents'), summaryMora: $('#summary-mora'),
     ascensionGrid: $('#ascension-grid'), talentGrid: $('#talent-grid'), sharedGrid: $('#shared-grid'), sharedSection: $('#shared-materials-section'), levelMora: $('#level-mora'), talentMora: $('#talent-mora'), characterExp: $('#character-exp'), expBooksCount: $('#exp-books-count'), stepSection: $('#steps-section'), stepList: $('#step-list'), print: $('#print-button'), png: $('#download-png-button')
@@ -206,13 +207,45 @@
     if (state.selectedCharacter) selectCharacter(state.selectedCharacter.key, false);
   }
 
+  function mergeRegisteredAssets(baseCatalog, rows) {
+    const catalog = {
+      ...(baseCatalog || {}),
+      characters: { ...(baseCatalog?.characters || {}) },
+      materials: { ...(baseCatalog?.materials || {}) },
+      elements: { ...(baseCatalog?.elements || {}) }
+    };
+    (Array.isArray(rows) ? rows : []).forEach((row) => {
+      const url = imageUrlFromAsset(row);
+      if (!url || !row?.owner_id || !row?.asset_type) return;
+      const type = String(row.asset_type).toLowerCase();
+      if (row.owner_type === 'character') {
+        catalog.characters[row.owner_id] = {
+          ...(catalog.characters[row.owner_id] || {}),
+          [type]: url
+        };
+      } else if (row.owner_type === 'material' && type === 'icon') {
+        catalog.materials[row.owner_id] = {
+          ...(catalog.materials[row.owner_id] || {}),
+          image: url
+        };
+      } else if (row.owner_type === 'element' && type === 'icon') {
+        catalog.elements[row.owner_id.toLowerCase()] = { image: url };
+      }
+    });
+    return catalog;
+  }
+
   async function loadRoster() {
     let supabaseError = '';
     el.connection.textContent = t('connectionChecking');
     if (window.GenshinSupabase && GenshinSupabase.isConfigured()) {
       try {
         const row = await GenshinSupabase.getCharacterCatalog();
-        state.assetCatalog = row.asset_catalog || { characters: {}, materials: {}, betaPlans: {} };
+        const registeredAssets = await GenshinSupabase.getRegisteredAssets().catch(() => []);
+        state.assetCatalog = mergeRegisteredAssets(
+          row.asset_catalog || { characters: {}, materials: {}, betaPlans: {} },
+          registeredAssets
+        );
         const characterAssetCount = Object.keys(state.assetCatalog.characters || {}).length;
         const materialAssetCount = Object.entries(state.assetCatalog.materials || {})
           .filter(([key, asset]) => asset && typeof asset === 'object' && key === asset.key).length;
@@ -343,21 +376,61 @@
     }
   }
 
+  function imageUrlFromAsset(asset) {
+    if (typeof asset === 'string') return asset;
+    if (!asset || typeof asset !== 'object') return '';
+    return asset.public_url || asset.publicUrl || asset.image || asset.portrait || asset.splash || asset.icon || asset.url || asset.src || '';
+  }
+
   function chooseCharacterImage(images) {
     if (typeof images === 'string') return images;
     if (!images || typeof images !== 'object') return '';
-    return images.portrait || images.splash || images.card || images.banner || images.gacha || images['icon-big'] || images.icon || images.character || images.image || images.url || images.src || '';
+    // Splash Art is the preferred full-body artwork. Cards/icons are last-resort fallbacks.
+    return images.splashArt || images['splash-art'] || images.splash || images.full || images.portrait ||
+      images.banner || images.gacha || images.card || images['icon-big'] || images.icon || images.character || images.image || images.url || images.src || '';
   }
 
   function getCharacterImageCandidates(character) {
     const override = CHARACTER_OVERRIDES[character?.key] || {};
-    const catalog = state.assetCatalog?.characters?.[character?.key];
+    const catalog = state.assetCatalog?.characters?.[character?.key] || {};
+    const characterImages = character?.img || character?.images || {};
     const sources = [
-      chooseCharacterImage(catalog),
-      override.portrait,
-      el.charImage.value
+      catalog.splashArt, catalog['splash-art'], catalog.splash, catalog.portrait,
+      chooseCharacterImage(characterImages), chooseCharacterImage(catalog),
+      override.portrait, el.charImage.value
     ];
-    return [...new Set(sources.filter((url) => isCanvasSafeImageUrl(url)))];
+    return [...new Set(sources.map(imageUrlFromAsset).filter((url) => url && isCanvasSafeImageUrl(url)))];
+  }
+
+  function getElementImageUrl(character) {
+    const elementKey = String(character?.vision || character?.element || '').toLowerCase();
+    const asset = state.assetCatalog?.elements?.[elementKey];
+    const candidate = imageUrlFromAsset(asset);
+    return candidate && isCanvasSafeImageUrl(candidate) ? candidate : '';
+  }
+
+  function updateElementEmblem(character) {
+    if (!el.elementImage || !el.elementSymbol) return;
+    const theme = character?.vision ? (ELEMENT_THEME[character.vision] || NEUTRAL_THEME) : NEUTRAL_THEME;
+    const imageUrl = getElementImageUrl(character);
+    el.elementImage.onerror = () => {
+      el.elementImage.hidden = true;
+      el.elementImage.removeAttribute('src');
+      el.elementSymbol.hidden = false;
+    };
+    if (imageUrl) {
+      el.elementImage.onload = () => {
+        el.elementImage.hidden = false;
+        el.elementSymbol.hidden = true;
+      };
+      el.elementImage.hidden = false;
+      el.elementImage.src = imageUrl;
+    } else {
+      el.elementImage.hidden = true;
+      el.elementImage.removeAttribute('src');
+      el.elementSymbol.textContent = theme.icon || '✦';
+      el.elementSymbol.hidden = false;
+    }
   }
 
   function updateImage(url, candidates = []) {
@@ -708,7 +781,7 @@
     const override = MATERIAL_IMAGE_OVERRIDES[item.key] || MATERIAL_IMAGE_OVERRIDES[item.name] || '';
     // В PNG включаем только наши кешированные URL или локальные переопределения.
     // Внешние gi.deve.sh URL могут отображаться в браузере, но блокироваться Canvas по CORS.
-    const candidate = asset?.image || asset?.icon || asset?.url || override;
+    const candidate = imageUrlFromAsset(asset) || override;
     return isCanvasSafeImageUrl(candidate) ? candidate : '';
   }
 
@@ -1052,7 +1125,28 @@
       artFill.addColorStop(0, 'rgba(141,183,213,.19)'); artFill.addColorStop(1, 'rgba(5,13,31,.68)');
       ctx.fillStyle = artFill; roundRect(ctx, artX, artY, artW, artH, 22); ctx.fill();
       ctx.save(); roundRect(ctx, artX, artY, artW, artH, 22); ctx.clip();
-      const characterImageCandidates = getCharacterImageCandidates(state.selectedCharacter);
+      const character = state.selectedCharacter || {};
+      const theme = character.vision ? (ELEMENT_THEME[character.vision] || NEUTRAL_THEME) : NEUTRAL_THEME;
+      // Elemental crest sits behind the full-body character art in the PNG export.
+      const emblemImage = await loadCanvasImage(getElementImageUrl(character));
+      if (emblemImage) {
+        const emblemSize = 360;
+        const emblemScale = Math.min(emblemSize / emblemImage.width, emblemSize / emblemImage.height);
+        ctx.save();
+        ctx.globalAlpha = 0.18;
+        ctx.drawImage(emblemImage, width / 2 - emblemImage.width * emblemScale / 2, artY + artH / 2 - emblemImage.height * emblemScale / 2, emblemImage.width * emblemScale, emblemImage.height * emblemScale);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = theme.accent || '#d8bd83';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '300 330px Georgia, serif';
+        ctx.fillText(theme.icon || '✦', width / 2, artY + artH / 2);
+        ctx.restore();
+      }
+      const characterImageCandidates = getCharacterImageCandidates(character);
       let portrait = null;
       for (const candidate of characterImageCandidates) { portrait = await loadCanvasImage(candidate); if (portrait) break; }
       if (portrait) {
@@ -1074,7 +1168,6 @@
       ctx.restore();
       ctx.strokeStyle = 'rgba(222,198,144,.72)'; ctx.lineWidth = 2; roundRect(ctx, artX, artY, artW, artH, 22); ctx.stroke();
 
-      const character = state.selectedCharacter || {};
       const displayName = plan.displayName || localizedCharacterName(character);
       fitCanvasText(ctx, displayName.toUpperCase(), width/2, 668, 900, 'Cinzel, serif', 52, 26, '#f8e9c5');
       const meta = [character.vision ? localizedElement(character.vision) : '', character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join('   ·   ');
