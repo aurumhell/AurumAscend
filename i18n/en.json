@@ -151,7 +151,8 @@
     "homeGithub": "Project source code",
     "homeFooter": "AurumAscend is an independent fan project.",
     "characterPlanStep": "Full plan: level 1 → 90 and all three talents to 10",
-    "characterPlanReady": "Full GachaBase plan applied: {count} material types."
+    "characterPlanReady": "Full GachaBase plan applied: {count} material types.",
+    "characterFullPlanOnly": "Only the full plan is currently available for this character: level 1 → 90 and talents 10/10/10. Partial ranges need separate calculator data."
   },
   "elements": {
     "Anemo": "Anemo",
