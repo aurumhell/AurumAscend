@@ -204,9 +204,23 @@
     return Boolean(ownerKey && String(character?.key || '').toLowerCase() === ownerKey);
   }
 
+  function recommendationSlug(value) {
+    return String(value || '').toLowerCase().normalize('NFKD')
+      .replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  function weaponRecommendationNames() {
+    const source = window.AURUM_WEAPON_RECOMMENDATIONS || {};
+    const keys = [weapon?.key, recommendationSlug(weapon?.key), recommendationSlug(weapon?.name)];
+    for (const key of keys) {
+      if (key && Array.isArray(source[key])) return source[key];
+    }
+    return [];
+  }
+
   function weaponRecommendationRank(character) {
-    const names = window.AURUM_WEAPON_RECOMMENDATIONS?.[weapon?.key];
-    if (!Array.isArray(names)) return -1;
+    const names = weaponRecommendationNames();
+    if (!names.length) return -1;
     const identities = normalizedCharacterNames(character);
     return names.findIndex(name => identities.has(String(name).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()));
   }
@@ -461,17 +475,41 @@
   }
 
   function renderCompatibleCharacters(records) {
-    const recommendedNames = window.AURUM_WEAPON_RECOMMENDATIONS?.[weapon?.key];
-    const list = (Array.isArray(records) ? records : [])
-      .filter(character => character && (character.key || character.name))
-      .filter(character => Array.isArray(recommendedNames) && weaponRecommendationRank(character) >= 0)
-      .map(character => ({...character,img:{...(character.img || {})}}));
+    const recommendedNames = weaponRecommendationNames();
+    const available = (Array.isArray(records) ? records : [])
+      .filter(character => character && (character.key || character.name));
+    const list = [];
+
+    // Build the display from the curated recommendation data first. API records
+    // enrich cards with portraits and metadata, but are never required for them
+    // to appear.
+    recommendedNames.forEach(recommendationName => {
+      const normalized = String(recommendationName).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const match = available.find(character => normalizedCharacterNames(character).has(normalized));
+      const candidate = match
+        ? {...match, img:{...(match.img || {})}}
+        : {key:recommendationSlug(recommendationName), name:String(recommendationName), img:{}};
+      const identity = normalizedCharacterNames(candidate);
+      if (!list.some(existing => {
+        const existingIdentity = normalizedCharacterNames(existing);
+        return [...identity].some(value => existingIdentity.has(value));
+      })) list.push(candidate);
+    });
+
     const signature = weapon?.signatureCharacter;
     if (signature?.key) {
-      const index = list.findIndex(item => String(item.key || '').toLowerCase() === String(signature.key).toLowerCase());
-      if (index >= 0) list[index] = {...list[index],...signature,img:{...(list[index].img||{}),...(signature.img||{})}};
-      else list.push({...signature,img:{...(signature.img||{})}});
+      const signatureIdentity = normalizedCharacterNames(signature);
+      const index = list.findIndex(item => {
+        const itemIdentity = normalizedCharacterNames(item);
+        return [...signatureIdentity].some(value => itemIdentity.has(value));
+      });
+      const merged = index >= 0
+        ? {...list.splice(index, 1)[0], ...signature, img:{...(list[index]?.img || {}), ...(signature.img || {})}}
+        : {...signature, img:{...(signature.img || {})}};
+      // A signature owner is the first recommendation, regardless of API order.
+      list.unshift(merged);
     }
+
     const rank = character => isSignatureOwner(character) ? -1 : weaponRecommendationRank(character);
     list.sort((a,b) => {
       const ra=rank(a), rb=rank(b);
@@ -480,8 +518,9 @@
       if (pa !== pb) return pa - pb;
       return I.characterName(a).localeCompare(I.characterName(b),I.getLanguage());
     });
+
     compatibleCharacters = list;
-    const hasCuratedOrder = list.some(character => isSignatureOwner(character) || weaponRecommendationRank(character) >= 0);
+    const hasCuratedOrder = recommendedNames.length > 0 || Boolean(signature?.key);
     const typeLabel=compatibleType(weapon?.type || '');
     el.compatibleTitle.textContent=t('weaponCompatibleCharactersHeading');
     el.compatibleCount.textContent=t('weaponCompatibleCharactersCount',{count:list.length});
@@ -492,7 +531,9 @@
     }
     el.compatibleGrid.innerHTML=list.map(character=>{
       const key=String(character.key||'').toLowerCase();
-      const registered=registeredAssetUrl(characterAssets,key,['icon','portrait','icon-big','splash-art']);
+      const nameSlug=recommendationSlug(character.name || '');
+      const registered=registeredAssetUrl(characterAssets,key,['icon','portrait','icon-big','splash-art']) ||
+        registeredAssetUrl(characterAssets,nameSlug,['icon','portrait','icon-big','splash-art']);
       const img=safeImageUrl(registered || LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || character.img?.card || '');
       const elementKey=character.vision||character.element||'';
       const element=elementKey?I.t(`elements.${elementKey}`):'';
@@ -512,12 +553,19 @@
     }).join('');
     el.compatibleGrid.querySelectorAll('img').forEach(image=>image.addEventListener('error',()=>image.remove(),{once:true}));
   }
-
   async function loadCompatibleCharacters(type) {
-    const payload = await fetchJson(`${API_BASE}/characters?weapon=${encodeURIComponent(type)}&details=true&sort=name&order=asc`);
-    const records = Array.isArray(payload) ? payload : payload.characters;
-    if (!Array.isArray(records)) throw new Error('Invalid character list');
-    renderCompatibleCharacters(records);
+    // Render curated names immediately; this section remains useful even when
+    // the external character endpoint is slow, unavailable, or incomplete.
+    renderCompatibleCharacters([]);
+    try {
+      const payload = await fetchJson(`${API_BASE}/characters?weapon=${encodeURIComponent(type)}&details=true&sort=name&order=asc`);
+      const records = Array.isArray(payload) ? payload : payload.characters;
+      if (!Array.isArray(records)) throw new Error('Invalid character list');
+      renderCompatibleCharacters(records);
+    } catch (error) {
+      console.warn('AurumAscend character metadata unavailable; using curated recommendations:', error);
+      renderCompatibleCharacters([]);
+    }
   }
 
   async function loadWeapon() {
