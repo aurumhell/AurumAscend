@@ -57,7 +57,7 @@ try {
         !document.querySelector('.settings-panel'))
     );
     const registryFixtures = [
-      ...Array.from({ length: 1000 }, (_, index) => ({
+      ...Array.from({ length: 1100 }, (_, index) => ({
         owner_type: 'material',
         owner_id: `fixture-material-${index + 1}`,
         asset_type: 'icon',
