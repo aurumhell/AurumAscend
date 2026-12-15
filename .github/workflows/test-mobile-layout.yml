@@ -34,6 +34,7 @@ jobs:
           node --check js/app.js
           node --check js/data.js
           node --check js/i18n.js
+          node --check js/weapons.js
           node --check scripts/sync-catalog.mjs
           node --check scripts/gachabase-extra-data.mjs
           node --check scripts/aurum-asset-manager/import-legacy.mjs

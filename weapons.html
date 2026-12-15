@@ -32,13 +32,56 @@
     </div>
   </header>
   <main class="weapons-shell" aria-label="Оружие">
-    <h1 data-i18n="ui.weaponsPageHeading">Оружие</h1>
+    <section class="weapons-intro">
+      <p class="eyebrow" data-i18n="ui.weaponsCatalogEyebrow">КАТАЛОГ ТЕЙВАТА</p>
+      <h1 data-i18n="ui.weaponsPageHeading">Оружие Тейвата</h1>
+      <p class="weapons-intro-copy" data-i18n="ui.weaponsCatalogCopy">Оружие Тейвата — первый каталог AurumAscend. Здесь собраны названия, редкость и тип оружия; подробные карточки добавим следующим этапом.</p>
+    </section>
+    <section class="weapons-controls panel" aria-label="Фильтры оружия">
+      <div class="weapons-control-field weapons-search-field">
+        <label class="field-label" for="weapon-search" data-i18n="ui.weaponsSearchLabel">Поиск оружия</label>
+        <input id="weapon-search" class="text-input" type="search" autocomplete="off" data-i18n-placeholder="ui.weaponsSearchPlaceholder" placeholder="Название оружия…">
+      </div>
+      <div class="weapons-control-field">
+        <label class="field-label" for="weapon-type-filter" data-i18n="ui.weaponsTypeLabel">Тип оружия</label>
+        <select id="weapon-type-filter" class="select-input">
+          <option value="all" data-i18n="ui.weaponsTypeAll">Все типы</option>
+          <option value="Sword" data-i18n="weapons.Sword">Одноручный меч</option>
+          <option value="Claymore" data-i18n="weapons.Claymore">Двуручный меч</option>
+          <option value="Polearm" data-i18n="weapons.Polearm">Копьё</option>
+          <option value="Bow" data-i18n="weapons.Bow">Лук</option>
+          <option value="Catalyst" data-i18n="weapons.Catalyst">Катализатор</option>
+        </select>
+      </div>
+      <div class="weapons-control-field">
+        <label class="field-label" for="weapon-rarity-filter" data-i18n="ui.weaponsRarityLabel">Редкость</label>
+        <select id="weapon-rarity-filter" class="select-input">
+          <option value="all" data-i18n="ui.weaponsRarityAll">Любая редкость</option>
+          <option value="5">5 ★</option>
+          <option value="4">4 ★</option>
+          <option value="3">3 ★</option>
+          <option value="2">2 ★</option>
+          <option value="1">1 ★</option>
+        </select>
+      </div>
+    </section>
+    <div class="weapons-results-bar">
+      <p id="weapons-count" class="weapons-count" role="status" aria-live="polite">Загружаем каталог оружия…</p>
+    </div>
+    <div id="weapons-grid" class="weapons-grid" aria-live="polite">
+      <div class="weapons-state-card" data-state="loading"><span class="weapons-loading-mark">✦</span><b data-i18n="ui.weaponsLoading">Загружаем каталог оружия…</b></div>
+    </div>
+    <div id="weapons-error" class="weapons-error" role="alert" hidden>
+      <p data-i18n="ui.weaponsLoadError">Не удалось загрузить список оружия.</p>
+      <button id="weapons-retry" class="secondary-button" type="button" data-i18n="ui.weaponsRetry">Повторить загрузку</button>
+    </div>
   </main>
   <footer class="site-footer">
     <span data-i18n="ui.homeFooter">AurumAscend — независимый фанатский проект.</span>
     <span data-i18n="ui.fanDisclaimer">Фанатский инструмент. Не связан с HoYoverse.</span>
   </footer>
   <script src="js/i18n.js"></script>
+  <script src="js/weapons.js"></script>
   <script>
     (() => {
       const picker = document.getElementById('language-select');

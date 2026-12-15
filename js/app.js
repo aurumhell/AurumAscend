@@ -16,11 +16,12 @@
     artworkObserver: null,
     selectionToken: 0,
     travelerDraft: null,
-    posterZoom: 1
+    posterZoom: 1,
+    elementFilter: 'all'
   };
 
   const el = {
-    search: $('#character-search'), select: $('#character-select'), name: $('#character-name'), rarity: $('#rarity'),
+    search: $('#character-search'), select: $('#character-select'), elementFilter: $('#character-element-filter'),
     levelFrom: $('#level-from'), levelTo: $('#level-to'), fromAscended: $('#from-ascended'), toAscended: $('#to-ascended'),
     talentNormal: $('#talent-normal'), talentSkill: $('#talent-skill'), talentBurst: $('#talent-burst'),
     charImage: $('#character-image'), bgImage: $('#background-image'), language: $('#language-select'),
@@ -31,15 +32,42 @@
     poster: $('#poster'), posterArt: $('#poster-art'), namecardBackdrop: $('#poster-namecard-backdrop'),
     posterImage: $('#poster-character-image'), placeholder: $('#art-placeholder'), posterName: $('#poster-character-name'),
     elementImage: $('#poster-element-image'), elementSymbol: $('#poster-element-symbol'),
-    posterSubtitle: $('#poster-character-subtitle'), baseStats: $('#poster-base-stats'), characterMeta: $('#character-meta'), posterWatermark: $('#poster-watermark'),
+    posterSubtitle: $('#poster-character-subtitle'), characterMeta: $('#character-meta'), posterWatermark: $('#poster-watermark'),
     summaryLevel: $('#summary-level'), summaryTalents: $('#summary-talents'), summaryMora: $('#summary-mora'),
     posterZoomOut: $('#poster-zoom-out'), posterZoomReset: $('#poster-zoom-reset'), posterZoomIn: $('#poster-zoom-in'),
-    ascensionGrid: $('#ascension-grid'), talentGrid: $('#talent-grid'), sharedGrid: $('#shared-grid'), sharedSection: $('#shared-materials-section'), levelMora: $('#level-mora'), talentMora: $('#talent-mora'), characterExp: $('#character-exp'), expBooksCount: $('#exp-books-count'), print: $('#print-button'), png: $('#download-png-button')
+    ascensionGrid: $('#ascension-grid'), talentGrid: $('#talent-grid'), sharedGrid: $('#shared-grid'), sharedSection: $('#shared-materials-section'), levelMora: $('#level-mora'), talentMora: $('#talent-mora'), expBooksCount: $('#exp-books-count'), print: $('#print-button'), png: $('#download-png-button')
   };
 
   const TALENT_KEYS = { normal: 'normal_attack', skill: 'elemental_skill', burst: 'elemental_burst' };
   const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
   const TRAVELER_ELEMENTS = ['Anemo', 'Cryo', 'Dendro', 'Electro', 'Geo', 'Hydro', 'Pyro'];
+  const CHARACTER_EXP_TOTAL_1_TO_90 = 8362650;
+  const EXPERIENCE_BOOKS = [
+    { key: 'heros-wit', name: "Hero's Wit", nameRu: 'Опыт героя', exp: 20000, rarity: 4 },
+    { key: 'adventurers-experience', name: "Adventurer's Experience", nameRu: 'Опыт искателя приключений', exp: 5000, rarity: 3 },
+    { key: 'wanderers-advice', name: "Wanderer's Advice", nameRu: 'Опыт странника', exp: 1000, rarity: 2 }
+  ];
+
+  function experienceBookMaterials(requiredExp) {
+    const exp = Math.max(0, Math.ceil(Number(requiredExp) || 0));
+    if (!exp) return [];
+    let quantities;
+    if (exp === CHARACTER_EXP_TOTAL_1_TO_90) {
+      quantities = [415, 11, 12];
+    } else {
+      let remaining = Math.ceil(exp / 1000) * 1000;
+      const hero = Math.floor(remaining / 20000);
+      remaining -= hero * 20000;
+      const adventurer = Math.floor(remaining / 5000);
+      remaining -= adventurer * 5000;
+      const wanderer = Math.ceil(remaining / 1000);
+      quantities = [hero, adventurer, wanderer];
+    }
+    return EXPERIENCE_BOOKS
+      .map((book, index) => ({ ...book, quantity: quantities[index], category: 'character-experience' }))
+      .filter((book) => book.quantity > 0);
+  }
+
   const TRAVELER_SIDES = {
     aether: { name: 'Aether', nameRu: 'Итер' },
     lumine: { name: 'Lumine', nameRu: 'Люмин' }
@@ -289,7 +317,19 @@
   function populateSelect() {
     const currentIsTraveler = isTravelerVariant(state.selectedCharacter);
     const previousKey = currentIsTraveler ? 'traveler' : (el.select.value || state.selectedCharacter?.key);
-    const sorted = getPickerCharacters().sort((a, b) => localizedCharacterName(a).localeCompare(localizedCharacterName(b), I.getLanguage()));
+    const needle = (el.search?.value || '').trim().toLowerCase();
+    const element = state.elementFilter || 'all';
+    const sorted = getPickerCharacters()
+      .filter((character) => {
+        const isTravelerOption = character.key === 'traveler';
+        const hasElement = element === 'all' || character.vision === element ||
+          (isTravelerOption && state.characters.some((variant) => isTravelerVariant(variant) && variant.vision === element));
+        if (!hasElement) return false;
+        const aliases = isTravelerOption ? character.searchAliases : [character.name, character.nameRu, character.aliasRu, character.apiName].filter(Boolean).join(' ');
+        const searchText = `${localizedCharacterName(character)} ${aliases || ''} ${character.weapon || ''} ${character.vision || ''}`.toLowerCase();
+        return !needle || searchText.includes(needle);
+      })
+      .sort((a, b) => localizedCharacterName(a).localeCompare(localizedCharacterName(b), I.getLanguage()));
     el.select.innerHTML = sorted.map((character) => {
       const isTravelerOption = character.key === 'traveler';
       const meta = [character.vision ? localizedElement(character.vision) : '', character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join(' · ');
@@ -298,13 +338,12 @@
       const searchText = `${label} ${aliases || ''}`.toLowerCase();
       return `<option value="${escapeHtml(character.key)}" data-search="${escapeHtml(searchText)}">${escapeHtml(label)}</option>`;
     }).join('');
-    const preferred = sorted.find((c) => c.key === previousKey) ||
-      sorted.find((c) => c.key === (currentIsTraveler ? 'traveler' : state.selectedCharacter?.key)) ||
-      sorted.find((c) => c.key === 'nahida') || sorted[0];
+
+    const preferred = sorted.find((character) => character.key === previousKey) || sorted[0];
     if (preferred) {
       el.select.disabled = false;
       el.select.value = preferred.key;
-      if (currentIsTraveler && preferred.key === 'traveler') {
+      if (preferred.key === 'traveler') {
         if (el.travelerChange) el.travelerChange.hidden = false;
       } else {
         selectCharacter(preferred.key, false);
@@ -528,8 +567,6 @@
     if (el.travelerChange) el.travelerChange.hidden = !traveler;
     state.selectedCharacter = character;
     state.characterDetails = null;
-    el.name.value = localizedCharacterName(character);
-    el.rarity.value = character.rarity ? String(character.rarity) : 'unknown';
     setCharacterDataNotice(character);
     let savedImages = {};
     try { savedImages = JSON.parse(localStorage.getItem('aurumascend-preferences') || localStorage.getItem('teyvat-card-preferences') || '{}').characterImages?.[character.key] || {}; } catch { /* localStorage необязателен. */ }
@@ -922,22 +959,6 @@
     const nation = localizedNation(character.nation);
     const rarity = character.rarity ? `${character.rarity} ★` : t('noRarity');
     el.posterSubtitle.textContent = [nation, rarity, t('posterSubtitle')].filter(Boolean).join(' · ');
-    if (el.baseStats) {
-      const stats = character.baseStats || null;
-      if (stats) {
-        const labels = I.getLanguage() === 'ru'
-          ? [['HP', 'ЗДР'], ['atk', 'АТК'], ['def', 'ЗЩТ']]
-          : [['hp', 'HP'], ['atk', 'ATK'], ['def', 'DEF']];
-        const valueFor = (key) => key === 'HP' ? stats.hp : stats[key];
-        const rows = labels.map(([key, label]) => Number(valueFor(key)) > 0 ? `<span>${label} <b>${numberFormat(valueFor(key))}</b></span>` : '').filter(Boolean);
-        if (stats.ascensionValue && stats.ascensionStat) rows.push(`<span>${escapeHtml(localizedStatName(stats.ascensionStat))} <b>${escapeHtml(stats.ascensionValue)}</b></span>`);
-        el.baseStats.innerHTML = rows.join('');
-        el.baseStats.hidden = rows.length === 0;
-      } else {
-        el.baseStats.innerHTML = '';
-        el.baseStats.hidden = true;
-      }
-    }
     const element = character.vision ? localizedElement(character.vision).toUpperCase() : t('unknownElement');
     const weapon = character.weapon ? localizedWeapon(character.weapon).toUpperCase() : t('weaponUnknown');
     const elementIconUrl = getElementImageUrl(character);
@@ -986,6 +1007,7 @@
       map.set(key, {
         key, name: material.name, displayName: '', category: normalizeMaterialCategory(material.category), quantity: 0, steps: {},
         source: material.source || null, droppedBy: material.dropped_by || '', rarity: Number(material.rarity) || null,
+        nameRu: material.nameRu || null,
         image: material.image || material.icon || material.img || ''
       });
     }
@@ -995,6 +1017,7 @@
     item.steps[stepId] = (item.steps[stepId] || 0) + quantity;
     if (!item.source && material.source) item.source = material.source;
     if (!item.droppedBy && material.dropped_by) item.droppedBy = material.dropped_by;
+    if (!item.nameRu && material.nameRu) item.nameRu = material.nameRu;
     if (!item.image) item.image = material.image || material.icon || material.img || '';
     if (!item.rarity && Number(material.rarity)) item.rarity = Number(material.rarity);
     if (material.category && item.category === 'other') item.category = normalizeMaterialCategory(material.category);
@@ -1013,7 +1036,7 @@
     const isFullTarget = form.level.from === 1 && form.level.to === 90 &&
       form.talents.normal === 10 && form.talents.skill === 10 && form.talents.burst === 10;
     // GachaBase snapshots contain only the full 1→90 + triple-crown plan.
-    if (!snapshot || !isFullTarget || !Array.isArray(snapshot.materials) || snapshot.materials.length !== 15) return null;
+    if (!snapshot || !isFullTarget || !Array.isArray(snapshot.materials) || ![15, 18].includes(snapshot.materials.length)) return null;
     const materials = snapshot.materials
       .filter((item) => Number(item.quantity) > 0 && item.name)
       .map((item) => ({
@@ -1026,7 +1049,16 @@
         image: item.image || '',
         steps: { 'gachabase-full': Number(item.quantity) || 0 }
       }));
-    if (materials.length !== 15 || materials.some((item) => !item.key || !item.name || !(item.quantity > 0))) return null;
+    if (![15, 18].includes(materials.length) || materials.some((item) => !item.key || !item.name || !(item.quantity > 0))) return null;
+    const characterExp = Number(snapshot.characterExp) || CHARACTER_EXP_TOTAL_1_TO_90;
+    if (!materials.some(isExperienceBook)) {
+      experienceBookMaterials(characterExp).forEach((item) => materials.push({
+        ...item,
+        displayName: item.nameRu || getMaterialDisplayName(item),
+        image: materialImage(item),
+        steps: { 'gachabase-full': item.quantity }
+      }));
+    }
     const mora = Number(snapshot.mora) || 0;
     const sourceMoraBreakdown = snapshot.moraBreakdown && typeof snapshot.moraBreakdown === 'object'
       ? snapshot.moraBreakdown
@@ -1049,14 +1081,14 @@
         label: t('characterPlanStep'),
         mora,
         moraBreakdown: moraBreakdown || { leveling: 0, ascension: 0, talents: 0, crafting: 0, total: mora },
-        exp: 0,
+        exp: characterExp,
         materials,
         crafting: []
       }],
       materials,
       mora,
       moraBreakdown,
-      characterExp: 0,
+      characterExp,
       crafting: [],
       craftingMora: 0,
       source: 'GachaBase',
@@ -1156,6 +1188,10 @@
           crafting: response.crafting || [], target: response.targets?.[0] || {}
         });
       });
+
+      if (characterExp > 0 && ![...materials.values()].some(isExperienceBook)) {
+        experienceBookMaterials(characterExp).forEach((item) => addMaterial(materials, item, 'level', jobs[0].label));
+      }
 
       const result = {
         name: form.characterName, displayName: form.displayName,
@@ -1338,7 +1374,6 @@
       levelMora,
       talentMora: unknownMora ? 0 : talentMora,
       totalMora: Number(plan.mora) || 0,
-      characterExp: Number(plan.characterExp) || 0,
       expBooksTotal,
       expBooks
     };
@@ -1390,7 +1425,6 @@
     if (!el.sharedSection.hidden) el.sharedSection.style.flexGrow = String(gridRows(sections.shared.length) + 1);
     el.levelMora.textContent = sections.levelMora ? numberFormat(sections.levelMora) : (plan.isFullPlanSnapshot ? '—' : numberFormat(0));
     el.talentMora.textContent = sections.talentMora ? numberFormat(sections.talentMora) : (plan.isFullPlanSnapshot ? '—' : numberFormat(0));
-    el.characterExp.textContent = sections.characterExp ? `${numberFormat(sections.characterExp)} XP` : '—';
     const expBookBreakdown = sections.expBooks
       .map((item) => `${item.displayName || getMaterialDisplayName(item)} ×${numberFormat(item.quantity)}`)
       .join(' · ');
@@ -1408,18 +1442,11 @@
 
   function bindEvents() {
     el.select.addEventListener('change', () => selectCharacter(el.select.value));
-    el.search.addEventListener('input', () => {
-      const needle = el.search.value.trim().toLowerCase();
-      [...el.select.options].forEach((option) => {
-        const searchable = `${option.textContent} ${option.dataset.search || ''}`.toLowerCase();
-        option.hidden = Boolean(needle) && !searchable.includes(needle);
-      });
-      const firstMatch = [...el.select.options].find((option) => !option.hidden);
-      if (firstMatch && ![...el.select.selectedOptions].some((option) => !option.hidden)) {
-        el.select.value = firstMatch.value;
-        selectCharacter(firstMatch.value);
-      }
+    el.elementFilter?.addEventListener('change', () => {
+      state.elementFilter = el.elementFilter.value || 'all';
+      populateSelect();
     });
+    el.search.addEventListener('input', populateSelect);
     if (el.travelerChange) el.travelerChange.addEventListener('click', openTravelerDialog);
     el.travelerDialog?.querySelectorAll('[data-traveler-side]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -1616,6 +1643,23 @@
       const bg = ctx.createLinearGradient(0, 0, width, height);
       bg.addColorStop(0, '#101c37'); bg.addColorStop(.48, '#17294b'); bg.addColorStop(1, '#071126');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, width, height);
+      const backgroundUrl = (el.bgImage?.value || CHARACTER_OVERRIDES[state.selectedCharacter?.key]?.background || '').trim();
+      if (backgroundUrl && isSafeImageUrl(backgroundUrl)) {
+        const backgroundImage = await loadCanvasImage(backgroundUrl);
+        if (!backgroundImage) throw new Error(t('exportBackgroundUnavailable'));
+        const backgroundScale = Math.max(width / backgroundImage.width, height / backgroundImage.height);
+        const backgroundWidth = backgroundImage.width * backgroundScale;
+        const backgroundHeight = backgroundImage.height * backgroundScale;
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(backgroundImage, (width - backgroundWidth) / 2, (height - backgroundHeight) / 2, backgroundWidth, backgroundHeight);
+        ctx.restore();
+        const backgroundOverlay = ctx.createLinearGradient(0, 0, 0, height);
+        backgroundOverlay.addColorStop(0, 'rgba(9,18,40,.12)');
+        backgroundOverlay.addColorStop(1, 'rgba(9,18,40,.64)');
+        ctx.fillStyle = backgroundOverlay;
+        ctx.fillRect(0, 0, width, height);
+      }
       const glow = ctx.createRadialGradient(width * .5, 550, 20, width * .5, 550, 720);
       glow.addColorStop(0, 'rgba(190,218,237,.20)'); glow.addColorStop(.58, 'rgba(202,177,116,.08)'); glow.addColorStop(1, 'rgba(202,177,116,0)');
       ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
@@ -1715,15 +1759,8 @@
           ctx.drawImage(elementIconImage, Math.max(55, width/2 - metaWidth/2 - iconSize - 9), 684, iconSize, iconSize);
         }
       }
-      if (character.baseStats) {
-        const stats = character.baseStats;
-        const statLine = `${I.getLanguage() === 'ru' ? 'ЗДР' : 'HP'} ${numberFormat(stats.hp)}   ·   ${I.getLanguage() === 'ru' ? 'АТК' : 'ATK'} ${numberFormat(stats.atk)}   ·   ${I.getLanguage() === 'ru' ? 'ЗЩТ' : 'DEF'} ${numberFormat(stats.def)}${stats.ascensionStat ? `   ·   ${localizedStatName(stats.ascensionStat)} ${stats.ascensionValue || ''}` : ''}`;
-        ctx.fillStyle = '#e6d9bb'; ctx.font = '500 15px Manrope, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(statLine, width/2, 747, 940);
-      }
-
       // Три кратких сводных показателя.
-      const summaryY = character.baseStats ? 765 : 748, summaryH = 86, pad = 64, gap = 16;
+      const summaryY = 748, summaryH = 86, pad = 64, gap = 16;
       const summaryW = (width - pad*2 - gap*2) / 3;
       const summary = [[t('summaryLevel'), `${plan.level.from} → ${plan.level.to}`], [t('summaryTalents'), `${plan.talents.normal} / ${plan.talents.skill} / ${plan.talents.burst}`], [t('summaryMora'), numberFormat(plan.mora)]];
       summary.forEach(([label,value],i) => {
@@ -1743,7 +1780,7 @@
       const groups = [
         {
           title: t('characterMaterialsTitle'),
-          meta: `${t('levelMoraLabel')}: ${sections.levelMora ? numberFormat(sections.levelMora) : (plan.isFullPlanSnapshot ? '—' : numberFormat(0))}  ·  ${t('characterExpLabel')}: ${sections.characterExp ? numberFormat(sections.characterExp) : '—'}  ·  ${t('expBooksLabel')}: ${bookLine}`,
+          meta: `${t('levelMoraLabel')}: ${sections.levelMora ? numberFormat(sections.levelMora) : (plan.isFullPlanSnapshot ? '—' : numberFormat(0))}  ·  ${t('expBooksLabel')}: ${bookLine}`,
           materials: sections.level
         },
         {

@@ -23,6 +23,9 @@ const RU_MATERIAL_NAMES = {
   'varunada-lazurite-chunk': 'Кусок лазурита Варунада',
   'varunada-lazurite-gemstone': 'Драгоценный лазурит Варунада',
   'crown-of-insight': 'Корона прозрения',
+  'heros-wit': 'Опыт героя',
+  'adventurers-experience': 'Опыт искателя приключений',
+  'wanderers-advice': 'Опыт странника',
   'teachings-of-charity': 'Учения о «Милосердии»',
   'guide-to-charity': 'Указания о «Милосердии»',
   'philosophies-of-charity': 'Философия о «Милосердии»',
@@ -59,6 +62,11 @@ const RU_MATERIAL_NAMES = {
 
 function inferMaterialRarity(key, category) {
   if (category === 'mora') return 3;
+  if (category === 'character-experience') {
+    if (key === 'heros-wit') return 4;
+    if (key === 'adventurers-experience') return 3;
+    if (key === 'wanderers-advice') return 2;
+  }
   if (category === 'local-specialty') return 1;
   if (category === 'boss-material') return 4;
   if (category === 'talent-boss') return 5;
@@ -111,6 +119,7 @@ export const GACHABASE_EXTRA_PLANS = {
     mora: 7050030,
     moraBreakdown: { leveling: 1672530, ascension: 420000, talents: 4957500, crafting: 0, total: 7050030 },
     level: { from: 1, to: 90 },
+    characterExp: 8362650,
     talents: { normal: 10, skill: 10, burst: 10 },
     materials: [
       item('mora', 'Mora', 7050030, 'mora'),
@@ -127,13 +136,18 @@ export const GACHABASE_EXTRA_PLANS = {
       item('symbiotic-chimeric-nucleus', 'Symbiotic Chimeric Nucleus', 96, 'common-ascension'),
       item('prime-chimeric-nexus', 'Prime Chimeric Nexus', 129, 'common-ascension'),
       item('shattered-stability-anchor', 'Shattered Stability Anchor', 46, 'boss-material'),
-      item('effulgent-illusion-s-crown', "Effulgent Illusion's Crown", 18, 'talent-boss')
+      item('effulgent-illusion-s-crown', "Effulgent Illusion's Crown", 18, 'talent-boss'),
+      item('heros-wit', "Hero's Wit", 415, 'character-experience'),
+      item('adventurers-experience', "Adventurer's Experience", 11, 'character-experience'),
+      item('wanderers-advice', "Wanderer's Advice", 12, 'character-experience')
+
     ]
   },
   danica: {
     mora: 7050030,
     moraBreakdown: { leveling: 1672530, ascension: 420000, talents: 4957500, crafting: 0, total: 7050030 },
     level: { from: 1, to: 90 },
+    characterExp: 8362650,
     talents: { normal: 10, skill: 10, burst: 10 },
     materials: [
       item('mora', 'Mora', 7050030, 'mora'),
@@ -150,13 +164,18 @@ export const GACHABASE_EXTRA_PLANS = {
       item('ethereal-crystal', 'Ethereal Crystal', 96, 'common-ascension'),
       item('ethereal-crystalscale-stone', 'Ethereal Crystalscale Stone', 129, 'common-ascension'),
       item('twisted-withered-branch', 'Twisted Withered Branch', 18, 'talent-boss'),
-      item('damaged-flint', 'Damaged Flint', 46, 'boss-material')
+      item('damaged-flint', 'Damaged Flint', 46, 'boss-material'),
+      item('heros-wit', "Hero's Wit", 415, 'character-experience'),
+      item('adventurers-experience', "Adventurer's Experience", 11, 'character-experience'),
+      item('wanderers-advice', "Wanderer's Advice", 12, 'character-experience')
+
     ]
   },
   qingping: {
     mora: 7050030,
     moraBreakdown: { leveling: 1672530, ascension: 420000, talents: 4957500, crafting: 0, total: 7050030 },
     level: { from: 1, to: 90 },
+    characterExp: 8362650,
     talents: { normal: 10, skill: 10, burst: 10 },
     materials: [
       item('mora', 'Mora', 7050030, 'mora'),
@@ -173,13 +192,18 @@ export const GACHABASE_EXTRA_PLANS = {
       item('sergeants-insignia', "Sergeant's Insignia", 96, 'common-ascension'),
       item('lieutenants-insignia', "Lieutenant's Insignia", 129, 'common-ascension'),
       item('profaned-sprout', 'Profaned Sprout', 18, 'talent-boss'),
-      item('vagabond-s-cracked-armor', "Vagabond's Cracked Armor", 46, 'boss-material')
+      item('vagabond-s-cracked-armor', "Vagabond's Cracked Armor", 46, 'boss-material'),
+      item('heros-wit', "Hero's Wit", 415, 'character-experience'),
+      item('adventurers-experience', "Adventurer's Experience", 11, 'character-experience'),
+      item('wanderers-advice', "Wanderer's Advice", 12, 'character-experience')
+
     ]
   },
   pingmo: {
     mora: 7050030,
     moraBreakdown: { leveling: 1672530, ascension: 420000, talents: 4957500, crafting: 0, total: 7050030 },
     level: { from: 1, to: 90 },
+    characterExp: 8362650,
     talents: { normal: 10, skill: 10, burst: 10 },
     materials: [
       item('mora', 'Mora', 7050030, 'mora'),
@@ -196,7 +220,11 @@ export const GACHABASE_EXTRA_PLANS = {
       item('sharp-arrowhead', 'Sharp Arrowhead', 96, 'common-ascension'),
       item('weathered-arrowhead', 'Weathered Arrowhead', 129, 'common-ascension'),
       item('effulgent-illusion-s-essence', "Effulgent Illusion's Essence", 18, 'talent-boss'),
-      item('ravager-s-broken-horn', "Ravager's Broken Horn", 46, 'boss-material')
+      item('ravager-s-broken-horn', "Ravager's Broken Horn", 46, 'boss-material'),
+      item('heros-wit', "Hero's Wit", 415, 'character-experience'),
+      item('adventurers-experience', "Adventurer's Experience", 11, 'character-experience'),
+      item('wanderers-advice', "Wanderer's Advice", 12, 'character-experience')
+
     ]
   }
 };
@@ -222,7 +250,8 @@ export const GACHABASE_EXTRA_MATERIAL_MEDIA = {
   },
   'damaged-flint': { characterKey: 'danica' },
   'ravager-s-broken-horn': { characterKey: 'pingmo' },
-  'effulgent-illusion-s-essence': { characterKey: 'pingmo' }
+  'effulgent-illusion-s-essence': { characterKey: 'pingmo' },
+  'effulgent-illusion-s-crown': { characterKey: 'anastasya' }
 };
 
 export const GACHABASE_EXTRA_MATERIALS = Object.values(GACHABASE_EXTRA_PLANS)

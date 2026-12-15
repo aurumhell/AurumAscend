@@ -66,6 +66,17 @@
 
         <label class="field-label" for="character-search" data-i18n="ui.searchCharacter">Поиск персонажа</label>
         <input id="character-search" class="text-input" type="search" data-i18n-placeholder="ui.searchPlaceholder" placeholder="Например, Фурина или Нахида" autocomplete="off">
+        <label class="field-label" for="character-element-filter" data-i18n="ui.elementFilterHint">Стихия</label>
+        <select id="character-element-filter" class="select-input">
+          <option value="all" data-i18n="ui.allElements">Все стихии</option>
+          <option value="Anemo" data-i18n="elements.Anemo">Анемо</option>
+          <option value="Cryo" data-i18n="elements.Cryo">Крио</option>
+          <option value="Dendro" data-i18n="elements.Dendro">Дендро</option>
+          <option value="Electro" data-i18n="elements.Electro">Электро</option>
+          <option value="Geo" data-i18n="elements.Geo">Гео</option>
+          <option value="Hydro" data-i18n="elements.Hydro">Гидро</option>
+          <option value="Pyro" data-i18n="elements.Pyro">Пиро</option>
+        </select>
         <label class="field-label" for="character-select" data-i18n="ui.character">Персонаж</label>
         <select id="character-select" class="select-input">
           <option value="nahida">Нахида</option>
@@ -76,21 +87,6 @@
         <button id="traveler-change" class="traveler-change-button" type="button" data-i18n="ui.travelerChange" hidden>Настроить Путешественника</button>
         <p class="field-hint" id="roster-hint" data-i18n="ui.rosterLoading">Список загружается из Supabase. При недоступности базы используется резервный открытый API.</p>
         <p class="character-data-status" id="character-data-status" hidden></p>
-
-        <div class="field-row">
-          <div>
-            <label class="field-label" for="character-name" data-i18n="ui.calculationName">Имя для расчёта</label>
-            <input id="character-name" class="text-input" type="text" value="Нахида" readonly aria-readonly="true">
-          </div>
-          <div>
-            <label class="field-label" for="rarity" data-i18n="ui.rarity">Редкость</label>
-            <select id="rarity" class="select-input" disabled>
-              <option value="unknown" data-i18n="ui.noRarity">Не подтверждена</option>
-              <option value="5">5 ★</option>
-              <option value="4">4 ★</option>
-            </select>
-          </div>
-        </div>
 
         <div class="section-divider"><span data-i18n="ui.levelAscension">Уровень и возвышение</span></div>
         <div class="field-row">
@@ -140,11 +136,6 @@
         </div>
 
         <div class="section-divider"><span data-i18n="ui.appearance">Оформление</span></div>
-        <div class="watermark-lock">
-          <span class="watermark-star">✦</span>
-          <span><small data-i18n="ui.watermarkCaption">ВОДЯНОЙ ЗНАК КАРТОЧКИ</small><b>@aurumhell</b></span>
-          <span class="lock-label" data-i18n="ui.watermarkLocked">ЗАКРЕПЛЁН</span>
-        </div>
         <div class="field-row">
           <div class="grow-field">
             <label class="field-label" for="character-image" data-i18n="ui.characterImage">Ссылка на изображение персонажа</label>
@@ -216,7 +207,6 @@
             <p class="poster-kicker" data-i18n="ui.posterKicker">ВОЗВЫШЕНИЕ · ТАЛАНТЫ · РЕСУРСЫ</p>
             <h2 id="poster-character-name" data-i18n="ui.chooseCharacter">ВЫБЕРИ ПЕРСОНАЖА</h2>
             <p id="poster-character-subtitle" data-i18n="ui.posterSubtitle">План прокачки до выбранных уровней</p>
-            <div class="poster-base-stats" id="poster-base-stats" hidden></div>
           </div>
 
           <div class="poster-summary" id="poster-summary">
@@ -229,7 +219,6 @@
             <div class="materials-heading"><span>✦</span><h3 data-i18n="ui.characterMaterialsTitle">ПРОКАЧКА И ВОЗВЫШЕНИЕ ПЕРСОНАЖА</h3><span>✦</span></div>
             <div class="section-costline">
               <span><small data-i18n="ui.levelMoraLabel">Мора на уровень и возвышение</small><b id="level-mora">—</b></span>
-              <span><small data-i18n="ui.characterExpLabel">Необходимый опыт</small><b id="character-exp">—</b></span>
               <span><small data-i18n="ui.expBooksLabel">Книги опыта</small><b id="exp-books-count">—</b></span>
             </div>
             <div id="ascension-grid" class="material-grid">
