@@ -94,16 +94,25 @@ try {
           const context = sample.getContext('2d', { willReadFrequently: true });
           context.drawImage(image, 0, 0, width, height);
           const data = context.getImageData(0, 0, width, height).data;
-          let minX = width, minY = height, maxX = -1, maxY = -1, visible = 0;
+          const xPixels = [], yPixels = [];
           for (let y = 0; y < height; y += 1) {
             for (let x = 0; x < width; x += 1) {
               if (data[(y * width + x) * 4 + 3] < 56) continue;
-              visible += 1;
-              minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-              minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+              xPixels.push(x);
+              yPixels.push(y);
             }
           }
-          if (visible > width * height * 0.002 && maxX >= minX && maxY >= minY) {
+          if (xPixels.length > width * height * 0.002) {
+            // Ignore isolated edge flecks: use robust 0.5/99.5 percentiles,
+            // not a single extreme pixel, for the silhouette's main visual mass.
+            const quantile = (values, percentile) => {
+              values.sort((a, b) => a - b);
+              return values[Math.floor((values.length - 1) * percentile)];
+            };
+            const minX = quantile(xPixels, 0.005);
+            const maxX = quantile(xPixels, 0.995);
+            const minY = quantile(yPixels, 0.005);
+            const maxY = quantile(yPixels, 0.995);
             const padX = Math.max(1, width * 0.012);
             const padY = Math.max(1, height * 0.012);
             bounds = {
