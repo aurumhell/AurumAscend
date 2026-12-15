@@ -290,8 +290,13 @@
   const normalizeText = value => String(value || '').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
   const normalizeKey = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const translationCache = new Map();
+  function baseItemName(item) {
+    return String(item.name || item.nameRu || item.nameEn || '')
+      .replace(/\\s*[·•]\\s*(?:2|4)\\s*(?:предмета|pieces?)?$/i,'').trim();
+  }
   function localizedItem(item) {
-    const raw = item.name || item.nameRu || item.nameEn || '';
+    const raw = baseItemName(item);
     const match = itemNameMap[normalizeText(raw)];
     if (buildLanguage === 'en') return item.nameEn || match?.[0] || raw;
     return item.nameRu || match?.[1] || raw;
@@ -299,8 +304,50 @@
   function localizedNote(item) { return buildLanguage === 'en' ? (item.noteEn || item.note || '') : (item.note || item.noteEn || ''); }
   function itemKey(item) {
     if (item.key) return item.key;
-    const match = itemNameMap[normalizeText(item.name)];
-    return normalizeKey(item.nameEn || match?.[0] || item.name);
+    const raw = baseItemName(item);
+    const match = itemNameMap[normalizeText(raw)];
+    return normalizeKey(item.nameEn || match?.[0] || raw);
+  }
+  async function remoteBuildItemName(kind,name) {
+    const cacheKey=kind+':'+name;
+    if(translationCache.has(cacheKey)) return translationCache.get(cacheKey);
+    try {
+      const url='https://genshin-db-api.vercel.app/api/v5/'+kind+'?query='+encodeURIComponent(name)+'&queryLanguages=English&resultLanguage=Russian&dumpResult=true';
+      const response=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(9000)});
+      if(!response.ok) throw new Error('HTTP '+response.status);
+      const payload=await response.json();
+      let result=payload?.result||payload?.data||payload;
+      if(Array.isArray(result)) result=result[0];
+      if(result?.result&&typeof result.result==='object') result=result.result;
+      const localized=result?.name||result?.Name||result?.title||result?.Title||'';
+      const value=/[А-Яа-яЁё]/.test(localized)?localized:'';
+      translationCache.set(cacheKey,value);
+      return value;
+    } catch {
+      translationCache.set(cacheKey,'');
+      return '';
+    }
+  }
+  async function hydrateItemTranslations() {
+    if(buildLanguage!=='ru') return;
+    const person=builds[currentCharacter];
+    const role=person?.roles?.[currentRole];
+    if(!role) return;
+    const jobs=[];
+    (role.weapons||[]).forEach(item=>{
+      if(item.nameRu||itemNameMap[normalizeText(baseItemName(item))]) return;
+      const query=item.nameEn||baseItemName(item);
+      if(query&&!/[А-Яа-яЁё]/.test(query)) jobs.push(remoteBuildItemName('weapons',query).then(name=>{if(name)item.nameRu=name;}));
+    });
+    (role.artifacts||[]).forEach(item=>{
+      if(item.nameRu||itemNameMap[normalizeText(baseItemName(item))]) return;
+      const query=item.nameEn||baseItemName(item);
+      if(query&&!/[А-Яа-яЁё]/.test(query)) jobs.push(remoteBuildItemName('artifacts',query).then(name=>{if(name)item.nameRu=name;}));
+    });
+    if(!jobs.length) return;
+    const key=currentCharacter;
+    await Promise.all(jobs);
+    if(key===currentCharacter&&buildLanguage==='ru') renderDetail();
   }
   function memberKey(member) {
     if (member && typeof member === 'object' && member.key) return member.key;
@@ -470,7 +517,7 @@
   function refreshLanguage() {
     if (languageSelect) languageSelect.value=buildLanguage;
     try { localStorage.setItem('aurumascend-language',buildLanguage); } catch { /* optional */ }
-    renderVersionList();renderCharacterList();renderDetail();
+    renderVersionList();renderCharacterList();renderDetail();hydrateItemTranslations();
   }
   if (languageSelect) {
     languageSelect.value=buildLanguage;
@@ -478,6 +525,6 @@
   }
   if (searchInput) searchInput.addEventListener('input',()=>{searchTerm=searchInput.value||'';renderCharacterList();});
   document.addEventListener('aurum-language-change',event=>{buildLanguage=event.detail?.language==='en'?'en':'ru';refreshLanguage();});
-  renderVersionList();renderCharacterList();renderDetail();
+  renderVersionList();renderCharacterList();renderDetail();hydrateItemTranslations();
   loadAssetCatalog().catch(()=>{ /* API images are progressive enhancement; text remains available. */ });
 })();
