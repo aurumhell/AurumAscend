@@ -69,7 +69,7 @@ try {
     if (!weaponsPageValid) failures.push(`[${width}px] Weapons page smoke test failed`);
     await page.waitForFunction(() => {
       const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
-      return ['anastasya', 'danica', 'qingping', 'pingmo'].every(key => values.includes(key));
+      return ['anastasya', 'danica', 'qingping', 'pingmo', 'mitya', 'ayato'].every(key => values.includes(key));
     }, null, { timeout: 15000 });
     const targetCharactersPresent = await page.evaluate(() => {
       const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
