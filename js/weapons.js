@@ -16,6 +16,7 @@
   };
   let weapons = [];
   let loading = false;
+  let translationObserver = null;
 
   const t = (key, vars) => I.t(`ui.${key}`, vars || {});
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -63,17 +64,18 @@
         ? `<img class="weapon-card-image" src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async">`
         : `<span class="weapon-card-fallback" aria-hidden="true">✦</span>`;
       const stars = '★'.repeat(rarity);
-      return `<article class="weapon-card rarity-${rarity}">
+      return `<a class="weapon-card weapon-card-link rarity-${rarity}" href="weapon.html?weapon=${encodeURIComponent(weapon.key)}" data-weapon-key="${escapeHtml(weapon.key)}" aria-label="${escapeHtml(t('weaponDetailsOpen'))}: ${escapeHtml(weapon.name || weapon.key)}">
         <div class="weapon-card-art">
           <span class="weapon-rarity" aria-label="${rarity} ${escapeHtml(t('weaponsStarLabel'))}">${stars}</span>
           ${imageMarkup}
         </div>
         <div class="weapon-card-content">
-          <h2>${escapeHtml(weapon.name || weapon.key)}</h2>
+          <h2 class="weapon-card-title">${escapeHtml(weapon.localizedName || weapon.name || weapon.key)}</h2>
           <p class="weapon-type">${escapeHtml(type)}</p>
           ${weapon.sub_stat ? `<p class="weapon-substat">${escapeHtml(weapon.sub_stat)}</p>` : ''}
+          <span class="weapon-card-open-hint" aria-hidden="true">${escapeHtml(t('weaponDetailsOpen'))} ↗</span>
         </div>
-      </article>`;
+      </a>`;
     }).join('');
 
     el.grid.querySelectorAll('.weapon-card-image').forEach((image) => {
@@ -85,6 +87,42 @@
         image.replaceWith(fallback);
       }, { once: true });
     });
+    observeWeaponTranslations();
+  }
+
+  function observeWeaponTranslations() {
+    if (I.getLanguage() !== 'ru') return;
+    if (translationObserver) translationObserver.disconnect();
+    const nodes = [...el.grid.querySelectorAll('.weapon-card-title')];
+    const translate = async (node) => {
+      const key = node.closest('[data-weapon-key]')?.dataset.weaponKey;
+      const weapon = weapons.find((item) => item.key === key);
+      if (!weapon || weapon.translationRequested) return;
+      weapon.translationRequested = true;
+      try {
+        const localized = await I.localizeWeaponInfo(weapon);
+        if (localized?.name && localized.name !== weapon.name) {
+          weapon.localizedName = localized.name;
+          node.textContent = localized.name;
+          const link = node.closest('a[data-weapon-key]');
+          if (link) link.setAttribute('aria-label', `${t('weaponDetailsOpen')}: ${localized.name}`);
+        }
+      } catch (error) {
+        console.warn('Weapon name translation unavailable:', weapon.key, error);
+      }
+    };
+    if ('IntersectionObserver' in window) {
+      translationObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          translationObserver.unobserve(entry.target);
+          void translate(entry.target);
+        });
+      }, { rootMargin: '260px 0px' });
+      nodes.forEach((node) => translationObserver.observe(node));
+    } else {
+      nodes.slice(0, 16).forEach((node) => { void translate(node); });
+    }
   }
 
   async function loadWeapons() {
