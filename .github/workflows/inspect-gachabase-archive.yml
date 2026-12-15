@@ -1,0 +1,32 @@
+name: Inspect GachaBase asset archive
+
+on:
+  push:
+    paths:
+      - "ravagers-broken-horn.zip"
+      - ".github/workflows/inspect-gachabase-archive.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: List archive contents and validate supported image paths
+        run: |
+          python - <<'PY'
+          import zipfile
+          path = "ravagers-broken-horn.zip"
+          with zipfile.ZipFile(path) as archive:
+              for item in archive.infolist():
+                  if item.is_dir():
+                      continue
+                  data = archive.read(item)
+                  print(f"ZIP_ENTRY: {item.filename} | {len(data)} bytes | {data[:12].hex()}")
+          PY
+          python scripts/upload-asset-archive.py ravagers-broken-horn.zip --source gachabase --dry-run
