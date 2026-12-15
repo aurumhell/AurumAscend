@@ -1011,6 +1011,16 @@
       }));
     if (materials.length !== 15 || materials.some((item) => !item.key || !item.name || !(item.quantity > 0))) return null;
     const mora = Number(snapshot.mora) || 0;
+    const sourceMoraBreakdown = snapshot.moraBreakdown && typeof snapshot.moraBreakdown === 'object'
+      ? snapshot.moraBreakdown
+      : null;
+    const moraBreakdown = sourceMoraBreakdown ? {
+      leveling: Number(sourceMoraBreakdown.leveling) || 0,
+      ascension: Number(sourceMoraBreakdown.ascension) || 0,
+      talents: Number(sourceMoraBreakdown.talents) || 0,
+      crafting: Number(sourceMoraBreakdown.crafting) || 0,
+      total: Number(sourceMoraBreakdown.total) || mora
+    } : null;
     return {
       name: form.characterName,
       displayName: form.displayName,
@@ -1021,13 +1031,14 @@
         id: 'gachabase-full',
         label: t('characterPlanStep'),
         mora,
-        moraBreakdown: { leveling: 0, ascension: 0, talents: 0, crafting: 0, total: mora },
+        moraBreakdown: moraBreakdown || { leveling: 0, ascension: 0, talents: 0, crafting: 0, total: mora },
         exp: 0,
         materials,
         crafting: []
       }],
       materials,
       mora,
+      moraBreakdown,
       characterExp: 0,
       crafting: [],
       craftingMora: 0,
@@ -1286,9 +1297,20 @@
 
     const levelStep = (plan.steps || []).find((step) => step.id === 'level');
     const talentSteps = (plan.steps || []).filter((step) => talentIds.includes(step.id));
-    const levelMora = levelStep ? Number(levelStep.mora) || 0 : (plan.isFullPlanSnapshot ? 0 : 0);
-    const talentMora = talentSteps.reduce((sum, step) => sum + (Number(step.mora) || 0), 0);
-    const unknownMora = plan.isFullPlanSnapshot && !levelStep ? Number(plan.mora) || 0 : 0;
+    const snapshotMoraBreakdown = plan.isFullPlanSnapshot && plan.moraBreakdown
+      ? plan.moraBreakdown
+      : null;
+    const levelMora = levelStep
+      ? Number(levelStep.mora) || 0
+      : snapshotMoraBreakdown
+        ? (Number(snapshotMoraBreakdown.leveling) || 0) + (Number(snapshotMoraBreakdown.ascension) || 0)
+        : 0;
+    const talentMora = snapshotMoraBreakdown
+      ? Number(snapshotMoraBreakdown.talents) || 0
+      : talentSteps.reduce((sum, step) => sum + (Number(step.mora) || 0), 0);
+    const unknownMora = plan.isFullPlanSnapshot && !levelStep && !snapshotMoraBreakdown
+      ? Number(plan.mora) || 0
+      : 0;
     const expBooks = level.filter(isExperienceBook);
     const expBooksTotal = expBooks.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
