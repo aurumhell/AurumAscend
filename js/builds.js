@@ -409,7 +409,8 @@
   function renderWeapons(items) {
     return '<div class="build-option-list">' + items.map(item => {
       const key = itemKey(item);
-      return '<article class="build-option"><div class="build-option-icon">' + renderAssetImage('weapons',key) + '<span aria-hidden="true">⚔</span></div>' +
+      const image = key === 'silverdawn' ? '<img src="Silverdawn-splash-art.webp" alt="" loading="lazy" decoding="async">' : renderAssetImage('weapons',key);
+      return '<article class="build-option"><div class="build-option-icon">' + image + '<span aria-hidden="true">⚔</span></div>' +
         '<div><b>' + escapeHtml(localizedItem(item)) + '</b><span class="build-option-tag">' + escapeHtml(item.rank) + '</span><p>' + escapeHtml(localizedNote(item)) + '</p></div></article>';
     }).join('') + '</div>';
   }
@@ -458,7 +459,7 @@
       '<section class="build-info-panel"><p class="eyebrow">' + (buildLanguage==='en'?'TALENTS':'ТАЛАНТЫ') + '</p><h3>' + (buildLanguage==='en'?'Upgrade priority':'Приоритет прокачки') + '</h3>' +
       '<p class="build-talent-priority">' + escapeHtml(role.talent) + '</p><h4>' + (buildLanguage==='en'?'Combat rotation':'Что делать в бою') + '</h4>' +
       '<p class="build-rotation-intro">' + escapeHtml(role.usage) + '</p>' + renderList(role.rotation,'build-rotation-list') + '</section></div>' +
-      '<section class="build-teams-section"><div class="build-section-heading"><div><p class="eyebrow">' + (buildLanguage==='en'?'TEAMS':'КОМАНДЫ') + '</p><h3>' + (buildLanguage==='en'?'Recommended teams':'Рекомендуемые отряды') + '</h3></div></div>' + renderTeams(role.teams) + '</section>';
+      '<section class="build-teams-section"><div class="build-section-heading"><div><p class="eyebrow">' + (buildLanguage==='en'?'TEAMS':'КОМАНДЫ') + '</p><h3>' + (buildLanguage==='en'?'Recommended teams':'Лучшие отряды') + '</h3></div></div>' + renderTeams(role.teams) + '</section>';
     detail.querySelectorAll('[data-role]').forEach(button=>button.addEventListener('click',()=>{
       currentRole=button.dataset.role; params.set('character',currentCharacter);params.set('role',currentRole);
       history.replaceState(null,'',location.pathname+'?'+params.toString());renderDetail();

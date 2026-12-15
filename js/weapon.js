@@ -349,7 +349,7 @@
     const upgrades = localizedUpgrades.length > 1 ? localizedUpgrades : rawUpgrades;
     const description = localizedUpgrades[rank] || rawUpgrades[rank] ||
       localizedWeapon?.passiveDescription || weapon.passive_desc || weapon.description || '';
-    const pattern = /\\d+(?:\\.\\d+)?%?/g;
+    const pattern = /\d+(?:\.\d+)?%?/g;
     const currentMatches = [...String(description).matchAll(pattern)];
     const allMatches = upgrades.map(text => [...String(text || '').matchAll(pattern)].map(match => match[0]));
     const changed = new Set();
