@@ -56,8 +56,16 @@ try {
         !document.querySelector('.settings-panel'))
     );
     await page.locator('.site-nav-link[href="card.html"]').click();
-    await page.waitForURL(/card\\.html(?:$|[?#])/);
+    await page.waitForFunction(() => location.pathname.endsWith('/card.html'));
     await page.waitForSelector('.settings-panel');
+    await page.waitForFunction(() => {
+      const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
+      return ['anastasya', 'danica', 'qingping', 'pingmo'].every(key => values.includes(key));
+    }, null, { timeout: 15000 });
+    const targetCharactersPresent = await page.evaluate(() => {
+      const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
+      return ['anastasya', 'danica', 'qingping', 'pingmo'].every(key => values.includes(key));
+    });
     await page.waitForFunction(() => {
       const icon = document.querySelector('.element-chip-icon');
       const portrait = document.querySelector('#poster-character-image');
@@ -104,6 +112,7 @@ try {
         viewportWidth,
         homePageValid,
         cardPageLoaded:location.pathname.endsWith('/card.html'),
+        targetCharactersPresent,
         documentScrollWidth:document.documentElement.scrollWidth,
         bodyScrollWidth:document.body.scrollWidth,
         panelRects,
@@ -124,6 +133,7 @@ try {
     const ok =
       result.homePageValid &&
       result.cardPageLoaded &&
+      result.targetCharactersPresent &&
       result.documentScrollWidth <= width + 1 &&
       result.bodyScrollWidth <= width + 1 &&
       !result.outOfBoundsControls.length &&
