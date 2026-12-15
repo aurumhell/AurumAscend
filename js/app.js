@@ -13,6 +13,7 @@
     isApiRoster: false,
     isSupabaseRoster: false,
     assetCatalog: { characters: {}, materials: {}, elements: {} },
+    activeElementFilter: null,
     selectionToken: 0
   };
 
@@ -22,7 +23,8 @@
     talentNormal: $('#talent-normal'), talentSkill: $('#talent-skill'), talentBurst: $('#talent-burst'),
     charImage: $('#character-image'), bgImage: $('#background-image'), accent: $('#accent-color'), language: $('#language-select'),
     generate: $('#generate-button'), status: $('#status-message'), connection: $('#connection-label'), rosterHint: $('#roster-hint'), dataStatus: $('#character-data-status'),
-    poster: $('#poster'), posterImage: $('#poster-character-image'), placeholder: $('#art-placeholder'), posterName: $('#poster-character-name'),
+    poster: $('#poster'), posterArt: $('#poster-art'), namecardBackdrop: $('#poster-namecard-backdrop'),
+    posterImage: $('#poster-character-image'), placeholder: $('#art-placeholder'), posterName: $('#poster-character-name'),
     elementImage: $('#poster-element-image'), elementSymbol: $('#poster-element-symbol'),
     posterSubtitle: $('#poster-character-subtitle'), baseStats: $('#poster-base-stats'), characterMeta: $('#character-meta'), posterWatermark: $('#poster-watermark'),
     summaryLevel: $('#summary-level'), summaryTalents: $('#summary-talents'), summaryMora: $('#summary-mora'),
@@ -173,18 +175,74 @@
   }
 
   function populateSelect() {
-    const previousKey = el.select.value;
-    const sorted = [...state.characters].sort((a, b) => localizedCharacterName(a).localeCompare(localizedCharacterName(b), I.getLanguage()));
+    const previousKey = el.select.value || state.selectedCharacter?.key;
+    const visibleCharacters = state.activeElementFilter
+      ? state.characters.filter((character) => String(character.vision || '').toLowerCase() === state.activeElementFilter.toLowerCase())
+      : state.characters;
+    const sorted = [...visibleCharacters].sort((a, b) => localizedCharacterName(a).localeCompare(localizedCharacterName(b), I.getLanguage()));
     el.select.innerHTML = sorted.map((character) => {
       const meta = [character.vision ? localizedElement(character.vision) : '', character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join(' · ');
       const label = `${localizedCharacterName(character)}${meta ? ` · ${meta}` : ''}`;
       return `<option value="${escapeHtml(character.key)}">${escapeHtml(label)}</option>`;
     }).join('');
-    const preferred = sorted.find((c) => c.key === previousKey) || sorted.find((c) => c.key === 'nahida') || sorted[0];
+    const preferred = sorted.find((c) => c.key === previousKey) ||
+      sorted.find((c) => c.key === state.selectedCharacter?.key) ||
+      sorted.find((c) => c.key === 'nahida') || sorted[0];
     if (preferred) {
+      el.select.disabled = false;
       el.select.value = preferred.key;
       selectCharacter(preferred.key, false);
+    } else {
+      el.select.disabled = true;
     }
+    renderElementFilterButtons();
+  }
+
+  function renderElementFilterButtons() {
+    document.querySelectorAll('.element-filter-button').forEach((button) => {
+      const element = button.dataset.elementFilter;
+      const isActive = state.activeElementFilter === element;
+      const isCurrent = String(state.selectedCharacter?.vision || '').toLowerCase() === String(element || '').toLowerCase();
+      button.classList.toggle('is-active', isActive);
+      button.classList.toggle('is-current', !state.activeElementFilter && isCurrent);
+      button.setAttribute('aria-pressed', String(isActive));
+
+      const label = button.querySelector('[data-element-filter-label]');
+      if (label) label.textContent = localizedElement(element);
+
+      const image = button.querySelector('img[data-element-filter-icon]');
+      const fallback = image?.nextElementSibling;
+      const imageUrl = getElementImageUrl({ vision: element });
+      if (image && imageUrl) {
+        image.onerror = () => {
+          image.hidden = true;
+          if (fallback) fallback.hidden = false;
+        };
+        image.onload = () => {
+          image.hidden = false;
+          if (fallback) fallback.hidden = true;
+        };
+        image.src = imageUrl;
+        image.hidden = false;
+      } else if (image) {
+        image.hidden = true;
+        image.removeAttribute('src');
+        if (fallback) fallback.hidden = false;
+      }
+    });
+
+    const reset = document.querySelector('.element-reset-button');
+    if (reset) {
+      reset.classList.toggle('is-active', !state.activeElementFilter);
+      reset.setAttribute('aria-pressed', String(!state.activeElementFilter));
+    }
+  }
+
+  function setElementFilter(value) {
+    const requested = value === 'all' ? null : value;
+    state.activeElementFilter = requested && requested === state.activeElementFilter ? null : requested;
+    el.search.value = '';
+    populateSelect();
   }
 
   async function localizeRosterNames() {
@@ -332,6 +390,7 @@
     const token = ++state.selectionToken;
     state.selectedCharacter = character;
     state.characterDetails = null;
+    renderElementFilterButtons();
     el.name.value = localizedCharacterName(character);
     el.rarity.value = character.rarity ? String(character.rarity) : 'unknown';
     setCharacterDataNotice(character);
@@ -408,6 +467,12 @@
     return candidate && isCanvasSafeImageUrl(candidate) ? candidate : '';
   }
 
+  function getCharacterNamecardUrl(character) {
+    const assets = state.assetCatalog?.characters?.[character?.key] || {};
+    const candidate = imageUrlFromAsset(assets['namecard-background']);
+    return candidate && isSafeImageUrl(candidate) ? candidate : '';
+  }
+
   function updateElementEmblem(character) {
     if (!el.elementImage || !el.elementSymbol) return;
     const theme = character?.vision ? (ELEMENT_THEME[character.vision] || NEUTRAL_THEME) : NEUTRAL_THEME;
@@ -460,6 +525,14 @@
   }
 
   function updateCharacterArtwork(character) {
+    const namecardUrl = getCharacterNamecardUrl(character);
+    if (el.namecardBackdrop && el.posterArt) {
+      el.namecardBackdrop.style.backgroundImage = namecardUrl
+        ? `linear-gradient(180deg, rgba(7, 15, 42, .34), rgba(7, 15, 42, .62)), url("${namecardUrl.replace(/["\\]/g, '')}")`
+        : '';
+      el.posterArt.classList.toggle('has-namecard', Boolean(namecardUrl));
+    }
+
     const candidates = getCharacterImageCandidates(character);
     if (candidates.length) updateImage(candidates[0], candidates.slice(1));
     else {
@@ -955,6 +1028,9 @@
 
   function bindEvents() {
     el.select.addEventListener('change', () => selectCharacter(el.select.value));
+    document.querySelectorAll('[data-element-filter]').forEach((button) => {
+      button.addEventListener('click', () => setElementFilter(button.dataset.elementFilter));
+    });
     el.search.addEventListener('input', () => {
       const needle = el.search.value.trim().toLowerCase();
       [...el.select.options].forEach((option) => { option.hidden = Boolean(needle) && !option.textContent.toLowerCase().includes(needle); });
@@ -1151,7 +1227,21 @@
       ctx.save(); roundRect(ctx, artX, artY, artW, artH, 22); ctx.clip();
       const character = state.selectedCharacter || {};
       const theme = character.vision ? (ELEMENT_THEME[character.vision] || NEUTRAL_THEME) : NEUTRAL_THEME;
-      // Elemental crest sits behind the full-body character art in the PNG export.
+      // Friendship namecard artwork provides a character-specific backdrop behind the portrait.
+      const namecardImage = await loadCanvasImage(getCharacterNamecardUrl(character));
+      if (namecardImage) {
+        const coverScale = Math.max(artW / namecardImage.width, artH / namecardImage.height);
+        const coverWidth = namecardImage.width * coverScale;
+        const coverHeight = namecardImage.height * coverScale;
+        ctx.save();
+        ctx.globalAlpha = 0.46;
+        ctx.drawImage(namecardImage, artX + (artW - coverWidth) / 2, artY + (artH - coverHeight) / 2, coverWidth, coverHeight);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(5, 13, 35, .46)';
+        ctx.fillRect(artX, artY, artW, artH);
+        ctx.restore();
+      }
+      // Elemental crest sits above the namecard and behind the full-body character art.
       const emblemImage = await loadCanvasImage(getElementImageUrl(character));
       if (emblemImage) {
         const emblemSize = 360;
