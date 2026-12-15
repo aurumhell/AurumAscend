@@ -63,8 +63,12 @@ for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
   assert.ok(GACHABASE_EXTRA_MATERIALS[key], `${key}: material must exist in the catalog`);
   if (media.imageUrl) {
     const image = new URL(media.imageUrl);
-    assert.equal(image.hostname, 'i.gachabase.net', `${key}: image must come from GachaBase CDN`);
-    assert.ok(image.pathname.includes('/plain/gi/assets/'), `${key}: image must be a GachaBase asset`);
+    if (key === 'effulgent-illusion-s-crown') {
+      assert.equal(image.href, 'https://wikistatic.bittopup.com/assets/UI/UI_ItemIcon_113095.png', 'Crown of Effulgent Illusion must use its verified item icon');
+    } else {
+      assert.equal(image.hostname, 'i.gachabase.net', `${key}: image must come from GachaBase CDN`);
+      assert.ok(image.pathname.includes('/plain/gi/assets/'), `${key}: image must be a GachaBase asset`);
+    }
   }
   if (media.characterKey) {
     assert.ok(GACHABASE_EXTRA_CHARACTER_PAGES[media.characterKey], `${key}: its character page must be configured`);
@@ -73,7 +77,7 @@ for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
 assert.deepEqual(
   Object.keys(GACHABASE_EXTRA_MATERIAL_MEDIA).sort(),
   ['damaged-flint','effulgent-illusion-s-crown','effulgent-illusion-s-essence','ravager-s-broken-horn','shattered-stability-anchor'].sort(),
-  'all missing named materials must have an explicit GachaBase icon source'
+  'all missing named materials must have an explicit approved icon source'
 );
 
 for (const [key, material] of Object.entries(GACHABASE_EXTRA_MATERIALS)) {

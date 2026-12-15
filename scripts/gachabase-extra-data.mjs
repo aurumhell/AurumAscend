@@ -251,7 +251,9 @@ export const GACHABASE_EXTRA_MATERIAL_MEDIA = {
   'damaged-flint': { characterKey: 'danica' },
   'ravager-s-broken-horn': { characterKey: 'pingmo' },
   'effulgent-illusion-s-essence': { characterKey: 'pingmo' },
-  'effulgent-illusion-s-crown': { characterKey: 'anastasya' }
+  'effulgent-illusion-s-crown': {
+    imageUrl: 'https://wikistatic.bittopup.com/assets/UI/UI_ItemIcon_113095.png'
+  }
 };
 
 export const GACHABASE_EXTRA_MATERIALS = Object.values(GACHABASE_EXTRA_PLANS)

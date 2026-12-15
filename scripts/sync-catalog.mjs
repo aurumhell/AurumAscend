@@ -131,11 +131,16 @@ function supabaseHeaders(contentType) {
 async function uploadToStorage(sourceUrl, storagePath) {
   let parsedSource;
   try { parsedSource = new URL(sourceUrl); } catch { return ''; }
-  // Картинки GachaBase могут приходить с gi., cdn., assets. и других поддоменов.
-  if (parsedSource.protocol !== 'https:' || !(parsedSource.hostname === 'gachabase.net' || parsedSource.hostname.endsWith('.gachabase.net'))) return '';
+  const isGachaBaseSource = parsedSource.protocol === 'https:' &&
+    (parsedSource.hostname === 'gachabase.net' || parsedSource.hostname.endsWith('.gachabase.net'));
+  const isApprovedExternalMaterialIcon = ALLOWED_EXTERNAL_MATERIAL_ICON_URLS.has(parsedSource.href);
+  if (!isGachaBaseSource && !isApprovedExternalMaterialIcon) return '';
   try {
     const sourceResponse = await fetch(sourceUrl, {
-      headers: { Referer: `${GACHABASE_BASE}/`, 'User-Agent': 'Mozilla/5.0 AurumAscend/2.0' },
+      headers: {
+        Referer: isApprovedExternalMaterialIcon ? 'https://wiki.bittopup.com/' : `${GACHABASE_BASE}/`,
+        'User-Agent': 'Mozilla/5.0 AurumAscend/2.0'
+      },
       signal: AbortSignal.timeout(30_000)
     });
     if (!sourceResponse.ok) throw new Error(`HTTP ${sourceResponse.status}`);
@@ -308,6 +313,21 @@ function mergeExtraMaterialMetadata(materialAssets) {
   return merged;
 }
 
+const ALLOWED_EXTERNAL_MATERIAL_ICON_URLS = new Set([
+  'https://wikistatic.bittopup.com/assets/UI/UI_ItemIcon_113095.png'
+]);
+
+function approvedMaterialSourceUrl(value) {
+  const gachaBase = gachaBaseAssetUrl(value);
+  if (gachaBase) return gachaBase;
+  try {
+    const parsed = new URL(String(value || ''));
+    return ALLOWED_EXTERNAL_MATERIAL_ICON_URLS.has(parsed.href) ? parsed.href : '';
+  } catch {
+    return '';
+  }
+}
+
 function gachaBaseAssetUrl(value) {
   try {
     const parsed = new URL(String(value || ''), GACHABASE_BASE);
@@ -395,7 +415,13 @@ async function collectExtraCharacterPageMedia() {
 
 async function uploadExtraMaterialIcons(materialAssets) {
   const storagePrefix = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
-  const pageMedia = await collectExtraCharacterPageMedia();
+  const needsPageMedia = Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA).some(([key, media]) => {
+    const currentAsset = materialAssets[key] || {};
+    const existingUrl = currentAsset.image || currentAsset.icon || '';
+    return !(typeof existingUrl === 'string' && existingUrl.startsWith(storagePrefix)) &&
+      !media.imageUrl && Boolean(media.characterKey);
+  });
+  const pageMedia = needsPageMedia ? await collectExtraCharacterPageMedia() : {};
   let uploaded = 0;
   const unresolved = [];
   for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
@@ -423,13 +449,14 @@ async function uploadExtraMaterialIcons(materialAssets) {
       console.warn(`  Не удалось сопоставить иконку ${material.name} ни на одной beta-странице персонажа.`);
       continue;
     }
-    sourceUrl = gachaBaseAssetUrl(sourceUrl);
+    sourceUrl = approvedMaterialSourceUrl(sourceUrl);
     if (!sourceUrl) {
       unresolved.push(key);
       console.warn(`  Пропущен неожиданный URL иконки ${material.name}: ${sourceUrl}`);
       continue;
     }
-    const storagePath = `materials/${key}.webp`;
+    const storageExtension = ALLOWED_EXTERNAL_MATERIAL_ICON_URLS.has(sourceUrl) ? 'png' : 'webp';
+    const storagePath = `materials/${key}.${storageExtension}`;
     const publicUrl = await uploadToStorage(sourceUrl, storagePath);
     if (!publicUrl) {
       unresolved.push(key);
@@ -449,7 +476,7 @@ async function uploadExtraMaterialIcons(materialAssets) {
     console.log(`  Иконка материала GachaBase загружена: ${material.name} → ${storagePath}`);
   }
   console.log(`GachaBase: загружено ${uploaded} новых иконок материалов из ${Object.keys(GACHABASE_EXTRA_MATERIAL_MEDIA).length} проверяемых.`);
-  if (unresolved.length) throw new Error(`Не удалось получить материалы с beta-страниц персонажей GachaBase: ${unresolved.join(', ')}.`);
+  if (unresolved.length) throw new Error(`Не удалось получить иконки материалов: ${unresolved.join(', ')}.`);
   return uploaded;
 }
 
