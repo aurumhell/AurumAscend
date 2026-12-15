@@ -22,7 +22,7 @@ from pathlib import PurePosixPath
 
 ALLOWED_EXTENSIONS = {".png", ".webp", ".jpg", ".jpeg"}
 GAME_SUFFIX = re.compile(r"\s*(?:·|\-|—)\s*genshin impact\s*$", re.IGNORECASE)
-DUPLICATE_SUFFIX = re.compile(r"-\d+$")
+DUPLICATE_SUFFIX = re.compile(r"(?:[-_]\d+|\(\d+\))$")
 
 
 def slugify(value: str) -> str:
@@ -53,8 +53,10 @@ def item_name_from_member(member: str) -> tuple[str, str] | None:
         return None
 
     stem = path.stem.strip()
-    # Skowt can suffix repeated downloads with -2, -3, etc.; remove it
-    # before the trailing "· Genshin Impact" label.
+    # A browser/download duplicate suffix can appear either before or after
+    # the trailing "· Genshin Impact" label (or as "(2)").
+    stem = DUPLICATE_SUFFIX.sub("", stem).strip()
+    stem = GAME_SUFFIX.sub("", stem).strip()
     stem = DUPLICATE_SUFFIX.sub("", stem).strip()
     stem = GAME_SUFFIX.sub("", stem).strip()
     slug = slugify(stem)
