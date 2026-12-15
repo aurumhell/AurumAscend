@@ -44,6 +44,12 @@
      passive_name:'White Star Overture',passive_name_ru:'Увертюра Белой звезды',passive_desc:silverdawnEffect,passive_desc_ru:silverdawnEffectRu,
      passive_upgrades:[silverdawnEffect],passive_upgrades_ru:[silverdawnEffectRu],refinementLevels:1,mora:1131445,materials:silverdawnMaterials,
      signatureCharacter:{key:'anastasya',name:'Anastasya',nameRu:'Анастасия (Царица)',vision:'Cryo',weapon:'Bow',rarity:5,img:{icon:'tsaritsa-icon.png'}},
+     usage:{
+       ru:{summary:'Лучше всего использовать на Анастасии в атакующем стиле «Слава», когда она проводит основную часть времени на поле. Для поддержки отряда сравни с «Рождённой ветром мелодией» или «Элегией погибели»: они могут дать команде больше общего урона.',
+           tips:['Активируй элементальный навык или взрыв стихии, чтобы включить «Дар Белой короны».','Поддерживай реакции «Звёздное сияние»: они продлевают эффект и возвращают энергию.','В атакующей роли сначала подготовь усиления союзников, затем выходи на Анастасию и используй её окно урона.','В поддерживающей роли не задерживайся на поле только ради личного урона — короткое нажатие навыка и взрыв стихии позволяют вернуться к основному бойцу.']},
+       en:{summary:'Best used on Anastasya in her Glory on-field damage mode. For a support role, compare team-oriented options such as Breezeborne Refrain or Elegy for the End, which can provide more total team damage.',
+           tips:['Use an Elemental Skill or Burst to activate White Crown’s Bequest.','Trigger Stellar Glimmer reactions to extend the effect and restore Energy.','For an on-field build, set up team buffs before switching to Anastasya for her damage window.','For support play, use a quick Skill and Burst setup, then return to your main damage dealer.']}
+     },
      materialsSourceUrl:'https://uu-top.com/en/blog/tsaritsa-materials-guide',sourceUrl:'https://gi.gachabase.net/weapons/15517/silverdawn/beta?lang=en'},
     {key:'torrents-of-spring',id:12517,name:'Torrents of Spring',nameRu:'Весенние потоки',type:'Claymore',rarity:5,
      description:"A colossal sword as weighty as a ship's anchor. Legend has it that it once belonged to the founder of Port Belovodye.",
@@ -52,6 +58,12 @@
      passive_name:'Wavebreaking Thunder',passive_name_ru:'Гром, раскалывающий волны',passive_desc:torrentsEffect,passive_desc_ru:torrentsEffectRu,
      passive_upgrades:[torrentsEffect],passive_upgrades_ru:[torrentsEffectRu],refinementLevels:1,mora:1131445,materials:torrentsMaterials,
      signatureCharacter:{key:'danica',name:'Danica',nameRu:'Даника',vision:'Electro',weapon:'Claymore',rarity:5,img:{icon:'danica-icon.webp'}},
+     usage:{
+       ru:{summary:'В первую очередь это оружие для Даники в поддерживающей роли. Её Электро-атаки активируют усиление урона «Звёздного проводника» для активного персонажа, поэтому после подготовки навыком и взрывом стихии передавай поле главному бойцу.',
+           tips:['Сначала используй элементальный навык, чтобы поставить щит и начать Электро-приложение.','Удары Электро включают командный бонус; дальше переключайся на персонажа, который наносит «Звёздный проводник».','Поддерживай взрыв стихии Даники по откату, но не жертвуй восстановлением энергии ради лишней силы атаки.','Вне поля Даника продолжает приносить пользу: не нужно оставлять её активным персонажем без необходимости.']},
+       en:{summary:'Primarily a support weapon for Danica. Her Electro hits activate the active character’s Stellar-Conduct damage bonus, so set up her Skill and Burst, then hand the field to your main damage dealer.',
+           tips:['Use Danica’s Skill to establish her shield and Electro application.','Electro hits activate the team buff; switch to the character triggering Stellar-Conduct.','Use her Burst consistently, but do not sacrifice Energy Recharge just to stack more ATK.','Danica continues to contribute off-field, so avoid keeping her on-field without a reason.']}
+     },
      materialsSourceUrl:'https://uu-top.com/en/blog/danica-materials-guide',sourceUrl:'https://gi.gachabase.net/weapons/12517/torrents-of-spring/beta?lang=en'}
   ];
 })();
