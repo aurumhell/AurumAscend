@@ -508,6 +508,17 @@
     const drawHeight = image.naturalHeight * fitScale;
     const drawLeft = (box.width - drawWidth) / 2;
     const drawTop = box.height - drawHeight; // object-position: center bottom
+    const hasTransparentMargins = bounds.left > 0.008 || bounds.top > 0.008 ||
+      bounds.right < 0.992 || bounds.bottom < 0.992;
+    if (!hasTransparentMargins) {
+      // Opaque/wide splash renders have no alpha bounds to trim; apply a modest
+      // zoom so the character itself does not look undersized in the portrait frame.
+      const aspect = image.naturalWidth / image.naturalHeight;
+      const scale = aspect > 1.15 ? 1.14 : 1.06;
+      image.style.transformOrigin = aspect > 1.15 ? '50% 58%' : '50% 55%';
+      image.style.transform = `scale(${scale})`;
+      return;
+    }
     const visibleWidth = (bounds.right - bounds.left) * drawWidth / box.width;
     const visibleHeight = (bounds.bottom - bounds.top) * drawHeight / box.height;
     const scale = Math.max(1, Math.min(1.38, 0.93 / visibleHeight, 0.93 / visibleWidth));
@@ -1281,7 +1292,10 @@
         const sh = Math.min(portrait.height - sy, (bounds.bottom - bounds.top) * portrait.height + padY * 2);
         const marginX = 56, marginY = 8;
         const scale = Math.min((artW - marginX * 2) / sw, (artH - marginY * 2) / sh);
-        const drawW = sw * scale, drawH = sh * scale;
+        const hasTransparentMargins = bounds.left > 0.008 || bounds.top > 0.008 ||
+          bounds.right < 0.992 || bounds.bottom < 0.992;
+        const opaqueArtBoost = hasTransparentMargins ? 1 : (portrait.width / portrait.height > 1.15 ? 1.14 : 1.06);
+        const drawW = sw * scale * opaqueArtBoost, drawH = sh * scale * opaqueArtBoost;
         ctx.drawImage(portrait, sx, sy, sw, sh, (width - drawW) / 2, artY + artH - marginY - drawH, drawW, drawH);
       } else {
         const theme = state.selectedCharacter?.vision ? ELEMENT_THEME[state.selectedCharacter.vision] : NEUTRAL_THEME;
