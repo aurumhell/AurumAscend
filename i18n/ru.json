@@ -9,10 +9,10 @@
     "brandSub": "проект AurumHell",
     "connectionChecking": "Проверяем каталог…",
     "sourceLink": "База персонажей ↗",
-    "heroEyebrow": "ПЛАНИРОВЩИК РЕСУРСОВ · ГЕНШИН ИМПАКТ",
-    "heroTitleA": "КАРТОЧКА",
-    "heroTitleB": "ПРОКАЧКИ",
-    "heroCopy": "Собери памятку для фарма: от первого уровня до полного возвышения и корон талантов.",
+    "heroEyebrow": "CELESTIAL WORKSHOP · ПЛАНИРОВЩИК РЕСУРСОВ",
+    "heroTitleA": "ПУТЬ К ВЕРШИНАМ",
+    "heroTitleB": "ТЕЙВАТА",
+    "heroCopy": "Составляй персональный план прокачки. Все нужные ресурсы — в одной красивой карточке.",
     "settingsEyebrow": "НАСТРОЙКА КАРТОЧКИ",
     "settingsTitle": "Параметры персонажа",
     "searchCharacter": "Поиск персонажа",
@@ -145,7 +145,8 @@
     "navHome": "Главная",
     "navPlanner": "Планировщик",
     "navCard": "Карточка",
-    "navElements": "Элементы"
+    "navElements": "Элементы",
+    "heroCta": "Начать прокачку"
   },
   "elements": {
     "Anemo": "Анемо",
