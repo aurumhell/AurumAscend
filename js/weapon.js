@@ -218,6 +218,7 @@
       </article>`;
     }).join('');
 
+    el.materialsLoading.hidden = true;
     el.materialsGrid.querySelectorAll('.weapon-material-card img').forEach((image) => {
       image.addEventListener('error', () => {
         const fallback = document.createElement('span');
@@ -258,6 +259,28 @@
       });
       el.materialsLoading.hidden = true;
     });
+  }
+
+  function buildAscensionFallback(weaponData) {
+    const phases = Array.isArray(weaponData.ascension_costs) ? weaponData.ascension_costs : [];
+    const materials = new Map();
+    let mora = 0;
+    phases.forEach((phase) => {
+      mora += Number(phase.mora) || 0;
+      (phase.materials || []).forEach((item) => {
+        const key = String(item.slug || item.key || item.name || '');
+        if (!key) return;
+        const current = materials.get(key) || {
+          key,
+          name: String(item.name || key.replace(/-/g, ' ').replace(/\\b[a-z]/g, (letter) => letter.toUpperCase())),
+          quantity: 0,
+          rarity: Number(item.rarity) || 0
+        };
+        current.quantity += Number(item.quantity) || 0;
+        materials.set(key, current);
+      });
+    });
+    return { mora, materials: [...materials.values()] };
   }
 
   async function loadUpgradePlan(weaponData) {
@@ -345,9 +368,18 @@
         loadCompatibleCharacters(weapon.type)
       ]);
       if (planner.status === 'rejected') {
+        const fallback = buildAscensionFallback(weapon);
         el.materialsLoading.hidden = true;
-        el.materialsNote.hidden = false;
-        el.materialsNote.textContent = t('weaponLoadError');
+        if (fallback.materials.length) {
+          el.mora.textContent = fallback.mora > 0 ? numberFormat(fallback.mora) : '—';
+          el.exp.textContent = '—';
+          renderMaterials(fallback.materials);
+          el.materialsNote.hidden = false;
+          el.materialsNote.textContent = t('weaponMaterialsFallbackNote');
+        } else {
+          el.materialsNote.hidden = false;
+          el.materialsNote.textContent = t('weaponLoadError');
+        }
         console.error('AurumAscend weapon planner:', planner.reason);
       }
       if (characters.status === 'rejected') {
