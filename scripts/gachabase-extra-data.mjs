@@ -198,23 +198,27 @@ export const GACHABASE_EXTRA_PLANS = {
 };
 
 /**
- * Exact item pages and the CDN image URL captured from GachaBase beta inventory.
- * Unknown, unpublished weekly-drop name is intentionally excluded.
+ * Character pages supplied by GachaBase. The missing item icons are collected
+ * from the calculator material tiles actually rendered on these pages.
+ */
+export const GACHABASE_EXTRA_CHARACTER_PAGES = {
+  danica: 'https://gi.gachabase.net/characters/10000147/danica/beta?lang=en',
+  anastasya: 'https://gi.gachabase.net/characters/10000149/anastasya/beta?lang=en',
+  qingping: 'https://gi.gachabase.net/characters/10000144/qingping/beta?lang=en',
+  pingmo: 'https://gi.gachabase.net/characters/10000142/pingmo/beta?lang=en'
+};
+
+/**
+ * The two already verified CDN files remain direct sources. Two previously
+ * blocked item-page requests are now resolved through Danica/Pingmo calculator pages.
  */
 export const GACHABASE_EXTRA_MATERIAL_MEDIA = {
   'shattered-stability-anchor': {
-    imageUrl: 'https://i.gachabase.net/YSFZft6oQ7xNq-6jcxrcq_NsIfCyfb8vjIHZ9aqSlKw/q%3A50/f%3Awebp/plain/gi/assets/e29b25b8b0781014bb2c7500b03d6a2f.png',
-    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113093/shattered-stability-anchor/beta?lang=en'
+    imageUrl: 'https://i.gachabase.net/YSFZft6oQ7xNq-6jcxrcq_NsIfCyfb8vjIHZ9aqSlKw/q%3A50/f%3Awebp/plain/gi/assets/e29b25b8b0781014bb2c7500b03d6a2f.png'
   },
-  'damaged-flint': {
-    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113097/damaged-flint/beta?lang=en'
-  },
-  'ravager-s-broken-horn': {
-    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113098/ravagers-broken-horn/beta?lang=en'
-  },
-  'effulgent-illusion-s-essence': {
-    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113096/effulgent-illusions-essence/beta?lang=en'
-  }
+  'damaged-flint': { characterKey: 'danica' },
+  'ravager-s-broken-horn': { characterKey: 'pingmo' },
+  'effulgent-illusion-s-essence': { characterKey: 'pingmo' }
 };
 
 export const GACHABASE_EXTRA_MATERIALS = Object.values(GACHABASE_EXTRA_PLANS)
