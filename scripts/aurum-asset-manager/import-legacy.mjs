@@ -8,7 +8,8 @@ const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE
 const bucket = 'aurum-assets';
 if (!base || !key) throw new Error('Нужны SUPABASE_URL и SUPABASE_SECRET_KEY.');
 
-const headers = { apikey:key, Authorization:`Bearer ${key}`, 'Content-Type':'application/json' };
+const headers = { apikey:key, 'Content-Type':'application/json' };
+if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
 const request = async (path, options={}) => {
   const r = await fetch(`${base}/rest/v1/${path}`, { ...options, headers:{...headers,...options.headers} });
   if (!r.ok) throw new Error(`${options.method || 'GET'} ${path}: HTTP ${r.status} ${(await r.text()).slice(0,800)}`);
