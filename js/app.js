@@ -13,6 +13,7 @@
     isApiRoster: false,
     isSupabaseRoster: false,
     assetCatalog: { characters: {}, materials: {}, elements: {} },
+    artworkObserver: null,
     selectionToken: 0
   };
 
@@ -293,7 +294,7 @@
           row.asset_catalog || { characters: {}, materials: {}, betaPlans: {} },
           registeredAssets
         );
-        const characterAssetCount = Object.keys(state.assetCatalog.characters || {}).length;
+        const characterAssetCount = new Set(Object.keys(state.assetCatalog.characters || {}).map(toSlug)).size;
         const materialAssetCount = new Set(Object.keys(state.assetCatalog.materials || {}).map(toSlug)).size;
         const betaDetails = state.assetCatalog.betaCharacterDetails || {};
         const records = mergeCatalog(row.characters).map((character) => {
@@ -1536,8 +1537,8 @@
     populateTalentSelects();
     bindEvents();
     if ('ResizeObserver' in window && el.posterArt) {
-      const artworkObserver = new ResizeObserver(() => applyCharacterArtworkLayout());
-      artworkObserver.observe(el.posterArt);
+      state.artworkObserver = new ResizeObserver(() => applyCharacterArtworkLayout());
+      state.artworkObserver.observe(el.posterArt);
     } else {
       window.addEventListener('resize', () => applyCharacterArtworkLayout());
     }
