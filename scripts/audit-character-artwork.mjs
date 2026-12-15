@@ -94,33 +94,73 @@ try {
           const context = sample.getContext('2d', { willReadFrequently: true });
           context.drawImage(image, 0, 0, width, height);
           const data = context.getImageData(0, 0, width, height).data;
-          const xPixels = [], yPixels = [];
-          for (let y = 0; y < height; y += 1) {
-            for (let x = 0; x < width; x += 1) {
-              if (data[(y * width + x) * 4 + 3] < 56) continue;
-              xPixels.push(x);
-              yPixels.push(y);
+          const pixelCount = width * height;
+          const mask = new Uint8Array(pixelCount);
+          let visiblePixels = 0;
+          for (let i = 0; i < pixelCount; i += 1) {
+            if (data[i * 4 + 3] >= 56) {
+              mask[i] = 1;
+              visiblePixels += 1;
             }
           }
-          if (xPixels.length > width * height * 0.002) {
-            // Ignore isolated edge flecks: use robust 0.5/99.5 percentiles,
-            // not a single extreme pixel, for the silhouette's main visual mass.
-            const quantile = (values, percentile) => {
-              values.sort((a, b) => a - b);
-              return values[Math.floor((values.length - 1) * percentile)];
-            };
-            const minX = quantile(xPixels, 0.005);
-            const maxX = quantile(xPixels, 0.995);
-            const minY = quantile(yPixels, 0.005);
-            const maxY = quantile(yPixels, 0.995);
-            const padX = Math.max(1, width * 0.012);
-            const padY = Math.max(1, height * 0.012);
-            bounds = {
-              left: Math.max(0, minX - padX) / width,
-              top: Math.max(0, minY - padY) / height,
-              right: Math.min(width, maxX + 1 + padX) / width,
-              bottom: Math.min(height, maxY + 1 + padY) / height
-            };
+          if (visiblePixels > pixelCount * 0.002) {
+            const stack = new Int32Array(pixelCount);
+            const components = [];
+            for (let start = 0; start < pixelCount; start += 1) {
+              if (!mask[start]) continue;
+              let stackSize = 1;
+              stack[0] = start;
+              mask[start] = 0;
+              let area = 0, minX = width, minY = height, maxX = -1, maxY = -1;
+              let sumX = 0, sumY = 0;
+              while (stackSize) {
+                const index = stack[--stackSize];
+                const x = index % width;
+                const y = Math.floor(index / width);
+                area += 1; sumX += x; sumY += y;
+                minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+                minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+                for (let dy = -1; dy <= 1; dy += 1) {
+                  const ny = y + dy;
+                  if (ny < 0 || ny >= height) continue;
+                  for (let dx = -1; dx <= 1; dx += 1) {
+                    if (!dx && !dy) continue;
+                    const nx = x + dx;
+                    if (nx < 0 || nx >= width) continue;
+                    const neighbor = ny * width + nx;
+                    if (mask[neighbor]) {
+                      mask[neighbor] = 0;
+                      stack[stackSize++] = neighbor;
+                    }
+                  }
+                }
+              }
+              components.push({ area, minX, minY, maxX, maxY, centerX: sumX / area, centerY: sumY / area });
+            }
+            components.sort((a, b) => b.area - a.area);
+            const main = components[0];
+            if (main) {
+              const relevant = components.filter(component =>
+                component === main ||
+                (component.area >= main.area * 0.025 &&
+                 component.centerX >= main.minX - width * 0.16 &&
+                 component.centerX <= main.maxX + width * 0.16 &&
+                 component.centerY >= main.minY - height * 0.18 &&
+                 component.centerY <= main.maxY + height * 0.18)
+              );
+              const minX = Math.min(...relevant.map(component => component.minX));
+              const minY = Math.min(...relevant.map(component => component.minY));
+              const maxX = Math.max(...relevant.map(component => component.maxX));
+              const maxY = Math.max(...relevant.map(component => component.maxY));
+              const padX = Math.max(1, width * 0.012);
+              const padY = Math.max(1, height * 0.012);
+              bounds = {
+                left: Math.max(0, minX - padX) / width,
+                top: Math.max(0, minY - padY) / height,
+                right: Math.min(width, maxX + 1 + padX) / width,
+                bottom: Math.min(height, maxY + 1 + padY) / height
+              };
+            }
           } else {
             alphaStatus = 'opaque-or-empty';
           }
@@ -207,8 +247,9 @@ try {
           const frameW = cellW - 20, frameH = 198;
           const sourceW = image.naturalWidth, sourceH = image.naturalHeight;
           const visibleH = Math.max(0.01, b.bottom - b.top) * sourceH;
+          const visibleW = Math.max(0.01, b.right - b.left) * sourceW;
           const centerX = ((b.left + b.right) / 2) * sourceW;
-          const scale = (frameH * 0.91) / (visibleH * 0.74);
+          const scale = Math.min((frameH * 0.91) / (visibleH * 0.74), (frameW * 0.94) / visibleW);
           const left = frameW / 2 - centerX * scale;
           const top = frameH * 0.035 - b.top * sourceH * scale;
           ctx.drawImage(image, x + 10 + left, y + 10 + top, sourceW * scale, sourceH * scale);
