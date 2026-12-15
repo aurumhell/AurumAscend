@@ -6,6 +6,8 @@ The archive must contain paths such as:
   characters/furina/splash-art.webp
   materials/whopperflower-nectar.webp
   elements/hydro.webp
+  weapons/silverdawn.webp
+  weapons/torrents-of-spring/artwork.webp
 
 Required environment:
   SUPABASE_URL
@@ -32,7 +34,7 @@ ALLOWED_PATH = re.compile(
     r"^(?:characters/[a-z0-9-]+/[a-z0-9-]+\.(?:webp|png|jpe?g)|"
     r"materials/[a-z0-9-]+\.(?:webp|png|jpe?g)|"
     r"elements/[a-z0-9-]+\.(?:webp|png|jpe?g)|"
-    r"weapons/[a-z0-9-]+(?:/[a-z0-9-]+)?\.(?:webp|png|jpe?g))$",
+    r"(?:weapons/[a-z0-9-]+(?:/[a-z0-9-]+)?|silverdawn|torrents-of-spring)\.(?:webp|png|jpe?g))$",
     re.IGNORECASE,
 )
 SOURCE_URLS = {
@@ -158,6 +160,9 @@ def main() -> int:
                 requested_type = file_name.rsplit(".", 1)[0].lower()
                 supported_types = {"artwork", "transparent-art", "cutout", "icon", "full", "wish", "splash-art", "ascended-icon", "portrait"}
                 asset_type = requested_type if requested_type in supported_types else "artwork"
+        elif len(parts) == 1 and PurePosixPath(path).stem.lower() in {"silverdawn", "torrents-of-spring"}:
+            owner_type, owner_id, file_name = "weapon", PurePosixPath(path).stem.lower(), parts[0]
+            asset_type = "artwork"
         else:
             owner_type, owner_id, file_name = "element", parts[1].rsplit(".", 1)[0].lower(), parts[1]
             asset_type = "icon"
