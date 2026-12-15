@@ -162,6 +162,11 @@ try {
     await page.waitForFunction(() => location.pathname.endsWith('/weapon.html'));
     await page.waitForFunction(() => document.querySelector('#weapon-detail-content')?.hidden === false, null, { timeout: 10000 });
     await page.waitForFunction(() => document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Лук Амос', null, { timeout: 10000 });
+    await page.waitForFunction(() =>
+      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
+      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 1 &&
+      document.querySelector('#weapon-detail-mora')?.textContent.replace(/\\D/g, '') === '1131480'
+    , null, { timeout: 10000 });
     const weaponDetailValid = await page.evaluate(() =>
       document.body.dataset.page === 'weapon' &&
       document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Лук Амос' &&
