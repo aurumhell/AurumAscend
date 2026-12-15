@@ -145,11 +145,19 @@
     return CATEGORY_ORDER.includes(normalized) ? normalized : 'other';
   }
 
-  function sortMaterials(materials) {
+  const MATERIAL_SORT_ORDERS = {
+    all: ['character-ascension', 'local-specialty', 'boss-material', 'common-ascension', 'talent-book', 'talent-boss', 'character-experience', 'other', 'mora'],
+    level: ['character-experience', 'character-ascension', 'local-specialty', 'boss-material', 'common-ascension', 'other', 'mora', 'talent-book', 'talent-boss'],
+    talents: ['talent-book', 'talent-boss', 'common-ascension', 'other', 'mora', 'character-ascension', 'local-specialty', 'boss-material', 'character-experience'],
+    shared: ['common-ascension', 'other', 'character-ascension', 'local-specialty', 'boss-material', 'character-experience', 'talent-book', 'talent-boss', 'mora']
+  };
+
+  function sortMaterials(materials, group = 'all') {
+    const order = MATERIAL_SORT_ORDERS[group] || MATERIAL_SORT_ORDERS.all;
     const collator = new Intl.Collator(I.getLanguage() === 'ru' ? 'ru' : 'en', { sensitivity: 'base', numeric: true });
     return [...(materials || [])].sort((a, b) => {
-      const categoryA = CATEGORY_ORDER.indexOf(normalizeMaterialCategory(a.category));
-      const categoryB = CATEGORY_ORDER.indexOf(normalizeMaterialCategory(b.category));
+      const categoryA = order.indexOf(normalizeMaterialCategory(a.category));
+      const categoryB = order.indexOf(normalizeMaterialCategory(b.category));
       if (categoryA !== categoryB) return categoryA - categoryB;
       const rarityA = Number(a.rarity) || materialRarity(a) || 6;
       const rarityB = Number(b.rarity) || materialRarity(b) || 6;
@@ -1031,9 +1039,9 @@
     const expBooksTotal = expBooks.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
     return {
-      level: sortMaterials(level),
-      talents: sortMaterials(talents),
-      shared: sortMaterials(shared),
+      level: sortMaterials(level, 'level'),
+      talents: sortMaterials(talents, 'talents'),
+      shared: sortMaterials(shared, 'shared'),
       levelMora,
       talentMora: unknownMora ? 0 : talentMora,
       totalMora: Number(plan.mora) || 0,
