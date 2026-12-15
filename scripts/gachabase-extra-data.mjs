@@ -48,7 +48,7 @@ const RU_MATERIAL_NAMES = {
   'sharp-arrowhead': 'Острый наконечник стрелы',
   'weathered-arrowhead': 'Старый наконечник стрелы',
   'shattered-stability-anchor': 'Разбитый якорь стабильности',
-  'anastasya-weekly-boss-material': 'Трофей еженедельного босса (название не опубликовано)',
+  'effulgent-illusion-s-crown': 'Корона сияющей иллюзии',
   'damaged-flint': 'Повреждённый кремень',
   'ravager-s-broken-horn': 'Сломанный рог Разорителя',
   'effulgent-illusion-s-essence': 'Сущность сияющей иллюзии',
@@ -108,11 +108,12 @@ export const GACHABASE_EXTRA_MEDIA = {
 
 export const GACHABASE_EXTRA_PLANS = {
   anastasya: {
-    mora: 5377500,
+    mora: 7050030,
+    moraBreakdown: { leveling: 1672530, ascension: 420000, talents: 4957500, crafting: 0, total: 7050030 },
     level: { from: 1, to: 90 },
     talents: { normal: 10, skill: 10, burst: 10 },
     materials: [
-      item('mora', 'Mora', 5377500, 'mora'),
+      item('mora', 'Mora', 7050030, 'mora'),
       item('fairy-wormwood', 'Fairy Wormwood', 168, 'local-specialty'),
       item('shivada-jade-sliver', 'Shivada Jade Sliver', 1, 'character-ascension'),
       item('shivada-jade-fragment', 'Shivada Jade Fragment', 9, 'character-ascension'),
@@ -126,15 +127,16 @@ export const GACHABASE_EXTRA_PLANS = {
       item('symbiotic-chimeric-nucleus', 'Symbiotic Chimeric Nucleus', 96, 'common-ascension'),
       item('prime-chimeric-nexus', 'Prime Chimeric Nexus', 129, 'common-ascension'),
       item('shattered-stability-anchor', 'Shattered Stability Anchor', 46, 'boss-material'),
-      item('anastasya-weekly-boss-material', 'Weekly boss drop (name not published)', 18, 'talent-boss')
+      item('effulgent-illusion-s-crown', "Effulgent Illusion's Crown", 18, 'talent-boss')
     ]
   },
   danica: {
-    mora: 5377500,
+    mora: 7050030,
+    moraBreakdown: { leveling: 1672530, ascension: 420000, talents: 4957500, crafting: 0, total: 7050030 },
     level: { from: 1, to: 90 },
     talents: { normal: 10, skill: 10, burst: 10 },
     materials: [
-      item('mora', 'Mora', 5377500, 'mora'),
+      item('mora', 'Mora', 7050030, 'mora'),
       item('flockingweed', 'Flockingweed', 168, 'local-specialty'),
       item('vajrada-amethyst-sliver', 'Vajrada Amethyst Sliver', 1, 'character-ascension'),
       item('vajrada-amethyst-fragment', 'Vajrada Amethyst Fragment', 9, 'character-ascension'),
@@ -152,11 +154,12 @@ export const GACHABASE_EXTRA_PLANS = {
     ]
   },
   qingping: {
-    mora: 5377500,
+    mora: 7050030,
+    moraBreakdown: { leveling: 1672530, ascension: 420000, talents: 4957500, crafting: 0, total: 7050030 },
     level: { from: 1, to: 90 },
     talents: { normal: 10, skill: 10, burst: 10 },
     materials: [
-      item('mora', 'Mora', 5377500, 'mora'),
+      item('mora', 'Mora', 7050030, 'mora'),
       item('clearwater-jade', 'Clearwater Jade', 168, 'local-specialty'),
       item('shivada-jade-sliver', 'Shivada Jade Sliver', 1, 'character-ascension'),
       item('shivada-jade-fragment', 'Shivada Jade Fragment', 9, 'character-ascension'),
@@ -174,11 +177,12 @@ export const GACHABASE_EXTRA_PLANS = {
     ]
   },
   pingmo: {
-    mora: 5377500,
+    mora: 7050030,
+    moraBreakdown: { leveling: 1672530, ascension: 420000, talents: 4957500, crafting: 0, total: 7050030 },
     level: { from: 1, to: 90 },
     talents: { normal: 10, skill: 10, burst: 10 },
     materials: [
-      item('mora', 'Mora', 5377500, 'mora'),
+      item('mora', 'Mora', 7050030, 'mora'),
       item('glaze-lily', 'Glaze Lily', 168, 'local-specialty'),
       item('varunada-lazurite-sliver', 'Varunada Lazurite Sliver', 1, 'character-ascension'),
       item('varunada-lazurite-fragment', 'Varunada Lazurite Fragment', 9, 'character-ascension'),

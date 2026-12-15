@@ -9,10 +9,10 @@ import {
 } from './gachabase-extra-data.mjs';
 
 const expected = {
-  anastasya: [5377500,168,1,9,9,6,3,9,63,114,36,96,129,46,18],
-  danica:    [5377500,168,1,9,9,6,3,9,63,114,36,96,129,18,46],
-  qingping:  [5377500,168,1,9,9,6,9,63,114,3,36,96,129,18,46],
-  pingmo:    [5377500,168,1,9,9,6,9,63,114,3,36,96,129,18,46]
+  anastasya: [7050030,168,1,9,9,6,3,9,63,114,36,96,129,46,18],
+  danica:    [7050030,168,1,9,9,6,3,9,63,114,36,96,129,18,46],
+  qingping:  [7050030,168,1,9,9,6,9,63,114,3,36,96,129,18,46],
+  pingmo:    [7050030,168,1,9,9,6,9,63,114,3,36,96,129,18,46]
 };
 
 assert.deepEqual(Object.keys(GACHABASE_EXTRA_PLANS).sort(), Object.keys(expected).sort());
@@ -20,7 +20,12 @@ assert.deepEqual(Object.keys(GACHABASE_EXTRA_MEDIA).sort(), Object.keys(expected
 
 for (const [key, quantities] of Object.entries(expected)) {
   const plan = GACHABASE_EXTRA_PLANS[key];
-  assert.equal(plan.mora, 5377500, `${key}: total Mora`);
+  assert.equal(plan.mora, 7050030, `${key}: total Mora`);
+  assert.deepEqual(plan.moraBreakdown, { leveling:1672530, ascension:420000, talents:4957500, crafting:0, total:7050030 }, `${key}: Mora breakdown`);
+  if (key === 'anastasya') {
+    assert.equal(plan.materials.at(-1).key, 'effulgent-illusion-s-crown', 'anastasya: correct weekly boss drop');
+    assert.equal(plan.materials.at(-1).nameRu, 'Корона сияющей иллюзии', 'anastasya: Russian weekly boss item name');
+  }
   assert.equal(plan.level.from, 1, `${key}: plan start`);
   assert.equal(plan.level.to, 90, `${key}: plan target`);
   assert.deepEqual(plan.talents, { normal:10, skill:10, burst:10 }, `${key}: triple crown`);
@@ -78,6 +83,7 @@ for (const [key, plan] of Object.entries(GACHABASE_EXTRA_PLANS)) {
 }
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 assert.ok(appSource.includes('if (isMoraMaterial(item)) continue;'), 'Mora must not be duplicated as a material tile');
+assert.ok(appSource.includes('snapshotMoraBreakdown.talents'), 'GachaBase snapshots must show their Mora breakdown');
 assert.ok(appSource.includes('state.artworkImageToken'), 'character artwork updates must ignore stale image requests');
 assert.ok(appSource.includes('isCanvasSafeImageUrl(item)'), 'artwork candidates must be safe for Canvas PNG export');
 assert.ok(appSource.includes("character?.key === 'anastasya' ? 1.16 : 1"), 'only Anastasya may receive a splash-art zoom');
