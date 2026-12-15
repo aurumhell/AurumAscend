@@ -75,7 +75,8 @@ jobs:
           grep -Fq 'd105138b3a5d34e0bd2a.webp' _site/banners.html
           grep -Fq '023fbf7a5c72c2c709f6.webp' _site/banners.html
           grep -Fq 'Как использовать это оружие' _site/weapon.html
-          grep -Fq 'Лучшие отряды' _site/builds.html          grep -Fq 'mystic-enhancement-ore' _site/js/extra-weapons.js
+          grep -Fq 'Лучшие отряды' _site/builds.html
+          grep -Fq 'mystic-enhancement-ore' _site/js/extra-weapons.js
           if grep -Fq 'weapon-detail-exp' _site/weapon.html; then echo "Unexpected weapon EXP summary"; exit 1; fi
           if grep -Fq '\\n.banners-shell' _site/css/style.css; then echo "Malformed banner CSS separator"; exit 1; fi
           node - <<'NODE'
