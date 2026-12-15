@@ -1413,3 +1413,125 @@ body {
   .poster .material-text small { font-size: 8.5px; }
   .poster .material-quantity { font-size: 15px; }
 }
+
+
+/* Element icon beside the localized element label. */
+.element-chip { gap: 7px; }
+.element-chip-icon {
+  display: block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 5px rgba(var(--poster-accent-rgb), .35));
+}
+.element-chip b { line-height: 1.2; }
+
+/* Portrait window: fill the art frame and keep the upper body in view. */
+.poster-art { position: relative; overflow: hidden; }
+.poster-art img#poster-character-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  object-fit: cover;
+  object-position: 50% 12%;
+  transform: none;
+  filter: drop-shadow(0 12px 18px rgba(0,0,0,.4));
+}
+.poster-art img#poster-character-image[src*="/banner"] {
+  object-fit: cover;
+  object-position: 50% 10%;
+}
+.poster-footer { justify-content: flex-end; }
+
+/* Compact-phone layout: all panels and controls stay inside a 360–414 px viewport. */
+@media (max-width: 414px) {
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  .topbar, .app-shell { width: calc(100% - 24px); max-width: 600px; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 0;
+  }
+  .brand { min-width: 0; max-width: 100%; }
+  .topbar-right {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .source-link { margin-left: 0; }
+  .app-shell { padding-top: 21px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .workspace > *,
+  .settings-panel,
+  .preview-column { min-width: 0; width: 100%; max-width: 100%; }
+  .settings-panel { padding: 16px 13px; }
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+  }
+  .field-row > div,
+  .grow-field { width: 100%; min-width: 0; }
+  .field-label { font-size: 9px; line-height: 1.35; }
+  .text-input, .select-input { width: 100%; min-width: 0; max-width: 100%; font-size: 11px; }
+  .talent-field { gap: 7px; }
+  .talent-field .field-label { min-width: 0; }
+  .talent-pair { gap: 5px; }
+  .talent-pair .select-input { width: 66px; height: 40px; }
+  .talent-quick-actions { gap: 6px; }
+  .text-button { min-height: 34px; padding: 7px 9px; }
+  .primary-button { min-height: 46px; }
+  .preview-toolbar { flex-wrap: wrap; gap: 10px; }
+  .toolbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .toolbar-actions .secondary-button { min-height: 42px; }
+  .poster {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 17px 12px 13px;
+  }
+  .poster-art { height: clamp(245px, 72vw, 315px); min-height: 0; }
+  .poster-art img#poster-character-image { object-position: 50% 9%; }
+  .element-chip, .weapon-chip {
+    max-width: 49%;
+    min-width: 0;
+    padding: 5px 7px;
+    font-size: 6px;
+  }
+  .element-chip-icon { flex-basis: 16px; width: 16px; height: 16px; }
+  .poster-name-block h2 { font-size: clamp(22px, 6vw, 29px); }
+  .poster-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    min-width: 0;
+  }
+  .summary-cell { min-width: 0; }
+  .summary-cell span { font-size: 6.5px; letter-spacing: .06em; text-align: center; }
+  .summary-cell b { font-size: clamp(12px, 3.8vw, 15px); }
+  .poster .material-grid,
+  .poster .material-grid.dense-material-grid,
+  .poster .material-grid.ultra-dense-material-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poster .material-item { grid-template-columns: 42px minmax(0, 1fr) auto; }
+  .poster .material-text b { font-size: 10px; }
+  .poster .material-quantity { font-size: 14px; }
+  .poster-footer { min-width: 0; justify-content: flex-end; }
+  .poster-footer .telegram-watermark { margin-left: auto; }
+  .status-message, .character-data-status { overflow-wrap: anywhere; }
+}
