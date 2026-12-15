@@ -318,3 +318,5 @@
     line-height: 1.5;
   }
 }
+
+.developer-avatar{display:block;object-fit:cover;border-radius:50%}
