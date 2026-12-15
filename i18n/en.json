@@ -9,10 +9,10 @@
     "brandSub": "by AurumHell",
     "connectionChecking": "Checking catalog…",
     "sourceLink": "Character database ↗",
-    "heroEyebrow": "RESOURCE PLANNER · GENSHIN IMPACT",
-    "heroTitleA": "CHARACTER",
-    "heroTitleB": "ASCENSION CARD",
-    "heroCopy": "Create a farming reference from the first level to full ascension and crowned talents.",
+    "heroEyebrow": "CELESTIAL WORKSHOP · RESOURCE PLANNER",
+    "heroTitleA": "THE PATH TO",
+    "heroTitleB": "TEYVAT'S SUMMITS",
+    "heroCopy": "Build a personal character upgrade plan. Every resource, gathered in one elegant card.",
     "settingsEyebrow": "CARD SETTINGS",
     "settingsTitle": "Character settings",
     "searchCharacter": "Search character",
@@ -145,7 +145,8 @@
     "navHome": "Home",
     "navPlanner": "Planner",
     "navCard": "Card",
-    "navElements": "Elements"
+    "navElements": "Elements",
+    "heroCta": "Start planning"
   },
   "elements": {
     "Anemo": "Anemo",
