@@ -1537,13 +1537,19 @@ body {
 }
 
 
-/* Character artwork is sized from each image's visible alpha bounds in app.js. */
+/* Stable initial contain layout; app.js applies alpha-bound geometry after load. */
 .poster-art { overflow: hidden; }
 .poster-art img#poster-character-image {
-  position: absolute;
-  max-width: none;
-  max-height: none;
-  object-fit: fill;
+  position: relative;
+  inset: auto;
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 92%;
+  max-height: 100%;
+  margin: 0 auto;
+  object-fit: contain;
+  object-position: center bottom;
 }
 
 

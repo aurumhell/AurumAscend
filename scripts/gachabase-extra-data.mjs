@@ -1,10 +1,90 @@
 /**
  * Curated GachaBase 7.3.50 data for the four characters absent from genshin-api.deve.sh.
- * Character quantities match the GachaBase Materials Required summaries.
- * Names of material groups are cross-checked against current character material references.
+ * Quantities match the current GachaBase beta character calculator.
+ * Russian spellings follow the Russian game/wiki terminology where published;
+ * newly introduced beta-only item names are editorial translations.
  */
+const RU_MATERIAL_NAMES = {
+  mora: 'Мора',
+  'fairy-wormwood': 'Фейская полынь',
+  'flockingweed': 'Стайная трава',
+  'clearwater-jade': 'Нефрит чистой воды',
+  'glaze-lily': 'Глазурная лилия',
+  'shivada-jade-sliver': 'Осколок нефрита Шивада',
+  'shivada-jade-fragment': 'Фрагмент нефрита Шивада',
+  'shivada-jade-chunk': 'Кусок нефрита Шивада',
+  'shivada-jade-gemstone': 'Драгоценный нефрит Шивада',
+  'vajrada-amethyst-sliver': 'Осколок аметиста Ваджрада',
+  'vajrada-amethyst-fragment': 'Фрагмент аметиста Ваджрада',
+  'vajrada-amethyst-chunk': 'Кусок аметиста Ваджрада',
+  'vajrada-amethyst-gemstone': 'Драгоценный аметист Ваджрада',
+  'varunada-lazurite-sliver': 'Осколок лазурита Варунада',
+  'varunada-lazurite-fragment': 'Фрагмент лазурита Варунада',
+  'varunada-lazurite-chunk': 'Кусок лазурита Варунада',
+  'varunada-lazurite-gemstone': 'Драгоценный лазурит Варунада',
+  'crown-of-insight': 'Корона прозрения',
+  'teachings-of-charity': 'Учения о «Милосердии»',
+  'guide-to-charity': 'Указания о «Милосердии»',
+  'philosophies-of-charity': 'Философия о «Милосердии»',
+  'teachings-of-glory': 'Учения о «Славе»',
+  'guide-to-glory': 'Указания о «Славе»',
+  'philosophies-of-glory': 'Философия о «Славе»',
+  'teachings-of-prosperity': 'Учения о «Процветании»',
+  'guide-to-prosperity': 'Указания о «Процветании»',
+  'philosophies-of-prosperity': 'Философия о «Процветании»',
+  'teachings-of-diligence': 'Учения о «Усердии»',
+  'guide-to-diligence': 'Указания о «Усердии»',
+  'philosophies-of-diligence': 'Философия о «Усердии»',
+  'chimeric-core': 'Химерическое ядро',
+  'symbiotic-chimeric-nucleus': 'Симбиотическое химерическое ядро',
+  'prime-chimeric-nexus': 'Первозданный химерический узел',
+  'ethereal-glimmershard': 'Эфирный мерцающий осколок',
+  'ethereal-crystal': 'Эфирный кристалл',
+  'ethereal-crystalscale-stone': 'Эфирный чешуйчатый камень',
+  'recruits-insignia': 'Шеврон рядового',
+  'sergeants-insignia': 'Шеврон сержанта',
+  'lieutenants-insignia': 'Шеврон офицера',
+  'firm-arrowhead': 'Прочный наконечник стрелы',
+  'sharp-arrowhead': 'Острый наконечник стрелы',
+  'weathered-arrowhead': 'Старый наконечник стрелы',
+  'shattered-stability-anchor': 'Разбитый якорь стабильности',
+  'anastasya-weekly-boss-material': 'Трофей еженедельного босса (название не опубликовано)',
+  'damaged-flint': 'Повреждённый кремень',
+  'ravager-s-broken-horn': 'Сломанный рог Разорителя',
+  'effulgent-illusion-s-essence': 'Сущность сияющей иллюзии',
+  'twisted-withered-branch': 'Искривлённая увядшая ветвь',
+  'profaned-sprout': 'Осквернённый росток',
+  'vagabond-s-cracked-armor': 'Треснувшая броня странника'
+};
+
+function inferMaterialRarity(key, category) {
+  if (category === 'mora') return 3;
+  if (category === 'local-specialty') return 1;
+  if (category === 'boss-material') return 4;
+  if (category === 'talent-boss') return 5;
+  if (category === 'talent-book') {
+    if (key.startsWith('teachings-')) return 2;
+    if (key.startsWith('guide-to-')) return 3;
+    if (key.startsWith('philosophies-of-')) return 4;
+  }
+  if (category === 'character-ascension') {
+    if (key.endsWith('-sliver')) return 2;
+    if (key.endsWith('-fragment')) return 3;
+    if (key.endsWith('-chunk')) return 4;
+    if (key.endsWith('-gemstone')) return 5;
+  }
+  if (category === 'common-ascension') {
+    if (/^(chimeric-core|ethereal-glimmershard|recruits-insignia|firm-arrowhead)$/.test(key)) return 2;
+    if (/^(symbiotic-chimeric-nucleus|ethereal-crystal|sergeants-insignia|sharp-arrowhead)$/.test(key)) return 3;
+    if (/^(prime-chimeric-nexus|ethereal-crystalscale-stone|lieutenants-insignia|weathered-arrowhead)$/.test(key)) return 4;
+  }
+  return null;
+}
+
 const item = (key, name, quantity, category, rarity = null) => ({
-  key, name, nameEn: name, quantity, category, rarity, source: 'GachaBase 7.3.50'
+  key, name, nameEn: name, nameRu: RU_MATERIAL_NAMES[key] || null,
+  quantity, category, rarity: rarity || inferMaterialRarity(key, category),
+  source: 'GachaBase 7.3.50'
 });
 
 export const GACHABASE_EXTRA_MEDIA = {
@@ -114,6 +194,26 @@ export const GACHABASE_EXTRA_PLANS = {
       item('effulgent-illusion-s-essence', "Effulgent Illusion's Essence", 18, 'talent-boss'),
       item('ravager-s-broken-horn', "Ravager's Broken Horn", 46, 'boss-material')
     ]
+  }
+};
+
+/**
+ * Exact item pages and the CDN image URL captured from GachaBase beta inventory.
+ * Unknown, unpublished weekly-drop name is intentionally excluded.
+ */
+export const GACHABASE_EXTRA_MATERIAL_MEDIA = {
+  'shattered-stability-anchor': {
+    imageUrl: 'https://i.gachabase.net/YSFZft6oQ7xNq-6jcxrcq_NsIfCyfb8vjIHZ9aqSlKw/q%3A50/f%3Awebp/plain/gi/assets/e29b25b8b0781014bb2c7500b03d6a2f.png',
+    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113093/shattered-stability-anchor/beta?lang=en'
+  },
+  'damaged-flint': {
+    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113097/damaged-flint/beta?lang=en'
+  },
+  'ravager-s-broken-horn': {
+    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113098/ravagers-broken-horn/beta?lang=en'
+  },
+  'effulgent-illusion-s-essence': {
+    pageUrl: 'https://gi.gachabase.net/inventory/upgrade-materials/113096/effulgent-illusions-essence/beta?lang=en'
   }
 };
 

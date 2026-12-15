@@ -280,7 +280,7 @@
       const isTravelerOption = character.key === 'traveler';
       const meta = [character.vision ? localizedElement(character.vision) : '', character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join(' · ');
       const label = `${localizedCharacterName(character)}${meta ? ` · ${meta}` : ''}`;
-      const aliases = isTravelerOption ? character.searchAliases : [character.name, character.nameRu, character.apiName].filter(Boolean).join(' ');
+      const aliases = isTravelerOption ? character.searchAliases : [character.name, character.nameRu, character.aliasRu, character.apiName].filter(Boolean).join(' ');
       const searchText = `${label} ${aliases || ''}`.toLowerCase();
       return `<option value="${escapeHtml(character.key)}" data-search="${escapeHtml(searchText)}">${escapeHtml(label)}</option>`;
     }).join('');
@@ -729,9 +729,12 @@
   }
 
 
-  const ARTWORK_UPPER_BODY_RATIO = 0.74;
-  const ARTWORK_FRAME_FILL = 0.91;
-  const ARTWORK_TOP_INSET = 0.035;
+  // Keep the entire visible character inside the frame. The old upper-body
+  // multiplier cropped lower parts and made characters with different source
+  // canvases jump to inconsistent scales.
+  const ARTWORK_FRAME_FILL = 0.93;
+  const ARTWORK_SIDE_FILL = 0.90;
+  const ARTWORK_BOTTOM_INSET = 0.965;
 
   function getCharacterArtworkPlacement(image, frameWidth, frameHeight) {
     const sourceWidth = image?.naturalWidth || image?.width || 0;
@@ -741,12 +744,14 @@
     const visibleHeight = Math.max(0.01, bounds.bottom - bounds.top) * sourceHeight;
     const visibleWidth = Math.max(0.01, bounds.right - bounds.left) * sourceWidth;
     const visibleCenterX = ((bounds.left + bounds.right) / 2) * sourceWidth;
-    const heightScale = (frameHeight * ARTWORK_FRAME_FILL) / (visibleHeight * ARTWORK_UPPER_BODY_RATIO);
-    const widthScale = (frameWidth * 0.94) / visibleWidth;
-    const scale = Math.min(heightScale, widthScale);
+    const scale = Math.min(
+      (frameHeight * ARTWORK_FRAME_FILL) / visibleHeight,
+      (frameWidth * ARTWORK_SIDE_FILL) / visibleWidth
+    );
+    if (!Number.isFinite(scale) || scale <= 0) return null;
     return {
       left: frameWidth / 2 - visibleCenterX * scale,
-      top: frameHeight * ARTWORK_TOP_INSET - bounds.top * sourceHeight * scale,
+      top: frameHeight * ARTWORK_BOTTOM_INSET - bounds.bottom * sourceHeight * scale,
       width: sourceWidth * scale,
       height: sourceHeight * scale,
       scale,
@@ -756,7 +761,7 @@
 
   function resetCharacterArtworkLayout(image) {
     if (!image) return;
-    ['position', 'width', 'height', 'max-width', 'max-height', 'left', 'top', 'object-fit'].forEach((property) => image.style.removeProperty(property));
+    ['position', 'width', 'height', 'max-width', 'max-height', 'left', 'top', 'margin', 'object-fit'].forEach((property) => image.style.removeProperty(property));
   }
 
   function applyCharacterArtworkLayout(image = el.posterImage) {
@@ -771,25 +776,33 @@
     image.style.maxHeight = 'none';
     image.style.left = `${placement.left}px`;
     image.style.top = `${placement.top}px`;
+    image.style.margin = '0';
     image.style.objectFit = 'fill';
   }
 
-  function updateImage(url, candidates = []) {
-    const queue = [...new Set([url, ...candidates].filter((item) => isSafeImageUrl(item)))];
+  function updateImage(url, candidates = [], token = state.artworkImageToken) {
+    const queue = [...new Set([url, ...candidates].filter((item) => isCanvasSafeImageUrl(item)))];
     if (!queue.length) return false;
     let index = 0;
-    el.posterImage.hidden = false;
-    el.placeholder.hidden = true;
-    el.poster.classList.add('has-image');
+    const requestToken = token;
+    // The next image is shown only when it has loaded successfully. This avoids
+    // carrying the previous character's geometry into the next selection.
+    resetCharacterArtworkLayout(el.posterImage);
+    el.posterImage.hidden = true;
+    el.placeholder.hidden = false;
+    el.placeholder.querySelector('b').textContent = localizedCharacterName(state.selectedCharacter).toUpperCase();
+    el.poster.classList.remove('has-image');
     el.posterImage.referrerPolicy = 'strict-origin-when-cross-origin';
     el.posterImage.crossOrigin = 'anonymous';
     el.posterImage.onload = () => {
+      if (requestToken !== state.artworkImageToken) return;
       el.posterImage.hidden = false;
       el.placeholder.hidden = true;
       el.poster.classList.add('has-image');
       applyCharacterArtworkLayout(el.posterImage);
     };
     el.posterImage.onerror = () => {
+      if (requestToken !== state.artworkImageToken) return;
       index += 1;
       if (index < queue.length) {
         resetCharacterArtworkLayout(el.posterImage);
@@ -801,12 +814,15 @@
       el.placeholder.hidden = false;
       el.poster.classList.remove('has-image');
     };
+    el.posterImage.removeAttribute('src');
     el.posterImage.src = queue[index];
     if (el.posterImage.complete && el.posterImage.naturalWidth > 0) applyCharacterArtworkLayout(el.posterImage);
     return true;
   }
 
   function updateCharacterArtwork(character) {
+    state.artworkImageToken = (state.artworkImageToken || 0) + 1;
+    const imageToken = state.artworkImageToken;
     const namecardUrl = getCharacterNamecardUrl(character);
     if (el.namecardBackdrop && el.posterArt) {
       el.namecardBackdrop.style.backgroundImage = namecardUrl
@@ -816,7 +832,7 @@
     }
 
     const candidates = getCharacterImageCandidates(character);
-    if (candidates.length) updateImage(candidates[0], candidates.slice(1));
+    if (candidates.length) updateImage(candidates[0], candidates.slice(1), imageToken);
     else {
       el.posterImage.hidden = true;
       resetCharacterArtworkLayout(el.posterImage);
@@ -1139,7 +1155,8 @@
   function getMaterialDisplayName(item) {
     const asset = materialAsset(item);
     const known = I.getKnownName('materials', item.name, item.key);
-    if (I.getLanguage() === 'ru' && asset?.nameRu) return asset.nameRu;
+    const russianName = item?.nameRu || asset?.nameRu;
+    if (I.getLanguage() === 'ru' && russianName) return russianName;
     return known || (I.getLanguage() === 'ru' ? I.transliterate(item.name) : item.name);
   }
 
@@ -1151,17 +1168,18 @@
         const item = items[index++];
         try {
           const asset = materialAsset(item) || {};
-          const info = asset.nameRu && I.getLanguage() === 'ru' && asset.image ? null : await I.localizeMaterialInfo(item);
-          if (asset.nameRu && I.getLanguage() === 'ru') item.displayName = asset.nameRu;
+          const russianName = item?.nameRu || asset.nameRu;
+          const info = russianName && I.getLanguage() === 'ru' && asset.image ? null : await I.localizeMaterialInfo(item);
+          if (russianName && I.getLanguage() === 'ru') item.displayName = russianName;
           else if (info?.name) item.displayName = info.name;
-          if (!item.image && (asset.image || info?.image) && isSafeImageUrl(asset.image || info.image)) item.image = asset.image || info.image;
+          if (!item.image && (asset.image || info?.image) && isSafeImageUrl(asset.image || info?.image)) item.image = asset.image || info.image;
           if (!item.rarity && (asset.rarity || info?.rarity)) item.rarity = asset.rarity || info.rarity;
           plan.steps.forEach((step) => step.materials.forEach((stepItem) => {
             if ((stepItem.key || toSlug(stepItem.name)) === item.key) {
-              if (asset.nameRu && I.getLanguage() === 'ru') stepItem.displayName = asset.nameRu;
+              if (russianName && I.getLanguage() === 'ru') stepItem.displayName = russianName;
               else if (info?.name) stepItem.displayName = info.name;
-              if (!stepItem.image && (asset.image || info.image) && isSafeImageUrl(asset.image || info.image)) stepItem.image = asset.image || info.image;
-              if (!stepItem.rarity && (asset.rarity || info.rarity)) stepItem.rarity = asset.rarity || info.rarity;
+              if (!stepItem.image && (asset.image || info?.image) && isSafeImageUrl(asset.image || info?.image)) stepItem.image = asset.image || info.image;
+              if (!stepItem.rarity && (asset.rarity || info?.rarity)) stepItem.rarity = asset.rarity || info.rarity;
             }
           }));
         } catch { /* Используем локальный перевод и редкостную заглушку. */ }
@@ -1226,6 +1244,12 @@
     return ids.reduce((sum, id) => sum + (Number(steps[id]) || 0), 0);
   }
 
+  function isMoraMaterial(item) {
+    const category = String(item?.category || '').trim().toLowerCase();
+    const identity = `${item?.key || ''} ${item?.name || ''}`.toLowerCase();
+    return category === 'mora' || identity.trim() === 'mora';
+  }
+
   function splitPlanMaterials(plan) {
     const level = [];
     const talents = [];
@@ -1234,6 +1258,7 @@
     const hasStepBreakdown = (plan.materials || []).some((item) => item.steps && Object.keys(item.steps).some((key) => key === 'level' || talentIds.includes(key)));
 
     for (const item of (plan.materials || [])) {
+      if (isMoraMaterial(item)) continue;
       const levelQty = hasStepBreakdown ? sumStepQuantity(item, ['level']) : 0;
       const talentQty = hasStepBreakdown ? sumStepQuantity(item, talentIds) : 0;
       if (hasStepBreakdown) {
@@ -1305,7 +1330,8 @@
 
   function renderPlan(plan) {
     el.posterName.textContent = (plan.displayName || localizedCharacterName(state.selectedCharacter)).toUpperCase();
-    el.posterSubtitle.textContent = `${t('posterKicker')} · ${plan.materials.length}`;
+    const displayedMaterialCount = (plan.materials || []).filter((item) => !isMoraMaterial(item)).length;
+    el.posterSubtitle.textContent = `${t('posterKicker')} · ${displayedMaterialCount}`;
     el.summaryLevel.textContent = `${plan.level.from} → ${plan.level.to}`;
     el.summaryTalents.textContent = `${plan.talents.normal} / ${plan.talents.skill} / ${plan.talents.burst}`;
     el.summaryMora.textContent = shortNumber(plan.mora);

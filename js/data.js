@@ -22,8 +22,8 @@ const APP_CONFIG = {
   /* Поля взяты из GachaBase 7.3.50. Неизвестные данные не выдумываются. */
   additionalCharacters: [
     {
-      key: 'anastasya', name: 'Anastasya', apiName: 'Anastasya', nameRu: 'Царица', aliasRu: 'Анастасия',
-      title: 'Frostcrown Revival', vision: 'Cryo', weapon: 'Bow', rarity: 5, nation: 'Snezhnaya',
+      key: 'anastasya', name: 'Anastasya', apiName: 'Anastasya', nameRu: 'Анастасия', aliasRu: 'Царица; Настасья',
+      title: 'Frostcrown Revival', titleRu: 'Возрождение морозного венца', vision: 'Cryo', weapon: 'Bow', rarity: 5, nation: 'Snezhnaya',
       gachabaseId: 10000149, gachabaseRevision: '7.3.50',
       gachabaseUrl: 'https://gi.gachabase.net/characters/10000149/anastasya/release?lang=ru',
       dataStatus: 'gachabase', plannerAvailable: false,
@@ -55,7 +55,7 @@ const APP_CONFIG = {
       sourceUrl: 'https://gi.gachabase.net/characters/10000144/qingping/beta?lang=ru', img: {}
     },
     {
-      key: 'pingmo', name: 'Pingmo', apiName: 'Pingmo', nameRu: 'Пинмо', aliasRu: 'Пин Мо',
+      key: 'pingmo', name: 'Pingmo', apiName: 'Pingmo', nameRu: 'Пин Мо', aliasRu: 'Пинмо',
       title: null, vision: 'Hydro', weapon: 'Polearm', rarity: 5, nation: 'Liyue',
       gachabaseId: 10000142, gachabaseRevision: '7.3.50',
       gachabaseUrl: 'https://gi.gachabase.net/characters/10000142/pingmo?lang=ru',

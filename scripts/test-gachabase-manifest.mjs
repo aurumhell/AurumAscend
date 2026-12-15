@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import {
   GACHABASE_EXTRA_MEDIA,
-  GACHABASE_EXTRA_PLANS
+  GACHABASE_EXTRA_PLANS,
+  GACHABASE_EXTRA_MATERIALS,
+  GACHABASE_EXTRA_MATERIAL_MEDIA
 } from './gachabase-extra-data.mjs';
 
 const expected = {
@@ -24,8 +27,9 @@ for (const [key, quantities] of Object.entries(expected)) {
   assert.deepEqual(plan.materials.map(item => item.quantity), quantities, `${key}: GachaBase totals/order`);
   assert.equal(new Set(plan.materials.map(item => item.key)).size, plan.materials.length, `${key}: duplicate material keys`);
   for (const material of plan.materials) {
-    assert.ok(material.key && material.name && material.category, `${key}: missing material identity`);
+    assert.ok(material.key && material.name && material.nameRu && material.category, `${key}: missing material identity or Russian translation`);
     assert.ok(Number.isInteger(material.quantity) && material.quantity > 0, `${key}: invalid quantity for ${material.key}`);
+    assert.ok(Number.isInteger(material.rarity) && material.rarity >= 1 && material.rarity <= 5, `${key}: invalid rarity for ${material.key}`);
   }
   for (const [kind, url] of Object.entries(GACHABASE_EXTRA_MEDIA[key])) {
     const parsed = new URL(url);
@@ -35,4 +39,36 @@ for (const [key, quantities] of Object.entries(expected)) {
   assert.notEqual(GACHABASE_EXTRA_MEDIA[key].portrait, GACHABASE_EXTRA_MEDIA[key].namecard);
 }
 
-console.log('GachaBase manifest verified: 4 characters, 4 full plans (15 named materials each), 8 image URLs.');
+for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
+  assert.ok(GACHABASE_EXTRA_MATERIALS[key], `${key}: material must exist in the catalog`);
+  if (media.imageUrl) {
+    const image = new URL(media.imageUrl);
+    assert.equal(image.hostname, 'i.gachabase.net', `${key}: image must come from GachaBase CDN`);
+    assert.ok(image.pathname.includes('/plain/gi/assets/'), `${key}: image must be a GachaBase asset`);
+  }
+  if (media.pageUrl) {
+    const page = new URL(media.pageUrl);
+    assert.equal(page.hostname, 'gi.gachabase.net', `${key}: detail page must use GachaBase`);
+  }
+}
+assert.deepEqual(
+  Object.keys(GACHABASE_EXTRA_MATERIAL_MEDIA).sort(),
+  ['damaged-flint','effulgent-illusion-s-essence','ravager-s-broken-horn','shattered-stability-anchor'].sort(),
+  'all missing named materials must have an explicit GachaBase icon source'
+);
+
+for (const [key, material] of Object.entries(GACHABASE_EXTRA_MATERIALS)) {
+  assert.ok(material.nameRu, `${key}: Russian name is required`);
+  assert.ok(Number.isInteger(material.rarity) && material.rarity >= 1 && material.rarity <= 5, `${key}: rarity is required`);
+}
+for (const [key, plan] of Object.entries(GACHABASE_EXTRA_PLANS)) {
+  const moraRows = plan.materials.filter(item => item.key === 'mora');
+  assert.equal(moraRows.length, 1, `${key}: Mora must remain exactly once in source data`);
+  assert.equal(moraRows[0].quantity, plan.mora, `${key}: Mora row must equal total Mora`);
+}
+const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+assert.ok(appSource.includes('if (isMoraMaterial(item)) continue;'), 'Mora must not be duplicated as a material tile');
+assert.ok(appSource.includes('state.artworkImageToken'), 'character artwork updates must ignore stale image requests');
+assert.ok(appSource.includes('isCanvasSafeImageUrl(item)'), 'artwork candidates must be safe for Canvas PNG export');
+
+console.log('GachaBase manifest verified: 4 characters, 4 full plans, 15 materials each, Russian translations, rarity metadata, and icon sources.');
