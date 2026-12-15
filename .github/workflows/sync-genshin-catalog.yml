@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'js/data.js'
+      - 'scripts/gachabase-extra-data.mjs'
+      - 'scripts/test-gachabase-manifest.mjs'
       - 'scripts/sync-catalog.mjs'
       - 'scripts/aurum-asset-manager/import-legacy.mjs'
       - '.github/workflows/sync-genshin-catalog.yml'
@@ -30,10 +32,8 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Install browser for GachaBase media extraction
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
+      - name: Verify the curated GachaBase catalog
+        run: node scripts/test-gachabase-manifest.mjs
 
       - name: Sync catalog to Supabase
         env:
