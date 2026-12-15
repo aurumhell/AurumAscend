@@ -156,19 +156,6 @@
             <input id="background-image" class="text-input" type="url" data-i18n-placeholder="ui.backgroundImagePlaceholder" placeholder="https://…/background.webp">
           </div>
         </div>
-        <div class="field-row">
-          <div class="grow-field">
-            <label class="field-label" for="accent-color" data-i18n="ui.accentColor">Цвет акцента</label>
-            <select id="accent-color" class="select-input">
-              <option value="auto" data-i18n="ui.accentAuto">Авто по стихии</option>
-              <option value="#7dd8ed" data-i18n="ui.accentIce">Лёд / бирюза</option>
-              <option value="#b8a0f4" data-i18n="ui.accentAmethyst">Аметист</option>
-              <option value="#e8c783" data-i18n="ui.accentGold">Золото</option>
-              <option value="#8bd2af" data-i18n="ui.accentEmerald">Изумруд</option>
-              <option value="#f19a9a" data-i18n="ui.accentRose">Розовый</option>
-            </select>
-          </div>
-        </div>
 
         <button id="generate-button" class="primary-button" type="button">
           <span>✦</span> <span data-i18n="ui.calculate">Рассчитать материалы</span>
@@ -209,7 +196,10 @@
             <img id="poster-character-image" alt="Иллюстрация выбранного персонажа" data-i18n-alt="ui.characterArtworkAlt" hidden>
             <div class="art-vignette"></div>
             <div class="character-meta" id="character-meta">
-              <span class="element-chip">✧ <b data-i18n="ui.unknownElement">СТИХИЯ НЕ УКАЗАНА</b></span>
+              <span class="element-chip">
+                <img class="element-chip-icon" src="assets/elements/anemo.svg" alt="" aria-hidden="true">
+                <b data-i18n="ui.unknownElement">СТИХИЯ НЕ УКАЗАНА</b>
+              </span>
               <span class="weapon-chip" data-i18n="ui.weaponUnknown">ОРУЖИЕ НЕ УКАЗАНО</span>
             </div>
           </div>
@@ -254,7 +244,6 @@
           </section>
 
           <footer class="poster-footer">
-            <span data-i18n="ui.posterFootline">ФАНАТСКИЙ ПЛАНИРОВЩИК · ГЕНШИН ИМПАКТ</span>
             <a class="telegram-watermark" href="https://t.me/aurumhell" target="_blank" rel="noreferrer" data-i18n-title="ui.telegramLabel" title="Канал автора в Telegram">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.2 18.3 20c-.24 1.12-.88 1.4-1.78.88l-4.92-3.63-2.37 2.28c-.27.27-.5.5-1.03.5l.37-5.02 9.14-8.26c.4-.36-.09-.56-.62-.2L5.78 13.66.93 12.14c-1.05-.33-1.07-1.05.22-1.56L20.1 3.2c.88-.32 1.65.2 1.4 1Z"/></svg>
               <b id="poster-watermark">@aurumhell</b>

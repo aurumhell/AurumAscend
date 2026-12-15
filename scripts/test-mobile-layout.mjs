@@ -1,0 +1,124 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = resolve(process.cwd());
+const port = Number(process.env.PORT || 4177);
+const mime = {
+  '.html':'text/html; charset=utf-8',
+  '.js':'text/javascript; charset=utf-8',
+  '.css':'text/css; charset=utf-8',
+  '.json':'application/json; charset=utf-8',
+  '.svg':'image/svg+xml',
+  '.png':'image/png',
+  '.webp':'image/webp',
+  '.jpg':'image/jpeg',
+  '.jpeg':'image/jpeg'
+};
+
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || '/', `http://127.0.0.1:${port}`);
+    const requested = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
+    const file = resolve(root, `.${requested}`);
+    if (file !== root && !file.startsWith(root + sep)) {
+      res.writeHead(403).end('Forbidden');
+      return;
+    }
+    const data = await readFile(file);
+    res.writeHead(200, {
+      'Content-Type': mime[extname(file).toLowerCase()] || 'application/octet-stream',
+      'Cache-Control': 'no-store'
+    });
+    res.end(data);
+  } catch {
+    res.writeHead(404).end('Not found');
+  }
+});
+
+const failures = [];
+const browser = await chromium.launch({ headless: true });
+try {
+  await new Promise((resolveListen, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', resolveListen);
+  });
+
+  for (const width of [360, 390, 414]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    page.on('pageerror', error => failures.push(`[${width}px] ${error.message}`));
+    await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.settings-panel');
+    await page.waitForTimeout(1000);
+
+    const result = await page.evaluate(() => {
+      const viewportWidth = document.documentElement.clientWidth;
+      const rect = selector => {
+        const node = document.querySelector(selector);
+        if (!node) return null;
+        const r = node.getBoundingClientRect();
+        return { left:r.left, right:r.right, width:r.width, height:r.height };
+      };
+      const image = document.querySelector('#poster-character-image');
+      const style = image ? getComputedStyle(image) : null;
+      const elementIcon = document.querySelector('.element-chip-icon');
+      const iconStyle = elementIcon ? getComputedStyle(elementIcon) : null;
+      const panels = ['.settings-panel', '.preview-column', '#poster'];
+      const panelRects = Object.fromEntries(panels.map(selector => [selector, rect(selector)]));
+      const controls = [...document.querySelectorAll('.settings-panel input, .settings-panel select, .settings-panel button, .toolbar-actions button')];
+      const outOfBoundsControls = controls
+        .map(node => {
+          const r = node.getBoundingClientRect();
+          return { tag:node.tagName, id:node.id || '', left:r.left, right:r.right };
+        })
+        .filter(item => item.left < -1 || item.right > viewportWidth + 1);
+      const outOfBoundsPanels = Object.entries(panelRects)
+        .filter(([, r]) => r && (r.left < -1 || r.right > viewportWidth + 1))
+        .map(([selector, r]) => ({ selector, left:r.left, right:r.right }));
+      return {
+        viewportWidth,
+        documentScrollWidth:document.documentElement.scrollWidth,
+        bodyScrollWidth:document.body.scrollWidth,
+        panelRects,
+        outOfBoundsPanels,
+        outOfBoundsControls,
+        accentControlPresent:Boolean(document.querySelector('#accent-color')),
+        elementPanelPresent:Boolean(document.querySelector('#element-panel')),
+        stepsPanelPresent:Boolean(document.querySelector('#steps-section')),
+        fanPlannerText:document.body.innerText.includes('ФАНАТСКИЙ ПЛАНИРОВЩИК'),
+        portraitObjectFit:style?.objectFit || null,
+        portraitObjectPosition:style?.objectPosition || null,
+        elementIcon:{ present:Boolean(elementIcon), src:elementIcon?.getAttribute('src') || null, loaded:Boolean(elementIcon?.complete && elementIcon.naturalWidth > 0), width:iconStyle?.width || null }
+      };
+    });
+
+    const ok =
+      result.documentScrollWidth <= width + 1 &&
+      result.bodyScrollWidth <= width + 1 &&
+      !result.outOfBoundsControls.length &&
+      !result.outOfBoundsPanels.length &&
+      !result.accentControlPresent &&
+      !result.elementPanelPresent &&
+      !result.stepsPanelPresent &&
+      !result.fanPlannerText &&
+      result.portraitObjectFit === 'cover' &&
+      result.elementIcon.present &&
+      result.elementIcon.loaded;
+
+    await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
+    console.log(JSON.stringify({ width, ok, ...result }));
+    if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  await new Promise(resolveClose => server.close(resolveClose));
+}
+
+if (failures.length) {
+  console.error(failures.join('\n'));
+  process.exitCode = 1;
+} else {
+  console.log('Mobile layout checks passed at 360, 390 and 414 px.');
+}

@@ -20,7 +20,7 @@
     search: $('#character-search'), select: $('#character-select'), name: $('#character-name'), rarity: $('#rarity'),
     levelFrom: $('#level-from'), levelTo: $('#level-to'), fromAscended: $('#from-ascended'), toAscended: $('#to-ascended'),
     talentNormal: $('#talent-normal'), talentSkill: $('#talent-skill'), talentBurst: $('#talent-burst'),
-    charImage: $('#character-image'), bgImage: $('#background-image'), accent: $('#accent-color'), language: $('#language-select'),
+    charImage: $('#character-image'), bgImage: $('#background-image'), language: $('#language-select'),
     generate: $('#generate-button'), status: $('#status-message'), connection: $('#connection-label'), rosterHint: $('#roster-hint'), dataStatus: $('#character-data-status'),
     poster: $('#poster'), posterArt: $('#poster-art'), namecardBackdrop: $('#poster-namecard-backdrop'),
     posterImage: $('#poster-character-image'), placeholder: $('#art-placeholder'), posterName: $('#poster-character-name'),
@@ -62,7 +62,7 @@
   function isSafeImageUrl(value) {
     const raw = String(value || '').trim();
     if (isSafeHttpUrl(raw) || /^data:image\/svg\+xml;charset=utf-8,/i.test(raw)) return true;
-    return /^\.?\/?assets\/[a-z0-9_./-]+\.(?:png|jpe?g|webp|gif)$/i.test(raw) && !raw.includes('..');
+    return /^\.?\/?assets\/[a-z0-9_./-]+\.(?:svg|png|jpe?g|webp|gif)$/i.test(raw) && !raw.includes('..');
   }
 
   // Для PNG используем только same-origin файлы и собственный Supabase Storage.
@@ -71,7 +71,7 @@
   function isCanvasSafeImageUrl(value) {
     const raw = String(value || '').trim();
     if (/^data:image\/svg\+xml;charset=utf-8,/i.test(raw)) return true;
-    if (/^\.?\/?assets\/[a-z0-9_./-]+\.(?:png|jpe?g|webp|gif)$/i.test(raw) && !raw.includes('..')) return true;
+    if (/^\.?\/?assets\/[a-z0-9_./-]+\.(?:svg|png|jpe?g|webp|gif)$/i.test(raw) && !raw.includes('..')) return true;
     try {
       const imageUrl = new URL(raw, window.location.href);
       if (imageUrl.origin === window.location.origin) return true;
@@ -409,9 +409,11 @@
 
   function getElementImageUrl(character) {
     const elementKey = String(character?.vision || character?.element || '').toLowerCase();
-    const asset = state.assetCatalog?.elements?.[elementKey];
-    const candidate = imageUrlFromAsset(asset);
-    return candidate && isCanvasSafeImageUrl(candidate) ? candidate : '';
+    // Prefer the local project SVG pack for stable, instant rendering in the UI and PNG export.
+    // Supabase element assets remain registered for catalogue/source tracking.
+    return ['anemo', 'cryo', 'dendro', 'electro', 'geo', 'hydro', 'pyro'].includes(elementKey)
+      ? `assets/elements/${elementKey}.svg`
+      : '';
   }
 
   function getCharacterNamecardUrl(character) {
@@ -422,7 +424,6 @@
 
   function updateElementEmblem(character) {
     if (!el.elementImage || !el.elementSymbol) return;
-    const theme = character?.vision ? (ELEMENT_THEME[character.vision] || NEUTRAL_THEME) : NEUTRAL_THEME;
     const imageUrl = getElementImageUrl(character);
     el.elementImage.onerror = () => {
       el.elementImage.hidden = true;
@@ -439,7 +440,7 @@
     } else {
       el.elementImage.hidden = true;
       el.elementImage.removeAttribute('src');
-      el.elementSymbol.textContent = theme.icon || '✦';
+      el.elementSymbol.textContent = '◇';
       el.elementSymbol.hidden = false;
     }
   }
@@ -496,37 +497,6 @@
     return result;
   }
 
-  function applyCharacterArtworkScale(image) {
-    const bounds = getCharacterArtworkBounds(image);
-    const box = image?.getBoundingClientRect?.();
-    if (!bounds || !box?.width || !box?.height) {
-      if (image) image.style.transform = 'none';
-      return;
-    }
-    const fitScale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
-    const drawWidth = image.naturalWidth * fitScale;
-    const drawHeight = image.naturalHeight * fitScale;
-    const drawLeft = (box.width - drawWidth) / 2;
-    const drawTop = box.height - drawHeight; // object-position: center bottom
-    const hasTransparentMargins = bounds.left > 0.008 || bounds.top > 0.008 ||
-      bounds.right < 0.992 || bounds.bottom < 0.992;
-    if (!hasTransparentMargins) {
-      // Opaque/wide splash renders have no alpha bounds to trim; apply a modest
-      // zoom so the character itself does not look undersized in the portrait frame.
-      const aspect = image.naturalWidth / image.naturalHeight;
-      const scale = aspect > 1.15 ? 1.14 : 1.06;
-      image.style.transformOrigin = aspect > 1.15 ? '50% 58%' : '50% 55%';
-      image.style.transform = `scale(${scale})`;
-      return;
-    }
-    const visibleWidth = (bounds.right - bounds.left) * drawWidth / box.width;
-    const visibleHeight = (bounds.bottom - bounds.top) * drawHeight / box.height;
-    const scale = Math.max(1, Math.min(1.38, 0.93 / visibleHeight, 0.93 / visibleWidth));
-    const originX = drawLeft + ((bounds.left + bounds.right) / 2) * drawWidth;
-    const originY = drawTop + bounds.bottom * drawHeight;
-    image.style.transformOrigin = `${(originX / box.width) * 100}% ${(originY / box.height) * 100}%`;
-    image.style.transform = scale > 1.015 ? `scale(${scale.toFixed(3)})` : 'none';
-  }
 
   function updateImage(url, candidates = []) {
     const queue = [...new Set([url, ...candidates].filter((item) => isSafeImageUrl(item)))];
@@ -541,7 +511,7 @@
       el.posterImage.hidden = false;
       el.placeholder.hidden = true;
       el.poster.classList.add('has-image');
-      applyCharacterArtworkScale(el.posterImage);
+      el.posterImage.style.transform = 'none';
     };
     el.posterImage.onerror = () => {
       index += 1;
@@ -595,9 +565,8 @@
 
   function applyTheme(character) {
     const theme = character.vision ? (ELEMENT_THEME[character.vision] || NEUTRAL_THEME) : NEUTRAL_THEME;
-    const chosen = el.accent.value === 'auto' ? theme.accent : el.accent.value;
-    el.poster.style.setProperty('--poster-accent', chosen);
-    el.poster.style.setProperty('--poster-accent-rgb', hexToRgb(chosen));
+    el.poster.style.setProperty('--poster-accent', theme.accent);
+    el.poster.style.setProperty('--poster-accent-rgb', hexToRgb(theme.accent));
     [...el.poster.classList].filter((name) => name.startsWith('element-')).forEach((name) => el.poster.classList.remove(name));
     el.poster.classList.add(`element-${String(character.vision || 'anemo').toLowerCase()}`);
     el.poster.classList.toggle('has-image', !el.posterImage.hidden);
@@ -634,7 +603,6 @@
   }
 
   function updatePosterIdentity(character) {
-    const theme = character.vision ? (ELEMENT_THEME[character.vision] || NEUTRAL_THEME) : NEUTRAL_THEME;
     const displayName = localizedCharacterName(character);
     el.posterName.textContent = displayName.toUpperCase();
     const nation = localizedNation(character.nation);
@@ -658,7 +626,13 @@
     }
     const element = character.vision ? localizedElement(character.vision).toUpperCase() : t('unknownElement');
     const weapon = character.weapon ? localizedWeapon(character.weapon).toUpperCase() : t('weaponUnknown');
-    el.characterMeta.innerHTML = `<span class="element-chip">${theme.icon} <b>${escapeHtml(element)}</b></span><span class="weapon-chip">${escapeHtml(weapon)}</span>`;
+    const elementIconUrl = getElementImageUrl(character);
+    const elementIconMarkup = elementIconUrl
+      ? `<img class="element-chip-icon" src="${escapeHtml(elementIconUrl)}" alt="" aria-hidden="true">`
+      : '';
+    el.characterMeta.innerHTML = `<span class="element-chip">${elementIconMarkup}<b>${escapeHtml(element)}</b></span><span class="weapon-chip">${escapeHtml(weapon)}</span>`;
+    const elementIcon = el.characterMeta.querySelector('.element-chip-icon');
+    if (elementIcon) elementIcon.addEventListener('error', () => elementIcon.remove(), { once: true });
     el.posterWatermark.textContent = APP_CONFIG.defaultWatermark;
     applyTheme(character);
     updateCharacterArtwork(character);
@@ -1062,7 +1036,6 @@
     });
     el.charImage.addEventListener('change', () => { updateCharacterArtwork(state.selectedCharacter); savePreferences(); });
     el.bgImage.addEventListener('change', () => { updateCharacterArtwork(state.selectedCharacter); savePreferences(); });
-    el.accent.addEventListener('change', () => applyTheme(state.selectedCharacter));
     el.generate.addEventListener('click', calculate);
     el.print.addEventListener('click', () => window.print());
     el.png.addEventListener('click', downloadPng);
@@ -1277,32 +1250,34 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = '300 330px Georgia, serif';
-        ctx.fillText(theme.icon || '✦', width / 2, artY + artH / 2);
+        ctx.fillText('◇', width / 2, artY + artH / 2);
         ctx.restore();
       }
       const characterImageCandidates = getCharacterImageCandidates(character);
       let portrait = null;
       for (const candidate of characterImageCandidates) { portrait = await loadCanvasImage(candidate); if (portrait) break; }
       if (portrait) {
-        const bounds = getCharacterArtworkBounds(portrait) || { left: 0, top: 0, right: 1, bottom: 1 };
-        const padX = portrait.width * 0.015, padY = portrait.height * 0.012;
-        const sx = Math.max(0, bounds.left * portrait.width - padX);
-        const sy = Math.max(0, bounds.top * portrait.height - padY);
-        const sw = Math.min(portrait.width - sx, (bounds.right - bounds.left) * portrait.width + padX * 2);
-        const sh = Math.min(portrait.height - sy, (bounds.bottom - bounds.top) * portrait.height + padY * 2);
-        const marginX = 56, marginY = 8;
-        const scale = Math.min((artW - marginX * 2) / sw, (artH - marginY * 2) / sh);
-        const hasTransparentMargins = bounds.left > 0.008 || bounds.top > 0.008 ||
-          bounds.right < 0.992 || bounds.bottom < 0.992;
-        const opaqueArtBoost = hasTransparentMargins ? 1 : (portrait.width / portrait.height > 1.15 ? 1.14 : 1.06);
-        const drawW = sw * scale * opaqueArtBoost, drawH = sh * scale * opaqueArtBoost;
-        ctx.drawImage(portrait, sx, sy, sw, sh, (width - drawW) / 2, artY + artH - marginY - drawH, drawW, drawH);
+        const bounds = getCharacterArtworkBounds(portrait);
+        const targetAspect = artW / artH;
+        const sourceX = bounds ? bounds.left * portrait.width : 0;
+        const sourceY = bounds ? bounds.top * portrait.height : 0;
+        const sourceW = bounds ? (bounds.right - bounds.left) * portrait.width : portrait.width;
+        const sourceH = bounds ? (bounds.bottom - bounds.top) * portrait.height : portrait.height;
+        const paddedX = Math.max(0, sourceX - sourceW * 0.025);
+        const paddedW = Math.min(portrait.width - paddedX, sourceW * 1.05);
+        const cropH = Math.min(sourceH, paddedW / targetAspect);
+        const topBias = bounds ? sourceH * 0.015 : portrait.height * 0.025;
+        const cropY = Math.max(0, Math.min(portrait.height - cropH, sourceY - topBias));
+        const cropW = Math.min(paddedW, cropH * targetAspect);
+        const cropX = Math.max(0, paddedX + (paddedW - cropW) / 2);
+        // Crop from the visible top of the character to feature the face and upper body.
+        ctx.drawImage(portrait, cropX, cropY, cropW, cropH, artX, artY, artW, artH);
       } else {
         const theme = state.selectedCharacter?.vision ? ELEMENT_THEME[state.selectedCharacter.vision] : NEUTRAL_THEME;
         const orb = ctx.createRadialGradient(width/2, artY+250, 12, width/2, artY+250, 260);
         orb.addColorStop(0, `${theme?.accent || '#d8bd83'}66`); orb.addColorStop(1, 'rgba(12,24,46,0)');
         ctx.fillStyle = orb; ctx.fillRect(artX, artY, artW, artH);
-        ctx.textAlign = 'center'; ctx.fillStyle = theme?.accent || '#d8bd83'; ctx.font = '180px serif'; ctx.fillText(theme?.icon || '✦', width/2, artY+310);
+        ctx.textAlign = 'center'; ctx.fillStyle = theme?.accent || '#d8bd83'; ctx.font = '180px serif'; ctx.fillText('◇', width/2, artY+310);
         ctx.fillStyle = 'rgba(244,235,215,.78)'; ctx.font = '600 23px Manrope, sans-serif'; ctx.fillText(t('imagePlaceholderCopy'), width/2, artY+350, artW-60);
       }
       const vignette = ctx.createLinearGradient(0, artY + artH - 160, 0, artY + artH);
@@ -1313,8 +1288,17 @@
 
       const displayName = plan.displayName || localizedCharacterName(character);
       fitCanvasText(ctx, displayName.toUpperCase(), width/2, 668, 900, 'Cinzel, serif', 52, 26, '#f8e9c5');
-      const meta = [character.vision ? localizedElement(character.vision) : '', character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join('   ·   ');
+      const elementLabel = character.vision ? localizedElement(character.vision) : '';
+      const meta = [elementLabel, character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join('   ·   ');
       ctx.textAlign = 'center'; ctx.fillStyle = '#d0d9e8'; ctx.font = '500 20px Manrope, sans-serif'; ctx.fillText(meta, width/2, 704, 900);
+      if (character.vision) {
+        const elementIconImage = await loadCanvasImage(getElementImageUrl(character));
+        if (elementIconImage) {
+          const metaWidth = Math.min(900, ctx.measureText(meta).width);
+          const iconSize = 23;
+          ctx.drawImage(elementIconImage, Math.max(55, width/2 - metaWidth/2 - iconSize - 9), 684, iconSize, iconSize);
+        }
+      }
       if (character.gachabaseUrl) {
         ctx.fillStyle = 'rgba(222,201,153,.78)'; ctx.font = '500 13px Manrope, sans-serif';
         ctx.fillText(`${t('betaBadge')} · ${character.gachabaseRevision || 'BETA'}`, width/2, 725);
@@ -1446,7 +1430,6 @@
       // Нижняя линия и обязательный водяной знак.
       ctx.strokeStyle = 'rgba(218,190,132,.48)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(64,1824); ctx.lineTo(width-64,1824); ctx.stroke();
       ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(222,207,172,.78)'; ctx.font = '600 13px Manrope, sans-serif';
-      ctx.fillText(t('posterFootline'),64,1871,590);
       drawTelegram(ctx,width-310,1842);
       ctx.textAlign = 'left'; ctx.fillStyle = '#fff0cc'; ctx.font = '700 25px Cinzel, serif'; ctx.fillText('@aurumhell',width-270,1876,220);
 
