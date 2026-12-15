@@ -83,7 +83,9 @@
       const type = localizedType(weapon.type);
       const rarity = Math.max(1, Math.min(5, Number(weapon.rarity) || 1));
       const registered = weaponAssets[weapon.key] || {};
-      const image = registered.artwork || registered['transparent-art'] || registered.cutout || registered.full || registered['splash-art'] || registered.icon || weapon.img?.full || weapon.img?.['icon-awaken'] || weapon.img?.icon || '';
+      const slug = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      const asset = weaponAssets[weapon.key] || weaponAssets[slug(weapon.name)] || weaponAssets[slug(weapon.key)] || registered;
+      const image = asset.artwork || asset['transparent-art'] || asset.cutout || asset.full || asset['splash-art'] || asset.icon || weapon.img?.full || weapon.img?.['icon-awaken'] || weapon.img?.icon || '';
       const imageMarkup = image
         ? `<img class="weapon-card-image" src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async">`
         : `<span class="weapon-card-fallback" aria-hidden="true">✦</span>`;
