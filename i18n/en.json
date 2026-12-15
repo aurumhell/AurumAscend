@@ -276,5 +276,12 @@
     "HP": "HP",
     "DEF": "DEF",
     "ATK": "ATK"
+  },
+  "weaponCompatibleTypes": {
+    "Sword": "sword",
+    "Claymore": "claymore",
+    "Polearm": "polearm",
+    "Bow": "bow",
+    "Catalyst": "catalyst"
   }
 }
