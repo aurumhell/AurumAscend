@@ -91,5 +91,6 @@ assert.ok(appSource.includes('snapshotMoraBreakdown.talents'), 'GachaBase snapsh
 assert.ok(appSource.includes('state.artworkImageToken'), 'character artwork updates must ignore stale image requests');
 assert.ok(appSource.includes('isCanvasSafeImageUrl(item)'), 'artwork candidates must be safe for Canvas PNG export');
 assert.ok(appSource.includes("character?.key === 'anastasya' ? 1.16 : 1"), 'only Anastasya may receive a splash-art zoom');
+assert.ok(!appSource.includes('el.name.value'), 'removed character-name settings input must not be referenced');
 
 console.log('GachaBase manifest verified: 4 characters, 4 full plans, 18 materials each, Russian translations, rarity metadata, and icon sources.');
