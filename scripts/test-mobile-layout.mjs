@@ -165,15 +165,15 @@ try {
     await page.waitForFunction(() =>
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
       document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 1 &&
-      document.querySelector('#weapon-detail-mora')?.textContent.replace(/\\D/g, '') === '1131480'
+      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480'
     , null, { timeout: 10000 });
     const weaponDetailValid = await page.evaluate(() =>
       document.body.dataset.page === 'weapon' &&
       document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Лук Амос' &&
       document.querySelector('#weapon-detail-passive-name')?.textContent.trim() === 'Волевая стрела' &&
       document.querySelector('#weapon-detail-atk')?.textContent === '608' &&
-      document.querySelector('#weapon-detail-mora')?.textContent.replace(/\\D/g, '') === '1131480' &&
-      document.querySelector('#weapon-detail-exp')?.textContent.replace(/\\D/g, '') === '9064450' &&
+      document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480' &&
+      document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
       document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 1 &&
       document.querySelector('#weapon-compatible-grid .weapon-character-info b')?.textContent === 'Эмбер'
