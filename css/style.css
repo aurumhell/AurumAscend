@@ -1873,9 +1873,9 @@ body {
   }
 }
 @media print {
-  .preview-toolbar-actions, .poster-zoom-controls { display: none !important; }
-  .poster-stage { display: block; width: 100%; max-width: none; overflow: visible; padding: 0; }
-  .poster { width: 100%; max-width: none; zoom: 1 !important; }
+  /* Карточку больше нельзя выводить через печать браузера или сохранять в PDF. */
+  .poster-stage { display: none !important; }
+  .preview-toolbar-actions { display: none !important; }
 }
 
 
