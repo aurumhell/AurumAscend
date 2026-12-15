@@ -9,10 +9,10 @@ import {
 } from './gachabase-extra-data.mjs';
 
 const expected = {
-  anastasya: [7050030,168,1,9,9,6,3,9,63,114,36,96,129,46,18],
-  danica:    [7050030,168,1,9,9,6,3,9,63,114,36,96,129,18,46],
-  qingping:  [7050030,168,1,9,9,6,9,63,114,3,36,96,129,18,46],
-  pingmo:    [7050030,168,1,9,9,6,9,63,114,3,36,96,129,18,46]
+  anastasya: [7050030,168,1,9,9,6,3,9,63,114,36,96,129,46,18,415,11,12],
+  danica:    [7050030,168,1,9,9,6,3,9,63,114,36,96,129,18,46,415,11,12],
+  qingping:  [7050030,168,1,9,9,6,9,63,114,3,36,96,129,18,46,415,11,12],
+  pingmo:    [7050030,168,1,9,9,6,9,63,114,3,36,96,129,18,46,415,11,12]
 };
 
 assert.deepEqual(Object.keys(GACHABASE_EXTRA_PLANS).sort(), Object.keys(expected).sort());
@@ -29,7 +29,11 @@ for (const [key, quantities] of Object.entries(expected)) {
   assert.equal(plan.level.from, 1, `${key}: plan start`);
   assert.equal(plan.level.to, 90, `${key}: plan target`);
   assert.deepEqual(plan.talents, { normal:10, skill:10, burst:10 }, `${key}: triple crown`);
-  assert.equal(plan.materials.length, 15, `${key}: named material count`);
+  assert.equal(plan.materials.length, 18, `${key}: named material count`);
+  assert.equal(plan.characterExp, 8362650, `${key}: level 1→90 character EXP`);
+  assert.deepEqual(plan.materials.slice(-3).map(item => [item.key, item.quantity]), [
+    ['heros-wit',415], ['adventurers-experience',11], ['wanderers-advice',12]
+  ], `${key}: level 1→90 EXP books`);
   assert.deepEqual(plan.materials.map(item => item.quantity), quantities, `${key}: GachaBase totals/order`);
   assert.equal(new Set(plan.materials.map(item => item.key)).size, plan.materials.length, `${key}: duplicate material keys`);
   for (const material of plan.materials) {
@@ -68,7 +72,7 @@ for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
 }
 assert.deepEqual(
   Object.keys(GACHABASE_EXTRA_MATERIAL_MEDIA).sort(),
-  ['damaged-flint','effulgent-illusion-s-essence','ravager-s-broken-horn','shattered-stability-anchor'].sort(),
+  ['damaged-flint','effulgent-illusion-s-crown','effulgent-illusion-s-essence','ravager-s-broken-horn','shattered-stability-anchor'].sort(),
   'all missing named materials must have an explicit GachaBase icon source'
 );
 
@@ -88,4 +92,4 @@ assert.ok(appSource.includes('state.artworkImageToken'), 'character artwork upda
 assert.ok(appSource.includes('isCanvasSafeImageUrl(item)'), 'artwork candidates must be safe for Canvas PNG export');
 assert.ok(appSource.includes("character?.key === 'anastasya' ? 1.16 : 1"), 'only Anastasya may receive a splash-art zoom');
 
-console.log('GachaBase manifest verified: 4 characters, 4 full plans, 15 materials each, Russian translations, rarity metadata, and icon sources.');
+console.log('GachaBase manifest verified: 4 characters, 4 full plans, 18 materials each, Russian translations, rarity metadata, and icon sources.');
