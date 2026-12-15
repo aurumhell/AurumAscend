@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08152f">
+  <meta name="description" content="Каталог всех персонажей Genshin Impact: поиск, фильтры, портреты и переход к подробным сборкам.">
+  <title>AurumAscend — Персонажи</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/aurum-experience.css">
+</head>
+<body data-page="characters">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar aurum-topbar">
+    <a class="brand" href="index.html" aria-label="AurumAscend — главная"><span class="brand-mark">✦</span><span>AurumAscend</span><small>проект AurumHell</small></a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a class="site-nav-link" href="index.html">Главная</a>
+      <a class="site-nav-link" href="card.html">Карточка</a>
+      <a class="site-nav-link" href="weapons.html">Оружие</a>
+      <a class="site-nav-link" href="banners.html">Баннеры</a>
+      <a class="site-nav-link is-active" href="characters.html">Персонажи</a>
+      <a class="site-nav-link" href="builds.html">Билды</a>
+    </nav>
+    <div class="topbar-right">
+      <label class="language-picker" for="language-select"><span class="language-glyph">文</span><select id="language-select" class="language-select" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option></select></label>
+    </div>
+  </header>
+
+  <main class="character-directory-shell">
+    <section class="character-directory-hero">
+      <div class="directory-hero-orbit" aria-hidden="true"></div>
+      <p class="eyebrow">TEYVAT ARCHIVE · CHARACTER INDEX</p>
+      <h1>Галерея персонажей</h1>
+      <p>Весь ростер Тейвата в одном месте. Найди героя по имени, стихии, оружию или региону и открой подробную сборку.</p>
+      <div class="directory-hero-stats">
+        <div><b id="characters-total">—</b><span>персонажей в каталоге</span></div>
+        <div><b id="characters-guided">—</b><span>подробных сборок</span></div>
+        <div><b>7.2</b><span>последняя проверенная мета</span></div>
+      </div>
+      <div class="directory-hero-actions">
+        <a class="directory-primary-link" href="#character-filters">Найти персонажа <span>↓</span></a>
+        <a class="directory-quiet-link" href="builds.html?character=anastasya">Сборка Царицы <span>↗</span></a>
+      </div>
+    </section>
+
+    <section class="directory-featured" aria-label="Баннерные персонажи версии 7.3">
+      <div class="directory-section-title"><div><p class="eyebrow">FEATURED · VERSION 7.3</p><h2>Сборка версии</h2><p>Быстрый вход к персонажам баннеров.</p></div><span class="directory-live-pill">В фокусе</span></div>
+      <div class="directory-featured-grid" id="featured-characters">
+        <a class="directory-featured-card" href="builds.html?character=anastasya"><img src="https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp" alt="" loading="eager"><span><small>Крио · Лук</small><b>Анастасия</b><em>Открыть сборку ↗</em></span></a>
+        <a class="directory-featured-card" href="builds.html?character=danica"><img src="https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp" alt="" loading="eager"><span><small>Электро · Двуручный меч</small><b>Даника</b><em>Открыть сборку ↗</em></span></a>
+      </div>
+    </section>
+
+    <section class="directory-browser" id="character-filters">
+      <div class="directory-browser-heading">
+        <div><p class="eyebrow">CHARACTER DATABASE</p><h2>Все персонажи</h2></div>
+        <span class="directory-result-count" id="characters-result-count">Загружаем…</span>
+      </div>
+      <div class="directory-toolbar">
+        <label class="directory-search-wrap"><span aria-hidden="true">⌕</span><input id="characters-search" type="search" placeholder="Поиск по имени персонажа…" autocomplete="off"><kbd>⌘ K</kbd></label>
+        <select id="characters-sort" aria-label="Сортировка"><option value="name">По имени</option><option value="rarity">Сначала 5★</option><option value="recent">Новые персонажи</option></select>
+      </div>
+      <div class="directory-filter-row">
+        <div class="directory-filter-label">Стихия</div>
+        <div class="directory-filter-chips" id="element-filters">
+          <button type="button" class="directory-chip is-active" data-element="all">Все</button>
+          <button type="button" class="directory-chip" data-element="Pyro">Пиро</button>
+          <button type="button" class="directory-chip" data-element="Hydro">Гидро</button>
+          <button type="button" class="directory-chip" data-element="Electro">Электро</button>
+          <button type="button" class="directory-chip" data-element="Cryo">Крио</button>
+          <button type="button" class="directory-chip" data-element="Anemo">Анемо</button>
+          <button type="button" class="directory-chip" data-element="Geo">Гео</button>
+          <button type="button" class="directory-chip" data-element="Dendro">Дендро</button>
+        </div>
+      </div>
+      <div class="directory-filter-row">
+        <div class="directory-filter-label">Тип оружия</div>
+        <div class="directory-filter-chips" id="weapon-filters">
+          <button type="button" class="directory-chip is-active" data-weapon="all">Все</button>
+          <button type="button" class="directory-chip" data-weapon="Sword">Одноручное</button>
+          <button type="button" class="directory-chip" data-weapon="Claymore">Двуручное</button>
+          <button type="button" class="directory-chip" data-weapon="Polearm">Копьё</button>
+          <button type="button" class="directory-chip" data-weapon="Bow">Лук</button>
+          <button type="button" class="directory-chip" data-weapon="Catalyst">Катализатор</button>
+        </div>
+      </div>
+      <div class="directory-filter-row directory-filter-bottom">
+        <div class="directory-filter-chips" id="rarity-filters"><button type="button" class="directory-chip is-active" data-rarity="all">Любая редкость</button><button type="button" class="directory-chip" data-rarity="5">5★</button><button type="button" class="directory-chip" data-rarity="4">4★</button></div>
+        <label class="directory-show-favorites"><input id="characters-favorites-only" type="checkbox"><span>Только избранные</span></label>
+      </div>
+    </section>
+
+    <section class="directory-card-grid" id="characters-grid" aria-live="polite">
+      <div class="directory-loading-card"><span class="loader-orbit"></span><b>Собираем архив Тейвата…</b><small>Загружаем портреты и характеристики персонажей</small></div>
+    </section>
+    <div class="directory-empty-state" id="characters-empty" hidden><span>✦</span><b>Никого не нашли</b><p>Измени запрос или сбрось фильтры.</p><button id="characters-reset" type="button">Сбросить фильтры</button></div>
+    <p class="directory-footnote">Данные персонажей и изображения загружаются из открытого неофициального игрового API. Полные рекомендации по сборкам доступны для персонажей, по которым уже опубликованы проверенные руководства.</p>
+  </main>
+
+  <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><span>Не связан с HoYoverse.</span></footer>
+  <script src="js/characters.js"></script>
+  <script src="js/site-nav.js"></script>
+</body>
+</html>
