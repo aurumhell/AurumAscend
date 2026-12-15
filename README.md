@@ -29,7 +29,7 @@
 - [Анастасия / Царица](https://gi.gachabase.net/characters/10000149/anastasya/beta?lang=ru)
 - [Даника](https://gi.gachabase.net/characters/10000147/danica/beta?lang=ru)
 - [Цинпин](https://gi.gachabase.net/characters/10000144/qingping/beta?lang=en)
-- [Пин Мо](https://gi.gachabase.net/characters/10000142/pingmo/beta?lang=ru)
+- [Пинмо](https://gi.gachabase.net/characters/10000142/pingmo/beta?lang=ru)
 - [Каталог материалов и иконок](https://gi.gachabase.net/inventory/upgrade-materials/beta?lang=en)
 
 ## Структура
@@ -128,10 +128,10 @@ AurumAscend — независимый фанатский проект, не с�
 1. Выполните `supabase/migrations/001_aurum_asset_manager.sql` в SQL Editor.
 2. Убедитесь, что GitHub Secret `SUPABASE_URL` задан.
 3. Убедитесь, что `SUPABASE_SECRET_KEY` — именно серверный `sb_secret_...` либо legacy service-role JWT. Не используйте publishable key.
-4. Запустите Actions → **AurumAssetManager - import legacy catalog** → Run workflow.
+4. Запустите workflow `Sync Genshin character catalog`: он сначала соберёт источник, затем импортирует подготовленные данные в AurumAssetManager.
 
 Скрипт `scripts/aurum-asset-manager/import-legacy.mjs` переносит уже имеющийся `character_catalog` в нормализованные таблицы. Он импортирует только реальные локальные Storage URL и структурированные названия/количества. Числовые массивы `materialTotals` не превращаются в вымышленные названия предметов.
 
 **Важно о текущем этапе:** это безопасный переходный импорт, а не завершённый полный сбор GachaBase. Текущий архив не содержит полного локального набора ассетов, а старый DOM-скрейпер ранее возвращал 0 портретов и 1 иконку. Поэтому миграция не может магически восстановить отсутствующие изображения. Следующий отдельный этап — заменить источник-адаптер GachaBase после проверки его реальных сетевых JSON-ответов/экспорта, затем наполнить Storage и переключить фронтенд с legacy JSON на `aa_*`. До этого сайт продолжает работать по старому `character_catalog`.
 
-Старый workflow `Sync Genshin character catalog` переведён в ручной режим, чтобы он не запускал ежедневно заведомо нестабильный DOM-скрейпер. Он оставлен для диагностики и отката.
+Workflow `Sync Genshin character catalog` автоматически запускается после изменения каталога персонажей или загрузчика в `main`; при необходимости его можно вызвать вручную из Actions. Он проверяет портреты и полные планы материалов четырёх дополнительных персонажей перед записью.
