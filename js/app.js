@@ -14,7 +14,8 @@
     isSupabaseRoster: false,
     assetCatalog: { characters: {}, materials: {}, elements: {} },
     artworkObserver: null,
-    selectionToken: 0
+    selectionToken: 0,
+    travelerDraft: null
   };
 
   const el = {
@@ -23,6 +24,9 @@
     talentNormal: $('#talent-normal'), talentSkill: $('#talent-skill'), talentBurst: $('#talent-burst'),
     charImage: $('#character-image'), bgImage: $('#background-image'), language: $('#language-select'),
     generate: $('#generate-button'), status: $('#status-message'), connection: $('#connection-label'), rosterHint: $('#roster-hint'), dataStatus: $('#character-data-status'),
+    travelerDialog: $('#traveler-dialog'), travelerElementGrid: $('#traveler-element-grid'),
+    travelerConfirm: $('#traveler-confirm'), travelerChange: $('#traveler-change'),
+    travelerAvailability: $('#traveler-availability'),
     poster: $('#poster'), posterArt: $('#poster-art'), namecardBackdrop: $('#poster-namecard-backdrop'),
     posterImage: $('#poster-character-image'), placeholder: $('#art-placeholder'), posterName: $('#poster-character-name'),
     elementImage: $('#poster-element-image'), elementSymbol: $('#poster-element-symbol'),
@@ -33,6 +37,11 @@
 
   const TALENT_KEYS = { normal: 'normal_attack', skill: 'elemental_skill', burst: 'elemental_burst' };
   const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
+  const TRAVELER_ELEMENTS = ['Anemo', 'Cryo', 'Dendro', 'Electro', 'Geo', 'Hydro', 'Pyro'];
+  const TRAVELER_SIDES = {
+    aether: { name: 'Aether', nameRu: 'Итер' },
+    lumine: { name: 'Lumine', nameRu: 'Люмин' }
+  };
 
   function t(key, vars) { return I.t(`ui.${key}`, vars); }
   function setStatus(message, type = '') {
@@ -126,6 +135,54 @@
     return result.startsWith('categories.') ? t('unknownCategory') : result;
   }
 
+  function travelerIdentity(key) {
+    const match = /^(aether|lumine)-(anemo|cryo|dendro|electro|geo|hydro|pyro)$/i.exec(String(key || ''));
+    return match ? { side: match[1].toLowerCase(), element: match[2].toLowerCase() } : null;
+  }
+
+  function isTravelerVariant(character) {
+    return Boolean(travelerIdentity(character?.key));
+  }
+
+  function ensureTravelerVariants(records) {
+    const byKey = new Map((records || []).filter((item) => item?.key).map((item) => [item.key, item]));
+    Object.entries(TRAVELER_SIDES).forEach(([side, identity]) => {
+      TRAVELER_ELEMENTS.forEach((element) => {
+        const key = `${side}-${element.toLowerCase()}`;
+        const current = byKey.get(key) || {};
+        byKey.set(key, {
+          ...current,
+          key,
+          name: identity.name,
+          nameRu: identity.nameRu,
+          apiName: key,
+          plannerKey: key,
+          isTraveler: true,
+          travelerSide: side,
+          vision: element,
+          weapon: current.weapon || 'Sword',
+          rarity: Number(current.rarity) || 5
+        });
+      });
+    });
+    return [...byKey.values()];
+  }
+
+  function getPickerCharacters() {
+    const variants = state.characters.filter(isTravelerVariant);
+    const regular = state.characters.filter((character) => !isTravelerVariant(character));
+    if (variants.length) {
+      regular.push({
+        key: 'traveler',
+        name: 'Traveler',
+        nameRu: I.getLanguage() === 'ru' ? 'Путешественник' : 'Traveler',
+        searchAliases: 'Traveler Aether Lumine Итер Люмин Путешественник',
+        isTravelerOption: true
+      });
+    }
+    return regular;
+  }
+
   const MATERIAL_CATEGORY_ALIASES = {
     ascension: 'character-ascension',
     'elemental-gemstone': 'character-ascension',
@@ -205,7 +262,7 @@
         plannerAvailable: local.plannerAvailable ?? existing.plannerAvailable ?? true
       });
     });
-    return [...merged.values()];
+    return ensureTravelerVariants([...merged.values()]);
   }
 
   function formatSyncDate(value) {
@@ -216,23 +273,93 @@
   }
 
   function populateSelect() {
-    const previousKey = el.select.value || state.selectedCharacter?.key;
-    const sorted = [...state.characters].sort((a, b) => localizedCharacterName(a).localeCompare(localizedCharacterName(b), I.getLanguage()));
+    const currentIsTraveler = isTravelerVariant(state.selectedCharacter);
+    const previousKey = currentIsTraveler ? 'traveler' : (el.select.value || state.selectedCharacter?.key);
+    const sorted = getPickerCharacters().sort((a, b) => localizedCharacterName(a).localeCompare(localizedCharacterName(b), I.getLanguage()));
     el.select.innerHTML = sorted.map((character) => {
+      const isTravelerOption = character.key === 'traveler';
       const meta = [character.vision ? localizedElement(character.vision) : '', character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join(' · ');
       const label = `${localizedCharacterName(character)}${meta ? ` · ${meta}` : ''}`;
-      return `<option value="${escapeHtml(character.key)}">${escapeHtml(label)}</option>`;
+      const aliases = isTravelerOption ? character.searchAliases : [character.name, character.nameRu, character.apiName].filter(Boolean).join(' ');
+      const searchText = `${label} ${aliases || ''}`.toLowerCase();
+      return `<option value="${escapeHtml(character.key)}" data-search="${escapeHtml(searchText)}">${escapeHtml(label)}</option>`;
     }).join('');
     const preferred = sorted.find((c) => c.key === previousKey) ||
-      sorted.find((c) => c.key === state.selectedCharacter?.key) ||
+      sorted.find((c) => c.key === (currentIsTraveler ? 'traveler' : state.selectedCharacter?.key)) ||
       sorted.find((c) => c.key === 'nahida') || sorted[0];
     if (preferred) {
       el.select.disabled = false;
       el.select.value = preferred.key;
-      selectCharacter(preferred.key, false);
+      if (currentIsTraveler && preferred.key === 'traveler') {
+        if (el.travelerChange) el.travelerChange.hidden = false;
+      } else {
+        selectCharacter(preferred.key, false);
+      }
     } else {
       el.select.disabled = true;
     }
+  }
+
+  function openTravelerDialog() {
+    if (!el.travelerDialog || typeof el.travelerDialog.showModal !== 'function') {
+      setStatus(t('travelerDialogUnavailable'), 'error');
+      return;
+    }
+    const current = isTravelerVariant(state.selectedCharacter) ? travelerIdentity(state.selectedCharacter.key) : null;
+    state.travelerDraft = {
+      side: current?.side || 'aether',
+      element: current ? current.element.charAt(0).toUpperCase() + current.element.slice(1) : 'Anemo'
+    };
+    el.select.value = 'traveler';
+    renderTravelerDialog();
+    if (!el.travelerDialog.open) el.travelerDialog.showModal();
+  }
+
+  function renderTravelerDialog() {
+    if (!state.travelerDraft || !el.travelerDialog) return;
+    el.travelerDialog.querySelectorAll('[data-traveler-side]').forEach((button) => {
+      const side = button.dataset.travelerSide;
+      const active = side === state.travelerDraft.side;
+      button.setAttribute('aria-pressed', String(active));
+      const name = I.getKnownName('characters', TRAVELER_SIDES[side]?.name, side) || TRAVELER_SIDES[side]?.name;
+      const nameNode = button.querySelector('[data-traveler-side-name]');
+      if (nameNode) nameNode.textContent = name;
+    });
+    if (el.travelerElementGrid) {
+      el.travelerElementGrid.innerHTML = TRAVELER_ELEMENTS.map((element) => {
+        const key = `${state.travelerDraft.side}-${element.toLowerCase()}`;
+        const available = state.characters.some((character) => character.key === key);
+        const active = element === state.travelerDraft.element;
+        const icon = getElementImageUrl({ vision: element });
+        const symbol = ELEMENT_THEME[element]?.icon || '◇';
+        const visual = icon
+          ? `<img src="${escapeHtml(icon)}" alt="" aria-hidden="true">`
+          : `<span class="traveler-element-symbol" aria-hidden="true">${symbol}</span>`;
+        return `<button type="button" class="traveler-element-button${active ? ' is-active' : ''}" data-traveler-element="${element}" aria-pressed="${active}" ${available ? '' : 'disabled'}>
+          ${visual}<span>${escapeHtml(localizedElement(element))}</span>
+        </button>`;
+      }).join('');
+    }
+    const selectedKey = `${state.travelerDraft.side}-${state.travelerDraft.element.toLowerCase()}`;
+    const available = state.characters.some((character) => character.key === selectedKey);
+    if (el.travelerConfirm) el.travelerConfirm.disabled = !available;
+    if (el.travelerAvailability) {
+      el.travelerAvailability.textContent = available ? t('travelerChoiceReady') : t('travelerChoiceUnavailable');
+      el.travelerAvailability.className = `traveler-availability${available ? ' is-ready' : ' is-unavailable'}`;
+    }
+  }
+
+  function confirmTravelerSelection() {
+    const draft = state.travelerDraft;
+    if (!draft) return;
+    const key = `${draft.side}-${draft.element.toLowerCase()}`;
+    if (!state.characters.some((character) => character.key === key)) {
+      renderTravelerDialog();
+      return;
+    }
+    if (el.travelerDialog?.open) el.travelerDialog.close('selected');
+    el.select.value = 'traveler';
+    selectCharacter(key);
   }
 
   async function localizeRosterNames() {
@@ -252,7 +379,9 @@
     });
     await Promise.all(workers);
     populateSelect();
-    if (state.selectedCharacter) selectCharacter(state.selectedCharacter.key, false);
+    if (state.selectedCharacter && !isTravelerVariant(state.selectedCharacter)) {
+      selectCharacter(state.selectedCharacter.key, false);
+    }
   }
 
   function mergeRegisteredAssets(baseCatalog, rows) {
@@ -373,9 +502,16 @@
   }
 
   async function selectCharacter(key, fetchDetails = true) {
+    if (key === 'traveler') {
+      openTravelerDialog();
+      return;
+    }
     const character = state.characters.find((item) => item.key === key) || state.characters[0];
     if (!character) return;
     const token = ++state.selectionToken;
+    const traveler = isTravelerVariant(character);
+    el.select.value = traveler ? 'traveler' : character.key;
+    if (el.travelerChange) el.travelerChange.hidden = !traveler;
     state.selectedCharacter = character;
     state.characterDetails = null;
     el.name.value = localizedCharacterName(character);
@@ -399,14 +535,22 @@
         state.characterDetails = details;
         // Не подставляем внешние gi.deve.sh URL: их CDN не отдаёт CORS-заголовки,
         // поэтому такие картинки ломают Canvas PNG. Используем кеш GachaBase из Supabase Storage.
-        const enriched = { ...character, vision: details.vision || character.vision, weapon: details.weapon || character.weapon, rarity: Number(details.rarity) || character.rarity, nation: details.nation || character.nation };
+        const enriched = {
+          ...character,
+          apiName: isTravelerVariant(character) ? character.key : (details.apiName || character.apiName),
+          plannerKey: isTravelerVariant(character) ? character.key : character.plannerKey,
+          vision: details.vision || character.vision,
+          weapon: details.weapon || character.weapon,
+          rarity: Number(details.rarity) || character.rarity,
+          nation: details.nation || character.nation
+        };
         state.selectedCharacter = enriched;
         updatePosterIdentity(enriched);
         updateCharacterArtwork(enriched);
       } catch { /* Подробности и арт необязательны. */ }
     }
 
-    if (I.getLanguage() === 'ru' && !I.getKnownName('characters', character.name, character.key)) {
+    if (I.getLanguage() === 'ru' && !isTravelerVariant(character) && !I.getKnownName('characters', character.name, character.key)) {
       I.localizeCharacter(character).then((localized) => {
         if (token !== state.selectionToken || !localized) return;
         character.nameRu = localized;
@@ -782,7 +926,9 @@
     const to = Number(el.levelTo.value);
     if (to < from) throw new Error(t('invalidRange'));
     const talents = { normal: Number(el.talentNormal.value), skill: Number(el.talentSkill.value), burst: Number(el.talentBurst.value) };
-    const characterName = state.selectedCharacter?.apiName || state.selectedCharacter?.name;
+    const characterName = isTravelerVariant(state.selectedCharacter)
+      ? state.selectedCharacter.key
+      : (state.selectedCharacter?.plannerKey || state.selectedCharacter?.apiName || state.selectedCharacter?.name);
     if (!characterName) throw new Error(t('missingName'));
     return {
       characterName,
@@ -1163,12 +1309,43 @@
     el.select.addEventListener('change', () => selectCharacter(el.select.value));
     el.search.addEventListener('input', () => {
       const needle = el.search.value.trim().toLowerCase();
-      [...el.select.options].forEach((option) => { option.hidden = Boolean(needle) && !option.textContent.toLowerCase().includes(needle); });
+      [...el.select.options].forEach((option) => {
+        const searchable = `${option.textContent} ${option.dataset.search || ''}`.toLowerCase();
+        option.hidden = Boolean(needle) && !searchable.includes(needle);
+      });
       const firstMatch = [...el.select.options].find((option) => !option.hidden);
       if (firstMatch && ![...el.select.selectedOptions].some((option) => !option.hidden)) {
         el.select.value = firstMatch.value;
         selectCharacter(firstMatch.value);
       }
+    });
+    if (el.travelerChange) el.travelerChange.addEventListener('click', openTravelerDialog);
+    el.travelerDialog?.querySelectorAll('[data-traveler-side]').forEach((button) => {
+      button.addEventListener('click', () => {
+        state.travelerDraft = state.travelerDraft || { side: 'aether', element: 'Anemo' };
+        state.travelerDraft.side = button.dataset.travelerSide;
+        renderTravelerDialog();
+      });
+    });
+    el.travelerElementGrid?.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-traveler-element]');
+      if (!button || button.disabled) return;
+      state.travelerDraft = state.travelerDraft || { side: 'aether', element: 'Anemo' };
+      state.travelerDraft.element = button.dataset.travelerElement;
+      renderTravelerDialog();
+    });
+    el.travelerConfirm?.addEventListener('click', confirmTravelerSelection);
+    el.travelerDialog?.addEventListener('close', () => {
+      if (isTravelerVariant(state.selectedCharacter)) {
+        el.select.value = 'traveler';
+        if (el.travelerChange) el.travelerChange.hidden = false;
+      } else {
+        el.select.value = state.selectedCharacter?.key || '';
+        if (el.travelerChange) el.travelerChange.hidden = true;
+      }
+    });
+    el.travelerDialog?.addEventListener('click', (event) => {
+      if (event.target === el.travelerDialog) el.travelerDialog.close();
     });
     el.charImage.addEventListener('change', () => { updateCharacterArtwork(state.selectedCharacter); savePreferences(); });
     el.bgImage.addEventListener('change', () => { updateCharacterArtwork(state.selectedCharacter); savePreferences(); });
