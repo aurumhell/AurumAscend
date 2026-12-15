@@ -221,7 +221,8 @@
     "weaponLevelCapLabel": "Maximum level",
     "weaponStarLabel": "stars",
     "weaponEnhancementOreLabel": "Enhancement ores are included in the material list.",
-    "weaponImageFallback": "Image unavailable"
+    "weaponImageFallback": "Image unavailable",
+    "weaponMaterialsFallbackNote": "Ascension materials are shown. Full weapon EXP and enhancement ore calculation is temporarily unavailable."
   },
   "elements": {
     "Anemo": "Anemo",
