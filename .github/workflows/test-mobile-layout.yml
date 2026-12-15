@@ -34,11 +34,14 @@ jobs:
           mkdir -p artifacts
           node scripts/test-mobile-layout.mjs
 
-      - name: Upload mobile screenshots
+      - name: Audit every registered character artwork
+        run: node scripts/audit-character-artwork.mjs
+
+      - name: Upload mobile and artwork audit artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mobile-layout-screenshots
-          path: artifacts/*.png
+          name: mobile-and-artwork-audit
+          path: artifacts/*
           if-no-files-found: ignore
           retention-days: 7
