@@ -893,7 +893,12 @@
         responses = await Promise.all(jobs.map((job) => requestPlan(job.target)));
       } catch (plannerError) {
         const snapshotPlan = buildGachaBaseSnapshotPlan(form);
-        if (!snapshotPlan) throw plannerError;
+        if (!snapshotPlan) {
+          if (state.assetCatalog?.characterPlans?.[state.selectedCharacter?.key]) {
+            throw new Error(t('characterFullPlanOnly'));
+          }
+          throw plannerError;
+        }
         state.lastPlan = snapshotPlan;
         snapshotPlan.materials.forEach((item) => { item.displayName = getMaterialDisplayName(item); });
         renderPlan(snapshotPlan);
