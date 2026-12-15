@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a3c">
+  <meta name="description" content="AurumAscend — генератор карточек прокачки персонажей Геншин Импакт от AurumHell.">
+  <title>AurumAscend — Карточка прокачки Геншин Импакт</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="card">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="AurumAscend — на главную" data-i18n-aria="ui.homeLabel">
+      <span class="brand-mark">✦</span>
+      <span data-i18n="ui.brand">AurumAscend</span>
+      <small data-i18n="ui.brandSub">проект AurumHell</small>
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a class="site-nav-link" href="index.html" data-i18n="ui.navHome">Главная</a>
+      <a class="site-nav-link is-active" href="card.html" data-i18n="ui.navCard">Карточка</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="live-dot"></span>
+      <span id="connection-label" data-i18n="ui.connectionChecking">Проверяем каталог…</span>
+      <label class="language-picker" for="language-select">
+        <span class="language-glyph">文</span>
+        <select id="language-select" class="language-select" aria-label="Выбор языка" data-i18n-aria="ui.languageLabel">
+          <option value="ru" selected>Русский</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <a class="source-link" href="https://gi.gachabase.net/characters/beta?lang=en" target="_blank" rel="noreferrer" data-i18n="ui.sourceLink">База персонажей ↗</a>
+    </div>
+  </header>
+
+  <main id="top" class="app-shell">
+    <section class="intro">
+      <p class="eyebrow" data-i18n="ui.heroEyebrow">ПЛАНИРОВЩИК РЕСУРСОВ · ГЕНШИН ИМПАКТ</p>
+      <h1><span data-i18n="ui.heroTitleA">КАРТОЧКА</span> <em data-i18n="ui.heroTitleB">ПРОКАЧКИ</em></h1>
+      <p class="intro-copy" data-i18n="ui.heroCopy">Составляй персональный план прокачки. Все нужные ресурсы — в одной красивой карточке.</p>
+      <a class="hero-cta" href="#settings-panel"><span class="hero-cta-mark">✦</span><span data-i18n="ui.heroCta">Начать прокачку</span><span aria-hidden="true">↗</span></a>
+      <a class="hero-credit" href="https://prtimes.jp/main/html/rd/p/000000025.000096124.html" target="_blank" rel="noreferrer" data-i18n="ui.heroCredit">ФОН · © COGNOSPHERE ↗</a>
+    </section>
+
+    <nav class="workspace-shortcuts" aria-label="Навигация по редактору">
+      <a href="#settings-panel" data-i18n="ui.workspaceSettings">Параметры</a>
+      <a href="#preview-panel" data-i18n="ui.workspacePreview">Карточка</a>
+    </nav>
+
+    <div class="workspace">
+      <aside class="settings-panel panel" id="settings-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow" data-i18n="ui.settingsEyebrow">НАСТРОЙКА КАРТОЧКИ</p>
+            <h2 data-i18n="ui.settingsTitle">Параметры персонажа</h2>
+          </div>
+          <span class="step-badge">01</span>
+        </div>
+
+        <label class="field-label" for="character-search" data-i18n="ui.searchCharacter">Поиск персонажа</label>
+        <input id="character-search" class="text-input" type="search" data-i18n-placeholder="ui.searchPlaceholder" placeholder="Например, Фурина или Нахида" autocomplete="off">
+        <label class="field-label" for="character-select" data-i18n="ui.character">Персонаж</label>
+        <select id="character-select" class="select-input">
+          <option value="nahida">Нахида</option>
+          <option value="furina">Фурина</option>
+          <option value="raiden">Райдэн</option>
+          <option value="xiao">Сяо</option>
+        </select>
+        <p class="field-hint" id="roster-hint" data-i18n="ui.rosterLoading">Список загружается из Supabase. При недоступности базы используется резервный открытый API.</p>
+        <p class="character-data-status" id="character-data-status" hidden></p>
+
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="character-name" data-i18n="ui.calculationName">Имя для расчёта</label>
+            <input id="character-name" class="text-input" type="text" value="Нахида" readonly aria-readonly="true">
+          </div>
+          <div>
+            <label class="field-label" for="rarity" data-i18n="ui.rarity">Редкость</label>
+            <select id="rarity" class="select-input" disabled>
+              <option value="unknown" data-i18n="ui.noRarity">Не подтверждена</option>
+              <option value="5">5 ★</option>
+              <option value="4">4 ★</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-divider"><span data-i18n="ui.levelAscension">Уровень и возвышение</span></div>
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="level-from" data-i18n="ui.fromLevel">С уровня</label>
+            <select id="level-from" class="select-input">
+              <option>1</option><option>20</option><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="level-to" data-i18n="ui.toLevel">До уровня</label>
+            <select id="level-to" class="select-input">
+              <option>20</option><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option><option selected>90</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-line">
+          <input id="from-ascended" type="checkbox">
+          <span class="custom-check"></span>
+          <span data-i18n="ui.fromAscended">Текущий уровень уже прошёл возвышение (если он на границе 20/40/…)</span>
+        </label>
+        <label class="check-line">
+          <input id="to-ascended" type="checkbox" checked>
+          <span class="custom-check"></span>
+          <span data-i18n="ui.toAscended">Включить возвышение на целевом уровне, если он кратен 10</span>
+        </label>
+
+        <div class="section-divider"><span data-i18n="ui.talentLevels">Уровни талантов</span></div>
+        <div class="talent-grid">
+          <div class="talent-field">
+            <label class="field-label talent-field-label" for="talent-normal"><img class="talent-asset-icon" data-talent-asset="normal" alt="" hidden><span data-i18n="ui.normalAttack">Обычная атака</span></label>
+            <div class="talent-pair"><span>1</span><select id="talent-normal" class="select-input talent-target"></select></div>
+          </div>
+          <div class="talent-field">
+            <label class="field-label talent-field-label" for="talent-skill"><img class="talent-asset-icon" data-talent-asset="skill" alt="" hidden><span data-i18n="ui.elementalSkill">Элементальный навык</span></label>
+            <div class="talent-pair"><span>1</span><select id="talent-skill" class="select-input talent-target"></select></div>
+          </div>
+          <div class="talent-field">
+            <label class="field-label talent-field-label" for="talent-burst"><img class="talent-asset-icon" data-talent-asset="burst" alt="" hidden><span data-i18n="ui.elementalBurst">Взрыв стихии</span></label>
+            <div class="talent-pair"><span>1</span><select id="talent-burst" class="select-input talent-target"></select></div>
+          </div>
+        </div>
+        <div class="talent-quick-actions">
+          <button type="button" class="text-button" data-talent-preset="6" data-i18n="ui.allTo6">Все до 6</button>
+          <button type="button" class="text-button" data-talent-preset="8" data-i18n="ui.allTo8">Все до 8</button>
+          <button type="button" class="text-button" data-talent-preset="10" data-i18n="ui.tripleCrown">Тройная корона</button>
+        </div>
+
+        <div class="section-divider"><span data-i18n="ui.appearance">Оформление</span></div>
+        <div class="watermark-lock">
+          <span class="watermark-star">✦</span>
+          <span><small data-i18n="ui.watermarkCaption">ВОДЯНОЙ ЗНАК КАРТОЧКИ</small><b>@aurumhell</b></span>
+          <span class="lock-label" data-i18n="ui.watermarkLocked">ЗАКРЕПЛЁН</span>
+        </div>
+        <div class="field-row">
+          <div class="grow-field">
+            <label class="field-label" for="character-image" data-i18n="ui.characterImage">Ссылка на изображение персонажа</label>
+            <input id="character-image" class="text-input" type="url" data-i18n-placeholder="ui.characterImagePlaceholder" placeholder="https://…/character.webp">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="grow-field">
+            <label class="field-label" for="background-image" data-i18n="ui.backgroundImage">Ссылка на фон карточки (необязательно)</label>
+            <input id="background-image" class="text-input" type="url" data-i18n-placeholder="ui.backgroundImagePlaceholder" placeholder="https://…/background.webp">
+          </div>
+        </div>
+
+        <button id="generate-button" class="primary-button" type="button">
+          <span>✦</span> <span data-i18n="ui.calculate">Рассчитать материалы</span>
+        </button>
+        <p id="status-message" class="status-message" role="status" data-i18n="ui.statusIdle">Выбери персонажа и нажми «Рассчитать материалы».</p>
+        <p class="tiny-note" data-i18n="ui.tinyNote">Каталог хранится в Supabase, расчёты выполняются через открытый Genshin API. Регистрация не требуется.</p>
+      </aside>
+
+      <section class="preview-column" id="preview-panel">
+        <div class="preview-toolbar">
+          <div>
+            <p class="eyebrow" data-i18n="ui.previewEyebrow">ПРЕДПРОСМОТР</p>
+            <h2 data-i18n="ui.yourCard">Твоя карточка</h2>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="download-png-button" class="secondary-button export-button" disabled>↓ <span data-i18n="ui.exportPng">Скачать PNG</span></button>
+            <button type="button" id="print-button" class="secondary-button" title="Печать или сохранение в PDF" data-i18n-title="ui.printPdf" disabled>↗ <span data-i18n="ui.printPdf">Печать / PDF</span></button>
+          </div>
+        </div>
+
+        <article id="poster" class="poster element-anemo" aria-live="polite">
+          <div class="poster-frame"></div>
+          <div class="poster-corner corner-tl">✦</div><div class="poster-corner corner-tr">✦</div>
+          <div class="poster-corner corner-bl">✦</div><div class="poster-corner corner-br">✦</div>
+          <div class="poster-topline"><span data-i18n="ui.posterTopline">ТЕЙВАТ · КАРТОЧКА ПЕРСОНАЖА</span><span class="poster-stars">✦ ✧ ✦</span></div>
+          <header class="poster-heading">
+            <p data-i18n="ui.posterTitleA">МАТЕРИАЛЫ</p>
+            <p data-i18n="ui.posterTitleB">ПРОКАЧКИ</p>
+          </header>
+          <div class="poster-art" id="poster-art">
+            <div class="namecard-backdrop" id="poster-namecard-backdrop" aria-hidden="true"></div>
+            <div class="art-glow"></div>
+            <div class="element-emblem" aria-hidden="true">
+              <span id="poster-element-symbol">✦</span>
+              <img id="poster-element-image" alt="" hidden>
+            </div>
+            <div class="art-placeholder" id="art-placeholder"><span>✧</span><b data-i18n="ui.imagePlaceholderTitle">ГЕНШИН ИМПАКТ</b><small data-i18n="ui.imagePlaceholderCopy">Изображение персонажа появится здесь</small></div>
+            <img id="poster-character-image" alt="Иллюстрация выбранного персонажа" data-i18n-alt="ui.characterArtworkAlt" hidden>
+            <div class="art-vignette"></div>
+            <div class="character-meta" id="character-meta">
+              <span class="element-chip">
+                <img class="element-chip-icon" alt="" aria-hidden="true" hidden>
+                <b data-i18n="ui.unknownElement">СТИХИЯ НЕ УКАЗАНА</b>
+              </span>
+              <span class="weapon-chip" data-i18n="ui.weaponUnknown">ОРУЖИЕ НЕ УКАЗАНО</span>
+            </div>
+          </div>
+          <div class="poster-name-block">
+            <p class="poster-kicker" data-i18n="ui.posterKicker">ВОЗВЫШЕНИЕ · ТАЛАНТЫ · РЕСУРСЫ</p>
+            <h2 id="poster-character-name" data-i18n="ui.chooseCharacter">ВЫБЕРИ ПЕРСОНАЖА</h2>
+            <p id="poster-character-subtitle" data-i18n="ui.posterSubtitle">План прокачки до выбранных уровней</p>
+            <div class="poster-base-stats" id="poster-base-stats" hidden></div>
+          </div>
+
+          <div class="poster-summary" id="poster-summary">
+            <div class="summary-cell"><span data-i18n="ui.summaryLevel">УРОВЕНЬ</span><b id="summary-level">1 → 90</b></div>
+            <div class="summary-cell"><span data-i18n="ui.summaryTalents">ТАЛАНТЫ</span><b id="summary-talents">1 / 1 / 1</b></div>
+            <div class="summary-cell"><span data-i18n="ui.summaryMora">МОРА ВСЕГО</span><b id="summary-mora">—</b></div>
+          </div>
+
+          <section class="materials-section material-section-level">
+            <div class="materials-heading"><span>✦</span><h3 data-i18n="ui.characterMaterialsTitle">ПРОКАЧКА И ВОЗВЫШЕНИЕ ПЕРСОНАЖА</h3><span>✦</span></div>
+            <div class="section-costline">
+              <span><small data-i18n="ui.levelMoraLabel">Мора на уровень и возвышение</small><b id="level-mora">—</b></span>
+              <span><small data-i18n="ui.characterExpLabel">Необходимый опыт</small><b id="character-exp">—</b></span>
+              <span><small data-i18n="ui.expBooksLabel">Книги опыта</small><b id="exp-books-count">—</b></span>
+            </div>
+            <div id="ascension-grid" class="material-grid">
+              <div class="empty-materials"><span>◇</span><b data-i18n="ui.materialsEmptyTitle">Материалы появятся после расчёта</b></div>
+            </div>
+          </section>
+
+          <section class="materials-section material-section-talents">
+            <div class="materials-heading"><span>✧</span><h3 data-i18n="ui.talentMaterialsTitle">ПРОКАЧКА ТАЛАНТОВ</h3><span>✧</span></div>
+            <div class="section-costline section-costline-single">
+              <span><small data-i18n="ui.talentMoraLabel">Мора на таланты</small><b id="talent-mora">—</b></span>
+            </div>
+            <div id="talent-grid" class="material-grid">
+              <div class="empty-materials"><span>◇</span><b data-i18n="ui.materialsEmptyTitle">Материалы появятся после расчёта</b></div>
+            </div>
+          </section>
+
+          <section class="materials-section material-section-shared" id="shared-materials-section" hidden>
+            <div class="materials-heading"><span>◇</span><h3 data-i18n="ui.sharedMaterialsTitle">ОБЩИЕ МАТЕРИАЛЫ ПЛАНА</h3><span>◇</span></div>
+            <div id="shared-grid" class="material-grid"></div>
+          </section>
+
+          <footer class="poster-footer">
+            <a class="telegram-watermark" href="https://t.me/aurumhell" target="_blank" rel="noreferrer" data-i18n-title="ui.telegramLabel" title="Канал автора в Telegram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.2 18.3 20c-.24 1.12-.88 1.4-1.78.88l-4.92-3.63-2.37 2.28c-.27.27-.5.5-1.03.5l.37-5.02 9.14-8.26c.4-.36-.09-.56-.62-.2L5.78 13.66.93 12.14c-1.05-.33-1.07-1.05.22-1.56L20.1 3.2c.88-.32 1.65.2 1.4 1Z"/></svg>
+              <b id="poster-watermark">@aurumhell</b>
+            </a>
+          </footer>
+        </article>
+
+        <div class="preview-footnote"><span class="footnote-star">✧</span> <span data-i18n="ui.previewFootnote">Карточка адаптируется под выбранного персонажа. PNG сохраняется без потерь в разрешении 1080 px по ширине.</span></div>
+      </section>
+
+    </div>
+
+    <section class="info-strip">
+      <div class="info-icon">✦</div>
+      <div><b data-i18n="ui.dataTitle">Данные и изображения</b><p data-i18n="ui.dataCopy">Каталог персонажей синхронизируется с Supabase через GitHub Actions. Ссылки на арты и иконки можно добавить в js/data.js.</p></div>
+      <a href="https://skowt.cc/games/genshin-impact" target="_blank" rel="noreferrer" data-i18n="ui.imageCatalog">Каталог изображений ↗</a>
+    </section>
+
+    <footer class="site-footer">
+      <span data-i18n="ui.fanDisclaimer">Фанатский инструмент. Не связан с HoYoverse.</span>
+      <span data-i18n="ui.siteCredits">Каталог: Supabase · Расчёты: genshin-api.deve.sh · Изображения: skowt.cc · Переводы: словарь приложения и Genshin DB</span>
+    </footer>
+  </main>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
