@@ -152,7 +152,21 @@
     "homeFooter": "AurumAscend is an independent fan project.",
     "characterPlanStep": "Full plan: level 1 → 90 and all three talents to 10",
     "characterPlanReady": "Full GachaBase plan applied: {count} material types.",
-    "characterFullPlanOnly": "Only the full plan is currently available for this character: level 1 → 90 and talents 10/10/10. Partial ranges need separate calculator data."
+    "characterFullPlanOnly": "Only the full plan is currently available for this character: level 1 → 90 and talents 10/10/10. Partial ranges need separate calculator data.",
+    "travelerChange": "Change twin and element",
+    "travelerEyebrow": "THE TRAVELER'S CHOICE",
+    "travelerTitle": "Configure Traveler",
+    "travelerCopy": "Choose Aether or Lumine and an element. The matching Traveler variant will be used for calculations.",
+    "travelerTwinLabel": "Choose your twin",
+    "travelerTwinAether": "Brother",
+    "travelerTwinLumine": "Sister",
+    "travelerElementLabel": "Element",
+    "travelerChoiceReady": "This variant is available for calculations.",
+    "travelerChoiceUnavailable": "This combination is not available yet.",
+    "travelerConfirm": "Use this Traveler",
+    "travelerDialogUnavailable": "Your browser does not support the Traveler selection dialog.",
+    "closeDialog": "Close",
+    "cancel": "Cancel"
   },
   "elements": {
     "Anemo": "Anemo",

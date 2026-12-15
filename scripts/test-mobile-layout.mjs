@@ -66,11 +66,79 @@ try {
       const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
       return ['anastasya', 'danica', 'qingping', 'pingmo'].every(key => values.includes(key));
     });
+
+    const travelerOptions = await page.locator('#character-select option').evaluateAll(options => ({
+      unifiedCount: options.filter(option => option.value === 'traveler').length,
+      splitCount: options.filter(option => /^(aether|lumine)-/.test(option.value)).length
+    }));
+
+    const travelerPlannerTargets = new Set();
+    for (const [key, vision] of [['aether-anemo', 'Anemo'], ['lumine-cryo', 'Cryo']]) {
+      await page.route(`https://genshin-api.deve.sh/characters/${key}`, route => route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ name: 'Traveler', vision, weapon: 'Sword', rarity: 5 })
+      }));
+    }
+    await page.route('https://genshin-api.deve.sh/planner/plan', async route => {
+      const payload = route.request().postDataJSON();
+      travelerPlannerTargets.add(payload?.targets?.[0]?.name || null);
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          targets: [{ name: 'lumine-cryo' }],
+          materials: [],
+          mora: { total: 0 },
+          exp: { character: 0 },
+          crafting: []
+        })
+      });
+    });
+
+    await page.selectOption('#character-select', 'traveler');
+    await page.waitForSelector('#traveler-dialog[open]');
+    const travelerDialogOpened = await page.locator('#traveler-dialog').evaluate(dialog => dialog.open);
+    await page.locator('[data-traveler-side="aether"]').click();
+    await page.locator('[data-traveler-element="Anemo"]').click();
+    await page.locator('#traveler-confirm').click();
+    await page.waitForFunction(() =>
+      document.querySelector('#character-name')?.value === 'Итер' &&
+      document.querySelector('#character-select')?.value === 'traveler' &&
+      !document.querySelector('#traveler-dialog')?.open
+    );
+    await page.locator('#generate-button').click();
+    await page.waitForFunction(() => document.querySelector('#status-message')?.classList.contains('success'), null, { timeout: 10000 });
+
+    await page.locator('#traveler-change').click();
+    await page.waitForSelector('#traveler-dialog[open]');
+    await page.locator('[data-traveler-side="lumine"]').click();
+    await page.locator('[data-traveler-element="Cryo"]').click();
+    await page.locator('#traveler-confirm').click();
+    await page.waitForFunction(() =>
+      document.querySelector('#character-name')?.value === 'Люмин' &&
+      document.querySelector('#character-select')?.value === 'traveler' &&
+      !document.querySelector('#traveler-dialog')?.open
+    );
+    await page.locator('#generate-button').click();
+    await page.waitForFunction(() => document.querySelector('#status-message')?.classList.contains('success'), null, { timeout: 10000 });
+    const travelerPlannerKeyValid = travelerPlannerTargets.has('aether-anemo') && travelerPlannerTargets.has('lumine-cryo') && travelerPlannerTargets.size === 2;
+
+    await page.locator('#traveler-change').click();
+    await page.waitForSelector('#traveler-dialog[open]');
+    const travelerDialogResponsive = await page.locator('#traveler-dialog').evaluate(dialog => {
+      const bounds = dialog.getBoundingClientRect();
+      const buttons = [...dialog.querySelectorAll('button')].map(button => button.getBoundingClientRect());
+      return bounds.left >= -1 && bounds.right <= window.innerWidth + 1 &&
+        buttons.every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1);
+    });
+    await page.locator('[data-traveler-close]').first().click();
+    await page.selectOption('#character-select', 'nahida');
     await page.waitForFunction(() => {
       const icon = document.querySelector('.element-chip-icon');
       const portrait = document.querySelector('#poster-character-image');
       return Boolean(icon?.complete && icon.naturalWidth > 0 && icon.src.includes('/elements/'))
-        && Boolean(portrait?.complete && portrait.naturalWidth > 0);
+        && Boolean(portrait?.complete && portrait.naturalWidth > 0 && portrait.style.width && portrait.style.height);
     }, null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(250);
 
@@ -132,6 +200,11 @@ try {
       homePageValid &&
       result.cardPageLoaded &&
       targetCharactersPresent &&
+      travelerOptions.unifiedCount === 1 &&
+      travelerOptions.splitCount === 0 &&
+      travelerDialogOpened &&
+      travelerPlannerKeyValid &&
+      travelerDialogResponsive &&
       result.documentScrollWidth <= width + 1 &&
       result.bodyScrollWidth <= width + 1 &&
       !result.outOfBoundsControls.length &&
@@ -147,7 +220,7 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, ...result }));
+    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
