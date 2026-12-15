@@ -247,8 +247,7 @@
           registeredAssets
         );
         const characterAssetCount = Object.keys(state.assetCatalog.characters || {}).length;
-        const materialAssetCount = Object.entries(state.assetCatalog.materials || {})
-          .filter(([key, asset]) => asset && typeof asset === 'object' && key === asset.key).length;
+        const materialAssetCount = Object.keys(state.assetCatalog.materials || {}).length;
         const betaDetails = state.assetCatalog.betaCharacterDetails || {};
         const records = mergeCatalog(row.characters).map((character) => {
           const detail = betaDetails[character.key];
@@ -270,8 +269,8 @@
         el.rosterHint.textContent = `${t('catalogLoaded', { date: formatSyncDate(row.synced_at) })} ${mediaStatus}`;
         if (!characterAssetCount || !materialAssetCount) {
           setStatus(I.getLanguage() === 'ru'
-            ? 'Каталог загружен, но медиакаталог пуст или неполный. Выполните SQL-миграцию GachaBase Assets и повторите синхронизацию.'
-            : 'Roster loaded, but the media catalog is empty or incomplete. Apply the GachaBase Assets SQL migration and run sync again.', 'error');
+            ? 'Каталог загружен, но изображения ещё не добавлены. Загрузите наборы Skowt в Storage → aurum-assets и выполните supabase/register-skowt-assets.sql.'
+            : 'Roster loaded, but images are missing. Upload Skowt assets to Storage → aurum-assets and run supabase/register-skowt-assets.sql.', 'error');
         }
         populateSelect();
         localizeRosterNames();
