@@ -620,7 +620,7 @@
     return '<div class="build-option-list">' + items.map(item => {
       const key = itemKey(item);
       return '<article class="build-option build-artifact-option"><div class="build-option-icon build-artifact-icon">' + renderAssetImage('artifacts',key) + '<span aria-hidden="true">✦</span></div>' +
-        '<div><b>' + escapeHtml(localizedItem(item)) + '</b><span class="build-option-tag">' + escapeHtml(item.rank) + '</span><p>' + escapeHtml(localizedNote(item)) + '</p></div></article>';
+        '<div><b>' + escapeHtml(localizedItem(item)) + '</b><span class="build-option-tag">' + escapeHtml(localizedRank(item)) + '</span><p>' + escapeHtml(localizedNote(item)) + '</p></div></article>';
     }).join('') + '</div>';
   }
   function renderTeams(teams) {
