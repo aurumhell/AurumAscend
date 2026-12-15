@@ -211,7 +211,7 @@ try {
     , null, { timeout: 10000 });
     const silverdawnDetailValid = await page.evaluate(() =>
       document.querySelector('#weapon-detail-atk')?.textContent === '674' &&
-      document.querySelector('#weapon-detail-substat')?.textContent === '44.1%' &&
+      document.querySelector('#weapon-detail-substat')?.textContent === '44,1%' &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '225000' &&
       document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 10 &&
@@ -228,7 +228,7 @@ try {
     , null, { timeout: 10000 });
     const torrentsDetailValid = await page.evaluate(() =>
       document.querySelector('#weapon-detail-atk')?.textContent === '741' &&
-      document.querySelector('#weapon-detail-substat')?.textContent === '16.5%' &&
+      document.querySelector('#weapon-detail-substat')?.textContent === '16,5%' &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '225000' &&
       document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 10 &&
