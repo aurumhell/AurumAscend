@@ -56,18 +56,37 @@ try {
         document.querySelector('.site-nav-link[href="weapons.html"]') &&
         !document.querySelector('.settings-panel'))
     );
+    await page.route('https://genshin-api.deve.sh/weapons?details=true&sort=name&order=asc', route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ weapons: [
+        { key: 'amos-bow', name: "Amos' Bow", type: 'Bow', rarity: 5, img: {} },
+        { key: 'favonius-sword', name: 'Favonius Sword', type: 'Sword', rarity: 4, img: {} },
+        { key: 'staff-of-homa', name: 'Staff of Homa', type: 'Polearm', rarity: 5, img: {} }
+      ] })
+    }));
     await page.locator('.site-nav-link[href="weapons.html"]').click();
     await page.waitForFunction(() => location.pathname.endsWith('/weapons.html'));
+    await page.waitForSelector('#weapons-grid .weapon-card', { timeout: 10000 });
     const weaponsPageValid = await page.evaluate(() =>
       document.body.dataset.page === 'weapons' &&
       document.querySelector('.weapons-shell h1')?.textContent.trim() === 'Оружие Тейвата' &&
-      document.querySelector('#weapons-grid') && document.querySelector('#weapon-type-filter') &&
-      !document.querySelector('.settings-panel')
+      document.querySelectorAll('#weapons-grid .weapon-card').length === 3 &&
+      document.querySelector('#weapon-type-filter') && !document.querySelector('.settings-panel')
     );
+    await page.locator('#weapon-search').fill('Staff');
+    const weaponSearchValid = await page.locator('#weapons-grid .weapon-card').count() === 1 &&
+      await page.locator('#weapons-grid .weapon-card h2').first().textContent() === 'Staff of Homa';
+    await page.locator('#weapon-search').fill('');
+    await page.selectOption('#weapon-type-filter', 'Bow');
+    const weaponTypeFilterValid = await page.locator('#weapons-grid .weapon-card').count() === 1 &&
+      await page.locator('#weapons-grid .weapon-card h2').first().textContent() === "Amos' Bow";
     await page.locator('.site-nav-link[href="card.html"]').click();
     await page.waitForFunction(() => location.pathname.endsWith('/card.html'));
     await page.waitForSelector('.settings-panel');
     if (!weaponsPageValid) failures.push(`[${width}px] Weapons page smoke test failed`);
+    if (!weaponSearchValid) failures.push(`[${width}px] Weapon name search failed`);
+    if (!weaponTypeFilterValid) failures.push(`[${width}px] Weapon type filter failed`);
     await page.waitForFunction(() => {
       const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
       return ['anastasya', 'danica', 'qingping', 'pingmo', 'mitya', 'ayato'].every(key => values.includes(key));
