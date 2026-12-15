@@ -2237,3 +2237,13 @@ body {
   .weapon-compatible-count { width: 100%; }
   .weapon-card-open-hint { margin-top: 8px; font-size: 8px; }
 }
+
+@media (max-width: 960px) {
+  body[data-page="weapon"] .topbar { flex-wrap: wrap; }
+  body[data-page="weapon"] .site-nav {
+    display: flex;
+    flex: 1 1 100%;
+    order: 3;
+    justify-content: flex-start;
+  }
+}
