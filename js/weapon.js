@@ -147,7 +147,7 @@
     if (!character) return '';
     const key = String(character.key || '').toLowerCase();
     return safeImageUrl(LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait ||
-      registeredAssetUrl(characterAssets, key, ['icon','portrait','icon-big','splash-art']) || '');
+      registeredAssetUrl(characterAssets, key, ['icon','portrait','icon-big','avatar','head']) || '');
   }
 
   function renderSignatureCharacter(data) {
@@ -340,14 +340,40 @@
     }
   }
 
+
   function updateRefinementDescription() {
     if (!weapon) return;
     const rank = Number(el.refinement.value) || 0;
     const localizedUpgrades = localizedWeapon?.passiveUpgrades || [];
     const rawUpgrades = weapon.passive_upgrades || [];
+    const upgrades = localizedUpgrades.length > 1 ? localizedUpgrades : rawUpgrades;
     const description = localizedUpgrades[rank] || rawUpgrades[rank] ||
       localizedWeapon?.passiveDescription || weapon.passive_desc || weapon.description || '';
-    el.passiveDescription.textContent = description;
+    const pattern = /\\d+(?:\\.\\d+)?%?/g;
+    const currentMatches = [...String(description).matchAll(pattern)];
+    const allMatches = upgrades.map(text => [...String(text || '').matchAll(pattern)].map(match => match[0]));
+    const changed = new Set();
+    currentMatches.forEach((match,index) => {
+      const variants = new Set(allMatches.map(values => values[index]).filter(Boolean));
+      if (variants.size > 1) changed.add(index);
+    });
+    el.passiveDescription.replaceChildren();
+    let cursor = 0;
+    currentMatches.forEach((match,index) => {
+      const start = match.index;
+      const token = match[0];
+      if (start > cursor) el.passiveDescription.append(document.createTextNode(String(description).slice(cursor,start)));
+      if (changed.has(index)) {
+        const mark = document.createElement('mark');
+        mark.className = 'refinement-changed-value';
+        mark.textContent = token;
+        el.passiveDescription.append(mark);
+      } else {
+        el.passiveDescription.append(document.createTextNode(token));
+      }
+      cursor = start + token.length;
+    });
+    if (cursor < String(description).length) el.passiveDescription.append(document.createTextNode(String(description).slice(cursor)));
   }
 
   async function localizeWeapon() {
@@ -526,6 +552,49 @@
     renderMaterials(result.materials || []);
   }
 
+
+  function characterWeaponFit(character,data) {
+    const language=I.getLanguage()==='en'?'en':'ru';
+    const key=String(character?.key||'').toLowerCase();
+    if(isSignatureOwner(character)) return language==='ru'
+      ? 'Сигнатурное оружие: пассивный эффект и ключевые характеристики рассчитаны на механику этого персонажа.'
+      : 'Signature weapon: its passive and core stats are tailored to this character’s kit.';
+    const stat=String(localizedWeapon?.subStat||data?.sub_stat||'').toLowerCase();
+    let statReason=language==='ru'
+      ? 'Дополнительная характеристика подходит как гибкий вариант; сравни её с основными статами персонажа.'
+      : 'The secondary stat is a flexible option; compare it with the character’s build priorities.';
+    if(/energy recharge|восст/.test(stat)) statReason=language==='ru'
+      ? 'Восстановление энергии особенно полезно, если персонажу не хватает заряда для взрыва стихии каждый цикл.'
+      : 'Energy Recharge is valuable when the character cannot Burst every rotation.';
+    else if(/crit|крит/.test(stat)) statReason=language==='ru'
+      ? 'Критическая характеристика упрощает баланс статов и хорошо подходит персонажам, наносящим личный урон.'
+      : 'The CRIT stat improves build balance for characters dealing meaningful personal damage.';
+    else if(/elemental mastery|мастерство/.test(stat)) statReason=language==='ru'
+      ? 'Мастерство стихий ценно, если персонаж регулярно запускает усиливаемые им реакции.'
+      : 'Elemental Mastery is valuable when the character consistently triggers reaction damage.';
+    else if(/hp|здоров/.test(stat)) statReason=language==='ru'
+      ? 'HP особенно полезно персонажам, чьи навыки или лечение масштабируются от здоровья.'
+      : 'HP is especially useful for characters whose Skills or healing scale with HP.';
+    else if(/def|защит/.test(stat)) statReason=language==='ru'
+      ? 'Защита подходит персонажам, чьи навыки или урон масштабируются от DEF.'
+      : 'DEF benefits characters whose abilities or damage scale with DEF.';
+    else if(/atk|атаки/.test(stat)) statReason=language==='ru'
+      ? 'Сила атаки полезна атакующим сборкам с масштабированием от ATK.'
+      : 'ATK is useful for damage builds that scale with ATK.';
+    const offField=['furina','xiangling','fischl','xingqiu','yae-miko','raiden','ororon','columbina'].includes(key);
+    const reaction=['nahida','sucrose','kuki-shinobu','cyno','tighnari','alhaitham'].includes(key);
+    const role=offField
+      ? (language==='ru'?'Роль: урон или поддержка вне поля. ':'Role: off-field damage or support. ')
+      : reaction
+        ? (language==='ru'?'Роль: реакционная сборка. ':'Role: reaction-focused build. ')
+        : (language==='ru'?'Роль: атакующая сборка или гибкая поддержка. ':'Role: on-field damage or flexible support. ');
+    const passive=localizedWeapon?.passiveName||data?.passive_name||'';
+    const trigger=passive
+      ? (language==='ru'?' Учитывай условие активации «'+passive+'» и длительность эффекта.':' Check the trigger and duration of “'+passive+'”.')
+      : '';
+    return role+statReason+trigger;
+  }
+
   function renderCompatibleCharacters(records) {
     const recommendedNames = weaponRecommendationNames();
     const available = (Array.isArray(records) ? records : [])
@@ -585,11 +654,12 @@
     el.compatibleGrid.innerHTML=list.map(character=>{
       const key=String(character.key||'').toLowerCase();
       const nameSlug=recommendationSlug(character.name || '');
-      const registered=registeredAssetUrl(characterAssets,key,['icon','portrait','icon-big','splash-art']) ||
-        registeredAssetUrl(characterAssets,nameSlug,['icon','portrait','icon-big','splash-art']);
-      const img=safeImageUrl(registered || LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || character.img?.card || '');
+      const registered=registeredAssetUrl(characterAssets,key,['icon','portrait','icon-big','avatar','head']) ||
+        registeredAssetUrl(characterAssets,nameSlug,['icon','portrait','icon-big','avatar','head']);
+      const img=safeImageUrl(registered || LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || character.img?.['icon-big'] || '');
       const elementKey=character.vision||character.element||'';
       const element=elementKey?I.t(`elements.${elementKey}`):'';
+      const fitReason=characterWeaponFit(character,weapon);
       const name=I.getLanguage()==='ru' && key==='anastasya' ? 'Анастасия (Царица)' : I.characterName(character);
       const characterRank=weaponRecommendationRank(character);
       const recommended=isSignatureOwner(character)||characterRank>=0;
@@ -601,6 +671,7 @@
         <div class="weapon-character-info">
           <b>${escapeHtml(name)}</b>
           <small>${escapeHtml([element||elementKey,label].filter(Boolean).join(' · '))}</small>
+          <p class="weapon-character-reason">${escapeHtml(fitReason)}</p>
         </div>
       </article>`;
     }).join('');

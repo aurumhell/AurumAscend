@@ -321,3 +321,16 @@
 
 .developer-avatar{display:block;flex:0 0 66px;width:66px;height:66px;object-fit:cover;border-radius:50%;overflow:hidden}
 @media(max-width:700px){.developer-avatar{flex-basis:56px;width:56px;height:56px}}
+
+/* Developer profile — stronger visual hierarchy on the home page */
+.developer-card{padding:38px 38px 34px;min-height:430px;display:flex;flex-direction:column;justify-content:center}
+.developer-card-topline{font-size:10px}
+.developer-identity{gap:20px;margin-top:32px}
+.developer-avatar{flex-basis:88px;width:88px;height:88px}
+.developer-role{font-size:10px}
+.developer-identity h2{font-size:34px}
+.developer-description{font-size:14px;line-height:1.9;margin-top:26px;max-width:500px}
+.developer-links{gap:12px;margin-top:28px}
+.developer-link{min-height:52px;padding:0 15px;font-size:13px}
+.developer-link-icon{width:26px;height:26px;font-size:13px}
+@media(max-width:600px){.developer-card{padding:26px 20px 24px;min-height:0}.developer-avatar{flex-basis:66px;width:66px;height:66px}.developer-identity h2{font-size:27px}.developer-description{font-size:13px}.developer-link{font-size:12px}}
