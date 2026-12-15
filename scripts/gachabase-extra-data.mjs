@@ -217,9 +217,7 @@ export const GACHABASE_EXTRA_MATERIAL_MEDIA = {
     imageUrl: 'https://i.gachabase.net/YSFZft6oQ7xNq-6jcxrcq_NsIfCyfb8vjIHZ9aqSlKw/q%3A50/f%3Awebp/plain/gi/assets/e29b25b8b0781014bb2c7500b03d6a2f.png'
   },
   'damaged-flint': { characterKey: 'danica' },
-  'ravager-s-broken-horn': {
-    imageUrl: 'https://i.gachabase.net/YSFZft6oQ7xNq-6jcxrcq_NsIfCyfb8vjIHZ9aqSlKw/q%3A50/f%3Awebp/plain/gi/assets/e29b25b8b0781014bb2c7500b03d6a2f.png'
-  },
+  'ravager-s-broken-horn': { characterKey: 'pingmo' },
   'effulgent-illusion-s-essence': { characterKey: 'pingmo' }
 };
 
