@@ -166,7 +166,14 @@
     "travelerConfirm": "Use this Traveler",
     "travelerDialogUnavailable": "Your browser does not support the Traveler selection dialog.",
     "closeDialog": "Close",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "navWeapons": "Weapons",
+    "weaponsDocumentTitle": "AurumAscend — Weapons | AurumHell project",
+    "weaponsDescription": "Weapons section of the AurumAscend project.",
+    "weaponsPageHeading": "Weapons",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "zoomReset": "Reset zoom"
   },
   "elements": {
     "Anemo": "Anemo",
@@ -205,6 +212,8 @@
     "other": "Other resources",
     "mora": "Mora"
   },
-  "characters": {},
+  "characters": {
+    "mitya": "Mitya"
+  },
   "materials": {}
 }

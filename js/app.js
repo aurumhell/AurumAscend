@@ -15,7 +15,8 @@
     assetCatalog: { characters: {}, materials: {}, elements: {} },
     artworkObserver: null,
     selectionToken: 0,
-    travelerDraft: null
+    travelerDraft: null,
+    posterZoom: 1
   };
 
   const el = {
@@ -32,6 +33,7 @@
     elementImage: $('#poster-element-image'), elementSymbol: $('#poster-element-symbol'),
     posterSubtitle: $('#poster-character-subtitle'), baseStats: $('#poster-base-stats'), characterMeta: $('#character-meta'), posterWatermark: $('#poster-watermark'),
     summaryLevel: $('#summary-level'), summaryTalents: $('#summary-talents'), summaryMora: $('#summary-mora'),
+    posterZoomOut: $('#poster-zoom-out'), posterZoomReset: $('#poster-zoom-reset'), posterZoomIn: $('#poster-zoom-in'),
     ascensionGrid: $('#ascension-grid'), talentGrid: $('#talent-grid'), sharedGrid: $('#shared-grid'), sharedSection: $('#shared-materials-section'), levelMora: $('#level-mora'), talentMora: $('#talent-mora'), characterExp: $('#character-exp'), expBooksCount: $('#exp-books-count'), print: $('#print-button'), png: $('#download-png-button')
   };
 
@@ -44,6 +46,18 @@
   };
 
   function t(key, vars) { return I.t(`ui.${key}`, vars); }
+  function renderGenerateButton(isCalculating = false) {
+    const key = isCalculating ? 'calculating' : 'calculate';
+    const symbol = isCalculating ? '◌' : '✦';
+    el.generate.innerHTML = `<span aria-hidden="true">${symbol}</span> <span data-i18n="ui.${key}">${escapeHtml(t(key))}</span>`;
+  }
+  function setPosterZoom(value) {
+    state.posterZoom = Math.min(1.4, Math.max(0.7, Math.round(Number(value) * 10) / 10));
+    el.poster.style.zoom = String(state.posterZoom);
+    if (el.posterZoomReset) el.posterZoomReset.textContent = `${Math.round(state.posterZoom * 100)}%`;
+    if (el.posterZoomOut) el.posterZoomOut.disabled = state.posterZoom <= 0.7;
+    if (el.posterZoomIn) el.posterZoomIn.disabled = state.posterZoom >= 1.4;
+  }
   function setStatus(message, type = '') {
     el.status.textContent = message;
     el.status.className = `status-message ${type}`.trim();
@@ -535,14 +549,17 @@
         state.characterDetails = details;
         // Не подставляем внешние gi.deve.sh URL: их CDN не отдаёт CORS-заголовки,
         // поэтому такие картинки ломают Canvas PNG. Используем кеш GachaBase из Supabase Storage.
+        // Treat the registered catalog as the source of truth for character identity.
+        // The secondary API is useful for filling missing fields, but a stale or
+        // incorrectly keyed response must not turn Ayato into an Electro character.
         const enriched = {
           ...character,
-          apiName: isTravelerVariant(character) ? character.key : (details.apiName || character.apiName),
+          apiName: isTravelerVariant(character) ? character.key : (character.apiName || details.apiName || character.name || character.key),
           plannerKey: isTravelerVariant(character) ? character.key : character.plannerKey,
-          vision: details.vision || character.vision,
-          weapon: details.weapon || character.weapon,
-          rarity: Number(details.rarity) || character.rarity,
-          nation: details.nation || character.nation
+          vision: character.vision || details.vision || null,
+          weapon: character.weapon || details.weapon || null,
+          rarity: Number(character.rarity) || Number(details.rarity) || null,
+          nation: character.nation || details.nation || null
         };
         state.selectedCharacter = enriched;
         updatePosterIdentity(enriched);
@@ -1062,7 +1079,7 @@
         return;
       }
       el.generate.disabled = true;
-      el.generate.innerHTML = `<span>◌</span> <span>${escapeHtml(t('calculating'))}</span>`;
+      renderGenerateButton(true);
       try {
         state.lastPlan = snapshotPlan;
         snapshotPlan.materials.forEach((item) => { item.displayName = getMaterialDisplayName(item); });
@@ -1077,13 +1094,13 @@
         el.png.disabled = true;
       } finally {
         el.generate.disabled = false;
-        el.generate.innerHTML = `<span>✦</span> <span>${escapeHtml(t('calculate'))}</span>`;
+        renderGenerateButton(false);
       }
       return;
     }
 
     el.generate.disabled = true;
-    el.generate.innerHTML = `<span>◌</span> <span>${escapeHtml(t('calculating'))}</span>`;
+    renderGenerateButton(true);
     setStatus(t('fetchingPlans'));
 
     const levelTarget = { type: 'character', name: form.characterName, level: form.level };
@@ -1163,7 +1180,7 @@
       el.png.disabled = true;
     } finally {
       el.generate.disabled = false;
-      el.generate.innerHTML = `<span>✦</span> <span>${escapeHtml(t('calculate'))}</span>`;
+      renderGenerateButton(false);
     }
   }
 
@@ -1437,6 +1454,9 @@
     el.charImage.addEventListener('change', () => { updateCharacterArtwork(state.selectedCharacter); savePreferences(); });
     el.bgImage.addEventListener('change', () => { updateCharacterArtwork(state.selectedCharacter); savePreferences(); });
     el.generate.addEventListener('click', calculate);
+    el.posterZoomOut?.addEventListener('click', () => setPosterZoom(state.posterZoom - 0.1));
+    el.posterZoomReset?.addEventListener('click', () => setPosterZoom(1));
+    el.posterZoomIn?.addEventListener('click', () => setPosterZoom(state.posterZoom + 0.1));
     el.print.addEventListener('click', () => window.print());
     el.png.addEventListener('click', downloadPng);
     el.language.addEventListener('change', () => I.setLanguage(el.language.value));
@@ -1448,6 +1468,7 @@
     });
     document.addEventListener('aurum-language-change', () => {
       el.language.value = I.getLanguage();
+      I.apply(el.generate);
       populateSelect();
       updatePosterIdentity(state.selectedCharacter);
       if (state.lastPlan) {
@@ -1849,6 +1870,7 @@
     try { await I.ready; } catch (error) { setStatus(t('localeLoadError'), 'error'); }
     el.language.value = I.getLanguage();
     I.apply();
+    setPosterZoom(1);
     populateTalentSelects();
     bindEvents();
     if ('ResizeObserver' in window && el.posterArt) {

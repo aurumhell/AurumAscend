@@ -53,18 +53,27 @@ try {
     const homePageValid = await page.evaluate(() =>
       Boolean(document.querySelector('.developer-card') &&
         document.querySelector('.site-nav-link[href="card.html"]') &&
+        document.querySelector('.site-nav-link[href="weapons.html"]') &&
         !document.querySelector('.settings-panel'))
+    );
+    await page.locator('.site-nav-link[href="weapons.html"]').click();
+    await page.waitForFunction(() => location.pathname.endsWith('/weapons.html'));
+    const weaponsPageValid = await page.evaluate(() =>
+      document.body.dataset.page === 'weapons' &&
+      document.querySelector('.weapons-shell h1')?.textContent.trim() === 'Оружие' &&
+      !document.querySelector('.settings-panel')
     );
     await page.locator('.site-nav-link[href="card.html"]').click();
     await page.waitForFunction(() => location.pathname.endsWith('/card.html'));
     await page.waitForSelector('.settings-panel');
+    if (!weaponsPageValid) failures.push(`[${width}px] Weapons page smoke test failed`);
     await page.waitForFunction(() => {
       const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
       return ['anastasya', 'danica', 'qingping', 'pingmo'].every(key => values.includes(key));
     }, null, { timeout: 15000 });
     const targetCharactersPresent = await page.evaluate(() => {
       const values = [...document.querySelectorAll('#character-select option')].map(option => option.value);
-      return ['anastasya', 'danica', 'qingping', 'pingmo'].every(key => values.includes(key));
+      return ['anastasya', 'danica', 'qingping', 'pingmo', 'mitya', 'ayato'].every(key => values.includes(key));
     });
 
     const travelerOptions = await page.locator('#character-select option').evaluateAll(options => ({
@@ -73,6 +82,19 @@ try {
     }));
 
     const travelerPlannerTargets = new Set();
+    // Simulate a secondary API returning the wrong character metadata for these keys.
+    // The catalog must remain authoritative for names, elements, weapons and planner IDs.
+    const mismatchedCharacterDetails = {
+      mitya: { name: 'Kamisato Ayato', apiName: 'Kamisato Ayato', vision: 'Hydro', weapon: 'Sword', rarity: 5, nation: 'Inazuma' },
+      ayato: { name: 'Mitya', apiName: 'Mitya', vision: 'Electro', weapon: 'Catalyst', rarity: 5, nation: 'Snezhnaya' }
+    };
+    for (const [key, details] of Object.entries(mismatchedCharacterDetails)) {
+      await page.route(`https://genshin-api.deve.sh/characters/${key}`, route => route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(details)
+      }));
+    }
     for (const [key, vision] of [['aether-anemo', 'Anemo'], ['lumine-cryo', 'Cryo']]) {
       await page.route(`https://genshin-api.deve.sh/characters/${key}`, route => route.fulfill({
         status: 200,
@@ -123,6 +145,11 @@ try {
     await page.locator('#generate-button').click();
     await page.waitForFunction(() => document.querySelector('#status-message')?.classList.contains('success'), null, { timeout: 10000 });
     const travelerPlannerKeyValid = travelerPlannerTargets.has('aether-anemo') && travelerPlannerTargets.has('lumine-cryo') && travelerPlannerTargets.size === 2;
+    await page.selectOption('#language-select', 'en');
+    const calculateButtonEnglish = await page.locator('#generate-button').innerText();
+    await page.selectOption('#language-select', 'ru');
+    const calculateButtonRussian = await page.locator('#generate-button').innerText();
+    const calculateButtonLanguageValid = calculateButtonEnglish.includes('Calculate materials') && calculateButtonRussian.includes('Рассчитать материалы');
 
     await page.locator('#traveler-change').click();
     await page.waitForSelector('#traveler-dialog[open]');
@@ -133,6 +160,37 @@ try {
         buttons.every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1);
     });
     await page.locator('[data-traveler-close]').first().click();
+    await page.selectOption('#character-select', 'mitya');
+    await page.waitForFunction(() =>
+      document.querySelector('#character-name')?.value === 'Митя' &&
+      document.querySelector('#character-meta .element-chip b')?.textContent === 'ЭЛЕКТРО' &&
+      document.querySelector('#character-meta .weapon-chip')?.textContent === 'КАТАЛИЗАТОР' &&
+      document.querySelector('#poster-character-image')?.src.includes('/characters/mitya/splash-art.webp')
+    , null, { timeout: 10000 });
+    const mityaIdentityValid = await page.evaluate(() =>
+      document.querySelector('#character-name')?.value === 'Митя' &&
+      document.querySelector('#character-meta .element-chip b')?.textContent === 'ЭЛЕКТРО' &&
+      document.querySelector('#character-meta .weapon-chip')?.textContent === 'КАТАЛИЗАТОР' &&
+      document.querySelector('#poster-character-image')?.src.includes('/characters/mitya/splash-art.webp')
+    );
+    await page.selectOption('#character-select', 'ayato');
+    await page.waitForFunction(() =>
+      document.querySelector('#character-name')?.value === 'Аято' &&
+      document.querySelector('#character-meta .element-chip b')?.textContent === 'ГИДРО' &&
+      document.querySelector('#character-meta .weapon-chip')?.textContent === 'ОДНОРУЧНЫЙ МЕЧ' &&
+      document.querySelector('#poster-character-image')?.src.includes('/characters/ayato/splash-art.webp')
+    , null, { timeout: 10000 });
+    const ayatoIdentityValid = await page.evaluate(() =>
+      document.querySelector('#character-name')?.value === 'Аято' &&
+      document.querySelector('#character-meta .element-chip b')?.textContent === 'ГИДРО' &&
+      document.querySelector('#character-meta .weapon-chip')?.textContent === 'ОДНОРУЧНЫЙ МЕЧ' &&
+      document.querySelector('#poster-character-image')?.src.includes('/characters/ayato/splash-art.webp')
+    );
+    await page.locator('#poster-zoom-in').click();
+    const zoomInValue = await page.locator('#poster').evaluate(poster => poster.style.zoom);
+    await page.locator('#poster-zoom-out').click();
+    const zoomOutValue = await page.locator('#poster').evaluate(poster => poster.style.zoom);
+    const previewZoomValid = zoomInValue === '1.1' && zoomOutValue === '1';
     await page.selectOption('#character-select', 'nahida');
     await page.waitForFunction(() => {
       const icon = document.querySelector('.element-chip-icon');
@@ -200,6 +258,10 @@ try {
       homePageValid &&
       result.cardPageLoaded &&
       targetCharactersPresent &&
+      calculateButtonLanguageValid &&
+      mityaIdentityValid &&
+      ayatoIdentityValid &&
+      previewZoomValid &&
       travelerOptions.unifiedCount === 1 &&
       travelerOptions.splitCount === 0 &&
       travelerDialogOpened &&

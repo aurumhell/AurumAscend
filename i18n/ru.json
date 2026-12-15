@@ -166,7 +166,14 @@
     "travelerConfirm": "Выбрать Путешественника",
     "travelerDialogUnavailable": "Браузер не поддерживает окно выбора Путешественника.",
     "closeDialog": "Закрыть",
-    "cancel": "Отмена"
+    "cancel": "Отмена",
+    "navWeapons": "Оружие",
+    "weaponsDocumentTitle": "AurumAscend — Оружие | проект AurumHell",
+    "weaponsDescription": "Раздел оружия проекта AurumAscend.",
+    "weaponsPageHeading": "Оружие",
+    "zoomOut": "Уменьшить карточку",
+    "zoomIn": "Увеличить карточку",
+    "zoomReset": "Сбросить масштаб"
   },
   "elements": {
     "Anemo": "Анемо",
@@ -315,7 +322,8 @@
     "anastasya": "Анастасия",
     "danica": "Даника",
     "qingping": "Цинпин",
-    "pingmo": "Пин Мо"
+    "pingmo": "Пин Мо",
+    "mitya": "Митя"
   },
   "materials": {
     "mora": "Мора",

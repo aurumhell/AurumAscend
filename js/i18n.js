@@ -69,10 +69,12 @@
       if (value !== undefined) node.setAttribute('aria-label', value);
     });
     document.documentElement.lang = language.current;
-    const isHomePage = document.body?.dataset.page === 'home';
-    document.title = getPath(dictionary, isHomePage ? 'ui.homeDocumentTitle' : 'ui.documentTitle') || 'AurumAscend';
+    const page = document.body?.dataset.page || 'card';
+    const titleKey = page === 'home' ? 'ui.homeDocumentTitle' : page === 'weapons' ? 'ui.weaponsDocumentTitle' : 'ui.documentTitle';
+    const descriptionKey = page === 'home' ? 'ui.homeDescription' : page === 'weapons' ? 'ui.weaponsDescription' : 'ui.heroCopy';
+    document.title = getPath(dictionary, titleKey) || 'AurumAscend';
     const description = document.querySelector('meta[name="description"]');
-    if (description) description.content = getPath(dictionary, isHomePage ? 'ui.homeDescription' : 'ui.heroCopy') || '';
+    if (description) description.content = getPath(dictionary, descriptionKey) || '';
     root.querySelectorAll('[data-i18n-alt]').forEach((node) => {
       const value = getPath(dictionary, node.dataset.i18nAlt);
       if (value !== undefined) node.setAttribute('alt', value);
