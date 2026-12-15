@@ -193,7 +193,7 @@
         img: { ...(existing.img || {}), ...(local.img || {}) },
         apiName: local.apiName || existing.apiName || local.name,
         nameRu: local.nameRu || existing.nameRu,
-        // Ветка GachaBase BETA приоритетна для новых персонажей и её статистики.
+        // Данные GachaBase имеют приоритет для дополнительных персонажей и их характеристик.
         vision: local.vision || existing.vision || null,
         weapon: local.weapon || existing.weapon || null,
         rarity: local.rarity || existing.rarity || null,
@@ -299,12 +299,12 @@
         const row = await GenshinSupabase.getCharacterCatalog();
         const registeredAssets = await GenshinSupabase.getRegisteredAssets().catch(() => []);
         state.assetCatalog = mergeRegisteredAssets(
-          row.asset_catalog || { characters: {}, materials: {}, betaPlans: {} },
+          row.asset_catalog || { characters: {}, materials: {}, characterPlans: {} },
           registeredAssets
         );
         const characterAssetCount = new Set(Object.keys(state.assetCatalog.characters || {}).map(toSlug)).size;
         const materialAssetCount = new Set(Object.keys(state.assetCatalog.materials || {}).map(toSlug)).size;
-        const betaDetails = state.assetCatalog.betaCharacterDetails || {};
+        const betaDetails = state.assetCatalog.characterDetails || {};
         const records = mergeCatalog(row.characters).map((character) => {
           const detail = betaDetails[character.key];
           return detail ? {
@@ -358,21 +358,11 @@
 
   function setCharacterDataNotice(character) {
     const type = character.dataStatus || '';
-    if (type === 'gachabase-beta') {
-      el.dataStatus.textContent = I.getLanguage() === 'ru'
-        ? `Данные GachaBase ${character.gachabaseRevision || 'BETA'}. Для расчёта используется внешний планировщик; если персонаж ещё не поддерживается, откройте источник.`
-        : `GachaBase ${character.gachabaseRevision || 'BETA'} data. The external planner is used; open the source if this character is not yet supported.`;
-      el.dataStatus.className = 'character-data-status status-beta';
-      el.dataStatus.hidden = false;
-      el.generate.disabled = false;
-      return;
-    }
-    if (type === 'unconfirmed-beta' || type === 'official-upcoming' || type === 'official-incomplete') {
+    if (type === 'official-upcoming' || type === 'official-incomplete') {
       const detail = I.getLanguage() === 'ru' ? character.dataNoteRu : character.dataNoteEn;
-      el.dataStatus.textContent = `${t(type === 'unconfirmed-beta' ? 'dataStatusBeta' : 'dataStatusOfficial')} ${detail || ''}`.trim();
+      el.dataStatus.textContent = `${t('dataStatusOfficial')} ${detail || ''}`.trim();
       el.dataStatus.className = 'character-data-status status-beta';
       el.dataStatus.hidden = false;
-      // Не блокируем выбор и пробный расчёт: внешний API может уже содержать персонажа.
       el.generate.disabled = false;
     } else {
       el.dataStatus.hidden = true;
@@ -836,10 +826,10 @@
 
   function buildGachaBaseSnapshotPlan(form) {
     const character = state.selectedCharacter;
-    const snapshot = state.assetCatalog?.betaPlans?.[character?.key];
+    const snapshot = state.assetCatalog?.characterPlans?.[character?.key];
     const isFullTarget = form.level.from === 1 && form.level.to === 90 &&
       form.talents.normal === 10 && form.talents.skill === 10 && form.talents.burst === 10;
-    // GachaBase beta snapshots represent only a full 1→90 + triple-crown plan.
+    // GachaBase snapshots contain only the full 1→90 + triple-crown plan.
     if (!snapshot || !isFullTarget || !Array.isArray(snapshot.materials) || snapshot.materials.length < 8) return null;
     const materials = snapshot.materials
       .filter((item) => Number(item.quantity) > 0 && item.name)
@@ -863,7 +853,7 @@
       talents: form.talents,
       steps: [{
         id: 'gachabase-full',
-        label: t('betaSnapshotStep'),
+        label: t('characterPlanStep'),
         mora,
         moraBreakdown: { leveling: 0, ascension: 0, talents: 0, crafting: 0, total: mora },
         exp: 0,
@@ -875,8 +865,8 @@
       characterExp: 0,
       crafting: [],
       craftingMora: 0,
-      source: 'GachaBase BETA',
-      isBetaSnapshot: true
+      source: 'GachaBase',
+      isFullPlanSnapshot: true
     };
   }
 
@@ -909,7 +899,7 @@
         renderPlan(snapshotPlan);
         el.print.disabled = false;
         el.png.disabled = false;
-        setStatus(t('betaSnapshotReady', { count: snapshotPlan.materials.length }), 'success');
+        setStatus(t('characterPlanReady', { count: snapshotPlan.materials.length }), 'success');
         localizePlanMaterials(snapshotPlan);
         return;
       }
@@ -1084,9 +1074,9 @@
 
     const levelStep = (plan.steps || []).find((step) => step.id === 'level');
     const talentSteps = (plan.steps || []).filter((step) => talentIds.includes(step.id));
-    const levelMora = levelStep ? Number(levelStep.mora) || 0 : (plan.isBetaSnapshot ? 0 : 0);
+    const levelMora = levelStep ? Number(levelStep.mora) || 0 : (plan.isFullPlanSnapshot ? 0 : 0);
     const talentMora = talentSteps.reduce((sum, step) => sum + (Number(step.mora) || 0), 0);
-    const unknownMora = plan.isBetaSnapshot && !levelStep ? Number(plan.mora) || 0 : 0;
+    const unknownMora = plan.isFullPlanSnapshot && !levelStep ? Number(plan.mora) || 0 : 0;
     const expBooks = level.filter(isExperienceBook);
     const expBooksTotal = expBooks.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 
@@ -1146,8 +1136,8 @@
     el.ascensionGrid.closest('.materials-section').style.flexGrow = String(gridRows(sections.level.length) + 1);
     el.talentGrid.closest('.materials-section').style.flexGrow = String(gridRows(sections.talents.length) + 1);
     if (!el.sharedSection.hidden) el.sharedSection.style.flexGrow = String(gridRows(sections.shared.length) + 1);
-    el.levelMora.textContent = sections.levelMora ? numberFormat(sections.levelMora) : (plan.isBetaSnapshot ? '—' : numberFormat(0));
-    el.talentMora.textContent = sections.talentMora ? numberFormat(sections.talentMora) : (plan.isBetaSnapshot ? '—' : numberFormat(0));
+    el.levelMora.textContent = sections.levelMora ? numberFormat(sections.levelMora) : (plan.isFullPlanSnapshot ? '—' : numberFormat(0));
+    el.talentMora.textContent = sections.talentMora ? numberFormat(sections.talentMora) : (plan.isFullPlanSnapshot ? '—' : numberFormat(0));
     el.characterExp.textContent = sections.characterExp ? `${numberFormat(sections.characterExp)} XP` : '—';
     const expBookBreakdown = sections.expBooks
       .map((item) => `${item.displayName || getMaterialDisplayName(item)} ×${numberFormat(item.quantity)}`)
@@ -1435,10 +1425,6 @@
           ctx.drawImage(elementIconImage, Math.max(55, width/2 - metaWidth/2 - iconSize - 9), 684, iconSize, iconSize);
         }
       }
-      if (character.gachabaseUrl) {
-        ctx.fillStyle = 'rgba(222,201,153,.78)'; ctx.font = '500 13px Manrope, sans-serif';
-        ctx.fillText(`${t('betaBadge')} · ${character.gachabaseRevision || 'BETA'}`, width/2, 725);
-      }
       if (character.baseStats) {
         const stats = character.baseStats;
         const statLine = `${I.getLanguage() === 'ru' ? 'ЗДР' : 'HP'} ${numberFormat(stats.hp)}   ·   ${I.getLanguage() === 'ru' ? 'АТК' : 'ATK'} ${numberFormat(stats.atk)}   ·   ${I.getLanguage() === 'ru' ? 'ЗЩТ' : 'DEF'} ${numberFormat(stats.def)}${stats.ascensionStat ? `   ·   ${localizedStatName(stats.ascensionStat)} ${stats.ascensionValue || ''}` : ''}`;
@@ -1467,12 +1453,12 @@
       const groups = [
         {
           title: t('characterMaterialsTitle'),
-          meta: `${t('levelMoraLabel')}: ${sections.levelMora ? numberFormat(sections.levelMora) : (plan.isBetaSnapshot ? '—' : numberFormat(0))}  ·  ${t('characterExpLabel')}: ${sections.characterExp ? numberFormat(sections.characterExp) : '—'}  ·  ${t('expBooksLabel')}: ${bookLine}`,
+          meta: `${t('levelMoraLabel')}: ${sections.levelMora ? numberFormat(sections.levelMora) : (plan.isFullPlanSnapshot ? '—' : numberFormat(0))}  ·  ${t('characterExpLabel')}: ${sections.characterExp ? numberFormat(sections.characterExp) : '—'}  ·  ${t('expBooksLabel')}: ${bookLine}`,
           materials: sections.level
         },
         {
           title: t('talentMaterialsTitle'),
-          meta: `${t('talentMoraLabel')}: ${sections.talentMora ? numberFormat(sections.talentMora) : (plan.isBetaSnapshot ? '—' : numberFormat(0))}`,
+          meta: `${t('talentMoraLabel')}: ${sections.talentMora ? numberFormat(sections.talentMora) : (plan.isFullPlanSnapshot ? '—' : numberFormat(0))}`,
           materials: sections.talents
         }
       ];
