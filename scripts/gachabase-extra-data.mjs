@@ -48,7 +48,7 @@ const RU_MATERIAL_NAMES = {
   'sharp-arrowhead': 'Острый наконечник стрелы',
   'weathered-arrowhead': 'Старый наконечник стрелы',
   'shattered-stability-anchor': 'Разбитый якорь стабильности',
-  'anastasya-weekly-boss-material': 'Трофей еженедельного босса (название не опубликовано)',
+  'effulgent-illusion-s-crown': 'Корона сияющей иллюзии',
   'damaged-flint': 'Повреждённый кремень',
   'ravager-s-broken-horn': 'Сломанный рог Разорителя',
   'effulgent-illusion-s-essence': 'Сущность сияющей иллюзии',
@@ -109,6 +109,7 @@ export const GACHABASE_EXTRA_MEDIA = {
 export const GACHABASE_EXTRA_PLANS = {
   anastasya: {
     mora: 5377500,
+    moraBreakdown: { leveling: 0, ascension: 420000, talents: 4957500, crafting: 0, total: 5377500 },
     level: { from: 1, to: 90 },
     talents: { normal: 10, skill: 10, burst: 10 },
     materials: [
@@ -126,7 +127,7 @@ export const GACHABASE_EXTRA_PLANS = {
       item('symbiotic-chimeric-nucleus', 'Symbiotic Chimeric Nucleus', 96, 'common-ascension'),
       item('prime-chimeric-nexus', 'Prime Chimeric Nexus', 129, 'common-ascension'),
       item('shattered-stability-anchor', 'Shattered Stability Anchor', 46, 'boss-material'),
-      item('anastasya-weekly-boss-material', 'Weekly boss drop (name not published)', 18, 'talent-boss')
+      item('effulgent-illusion-s-crown', "Effulgent Illusion's Crown", 18, 'talent-boss')
     ]
   },
   danica: {
