@@ -1535,3 +1535,13 @@ body {
   .poster-footer .telegram-watermark { margin-left: auto; }
   .status-message, .character-data-status { overflow-wrap: anywhere; }
 }
+
+
+/* Character artwork is sized from each image's visible alpha bounds in app.js. */
+.poster-art { overflow: hidden; }
+.poster-art img#poster-character-image {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+}
