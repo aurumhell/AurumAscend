@@ -24,7 +24,7 @@ for (const [key, quantities] of Object.entries(expected)) {
   assert.deepEqual(plan.moraBreakdown, { leveling:1672530, ascension:420000, talents:4957500, crafting:0, total:7050030 }, `${key}: Mora breakdown`);
   if (key === 'anastasya') {
     assert.equal(plan.materials.find((item) => item.key === 'effulgent-illusion-s-crown')?.quantity, 18, 'anastasya: correct weekly boss drop');
-    assert.equal(plan.materials.at(-1).nameRu, 'Корона сияющей иллюзии', 'anastasya: Russian weekly boss item name');
+    assert.equal(plan.materials.find((item) => item.key === 'effulgent-illusion-s-crown')?.nameRu, 'Корона сияющей иллюзии', 'anastasya: Russian weekly boss item name');
   }
   assert.equal(plan.level.from, 1, `${key}: plan start`);
   assert.equal(plan.level.to, 90, `${key}: plan target`);
