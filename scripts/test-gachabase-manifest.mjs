@@ -105,11 +105,26 @@ const extraWeapons = JSON.parse(JSON.stringify(extraWeaponContext.window.AURUM_E
 assert.deepEqual(extraWeapons.map((weapon) => weapon.key).sort(), ['silverdawn', 'torrents-of-spring']);
 assert.equal(extraWeapons.find((weapon) => weapon.key === 'silverdawn')?.base_atk, 674);
 assert.equal(extraWeapons.find((weapon) => weapon.key === 'torrents-of-spring')?.base_atk, 741);
+const silverdawn = extraWeapons.find(weapon => weapon.key === 'silverdawn');
+const torrents = extraWeapons.find(weapon => weapon.key === 'torrents-of-spring');
+assert.equal(silverdawn.nameRu, 'Серебряный рассвет');
+assert.equal(torrents.nameRu, 'Весенние потоки');
+assert.equal(silverdawn.signatureCharacter?.key, 'anastasya');
+assert.equal(silverdawn.signatureCharacter?.img?.icon, 'tsaritsa-icon.png');
+assert.equal(torrents.signatureCharacter?.key, 'danica');
+assert.equal(torrents.signatureCharacter?.img?.icon, 'danica-icon.webp');
+assert.notDeepEqual(silverdawn.materials.map(item => item.key), torrents.materials.map(item => item.key),
+  'the two signature weapons must not share their ascension material list');
 for (const weapon of extraWeapons) {
   assert.equal(weapon.rarity, 5, `${weapon.key}: beta weapon rarity`);
-  assert.equal(weapon.mora, 225000, `${weapon.key}: GachaBase Mora total`);
-  assert.equal(weapon.materials.length, 10, `${weapon.key}: GachaBase ascension material rows`);
-  assert.equal(weapon.materials.reduce((sum, item) => sum + item.quantity, 0), 195, `${weapon.key}: ascension quantities`);
+  assert.equal(weapon.mora, 1131445, `${weapon.key}: full level 1→90 Mora total`);
+  assert.equal(weapon.weaponExp, 9064450, `${weapon.key}: full level 1→90 weapon EXP`);
+  assert.equal(weapon.materials.length, 11, `${weapon.key}: 10 ascension drops plus enhancement ore`);
+  const ascension = weapon.materials.filter(item => item.category === 'weapon-ascension');
+  const ore = weapon.materials.find(item => item.key === 'mystic-enhancement-ore');
+  assert.equal(ascension.length, 10, `${weapon.key}: ascension material rows`);
+  assert.equal(ascension.reduce((sum,item) => sum + item.quantity,0),195,`${weapon.key}: ascension quantities`);
+  assert.equal(ore?.quantity,907,`${weapon.key}: Mystic Enhancement Ore`);
   assert.equal(weapon.refinementLevels, 1, `${weapon.key}: only source-published R1 data must be shown`);
   assert.equal(new URL(weapon.sourceUrl).hostname, 'gi.gachabase.net');
 }
@@ -125,4 +140,4 @@ assert.ok(!appSource.includes('el.name.value'), 'removed character-name settings
 assert.ok(extraWeaponSource.includes('https://gi.gachabase.net/weapons/15517/silverdawn/beta?lang=en'));
 assert.ok(extraWeaponSource.includes('https://gi.gachabase.net/weapons/12517/torrents-of-spring/beta?lang=en'));
 
-console.log('GachaBase manifests verified: 4 character plans, 2 beta weapons, 10 weapon materials each, and PDF removal.');
+console.log('GachaBase manifests verified: 4 character plans, 2 beta weapons, 11 weapon materials each, and PDF removal.');

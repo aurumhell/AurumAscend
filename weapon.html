@@ -58,6 +58,16 @@
             <span id="weapon-detail-type" class="weapon-detail-chip">—</span>
             <span id="weapon-detail-max-level" class="weapon-detail-chip">—</span>
           </div>
+          <div id="weapon-signature" class="weapon-signature" hidden>
+            <div class="weapon-signature-art">
+              <span aria-hidden="true">✦</span>
+              <img id="weapon-signature-image" alt="" decoding="async" hidden>
+            </div>
+            <div class="weapon-signature-info">
+              <small data-i18n="ui.weaponSignatureLabel">СИГНАТУРНОЕ ОРУЖИЕ</small>
+              <b id="weapon-signature-name">—</b>
+            </div>
+          </div>
           <p id="weapon-detail-description" class="weapon-detail-description"></p>
           <div class="weapon-hero-stats">
             <div class="weapon-stat-tile">
@@ -119,6 +129,10 @@
         <p id="weapon-materials-loading" class="weapon-materials-loading" data-i18n="ui.weaponMaterialsLoading">Рассчитываем материалы…</p>
         <div id="weapon-materials-grid" class="weapon-materials-grid"></div>
         <p id="weapon-materials-note" class="weapon-materials-note" hidden></p>
+        <p id="weapon-detail-source" class="weapon-detail-source" hidden>
+          <span data-i18n="ui.weaponMaterialsSourceLabel">Источник материалов:</span>
+          <a id="weapon-detail-source-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </p>
       </section>
 
       <section class="weapon-detail-panel">
@@ -143,6 +157,7 @@
   <script src="js/supabase-config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/extra-weapons.js"></script>
+  <script src="js/weapon-recommendations.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/weapon.js"></script>
   <script>

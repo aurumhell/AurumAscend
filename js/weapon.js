@@ -11,6 +11,11 @@
     retry: $('#weapon-detail-retry'),
     content: $('#weapon-detail-content'),
     image: $('#weapon-detail-image'),
+    signature: $('#weapon-signature'),
+    signatureImage: $('#weapon-signature-image'),
+    signatureName: $('#weapon-signature-name'),
+    signatureSource: $('#weapon-detail-source'),
+    signatureSourceLink: $('#weapon-detail-source-link'),
     name: $('#weapon-detail-name'),
     rarity: $('#weapon-detail-rarity'),
     type: $('#weapon-detail-type'),
@@ -136,13 +141,84 @@
     return [...levels].reverse().find((row) => Number(row.level) === maxLevel) || levels[levels.length - 1];
   }
 
+  const LOCAL_CHARACTER_ICONS = { anastasya:'tsaritsa-icon.png', danica:'danica-icon.webp' };
+
+  function signaturePortrait(character) {
+    if (!character) return '';
+    const key = String(character.key || '').toLowerCase();
+    return safeImageUrl(LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait ||
+      registeredAssetUrl(characterAssets, key, ['icon','portrait','icon-big','splash-art']) || '');
+  }
+
+  function renderSignatureCharacter(data) {
+    if (!el.signature || !el.signatureImage || !el.signatureName) return;
+    const owner = data?.signatureCharacter;
+    el.signature.hidden = !owner;
+    if (!owner) {
+      el.signatureImage.removeAttribute('src');
+      el.signatureName.textContent = '';
+      return;
+    }
+    const portrait = signaturePortrait(owner);
+    if (portrait) {
+      el.signatureImage.src = portrait;
+      el.signatureImage.hidden = false;
+    } else {
+      el.signatureImage.removeAttribute('src');
+      el.signatureImage.hidden = true;
+    }
+    el.signatureImage.alt = '';
+    el.signatureImage.onerror = () => { el.signatureImage.hidden = true; };
+    const key = String(owner.key || '').toLowerCase();
+    el.signatureName.textContent = I.getLanguage() === 'ru' && key === 'anastasya'
+      ? 'Анастасия (Царица)' : I.characterName(owner);
+  }
+
+  function normalizedCharacterNames(character) {
+    const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const raw = [character?.key, character?.name, character?.apiName, character?.nameRu];
+    if (/^traveler$/i.test(String(character?.name || '')) || /^traveler$/i.test(String(character?.key || ''))) {
+      const element = character?.vision || character?.element || '';
+      raw.push(`Traveler (${element})`, `Traveler ${element}`);
+    }
+    const identities = new Set(raw.map(normalize).filter(Boolean));
+    const aliasPairs = {
+      'kamisato ayaka':['ayaka'],
+      'kamisato ayato':['ayato'],
+      'raiden shogun':['raiden'],
+      'sangonomiya kokomi':['kokomi'],
+      'arataki itto':['itto'],
+      'kaedehara kazuha':['kazuha'],
+      'shikanoin heizou':['heizou']
+    };
+    Object.entries(aliasPairs).forEach(([full,shorts]) => {
+      if (identities.has(normalize(full)) || shorts.some(short => identities.has(normalize(short)))) {
+        identities.add(normalize(full));
+        shorts.forEach(short => identities.add(normalize(short)));
+      }
+    });
+    return identities;
+  }
+
+  function isSignatureOwner(character) {
+    const ownerKey = String(weapon?.signatureCharacter?.key || '').toLowerCase();
+    return Boolean(ownerKey && String(character?.key || '').toLowerCase() === ownerKey);
+  }
+
+  function weaponRecommendationRank(character) {
+    const names = window.AURUM_WEAPON_RECOMMENDATIONS?.[weapon?.key];
+    if (!Array.isArray(names)) return -1;
+    const identities = normalizedCharacterNames(character);
+    return names.findIndex(name => identities.has(String(name).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()));
+  }
+
   function renderWeapon(weaponData) {
     const maxRow = statForMaxLevel(weaponData);
     const maxLevel = Number(weaponData.stats?.max_level || weaponData.growth?.max_level) || 90;
     const rarity = Math.max(1, Math.min(5, Number(weaponData.rarity) || 1));
     const images = weaponData.img || {};
-    const registeredImage = registeredAssetUrl(weaponAssets, weaponData.key, ['artwork', 'transparent-art', 'cutout', 'icon', 'splash-art', 'full', 'wish']);
-    const imageUrl = safeImageUrl(registeredImage || images.full || images.wish || images['icon-awaken'] || images.icon);
+    const registeredImage = registeredAssetUrl(weaponAssets, weaponData.key, ['artwork', 'transparent-art', 'cutout', 'full', 'splash-art', 'icon']);
+    const imageUrl = safeImageUrl(registeredImage || images.full || images['icon-awaken'] || images.icon);
     el.image.parentElement.querySelector('.weapon-detail-image-fallback')?.remove();
     if (imageUrl) {
       el.image.src = imageUrl;
@@ -152,6 +228,18 @@
       el.image.hidden = true;
     }
     el.image.alt = weaponData.name || '';
+    renderSignatureCharacter(weaponData);
+    if (el.signatureSource && el.signatureSourceLink) {
+      const sourceUrl = String(weaponData.materialsSourceUrl || '').trim();
+      el.signatureSource.hidden = !sourceUrl;
+      if (sourceUrl) {
+        el.signatureSourceLink.href = sourceUrl;
+        el.signatureSourceLink.textContent = t('weaponMaterialsSourceName');
+      } else {
+        el.signatureSourceLink.removeAttribute('href');
+        el.signatureSourceLink.textContent = '';
+      }
+    }
     const refinementLevels = Math.max(1, Math.min(5, Number(weaponData.refinementLevels || weaponData.refinement_levels) || 5));
     if (el.refinement.parentElement) el.refinement.parentElement.hidden = refinementLevels === 1;
     [...el.refinement.options].forEach((option, index) => { option.disabled = index >= refinementLevels; });
@@ -231,11 +319,18 @@
 
   function renderMaterials(items) {
     const token = ++materialTranslationToken;
-    const usable = (Array.isArray(items) ? items : []).filter((item) => {
-      const key = String(item.key || '').toLowerCase();
-      const name = String(item.name || '').toLowerCase();
-      return Number(item.quantity) > 0 && key !== 'mora' && name !== 'mora';
+    const materialMap = new Map();
+    (Array.isArray(items) ? items : []).forEach((item) => {
+      if (!item || typeof item !== 'object') return;
+      const key = String(item.key || item.slug || item.name || '').trim();
+      const name = String(item.name || item.key || '').trim();
+      const quantity = Number(item.quantity ?? item.amount ?? item.total ?? item.count) || 0;
+      if (!key || !name || quantity <= 0 || key.toLowerCase() === 'mora' || name.toLowerCase() === 'mora') return;
+      const current = materialMap.get(key);
+      if (current) current.quantity += quantity;
+      else materialMap.set(key, {...item,key,name,quantity});
     });
+    const usable = [...materialMap.values()];
 
     if (!usable.length) {
       el.materialsGrid.innerHTML = '';
@@ -244,11 +339,16 @@
       el.materialsLoading.hidden = true;
       return;
     }
-    el.materialsNote.hidden = false;
-    el.materialsNote.textContent = t('weaponEnhancementOreLabel');
+    const includesEnhancementOre = usable.some(item =>
+      /enhancement[- ]ore/i.test(`${item.key || ''} ${item.name || ''}`)
+    );
+    el.materialsNote.hidden = !includesEnhancementOre;
+    el.materialsNote.textContent = includesEnhancementOre ? t('weaponEnhancementOreLabel') : '';
     el.materialsGrid.innerHTML = usable.map((item) => {
       const key = escapeHtml(item.key || item.name || '');
-      const databaseImage = registeredAssetUrl(materialAssets, item.key, ['icon', 'artwork']);
+      const fallbackKey = String(item.slug || item.name || '').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      const databaseImage = registeredAssetUrl(materialAssets, item.key, ['icon','artwork']) ||
+        registeredAssetUrl(materialAssets, fallbackKey, ['icon','artwork']);
       const image = safeImageUrl(databaseImage || item.image || item.icon || item.img);
       const rarity = Math.max(1, Math.min(5, Number(item.rarity) || 1));
       return `<article class="weapon-material-card" data-material-key="${key}">
@@ -365,39 +465,53 @@
 
   function renderCompatibleCharacters(records) {
     const list = (Array.isArray(records) ? records : [])
-      .filter((character) => character && (character.key || character.name))
-      .sort((a, b) => I.characterName(a).localeCompare(I.characterName(b), I.getLanguage()));
-    compatibleCharacters = list;
+      .filter(character => character && (character.key || character.name))
+      .map(character => ({...character,img:{...(character.img || {})}}));
     const signature = weapon?.signatureCharacter;
-    if (signature?.key && !list.some((item) => item.key === signature.key)) {
-      const portrait = registeredAssetUrl(characterAssets, signature.key, ['icon', 'portrait', 'splash-art', 'icon-big']);
-      list.push({ ...signature, img: { icon: portrait } });
-      list.sort((a, b) => I.characterName(a).localeCompare(I.characterName(b), I.getLanguage()));
+    if (signature?.key) {
+      const index = list.findIndex(item => String(item.key || '').toLowerCase() === String(signature.key).toLowerCase());
+      if (index >= 0) list[index] = {...list[index],...signature,img:{...(list[index].img||{}),...(signature.img||{})}};
+      else list.push({...signature,img:{...(signature.img||{})}});
     }
-    const typeLabel = compatibleType(weapon?.type || '');
-    el.compatibleTitle.textContent = t('weaponCompatibleCharactersHeading');
-    el.compatibleCount.textContent = t('weaponCompatibleCharactersCount', { count: list.length });
-    el.compatibleCopy.textContent = t('weaponCompatibleCharactersCopy', { type: typeLabel });
+    const rank = character => isSignatureOwner(character) ? -1 : weaponRecommendationRank(character);
+    list.sort((a,b) => {
+      const ra=rank(a), rb=rank(b);
+      const pa=ra < 0 && !isSignatureOwner(a) ? Number.MAX_SAFE_INTEGER : ra;
+      const pb=rb < 0 && !isSignatureOwner(b) ? Number.MAX_SAFE_INTEGER : rb;
+      if (pa !== pb) return pa - pb;
+      return I.characterName(a).localeCompare(I.characterName(b),I.getLanguage());
+    });
+    compatibleCharacters = list;
+    const hasCuratedOrder = list.some(character => isSignatureOwner(character) || weaponRecommendationRank(character) >= 0);
+    const typeLabel=compatibleType(weapon?.type || '');
+    el.compatibleTitle.textContent=t('weaponCompatibleCharactersHeading');
+    el.compatibleCount.textContent=t('weaponCompatibleCharactersCount',{count:list.length});
+    el.compatibleCopy.textContent=t(hasCuratedOrder?'weaponCompatibleCharactersRankedCopy':'weaponCompatibleCharactersCopy',{type:typeLabel});
     if (!list.length) {
-      el.compatibleGrid.innerHTML = `<div class="weapon-characters-empty">${escapeHtml(t('weaponNoCharacters'))}</div>`;
+      el.compatibleGrid.innerHTML=`<div class="weapon-characters-empty">${escapeHtml(t('weaponNoCharacters'))}</div>`;
       return;
     }
-    el.compatibleGrid.innerHTML = list.map((character) => {
-      const img = safeImageUrl(character.img?.icon || character.img?.portrait || character.img?.card || '');
-      const elementKey = character.vision || character.element || '';
-      const element = elementKey ? I.t(`elements.${elementKey}`) : '';
-      const name = I.characterName(character);
+    el.compatibleGrid.innerHTML=list.map(character=>{
+      const key=String(character.key||'').toLowerCase();
+      const registered=registeredAssetUrl(characterAssets,key,['icon','portrait','icon-big','splash-art']);
+      const img=safeImageUrl(LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || character.img?.card || registered || '');
+      const elementKey=character.vision||character.element||'';
+      const element=elementKey?I.t(`elements.${elementKey}`):'';
+      const name=I.getLanguage()==='ru' && key==='anastasya' ? 'Анастасия (Царица)' : I.characterName(character);
+      const characterRank=weaponRecommendationRank(character);
+      const recommended=isSignatureOwner(character)||characterRank>=0;
+      const label=recommended
+        ? ((isSignatureOwner(character)||characterRank===0)?t('weaponBestRecommendation'):t('weaponRecommendationRank',{rank:characterRank+1}))
+        : '';
       return `<article class="weapon-character-card">
-        <div class="weapon-character-art">${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">` : '<span aria-hidden="true">✦</span>'}</div>
+        <div class="weapon-character-art">${img?`<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">`:'<span aria-hidden="true">✦</span>'}</div>
         <div class="weapon-character-info">
           <b>${escapeHtml(name)}</b>
-          <small>${escapeHtml(element || elementKey)}</small>
+          <small>${escapeHtml([element||elementKey,label].filter(Boolean).join(' · '))}</small>
         </div>
       </article>`;
     }).join('');
-    el.compatibleGrid.querySelectorAll('img').forEach((image) => {
-      image.addEventListener('error', () => image.remove(), { once: true });
-    });
+    el.compatibleGrid.querySelectorAll('img').forEach(image=>image.addEventListener('error',()=>image.remove(),{once:true}));
   }
 
   async function loadCompatibleCharacters(type) {
@@ -481,7 +595,7 @@
       void localizeWeapon();
       if (plannerResult) renderMaterials(plannerResult.materials || []);
       if (compatibleCharacters.length) renderCompatibleCharacters(compatibleCharacters);
-      if (weapon.img?.full || weapon.img?.wish || weapon.img?.icon) {
+      if (weapon.img?.full || weapon.img?.icon) {
         el.image.alt = localizedWeapon?.name || weapon.name || '';
       }
     });
