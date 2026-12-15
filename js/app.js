@@ -425,7 +425,6 @@
 
   function updateElementEmblem(character) {
     if (!el.elementImage || !el.elementSymbol) return;
-    const theme = character?.vision ? (ELEMENT_THEME[character.vision] || NEUTRAL_THEME) : NEUTRAL_THEME;
     const imageUrl = getElementImageUrl(character);
     el.elementImage.onerror = () => {
       el.elementImage.hidden = true;
@@ -1290,8 +1289,17 @@
 
       const displayName = plan.displayName || localizedCharacterName(character);
       fitCanvasText(ctx, displayName.toUpperCase(), width/2, 668, 900, 'Cinzel, serif', 52, 26, '#f8e9c5');
-      const meta = [character.vision ? localizedElement(character.vision) : '', character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join('   ·   ');
+      const elementLabel = character.vision ? localizedElement(character.vision) : '';
+      const meta = [elementLabel, character.weapon ? localizedWeapon(character.weapon) : '', character.rarity ? `${character.rarity} ★` : ''].filter(Boolean).join('   ·   ');
       ctx.textAlign = 'center'; ctx.fillStyle = '#d0d9e8'; ctx.font = '500 20px Manrope, sans-serif'; ctx.fillText(meta, width/2, 704, 900);
+      if (character.vision) {
+        const elementIconImage = await loadCanvasImage(getElementImageUrl(character));
+        if (elementIconImage) {
+          const metaWidth = Math.min(900, ctx.measureText(meta).width);
+          const iconSize = 23;
+          ctx.drawImage(elementIconImage, Math.max(55, width/2 - metaWidth/2 - iconSize - 9), 684, iconSize, iconSize);
+        }
+      }
       if (character.gachabaseUrl) {
         ctx.fillStyle = 'rgba(222,201,153,.78)'; ctx.font = '500 13px Manrope, sans-serif';
         ctx.fillText(`${t('betaBadge')} · ${character.gachabaseRevision || 'BETA'}`, width/2, 725);
