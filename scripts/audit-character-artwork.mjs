@@ -42,7 +42,7 @@ try {
   });
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://127.0.0.1:${port}/card.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.GenshinSupabase?.isConfigured?.(), null, { timeout: 10000 });
 
   const audit = await page.evaluate(async () => {
