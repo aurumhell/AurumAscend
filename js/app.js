@@ -976,7 +976,7 @@
     const isFullTarget = form.level.from === 1 && form.level.to === 90 &&
       form.talents.normal === 10 && form.talents.skill === 10 && form.talents.burst === 10;
     // GachaBase snapshots contain only the full 1→90 + triple-crown plan.
-    if (!snapshot || !isFullTarget || !Array.isArray(snapshot.materials) || snapshot.materials.length < 8) return null;
+    if (!snapshot || !isFullTarget || !Array.isArray(snapshot.materials) || snapshot.materials.length !== 15) return null;
     const materials = snapshot.materials
       .filter((item) => Number(item.quantity) > 0 && item.name)
       .map((item) => ({
@@ -989,7 +989,7 @@
         image: item.image || '',
         steps: { 'gachabase-full': Number(item.quantity) || 0 }
       }));
-    if (materials.length < 8) return null;
+    if (materials.length !== 15 || materials.some((item) => !item.key || !item.name || !(item.quantity > 0))) return null;
     const mora = Number(snapshot.mora) || 0;
     return {
       name: form.characterName,
