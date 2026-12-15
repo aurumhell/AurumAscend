@@ -346,7 +346,7 @@ function pageMaterialImageFromRow(row, material) {
   const score =
     (primaryMatch ? 100 : 0) +
     (contextIndex >= 0 ? Math.max(0, 50 - contextIndex * 10) : 0) +
-    (isGachaBaseAssetUrl(row.href) ? 80 : 0) +
+    (gachaBaseAssetUrl(row.href) ? 80 : 0) +
     (row.width && row.height ? 10 - Math.min(10, Math.abs(row.width - row.height) / Math.max(row.width, row.height) * 10) : 0);
   return { imageUrl, score, source: row.href || row.src, alt: row.alt || '', text: row.text || '' };
 }
