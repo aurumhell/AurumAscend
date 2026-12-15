@@ -1222,7 +1222,9 @@ async function main() {
       .filter((character) => !isCachedAsset(assetCatalog.characters?.[character.key]?.['namecard-background']));
     const missingPlans = GACHABASE_EXTRA_CHARACTERS.filter((character) => {
       const plan = assetCatalog.characterPlans?.[character.key];
-      if (!plan || !Array.isArray(plan.materials) || plan.materials.length !== 15) return true;
+      const expectedPlan = GACHABASE_EXTRA_PLANS[character.key];
+      if (!plan || !expectedPlan || !Array.isArray(plan.materials) ||
+          plan.materials.length !== expectedPlan.materials.length) return true;
       return plan.materials.some((item) => {
         if (!item?.key || !item.name || !(Number(item.quantity) > 0)) return true;
         const material = assetCatalog.materials?.[item.key] ||
