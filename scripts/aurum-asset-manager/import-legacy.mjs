@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 /**
  * AurumAssetManager: миграция уже собранного legacy-каталога в нормализованные таблицы.
  * Источник истины для первого этапа — public.character_catalog.
@@ -94,16 +96,27 @@ async function main(){
     assetRows.push({
       id:`${ownerType}:${ownerId}:${assetType}`, owner_type:ownerType, owner_id:ownerId,
       asset_type:assetType, storage_path:path, public_url:url,
-      source_url:obj?.sourceUrl || null, mime_type:null, file_size:null,
-      checksum:null, source:'GachaBase cached catalog', updated_at:new Date().toISOString()
+      source_url:obj?.sourceUrl || null,
+      mime_type:obj?.mime_type || null,
+      file_size:Number(obj?.file_size) || null,
+      checksum:obj?.checksum || null,
+      source:'GachaBase cached catalog', updated_at:new Date().toISOString()
     });
   };
   for (const [id,a] of Object.entries(assets.characters || {})) {
     const splash = a?.['splash-art'] || a?.splashArt || a?.portrait || assetUrl(a);
-    if (splash) addAsset('character',id,'splash-art',{image:splash,sourceUrl:a?.sourceUrl || null});
-    if (a?.['namecard-background']) addAsset('character',id,'namecard-background',{image:a['namecard-background'],sourceUrl:a.namecardSourceUrl || null});
-    if (a?.card) addAsset('character',id,'card',{image:a.card,sourceUrl:a.sourceUrl});
-    if (a?.icon) addAsset('character',id,'icon',{image:a.icon,sourceUrl:a.sourceUrl});
+    if (splash) addAsset('character',id,'splash-art',{
+      image:splash, sourceUrl:a?.sourceUrl || null, ...(a?.['splash-art-meta'] || {})
+    });
+    if (a?.['namecard-background']) addAsset('character',id,'namecard-background',{
+      image:a['namecard-background'], sourceUrl:a.namecardSourceUrl || null, ...(a?.['namecard-background-meta'] || {})
+    });
+    if (a?.card) addAsset('character',id,'card',{
+      image:a.card, sourceUrl:a.sourceUrl, ...(a?.['card-meta'] || {})
+    });
+    if (a?.icon) addAsset('character',id,'icon',{
+      image:a.icon, sourceUrl:a.sourceUrl, ...(a?.['icon-meta'] || {})
+    });
     // Optional GachaBase detail-page skill images. These are kept separate from the main portrait.
     for (const assetType of ['skill-normal','skill-elemental','skill-burst','talent-passive-1','talent-passive-2','talent-passive-3']) {
       if (a?.[assetType]) addAsset('character',id,assetType,a[assetType]);
@@ -113,6 +126,39 @@ async function main(){
     const m=assets.materials[id];
     addAsset('material',id,'icon',m);
   }
+
+  // Older import runs may have left metadata fields blank. Re-read only those
+  // public Storage objects and restore MIME, byte size and SHA-256 before upsert.
+  async function enrichMissingAssetMetadata(rows) {
+    const missing = rows.filter(row =>
+      !row.mime_type || !(Number(row.file_size) > 0) || !/^[0-9a-f]{64}$/i.test(row.checksum || '')
+    );
+    let cursor = 0;
+    const workers = Array.from({ length: Math.min(8, missing.length) }, async () => {
+      while (cursor < missing.length) {
+        const row = missing[cursor++];
+        const response = await fetch(row.public_url, {
+          headers: { Accept: 'image/*' },
+          signal: AbortSignal.timeout(60_000)
+        });
+        if (!response.ok) throw new Error(`Не удалось восстановить метаданные ${row.id}: Storage HTTP ${response.status}`);
+        const mimeType = (response.headers.get('content-type') || '').split(';')[0].trim();
+        if (!mimeType.startsWith('image/')) throw new Error(`Некорректный MIME для ${row.id}: ${mimeType || 'пусто'}`);
+        const buffer = Buffer.from(await response.arrayBuffer());
+        if (!buffer.length) throw new Error(`Пустой Storage-файл для ${row.id}`);
+        row.mime_type = mimeType;
+        row.file_size = buffer.byteLength;
+        row.checksum = createHash('sha256').update(buffer).digest('hex');
+      }
+    });
+    await Promise.all(workers);
+    if (rows.some(row => !row.mime_type || !(Number(row.file_size) > 0) || !/^[0-9a-f]{64}$/i.test(row.checksum || ''))) {
+      throw new Error('В assetRows остались неполные MIME/size/SHA-256 метаданные.');
+    }
+    console.log(`Метаданные Storage восстановлены: ${missing.length} файлов (MIME, размер, SHA-256).`);
+  }
+  await enrichMissingAssetMetadata(assetRows);
+
   const links=[];
   const pushPlan=(characterId,plan,purpose)=>{
     for(const item of plan || []){
