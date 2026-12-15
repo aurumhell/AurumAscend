@@ -267,10 +267,10 @@
           ? `Изображения: ${characterAssetCount} · иконки материалов: ${materialAssetCount}.`
           : `Character images: ${characterAssetCount} · material icons: ${materialAssetCount}.`;
         el.rosterHint.textContent = `${t('catalogLoaded', { date: formatSyncDate(row.synced_at) })} ${mediaStatus}`;
-        if (!characterAssetCount || !materialAssetCount) {
+        if (!characterAssetCount) {
           setStatus(I.getLanguage() === 'ru'
-            ? 'Каталог загружен, но изображения ещё не добавлены. Загрузите наборы Skowt в Storage → aurum-assets и выполните supabase/register-skowt-assets.sql.'
-            : 'Roster loaded, but images are missing. Upload Skowt assets to Storage → aurum-assets and run supabase/register-skowt-assets.sql.', 'error');
+            ? 'Каталог загружен, но арты персонажей ещё не найдены в реестре. Проверьте загрузку Skowt в Storage → aurum-assets и записи в aa_assets.'
+            : 'Roster loaded, but character artwork was not found in the asset registry. Check the Skowt upload in Storage → aurum-assets and the aa_assets records.', 'error');
         }
         populateSelect();
         localizeRosterNames();
