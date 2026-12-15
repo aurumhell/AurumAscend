@@ -1335,6 +1335,9 @@
       renderTravelerDialog();
     });
     el.travelerConfirm?.addEventListener('click', confirmTravelerSelection);
+    el.travelerDialog?.querySelectorAll('[data-traveler-close]').forEach((button) => {
+      button.addEventListener('click', () => el.travelerDialog.close());
+    });
     el.travelerDialog?.addEventListener('close', () => {
       if (isTravelerVariant(state.selectedCharacter)) {
         el.select.value = 'traveler';
