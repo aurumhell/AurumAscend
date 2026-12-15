@@ -592,11 +592,11 @@ async function collectPageMedia(page, url) {
         images: [...imageRows, ...backgroundRows],
         imageLinks: Array.from(document.querySelectorAll('a[href]')).map((anchor) => ({
           href: absolute(anchor.href),
-          text: (anchor.innerText || anchor.textContent || '').replace(/\\s+/g, ' ').trim(),
+          text: (anchor.innerText || anchor.textContent || '').replace(/\s+/g, ' ').trim(),
           imageSources: Array.from(anchor.querySelectorAll('img')).map((img) =>
             absolute(img.currentSrc || img.getAttribute('data-src') || img.getAttribute('src') || '')
           ).filter(Boolean)
-        })).filter((link) => /\\bimage\\s*[:：]/i.test(link.text) || /i\\.gachabase\\.net\\/.*\\/plain\\/gi\\/assets\\//i.test(link.href)),
+        })).filter((link) => /\bimage\s*[:：]/i.test(link.text) || /i\.gachabase\.net\/.*\/plain\/gi\/assets\//i.test(link.href)),
         meta
       };
     });
