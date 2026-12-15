@@ -46,7 +46,23 @@ jobs:
           test -s _site/js/weapon-recommendations.js
           node --check _site/js/weapon.js
           node --check _site/js/weapon-recommendations.js
+          node --check _site/js/extra-weapons.js
           node --check _site/js/banners.js
+          node -e "JSON.parse(require('fs').readFileSync('_site/i18n/ru.json','utf8')); JSON.parse(require('fs').readFileSync('_site/i18n/en.json','utf8'))"
+          node - <<'NODE'
+          global.window = {};
+          require('./_site/js/extra-weapons.js');
+          const weapons = window.AURUM_EXTRA_WEAPONS || [];
+          for (const key of ['silverdawn', 'torrents-of-spring']) {
+            const weapon = weapons.find(item => item.key === key);
+            if (!weapon) throw new Error('Missing local weapon record: ' + key);
+            if (weapon.mora !== 1131445) throw new Error('Unexpected Mora total for ' + key);
+            const quantities = Object.fromEntries((weapon.materials || []).map(item => [item.key, item.quantity]));
+            for (const [ore, amount] of [['mystic-enhancement-ore', 906], ['fine-enhancement-ore', 2], ['enhancement-ore', 2]]) {
+              if (quantities[ore] !== amount) throw new Error('Wrong weapon EXP materials for ' + key + ': ' + ore);
+            }
+          }
+          NODE
           grep -Fq 'href="banners.html"' _site/index.html
           grep -Fq 'src="./avatar.png"' _site/index.html
           grep -Fq 'src="js/weapon-recommendations.js"' _site/weapon.html
