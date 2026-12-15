@@ -105,9 +105,9 @@ def main() -> int:
                 raise RuntimeError(f"Empty image file: {path}")
             if path.lower().endswith(".webp") and not (data[:4] == b"RIFF" and data[8:12] == b"WEBP"):
                 raise RuntimeError(f"File extension says WebP, but content is not WebP: {path}")
-            if path.lower().endswith(".png") and not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            if path.lower().endswith(".png") and not data.startswith(b"\x89PNG\r\n\x1a\n"):
                 raise RuntimeError(f"File extension says PNG, but content is not PNG: {path}")
-            if path.lower().endswith((".jpg", ".jpeg")) and not data.startswith(b"\\xff\\xd8\\xff"):
+            if path.lower().endswith((".jpg", ".jpeg")) and not data.startswith(b"\xff\xd8\xff"):
                 raise RuntimeError(f"File extension says JPEG, but content is not JPEG: {path}")
             content_type = "image/webp" if path.lower().endswith(".webp") else (
                 "image/png" if path.lower().endswith(".png") else "image/jpeg"
