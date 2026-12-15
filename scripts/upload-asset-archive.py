@@ -164,7 +164,12 @@ def main() -> int:
             source_path = PurePosixPath(info.filename).as_posix()
             if source_path in ("UPLOAD-INSTRUCTIONS.txt", "manifest.csv"):
                 continue
-            path = normalize_weapon_archive_path(source_path) or source_path
+            if PurePosixPath(source_path).parts[0].lower() in WEAPON_ARCHIVE_ROOTS:
+                path = normalize_weapon_archive_path(source_path)
+                if path is None:
+                    continue
+            else:
+                path = source_path
             if not ALLOWED_PATH.fullmatch(path):
                 print(f"Skip non-asset file: {source_path}")
                 continue
@@ -193,7 +198,7 @@ def main() -> int:
             print(f"  ... and {len(objects) - 20} more")
         return 0
 
-    asset_rows = []
+    asset_rows_by_id: dict[str, dict[str, object]] = {}
     origin = SOURCE_URLS[args.source]
     for index, (path, data, content_type) in enumerate(objects, start=1):
         encoded_path = "/".join(urllib.parse.quote(part, safe="") for part in path.split("/"))
@@ -226,8 +231,9 @@ def main() -> int:
             owner_type, owner_id, file_name = "element", parts[1].rsplit(".", 1)[0].lower(), parts[1]
             asset_type = "icon"
 
-        asset_rows.append({
-            "id": f"{owner_type}:{owner_id}:{asset_type}",
+        asset_id = f"{owner_type}:{owner_id}:{asset_type}"
+        asset_rows_by_id[asset_id] = {
+            "id": asset_id,
             "owner_type": owner_type,
             "owner_id": owner_id,
             "asset_type": asset_type,
@@ -239,10 +245,12 @@ def main() -> int:
             "checksum": hashlib.sha256(data).hexdigest(),
             "source": args.source,
             "updated_at": datetime.now(timezone.utc).isoformat(),
-        })
+        }
         print(f"[{index}/{len(objects)}] Uploaded {path}")
 
-    # Register only successfully uploaded files; the upsert is safe to repeat.
+    # Several packs may contain alternate formats for the same asset type.
+    # Upsert only the final selected path for each owner/type pair.
+    asset_rows = list(asset_rows_by_id.values())
     rest_url = f"{base}/rest/v1/aa_assets?on_conflict=id"
     for start in range(0, len(asset_rows), 100):
         batch = asset_rows[start:start + 100]
@@ -253,7 +261,7 @@ def main() -> int:
         }
         request_with_retry(rest_url, body, rest_headers)
 
-    print(f"Done: {len(objects)} images uploaded and {len(asset_rows)} assets registered.")
+    print(f"Done: {len(objects)} images uploaded and {len(asset_rows)} distinct weapon assets registered.")
     print("Refresh AurumAscend after the upload.")
     return 0
 
