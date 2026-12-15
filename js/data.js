@@ -30,7 +30,7 @@ const APP_CONFIG = {
       baseStats: { hp: 12736, atk: 356, def: 779, ascensionStat: 'Крит. урон', ascensionValue: '38,4%' },
       talents: { normal: 'Рассвет после вечной зимы', skill: 'Священный суд Полярной звезды', burst: 'За новый мир' },
       materialTotals: [5377500, 168, 1, 9, 9, 6, 3, 9, 63, 114, 36, 96, 129, 46, 18],
-      sourceUrl: 'https://gi.gachabase.net/characters/10000149/anastasya/beta?lang=ru', img: {}
+      sourceUrl: 'https://gi.gachabase.net/characters/10000149/anastasya/release?lang=ru', img: {}
     },
     {
       key: 'danica', name: 'Danica', apiName: 'Danica', nameRu: 'Даника',
@@ -41,7 +41,7 @@ const APP_CONFIG = {
       baseStats: { hp: 13042, atk: 337, def: 776, ascensionStat: 'Сила атаки', ascensionValue: '28,8%' },
       talents: { normal: 'Канон чистоты', skill: 'Якорь очищения', burst: 'Ритуал очищения мира' },
       materialTotals: [5377500, 168, 1, 9, 9, 6, 3, 9, 63, 114, 36, 96, 129, 18, 46],
-      sourceUrl: 'https://gi.gachabase.net/characters/10000147/danica/beta?lang=ru', img: {}
+      sourceUrl: 'https://gi.gachabase.net/characters/10000147/danica?lang=ru', img: {}
     },
     {
       key: 'qingping', name: 'Qingping', apiName: 'Qingping', nameRu: 'Цинпин',
@@ -63,7 +63,7 @@ const APP_CONFIG = {
       baseStats: { hp: 12368, atk: 359, def: 811, ascensionStat: 'Крит. урон', ascensionValue: '38,4%' },
       talents: { normal: 'Шёпот очищения', skill: 'Освящающие напевы', burst: 'Тройные струны сердца' },
       materialTotals: [5377500, 168, 1, 9, 9, 6, 9, 63, 114, 3, 36, 96, 129, 18, 46],
-      sourceUrl: 'https://gi.gachabase.net/characters/10000142/pingmo/beta?lang=ru', img: {}
+      sourceUrl: 'https://gi.gachabase.net/characters/10000142/pingmo?lang=ru', img: {}
     }
   ]
 };
