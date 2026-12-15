@@ -368,7 +368,7 @@
     if (!builds[key].roles[currentRole]) currentRole = Object.keys(builds[key].roles)[0];
     params.set('character',currentCharacter); params.set('role',currentRole);
     history.replaceState(null,'',location.pathname + '?' + params.toString());
-    renderVersionList(); renderCharacterList(); renderDetail();
+    renderVersionList(); renderCharacterList(); renderDetail(); hydrateItemTranslations();
   }
   function rowsOf(payload, kind) {
     const rows = payload?.[kind] || payload?.data?.[kind] || payload?.result?.[kind] || payload;
@@ -509,7 +509,7 @@
       '<section class="build-teams-section"><div class="build-section-heading"><div><p class="eyebrow">' + (buildLanguage==='en'?'TEAMS':'КОМАНДЫ') + '</p><h3>' + (buildLanguage==='en'?'Recommended teams':'Лучшие отряды') + '</h3></div></div>' + renderTeams(role.teams) + '</section>';
     detail.querySelectorAll('[data-role]').forEach(button=>button.addEventListener('click',()=>{
       currentRole=button.dataset.role; params.set('character',currentCharacter);params.set('role',currentRole);
-      history.replaceState(null,'',location.pathname+'?'+params.toString());renderDetail();
+      history.replaceState(null,'',location.pathname+'?'+params.toString());renderDetail();hydrateItemTranslations();
     }));
     detail.querySelectorAll('.build-hero-art img').forEach(img=>img.addEventListener('error',()=>img.closest('.build-hero-art')?.classList.add('image-unavailable'),{once:true}));
     applyAssetImages(detail);
