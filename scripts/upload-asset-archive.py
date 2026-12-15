@@ -36,6 +36,7 @@ ALLOWED_PATH = re.compile(
 )
 SOURCE_URLS = {
     "skowt.cc": "https://skowt.cc/games/genshin-impact/splash-art",
+    "skowt-items": "https://skowt.cc/games/genshin-impact/items",
     "gachabase": "https://gi.gachabase.net/inventory/upgrade-materials/beta?lang=en",
 }
 
@@ -76,7 +77,7 @@ def main() -> int:
     parser.add_argument("archive", help="Path to aurumascend-character-art-ready.zip")
     parser.add_argument("--bucket", default=BUCKET_DEFAULT)
     parser.add_argument("--dry-run", action="store_true", help="Validate the archive without uploading.")
-    parser.add_argument("--source", choices=("skowt.cc", "gachabase"), default="skowt.cc")
+    parser.add_argument("--source", choices=("skowt.cc", "skowt-items", "gachabase"), default="skowt.cc")
     args = parser.parse_args()
 
     base = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
@@ -104,6 +105,10 @@ def main() -> int:
                 raise RuntimeError(f"Empty image file: {path}")
             if path.lower().endswith(".webp") and not (data[:4] == b"RIFF" and data[8:12] == b"WEBP"):
                 raise RuntimeError(f"File extension says WebP, but content is not WebP: {path}")
+            if path.lower().endswith(".png") and not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+                raise RuntimeError(f"File extension says PNG, but content is not PNG: {path}")
+            if path.lower().endswith((".jpg", ".jpeg")) and not data.startswith(b"\\xff\\xd8\\xff"):
+                raise RuntimeError(f"File extension says JPEG, but content is not JPEG: {path}")
             content_type = "image/webp" if path.lower().endswith(".webp") else (
                 "image/png" if path.lower().endswith(".png") else "image/jpeg"
             )
