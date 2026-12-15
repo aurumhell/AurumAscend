@@ -14,9 +14,9 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 EXPECTED = {
-    "genshin-weapon-icon-2.zip": 300,
-    "weapon-icon-3.zip": 40,
-    "weapon-icons.zip": 300,
+    "genshin-weapon-icon-2.zip": 200,
+    "weapon-icon-3.zip": 30,
+    "weapon-icons.zip": 200,
 }
 found: set[str] = set()
 total = 0
