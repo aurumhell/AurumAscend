@@ -30,7 +30,6 @@
     lorePanel: $('#weapon-detail-lore-panel'),
     lore: $('#weapon-detail-lore'),
     mora: $('#weapon-detail-mora'),
-    exp: $('#weapon-detail-exp'),
     materialsLoading: $('#weapon-materials-loading'),
     materialsGrid: $('#weapon-materials-grid'),
     materialsNote: $('#weapon-materials-note'),
@@ -217,7 +216,9 @@
     const maxLevel = Number(weaponData.stats?.max_level || weaponData.growth?.max_level) || 90;
     const rarity = Math.max(1, Math.min(5, Number(weaponData.rarity) || 1));
     const images = weaponData.img || {};
-    const registeredImage = registeredAssetUrl(weaponAssets, weaponData.key, ['artwork', 'transparent-art', 'cutout', 'full', 'splash-art', 'icon']);
+    const weaponSlug = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const assetKeys = [...new Set([weaponData.key, weaponSlug(weaponData.name), weaponSlug(weaponData.key)])];
+    const registeredImage = assetKeys.map(key => registeredAssetUrl(weaponAssets, key, ['artwork', 'transparent-art', 'cutout', 'full', 'splash-art', 'icon'])).find(Boolean) || '';
     const imageUrl = safeImageUrl(registeredImage || images.full || images['icon-awaken'] || images.icon);
     el.image.parentElement.querySelector('.weapon-detail-image-fallback')?.remove();
     if (imageUrl) {
@@ -321,11 +322,11 @@
     const token = ++materialTranslationToken;
     const materialMap = new Map();
     (Array.isArray(items) ? items : []).forEach((item) => {
-      if (!item || typeof item !== 'object') return;
+      if (!item || typeof item !== 'object' || String(item.category || '').toLowerCase() === 'weapon-exp') return;
       const key = String(item.key || item.slug || item.name || '').trim();
       const name = String(item.name || item.key || '').trim();
       const quantity = Number(item.quantity ?? item.amount ?? item.total ?? item.count) || 0;
-      if (!key || !name || quantity <= 0 || key.toLowerCase() === 'mora' || name.toLowerCase() === 'mora') return;
+      if (!key || !name || quantity <= 0 || key.toLowerCase() === 'mora' || name.toLowerCase() === 'mora' || /enhancement[- ]ore/i.test(`${key} ${name}`)) return;
       const current = materialMap.get(key);
       if (current) current.quantity += quantity;
       else materialMap.set(key, {...item,key,name,quantity});
@@ -439,8 +440,7 @@
       };
       plannerResult = result;
       el.mora.textContent = numberFormat(result.mora.total);
-      el.exp.textContent = result.exp.weapon > 0 ? numberFormat(result.exp.weapon) : '—';
-      renderMaterials(result.materials);
+            renderMaterials(result.materials);
       return;
     }
     const result = await fetchJson(`${API_BASE}/planner/plan`, {
@@ -458,14 +458,14 @@
     const moraTotal = Number(result.mora?.total) ||
       (Number(result.mora?.leveling) + Number(result.mora?.ascension) + Number(result.mora?.crafting));
     el.mora.textContent = moraTotal > 0 ? numberFormat(moraTotal) : '—';
-    const weaponExp = Number(result.exp?.weapon) || 0;
-    el.exp.textContent = weaponExp > 0 ? numberFormat(weaponExp) : '—';
     renderMaterials(result.materials || []);
   }
 
   function renderCompatibleCharacters(records) {
+    const recommendedNames = window.AURUM_WEAPON_RECOMMENDATIONS?.[weapon?.key];
     const list = (Array.isArray(records) ? records : [])
       .filter(character => character && (character.key || character.name))
+      .filter(character => Array.isArray(recommendedNames) && weaponRecommendationRank(character) >= 0)
       .map(character => ({...character,img:{...(character.img || {})}}));
     const signature = weapon?.signatureCharacter;
     if (signature?.key) {
@@ -494,7 +494,7 @@
     el.compatibleGrid.innerHTML=list.map(character=>{
       const key=String(character.key||'').toLowerCase();
       const registered=registeredAssetUrl(characterAssets,key,['icon','portrait','icon-big','splash-art']);
-      const img=safeImageUrl(LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || character.img?.card || registered || '');
+      const img=safeImageUrl(registered || LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || character.img?.card || '');
       const elementKey=character.vision||character.element||'';
       const element=elementKey?I.t(`elements.${elementKey}`):'';
       const name=I.getLanguage()==='ru' && key==='anastasya' ? 'Анастасия (Царица)' : I.characterName(character);
@@ -550,6 +550,8 @@
       await loadRegisteredAssets();
       renderWeapon(weapon);
       el.content.hidden = false;
+      el.loading.hidden = true;
+      el.loading.setAttribute('aria-hidden', 'true');
       setLoading(false);
       void localizeWeapon();
 
@@ -562,8 +564,7 @@
         el.materialsLoading.hidden = true;
         if (fallback.materials.length) {
           el.mora.textContent = fallback.mora > 0 ? numberFormat(fallback.mora) : '—';
-          el.exp.textContent = '—';
-          renderMaterials(fallback.materials);
+                    renderMaterials(fallback.materials);
           el.materialsNote.hidden = false;
           el.materialsNote.textContent = t('weaponMaterialsFallbackNote');
         } else {
