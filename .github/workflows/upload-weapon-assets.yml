@@ -42,3 +42,5 @@ jobs:
             echo "Importing $archive"
             python scripts/upload-asset-archive.py "$archive" --source weapon-archive
           done
+
+# Re-run archive registration after the registry/image lookup fixes.
