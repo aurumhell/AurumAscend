@@ -4,7 +4,8 @@ import {
   GACHABASE_EXTRA_MEDIA,
   GACHABASE_EXTRA_PLANS,
   GACHABASE_EXTRA_MATERIALS,
-  GACHABASE_EXTRA_MATERIAL_MEDIA
+  GACHABASE_EXTRA_MATERIAL_MEDIA,
+  GACHABASE_EXTRA_CHARACTER_PAGES
 } from './gachabase-extra-data.mjs';
 
 const expected = {
@@ -39,6 +40,16 @@ for (const [key, quantities] of Object.entries(expected)) {
   assert.notEqual(GACHABASE_EXTRA_MEDIA[key].portrait, GACHABASE_EXTRA_MEDIA[key].namecard);
 }
 
+assert.deepEqual(
+  Object.keys(GACHABASE_EXTRA_CHARACTER_PAGES).sort(),
+  ['anastasya','danica','pingmo','qingping'].sort(),
+  'all four user-supplied beta character pages must be scanned'
+);
+for (const [key, url] of Object.entries(GACHABASE_EXTRA_CHARACTER_PAGES)) {
+  const page = new URL(url);
+  assert.equal(page.hostname, 'gi.gachabase.net', `${key}: must use GachaBase character page`);
+  assert.ok(page.pathname.includes('/characters/'), `${key}: must be a character page, not an inventory detail page`);
+}
 for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
   assert.ok(GACHABASE_EXTRA_MATERIALS[key], `${key}: material must exist in the catalog`);
   if (media.imageUrl) {
@@ -46,9 +57,8 @@ for (const [key, media] of Object.entries(GACHABASE_EXTRA_MATERIAL_MEDIA)) {
     assert.equal(image.hostname, 'i.gachabase.net', `${key}: image must come from GachaBase CDN`);
     assert.ok(image.pathname.includes('/plain/gi/assets/'), `${key}: image must be a GachaBase asset`);
   }
-  if (media.pageUrl) {
-    const page = new URL(media.pageUrl);
-    assert.equal(page.hostname, 'gi.gachabase.net', `${key}: detail page must use GachaBase`);
+  if (media.characterKey) {
+    assert.ok(GACHABASE_EXTRA_CHARACTER_PAGES[media.characterKey], `${key}: its character page must be configured`);
   }
 }
 assert.deepEqual(
@@ -70,5 +80,6 @@ const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8
 assert.ok(appSource.includes('if (isMoraMaterial(item)) continue;'), 'Mora must not be duplicated as a material tile');
 assert.ok(appSource.includes('state.artworkImageToken'), 'character artwork updates must ignore stale image requests');
 assert.ok(appSource.includes('isCanvasSafeImageUrl(item)'), 'artwork candidates must be safe for Canvas PNG export');
+assert.ok(appSource.includes("character?.key === 'anastasya' ? 1.16 : 1"), 'only Anastasya may receive a splash-art zoom');
 
 console.log('GachaBase manifest verified: 4 characters, 4 full plans, 15 materials each, Russian translations, rarity metadata, and icon sources.');
