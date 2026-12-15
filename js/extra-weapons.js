@@ -1,6 +1,11 @@
 /* Beta-оружия GachaBase: самостоятельные списки материалов и локальные переводы. */
 (() => {
   'use strict';
+  const weaponExpMaterials = [
+    {key:'mystic-enhancement-ore',name:'Mystic Enhancement Ore',quantity:906,rarity:3,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104013.png'},
+    {key:'fine-enhancement-ore',name:'Fine Enhancement Ore',quantity:2,rarity:2,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104012.png'},
+    {key:'enhancement-ore',name:'Enhancement Ore',quantity:2,rarity:1,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104011.png'}
+  ];
   const silverdawnMaterials = [
     {key:'ethereal-glimmershard',name:'Ethereal Glimmershard',quantity:15,rarity:2,category:'weapon-ascension'},
     {key:'ethereal-crystal',name:'Ethereal Crystal',quantity:23,rarity:3,category:'weapon-ascension'},
@@ -12,6 +17,7 @@
     {key:'the-frost-emperor-s-ceremony',name:"The Frost Emperor's Ceremony",quantity:14,rarity:3,category:'weapon-ascension'},
     {key:'the-frost-emperor-s-lament',name:"The Frost Emperor's Lament",quantity:14,rarity:4,category:'weapon-ascension'},
     {key:'the-frost-emperor-s-farewell',name:"The Frost Emperor's Farewell",quantity:6,rarity:5,category:'weapon-ascension'},
+    ...weaponExpMaterials
   ];
   const torrentsMaterials = [
     {key:'rise-of-the-pale-star-army',name:'Rise of the Pale Star Army',quantity:5,rarity:2,category:'weapon-ascension'},
@@ -24,6 +30,7 @@
     {key:'chimeric-core',name:'Chimeric Core',quantity:23,rarity:2,category:'weapon-ascension'},
     {key:'symbiotic-chimeric-nucleus',name:'Symbiotic Chimeric Nucleus',quantity:27,rarity:3,category:'weapon-ascension'},
     {key:'prime-chimeric-nexus',name:'Prime Chimeric Nexus',quantity:41,rarity:4,category:'weapon-ascension'},
+    ...weaponExpMaterials
   ];
   const silverdawnEffect = "The equipping character gains White Crown's Bequest for 6s after using an Elemental Skill or Elemental Burst, increasing their ATK by 40% and Stellar Glimmer reaction CRIT DMG by 40%. Its duration is extended by 3s when the equipping character triggers a Stellar Glimmer reaction or deals Stellar Glimmer reaction DMG while White Crown's Bequest is active. This extension can occur once every 0.1s, up to 8 times per instance of White Crown's Bequest. Additionally, the equipping character regenerates 10 Elemental Energy when they trigger a Stellar Glimmer reaction or deal Stellar Glimmer reaction DMG, up to once every 18s. These effects can be triggered even when the equipping character is off-field.";
   const silverdawnEffectRu = "После применения элементального навыка или взрыва стихии экипирующий персонаж на 6 сек. получает эффект «Дар Белой короны», повышающий силу атаки на 40%, а крит. урон реакции «Звёздное сияние» — на 40%. Если персонаж вызывает реакцию «Звёздное сияние» или наносит ею урон, длительность эффекта увеличивается на 3 сек. Такое продление может срабатывать раз в 0,1 сек. и не более 8 раз за одно действие эффекта. Кроме того, при вызове реакции «Звёздное сияние» или нанесении ею урона персонаж восстанавливает 10 ед. энергии. Этот эффект срабатывает не чаще одного раза в 18 сек. Все эффекты могут срабатывать, даже когда персонаж не находится на поле боя.";
