@@ -68,6 +68,10 @@ async function main(){
     addAsset('character',id,'portrait',a);
     if (a?.card) addAsset('character',id,'card',{image:a.card,sourceUrl:a.sourceUrl});
     if (a?.icon) addAsset('character',id,'icon',{image:a.icon,sourceUrl:a.sourceUrl});
+    // Optional GachaBase detail-page skill images. These are kept separate from the main portrait.
+    for (const assetType of ['skill-normal','skill-elemental','skill-burst','talent-passive-1','talent-passive-2','talent-passive-3']) {
+      if (a?.[assetType]) addAsset('character',id,assetType,a[assetType]);
+    }
   }
   for (const [id,a] of materialMap) {
     const m=assets.materials[id];
