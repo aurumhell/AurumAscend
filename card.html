@@ -72,6 +72,7 @@
           <option value="raiden">Райдэн</option>
           <option value="xiao">Сяо</option>
         </select>
+        <button id="traveler-change" class="traveler-change-button" type="button" data-i18n="ui.travelerChange" hidden>Настроить Путешественника</button>
         <p class="field-hint" id="roster-hint" data-i18n="ui.rosterLoading">Список загружается из Supabase. При недоступности базы используется резервный открытый API.</p>
         <p class="character-data-status" id="character-data-status" hidden></p>
 
@@ -266,6 +267,46 @@
       <span data-i18n="ui.siteCredits">Каталог: Supabase · Расчёты: genshin-api.deve.sh · Изображения: skowt.cc · Переводы: словарь приложения и Genshin DB</span>
     </footer>
   </main>
+
+  <dialog id="traveler-dialog" class="traveler-dialog" aria-labelledby="traveler-dialog-title">
+    <div class="traveler-dialog-shell">
+      <div class="traveler-dialog-heading">
+        <div>
+          <p class="eyebrow" data-i18n="ui.travelerEyebrow">ПЕРСОНАЖ С ДВУМЯ ИМЕНАМИ</p>
+          <h2 id="traveler-dialog-title" data-i18n="ui.travelerTitle">Настройка Путешественника</h2>
+        </div>
+        <button class="traveler-dialog-close" type="button" data-traveler-close aria-label="Закрыть" data-i18n-aria="ui.closeDialog">×</button>
+      </div>
+      <p class="traveler-dialog-copy" data-i18n="ui.travelerCopy">Выбери близнеца и стихию. В расчёт будет передан соответствующий вариант Путешественника.</p>
+
+      <section class="traveler-dialog-section" aria-labelledby="traveler-side-title">
+        <h3 id="traveler-side-title" data-i18n="ui.travelerTwinLabel">Кого выберешь?</h3>
+        <div class="traveler-side-grid">
+          <button type="button" class="traveler-side-button" data-traveler-side="aether" aria-pressed="true">
+            <span class="traveler-side-emblem" aria-hidden="true">✦</span>
+            <span class="traveler-side-name" data-traveler-side-name>Итер</span>
+            <small data-i18n="ui.travelerTwinAether">Брат</small>
+          </button>
+          <button type="button" class="traveler-side-button" data-traveler-side="lumine" aria-pressed="false">
+            <span class="traveler-side-emblem" aria-hidden="true">✧</span>
+            <span class="traveler-side-name" data-traveler-side-name>Люмин</span>
+            <small data-i18n="ui.travelerTwinLumine">Сестра</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="traveler-dialog-section" aria-labelledby="traveler-element-title">
+        <h3 id="traveler-element-title" data-i18n="ui.travelerElementLabel">Стихия</h3>
+        <div id="traveler-element-grid" class="traveler-element-grid"></div>
+      </section>
+
+      <p id="traveler-availability" class="traveler-availability" role="status" aria-live="polite"></p>
+      <div class="traveler-dialog-actions">
+        <button class="secondary-button traveler-cancel-button" type="button" data-traveler-close data-i18n="ui.cancel">Отмена</button>
+        <button id="traveler-confirm" class="primary-button traveler-confirm-button" type="button" data-i18n="ui.travelerConfirm">Выбрать Путешественника</button>
+      </div>
+    </div>
+  </dialog>
 
   <script src="js/supabase-config.js"></script>
   <script src="js/supabase-client.js"></script>
