@@ -146,7 +146,8 @@
     "navPlanner": "Планировщик",
     "navCard": "Карточка",
     "navElements": "Элементы",
-    "heroCta": "Начать прокачку"
+    "heroCta": "Начать прокачку",
+    "heroCredit": "ФОН · © COGNOSPHERE ↗"
   },
   "elements": {
     "Anemo": "Анемо",
