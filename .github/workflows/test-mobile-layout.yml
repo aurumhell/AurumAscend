@@ -36,6 +36,9 @@ jobs:
           node --check js/i18n.js
           node --check js/weapons.js
           node --check js/weapon.js
+          node --check js/extra-weapons.js
+          node --check js/supabase-client.js
+          python -m py_compile scripts/upload-asset-archive.py
           node --check scripts/sync-catalog.mjs
           node --check scripts/gachabase-extra-data.mjs
           node --check scripts/aurum-asset-manager/import-legacy.mjs
