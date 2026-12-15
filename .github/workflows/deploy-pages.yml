@@ -49,6 +49,23 @@ jobs:
           node --check _site/js/banners.js
           grep -Fq 'href="banners.html"' _site/index.html
           grep -Fq 'src="./avatar.png"' _site/index.html
+          grep -Fq 'src="js/weapon-recommendations.js"' _site/weapon.html
+          grep -Fq 'UI_ItemIcon_202.png' _site/weapon.html
+          grep -Fq 'Breezeborne Refrain' _site/banners.html
+          grep -Fq 'mystic-enhancement-ore' _site/js/extra-weapons.js
+          if grep -Fq 'weapon-detail-exp' _site/weapon.html; then echo "Unexpected weapon EXP summary"; exit 1; fi
+          if grep -Fq '\\n.banners-shell' _site/css/style.css; then echo "Malformed banner CSS separator"; exit 1; fi
+          node - <<'NODE'
+          global.window = {};
+          require('./_site/js/weapon-recommendations.js');
+          const recommendations = window.AURUM_WEAPON_RECOMMENDATIONS || {};
+          if (!Array.isArray(recommendations['favonius-lance']) || recommendations['favonius-lance'].length < 3) {
+            throw new Error('Weapon recommendation dataset is missing expected records');
+          }
+          if (recommendations.silverdawn || recommendations['torrents-of-spring']) {
+            throw new Error('Version 7.3 signature weapons must not be attributed to the 7.2 tier list');
+          }
+          NODE
           test -d _site/css
           test -d _site/js
           test -d _site/i18n
