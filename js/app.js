@@ -494,7 +494,31 @@
     el.poster.classList.add(`element-${String(character.vision || 'anemo').toLowerCase()}`);
     el.poster.classList.toggle('has-image', !el.posterImage.hidden);
     updateElementEmblem(character);
+    updateTalentAssetIcons(character);
   }
+
+  function updateTalentAssetIcons(character) {
+    const assets = state.assetCatalog?.characters?.[character?.key] || {};
+    const keys = {
+      normal: ['skill-normal', 'normal-attack', 'normal'],
+      skill: ['skill-elemental', 'elemental-skill', 'skill'],
+      burst: ['skill-burst', 'elemental-burst', 'burst']
+    };
+    document.querySelectorAll('[data-talent-asset]').forEach((image) => {
+      const kind = image.dataset.talentAsset;
+      const asset = (keys[kind] || []).map((key) => assets[key]).find(Boolean);
+      const url = imageUrlFromAsset(asset);
+      image.onerror = () => { image.hidden = true; image.removeAttribute('src'); };
+      if (url && isSafeImageUrl(url)) {
+        image.src = url;
+        image.hidden = false;
+      } else {
+        image.hidden = true;
+        image.removeAttribute('src');
+      }
+    });
+  }
+
   function hexToRgb(hex) {
     const clean = String(hex).replace('#', '');
     if (!/^[0-9a-f]{6}$/i.test(clean)) return '141, 221, 240';
