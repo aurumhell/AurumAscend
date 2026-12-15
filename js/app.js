@@ -1244,7 +1244,7 @@
   function isMoraMaterial(item) {
     const category = String(item?.category || '').trim().toLowerCase();
     const identity = `${item?.key || ''} ${item?.name || ''}`.toLowerCase();
-    return category === 'mora' || /(^|[\\s_-])mora($|[\\s_-])/.test(identity);
+    return category === 'mora' || identity.trim() === 'mora';
   }
 
   function splitPlanMaterials(plan) {
