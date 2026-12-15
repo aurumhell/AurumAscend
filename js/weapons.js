@@ -17,6 +17,7 @@
   let weapons = [];
   let loading = false;
   let translationObserver = null;
+  let weaponAssets = {};
 
   const t = (key, vars) => I.t(`ui.${key}`, vars || {});
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -33,6 +34,28 @@
     el.error.hidden = true;
     el.grid.innerHTML = `<div class="weapons-state-card"><span class="weapons-loading-mark">✦</span><b>${escapeHtml(t('weaponsLoading'))}</b></div>`;
     el.count.textContent = t('weaponsLoading');
+  }
+
+
+  function mergeExtraWeapons() {
+    const byKey = new Map(weapons.map((item) => [item.key, item]));
+    (Array.isArray(window.AURUM_EXTRA_WEAPONS) ? window.AURUM_EXTRA_WEAPONS : []).forEach((extra) => {
+      const current = byKey.get(extra.key) || {};
+      byKey.set(extra.key, { ...current, ...extra, img: { ...(current.img || {}), ...(extra.img || {}) } });
+    });
+    weapons = [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    if (weapons.length) el.error.hidden = true;
+  }
+
+  async function loadWeaponAssets() {
+    if (!window.GenshinSupabase?.getRegisteredAssets) return;
+    const rows = await window.GenshinSupabase.getRegisteredAssets('weapon');
+    weaponAssets = {};
+    rows.forEach((asset) => {
+      if (asset.owner_type !== 'weapon' || !asset.owner_id || !asset.public_url) return;
+      const owner = weaponAssets[asset.owner_id] || (weaponAssets[asset.owner_id] = {});
+      owner[String(asset.asset_type || '').toLowerCase()] = asset.public_url;
+    });
   }
 
   function currentWeapons() {
@@ -59,7 +82,8 @@
     el.grid.innerHTML = items.map((weapon) => {
       const type = localizedType(weapon.type);
       const rarity = Math.max(1, Math.min(5, Number(weapon.rarity) || 1));
-      const image = weapon.img?.icon || weapon.img?.['icon-awaken'] || '';
+      const registered = weaponAssets[weapon.key] || {};
+      const image = registered.artwork || registered['transparent-art'] || registered.cutout || registered.icon || registered.full || registered.wish || registered['splash-art'] || weapon.img?.icon || weapon.img?.['icon-awaken'] || '';
       const imageMarkup = image
         ? `<img class="weapon-card-image" src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async">`
         : `<span class="weapon-card-fallback" aria-hidden="true">✦</span>`;
@@ -165,6 +189,12 @@
       console.error('AurumAscend weapon catalog:', error);
     } finally {
       loading = false;
+    }
+    mergeExtraWeapons();
+    try {
+      await loadWeaponAssets();
+    } catch (assetError) {
+      console.warn('Weapon artwork registry unavailable:', assetError);
     }
     render();
   }
