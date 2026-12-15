@@ -4,6 +4,7 @@
  * Секретный ключ применяется только этим серверным скриптом GitHub Actions.
  */
 
+import { createHash } from 'node:crypto';
 import { GACHABASE_EXTRA_MEDIA, GACHABASE_EXTRA_PLANS, GACHABASE_EXTRA_MATERIALS } from './gachabase-extra-data.mjs';
 
 const API_BASE = (process.env.GENSHIN_API_BASE || 'https://genshin-api.deve.sh').replace(/\/$/, '');
@@ -11,6 +12,7 @@ const GACHABASE_BASE = 'https://gi.gachabase.net';
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const STORAGE_BUCKET = 'aurum-assets';
+const UPLOADED_ASSET_METADATA = new Map();
 
 function requireEnv(name, value) {
   if (!value) throw new Error(`Не задана переменная окружения ${name}.`);
@@ -141,6 +143,11 @@ async function uploadToStorage(sourceUrl, storagePath) {
     if (!contentType.startsWith('image/')) throw new Error(`не изображение: ${contentType}`);
     const buffer = Buffer.from(await sourceResponse.arrayBuffer());
     if (!buffer.length || buffer.length > 8 * 1024 * 1024) throw new Error(`неподходящий размер: ${buffer.length}`);
+    UPLOADED_ASSET_METADATA.set(storagePath, {
+      mime_type: contentType.split(';')[0].trim(),
+      file_size: buffer.byteLength,
+      checksum: createHash('sha256').update(buffer).digest('hex')
+    });
 
     const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${storagePath}`;
     const response = await fetch(uploadUrl, {
@@ -172,7 +179,7 @@ async function loadRegisteredAssetCatalog() {
   const rows = [];
   const pageSize = 1000;
   for (let offset = 0; offset < 10_000; offset += pageSize) {
-    const url = `${SUPABASE_URL}/rest/v1/aa_assets?select=owner_type,owner_id,asset_type,storage_path,public_url,source_url,mime_type&order=id.asc`;
+    const url = `${SUPABASE_URL}/rest/v1/aa_assets?select=owner_type,owner_id,asset_type,storage_path,public_url,source_url,mime_type,file_size,checksum&order=id.asc`;
     const response = await fetch(url, {
       headers: {
         ...supabaseHeaders(),
@@ -198,6 +205,13 @@ async function loadRegisteredAssetCatalog() {
     if (row.owner_type === 'character') {
       const current = catalog.characters[ownerId] || { name: ownerId, key: ownerId };
       current[type] = url;
+      current[`${type}-meta`] = {
+        mime_type: row.mime_type || null,
+        file_size: row.file_size || null,
+        checksum: row.checksum || null
+      };
+      if (row.source_url) current.sourceUrl = row.source_url;
+      if (type === 'namecard-background' && row.source_url) current.namecardSourceUrl = row.source_url;
       if (type === 'splash-art' || type === 'portrait') {
         current.image = url;
         current.portrait = url;
@@ -213,6 +227,9 @@ async function loadRegisteredAssetCatalog() {
       current.image = url;
       current.icon = url;
       current.sourceUrl = row.source_url || current.sourceUrl || '';
+      current.mime_type = row.mime_type || null;
+      current.file_size = row.file_size || null;
+      current.checksum = row.checksum || null;
       catalog.materials[ownerId] = current;
     } else if (row.owner_type === 'element' && type === 'icon') {
       catalog.elements[ownerId.toLowerCase()] = { image: url, icon: url };
@@ -242,7 +259,9 @@ async function uploadGachaBaseCharacterMedia(existingCharacters = {}) {
       'namecard-background': namecard,
       background: namecard,
       sourceUrl: media.portrait,
-      namecardSourceUrl: media.namecard
+      namecardSourceUrl: media.namecard,
+      'splash-art-meta': UPLOADED_ASSET_METADATA.get(`characters/${key}-splash.webp`) || {},
+      'namecard-background-meta': UPLOADED_ASSET_METADATA.get(`characters/${key}-namecard.webp`) || {}
     };
     console.log(`  GachaBase artwork загружен: ${key} (splash + namecard).`);
   }
