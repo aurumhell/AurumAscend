@@ -1,0 +1,126 @@
+/**
+ * Curated GachaBase 7.3.50 data for the four characters absent from genshin-api.deve.sh.
+ * Character quantities match the GachaBase Materials Required summaries.
+ * Names of material groups are cross-checked against current character material references.
+ */
+const item = (key, name, quantity, category, rarity = null) => ({
+  key, name, nameEn: name, quantity, category, rarity, source: 'GachaBase 7.3.50'
+});
+
+export const GACHABASE_EXTRA_MEDIA = {
+  anastasya: {
+    portrait: 'https://i.gachabase.net/clKrrBG_qfDv9jHuUE_GnqVlloP79lxQG9ay6m_lNAA/q:50/f:webp/plain/gi/assets/7d45a97221f1bab0b57a641ff1a25710.png',
+    namecard: 'https://i.gachabase.net/H5IbUX80em0HNMhoEz_U2vxlmxtYJRvPG6S7As7Yr3I/q:50/f:webp/plain/gi/assets/82795afd9cd09cad987f2206ccfdd565.png'
+  },
+  danica: {
+    portrait: 'https://i.gachabase.net/w2s_tdo3eVmW7_mi1ltevI75qLLnKL4oI4ooP0vV5TM/q:50/f:webp/plain/gi/assets/511fe3f27cd0857f3d7592d370fabddb.png',
+    namecard: 'https://i.gachabase.net/7kchdy01F-0zi5awRvcnyCLxkdjGkrJfNidcSflZM_o/q:50/f:webp/plain/gi/assets/b6511c1e8796bc508977628ddae0f047.png'
+  },
+  pingmo: {
+    portrait: 'https://i.gachabase.net/tpCsBmx2ne9t7A0CMLIFCCOuz0Omyd5HQy3_xSL__Qs/q:50/f:webp/plain/gi/assets/90edd6c17ee3bd0289e76e51c64f5fcf.png',
+    namecard: 'https://i.gachabase.net/bcs-Tv94aRnsPlz_D96PM82cYzC_4YsDCqEz3gCslgA/q:50/f:webp/plain/gi/assets/9beea6715f7b8bc820720b947564b50f.png'
+  },
+  qingping: {
+    portrait: 'https://i.gachabase.net/h9eG2-WpAq1aGhf_oVgaYzXzXDlAhVEBV93tKuYdQF4/q:50/f:webp/plain/gi/assets/fea1f8188e5a5deac14720af6384df91.png',
+    namecard: 'https://i.gachabase.net/XimvdV4X0XKiTqKaJSNWc6_sroYtFfJ7k2WdJZBCbCM/q:50/f:webp/plain/gi/assets/d9d36ef90dbfa7e10069702c5163a029.png'
+  }
+};
+
+export const GACHABASE_EXTRA_PLANS = {
+  anastasya: {
+    mora: 5377500,
+    level: { from: 1, to: 90 },
+    talents: { normal: 10, skill: 10, burst: 10 },
+    materials: [
+      item('mora', 'Mora', 5377500, 'mora'),
+      item('fairy-wormwood', 'Fairy Wormwood', 168, 'local-specialty'),
+      item('shivada-jade-sliver', 'Shivada Jade Sliver', 1, 'character-ascension'),
+      item('shivada-jade-fragment', 'Shivada Jade Fragment', 9, 'character-ascension'),
+      item('shivada-jade-chunk', 'Shivada Jade Chunk', 9, 'character-ascension'),
+      item('shivada-jade-gemstone', 'Shivada Jade Gemstone', 6, 'character-ascension'),
+      item('crown-of-insight', 'Crown of Insight', 3, 'talent-boss'),
+      item('teachings-of-charity', 'Teachings of Charity', 9, 'talent-book'),
+      item('guide-to-charity', 'Guide to Charity', 63, 'talent-book'),
+      item('philosophies-of-charity', 'Philosophies of Charity', 114, 'talent-book'),
+      item('chimeric-core', 'Chimeric Core', 36, 'common-ascension'),
+      item('symbiotic-chimeric-nucleus', 'Symbiotic Chimeric Nucleus', 96, 'common-ascension'),
+      item('prime-chimeric-nexus', 'Prime Chimeric Nexus', 129, 'common-ascension'),
+      item('shattered-stability-anchor', 'Shattered Stability Anchor', 46, 'boss-material'),
+      item('anastasya-weekly-boss-material', 'Weekly boss drop (name not published)', 18, 'talent-boss')
+    ]
+  },
+  danica: {
+    mora: 5377500,
+    level: { from: 1, to: 90 },
+    talents: { normal: 10, skill: 10, burst: 10 },
+    materials: [
+      item('mora', 'Mora', 5377500, 'mora'),
+      item('flockingweed', 'Flockingweed', 168, 'local-specialty'),
+      item('vajrada-amethyst-sliver', 'Vajrada Amethyst Sliver', 1, 'character-ascension'),
+      item('vajrada-amethyst-fragment', 'Vajrada Amethyst Fragment', 9, 'character-ascension'),
+      item('vajrada-amethyst-chunk', 'Vajrada Amethyst Chunk', 9, 'character-ascension'),
+      item('vajrada-amethyst-gemstone', 'Vajrada Amethyst Gemstone', 6, 'character-ascension'),
+      item('crown-of-insight', 'Crown of Insight', 3, 'talent-boss'),
+      item('teachings-of-glory', 'Teachings of Glory', 9, 'talent-book'),
+      item('guide-to-glory', 'Guide to Glory', 63, 'talent-book'),
+      item('philosophies-of-glory', 'Philosophies of Glory', 114, 'talent-book'),
+      item('ethereal-glimmershard', 'Ethereal Glimmershard', 36, 'common-ascension'),
+      item('ethereal-crystal', 'Ethereal Crystal', 96, 'common-ascension'),
+      item('ethereal-crystalscale-stone', 'Ethereal Crystalscale Stone', 129, 'common-ascension'),
+      item('twisted-withered-branch', 'Twisted Withered Branch', 18, 'talent-boss'),
+      item('damaged-flint', 'Damaged Flint', 46, 'boss-material')
+    ]
+  },
+  qingping: {
+    mora: 5377500,
+    level: { from: 1, to: 90 },
+    talents: { normal: 10, skill: 10, burst: 10 },
+    materials: [
+      item('mora', 'Mora', 5377500, 'mora'),
+      item('clearwater-jade', 'Clearwater Jade', 168, 'local-specialty'),
+      item('shivada-jade-sliver', 'Shivada Jade Sliver', 1, 'character-ascension'),
+      item('shivada-jade-fragment', 'Shivada Jade Fragment', 9, 'character-ascension'),
+      item('shivada-jade-chunk', 'Shivada Jade Chunk', 9, 'character-ascension'),
+      item('shivada-jade-gemstone', 'Shivada Jade Gemstone', 6, 'character-ascension'),
+      item('teachings-of-prosperity', 'Teachings of Prosperity', 9, 'talent-book'),
+      item('guide-to-prosperity', 'Guide to Prosperity', 63, 'talent-book'),
+      item('philosophies-of-prosperity', 'Philosophies of Prosperity', 114, 'talent-book'),
+      item('crown-of-insight', 'Crown of Insight', 3, 'talent-boss'),
+      item('recruits-insignia', "Recruit's Insignia", 36, 'common-ascension'),
+      item('sergeants-insignia', "Sergeant's Insignia", 96, 'common-ascension'),
+      item('lieutenants-insignia', "Lieutenant's Insignia", 129, 'common-ascension'),
+      item('profaned-sprout', 'Profaned Sprout', 18, 'talent-boss'),
+      item('vagabond-s-cracked-armor', "Vagabond's Cracked Armor", 46, 'boss-material')
+    ]
+  },
+  pingmo: {
+    mora: 5377500,
+    level: { from: 1, to: 90 },
+    talents: { normal: 10, skill: 10, burst: 10 },
+    materials: [
+      item('mora', 'Mora', 5377500, 'mora'),
+      item('glaze-lily', 'Glaze Lily', 168, 'local-specialty'),
+      item('varunada-lazurite-sliver', 'Varunada Lazurite Sliver', 1, 'character-ascension'),
+      item('varunada-lazurite-fragment', 'Varunada Lazurite Fragment', 9, 'character-ascension'),
+      item('varunada-lazurite-chunk', 'Varunada Lazurite Chunk', 9, 'character-ascension'),
+      item('varunada-lazurite-gemstone', 'Varunada Lazurite Gemstone', 6, 'character-ascension'),
+      item('teachings-of-diligence', 'Teachings of Diligence', 9, 'talent-book'),
+      item('guide-to-diligence', 'Guide to Diligence', 63, 'talent-book'),
+      item('philosophies-of-diligence', 'Philosophies of Diligence', 114, 'talent-book'),
+      item('crown-of-insight', 'Crown of Insight', 3, 'talent-boss'),
+      item('firm-arrowhead', 'Firm Arrowhead', 36, 'common-ascension'),
+      item('sharp-arrowhead', 'Sharp Arrowhead', 96, 'common-ascension'),
+      item('weathered-arrowhead', 'Weathered Arrowhead', 129, 'common-ascension'),
+      item('effulgent-illusion-s-essence', "Effulgent Illusion's Essence", 18, 'talent-boss'),
+      item('ravager-s-broken-horn', "Ravager's Broken Horn", 46, 'boss-material')
+    ]
+  }
+};
+
+export const GACHABASE_EXTRA_MATERIALS = Object.values(GACHABASE_EXTRA_PLANS)
+  .flatMap((plan) => plan.materials)
+  .reduce((map, material) => {
+    const current = map[material.key] || {};
+    map[material.key] = { ...current, ...material };
+    return map;
+  }, {});
