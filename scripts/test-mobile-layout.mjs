@@ -123,11 +123,22 @@ try {
     await page.locator('#generate-button').click();
     await page.waitForFunction(() => document.querySelector('#status-message')?.classList.contains('success'), null, { timeout: 10000 });
     const travelerPlannerKeyValid = travelerPlannerTargets.has('aether-anemo') && travelerPlannerTargets.has('lumine-cryo') && travelerPlannerTargets.size === 2;
+
+    await page.locator('#traveler-change').click();
+    await page.waitForSelector('#traveler-dialog[open]');
+    const travelerDialogResponsive = await page.locator('#traveler-dialog').evaluate(dialog => {
+      const bounds = dialog.getBoundingClientRect();
+      const buttons = [...dialog.querySelectorAll('button')].map(button => button.getBoundingClientRect());
+      return bounds.left >= -1 && bounds.right <= window.innerWidth + 1 &&
+        buttons.every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1);
+    });
+    await page.locator('[data-traveler-close]').first().click();
+    await page.selectOption('#character-select', 'nahida');
     await page.waitForFunction(() => {
       const icon = document.querySelector('.element-chip-icon');
       const portrait = document.querySelector('#poster-character-image');
       return Boolean(icon?.complete && icon.naturalWidth > 0 && icon.src.includes('/elements/'))
-        && Boolean(portrait?.complete && portrait.naturalWidth > 0);
+        && Boolean(portrait?.complete && portrait.naturalWidth > 0 && portrait.style.width && portrait.style.height);
     }, null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(250);
 
@@ -193,6 +204,7 @@ try {
       travelerOptions.splitCount === 0 &&
       travelerDialogOpened &&
       travelerPlannerKeyValid &&
+      travelerDialogResponsive &&
       result.documentScrollWidth <= width + 1 &&
       result.bodyScrollWidth <= width + 1 &&
       !result.outOfBoundsControls.length &&
@@ -208,7 +220,7 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, ...result }));
+    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
