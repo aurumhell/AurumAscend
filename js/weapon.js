@@ -312,7 +312,7 @@
       .sort((a, b) => I.characterName(a).localeCompare(I.characterName(b), I.getLanguage()));
     compatibleCharacters = list;
     const typeLabel = compatibleType(weapon?.type || '');
-    el.compatibleTitle.textContent = t('weaponCompatibleCharactersTitle');
+    el.compatibleTitle.textContent = t('weaponCompatibleCharactersHeading');
     el.compatibleCount.textContent = t('weaponCompatibleCharactersCount', { count: list.length });
     el.compatibleCopy.textContent = t('weaponCompatibleCharactersCopy', { type: typeLabel });
     if (!list.length) {
