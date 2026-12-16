@@ -35,7 +35,11 @@ jobs:
           node --check js/characters.js
           node --check js/character-detail.js
           node --check js/tier-list.js
+          node --check js/builds.js
+          node --check js/editorial-builds-i18n.js
+          node --check js/weapon.js
           node --check scripts/test-tier-list.mjs
+          node --check scripts/test-build-guide-coverage.mjs
           node --check js/data.js
           node --check js/i18n.js
           node --check js/weapons.js
@@ -69,6 +73,9 @@ jobs:
 
       - name: Test tier-list icon sources and role filters
         run: node scripts/test-tier-list.mjs
+
+      - name: Verify build-guide coverage and source versions
+        run: node scripts/test-build-guide-coverage.mjs
 
       - name: Run viewport checks
         run: |
