@@ -480,7 +480,7 @@ function renderEditorialBuild(){
  const weapons=role.weapons||[],artifacts=role.artifacts||[];
  const rotation=(locale(role,'rotation')||role.rotation||[]).map((s,i)=>'<li><b>'+(i+1)+'.</b> '+esc(s)+'</li>').join('');
  const teams=role.teams||[];
- const teamHtml=teams.length?'<section class="detail-build-panel detail-build-panel-wide detail-build-team-panel"><h3>'+t('teams')+'</h3>'+renderTeamCards(teams)+'</section>':'';
+ const teamHtml=teams.length?'<section class="detail-build-panel detail-build-panel-wide detail-build-team-panel"><h3>'+t('teamsTitle')+'</h3>'+renderTeamCards(teams)+'</section>':'';
  const sources=[...(person.sources||[]),...(role.sources||[])].filter(source=>/^https:\/\//i.test(String(source.url||'')));
  const sourcesHtml=sources.length?'<section class="detail-build-sources"><h3>'+(lang==='en'?'Public build sources':'Публичные источники сборки')+'</h3><div>'+sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(source.name||source.url)+'</b>'+(source.date?'<small>'+esc(source.date)+'</small>':'')+'</a>').join('')+'</div></section>':'';
  content.innerHTML=
@@ -532,7 +532,7 @@ function renderRemoteBuild(){
    const title=cleanNote(tip.title),body=cleanNote(tip.content);
    return '<article class="detail-tip-card"><h4>'+title+'</h4><p>'+body+'</p></article>';
   }).join('');
-  const remoteSourcePath=String(role.path||'').replace(/^\\/+|\\/+$/g,'');
+  const remoteSourcePath=String(role.path||'').split('/').filter(Boolean).join('/');
   const remoteSourceUrl=remoteSourcePath?'https://github.com/Genshin-Impact-Helper-Team/genshin-builds/tree/main/'+remoteSourcePath:'';
   const remoteSourceHtml=remoteSourceUrl?'<section class="detail-build-sources detail-build-panel-wide"><h3>'+(lang==='en'?'Public build source':'Публичный источник сборки')+'</h3><div><a href="'+esc(remoteSourceUrl)+'" target="_blank" rel="noopener noreferrer"><b>Genshin Impact Helper Team · '+esc(character.buildUpdated||'Community guide')+'</b><small>'+(lang==='en'?'Open the original build data':'Открыть исходные данные сборки')+'</small></a></div></section>':'';
   const buildExtras=(rankingNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('buildNotes')+'</h3>'+rankingNotes+'</section>':'')+
@@ -579,7 +579,7 @@ function memberKey(member){
   'Анастасия':'anastasya','Anastasya':'anastasya','Даника':'danica','Danica':'danica',
   'Одетта':'odette','Одэтта':'odette','Odette':'odette','Сандроне':'sandrone','Sandrone':'sandrone',
   'Алёша':'alyosha','Алюша C6':'alyosha','Alyosha C6':'alyosha','Яэ Мико':'yae-miko',
-  'Син Цю':'xingqiu','Куки Синобу':'kuki-shinobu','Путешественник (Дендро)':'dendro-traveler',
+  'Син Цю':'xingqiu','Куки Синобу':'kuki-shinobu','Путешественник (Анемо)':'aether-anemo','Путешественник (Гео)':'aether-geo','Путешественник (Электро)':'aether-electro','Путешественник (Дендро)':'aether-dendro','Путешественник (Гидро)':'aether-hydro','Путешественник (Пиро)':'aether-pyro','Путешественник (Крио)':'aether-cryo','Cryo Traveler':'aether-cryo','Dendro Traveler':'aether-dendro','Hydro Traveler':'aether-hydro','Pyro Traveler':'aether-pyro','Anemo Traveler':'aether-anemo','Geo Traveler':'aether-geo','Electro Traveler':'aether-electro',
   'Kazuha':'kaedehara-kazuha','Кадзуха':'kaedehara-kazuha','Raiden':'shogun-raiden','Райдэн':'shogun-raiden',
   'Kokomi':'sangonomiya-kokomi','Кокоми':'sangonomiya-kokomi','Ayaka':'kamisato-ayaka','Аяка':'kamisato-ayaka',
   'Ayato':'kamisato-ayato','Аято':'kamisato-ayato','Itto':'arataki-itto','Итто':'arataki-itto',
