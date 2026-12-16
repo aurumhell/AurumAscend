@@ -22,10 +22,24 @@ const aliases = {
 const roster = [...new Set((tier.tiers || []).flatMap(group => group.characters || []))];
 const profileKeys = new Set(Object.keys(index.characters || {}));
 const editorialFallbacks = new Set(['anastasya', 'danica']);
-const missing = roster.map(name => ({
-  name,
-  key: aliases[name.toLowerCase()] || slug(name)
-})).filter(character => !profileKeys.has(character.key) && !editorialFallbacks.has(character.key));
+const travelerElements = new Set(['anemo','cryo','dendro','electro','geo','hydro','pyro']);
+const missing = roster.map(name => {
+  const match=String(name).match(/^Traveler \(([^)]+)\)$/i);
+  if(match){
+    const element=match[1].toLowerCase();
+    return {name,key:'traveler',element};
+  }
+  return {name,key:aliases[name.toLowerCase()]||slug(name)};
+}).filter(character => {
+  if(editorialFallbacks.has(character.key))return false;
+  if(character.key==='traveler'){
+    const variants=index.characters?.traveler?.variants||[];
+    return !travelerElements.has(character.element)||
+      !variants.some(variant=>String(variant.element||'').toLowerCase()===character.element&&
+        Boolean(variant.path)&&Array.isArray(variant.roles)&&variant.roles.length>0);
+  }
+  return !profileKeys.has(character.key);
+});
 const roleCount = Object.values(index.characters || {}).reduce((total, entry) => {
   if (Array.isArray(entry.variants)) return total + entry.variants.reduce((count, variant) => count + (variant.roles || []).length, 0);
   return total + (entry.roles || []).length;
