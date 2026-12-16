@@ -342,3 +342,6 @@ body.mobile-menu-open{overflow:hidden}
 .detail-role-tabs .detail-role-tab.is-active small{border-color:#d8c18a65;color:#f0d99e;background:#d8c18a12}
 .detail-icon-fallback{display:grid;place-items:center;width:100%;height:100%;color:#e2c98f;font-size:23px;background:radial-gradient(circle,#2a4160,#111d34)}
 .detail-item-image img{object-fit:contain!important;padding:3px}
+
+/* Each tier lane is a single-column stack of compact horizontal character rows. */
+.tier-role-section .tier-character-grid{grid-template-columns:minmax(0,1fr);gap:6px}
