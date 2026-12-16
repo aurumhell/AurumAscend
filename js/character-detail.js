@@ -147,7 +147,7 @@ function imageListForCharacter(data,id=key){
   ALT+'/characters/'+encodeURIComponent(candidate)+'/gacha-splash'
  ]);
  const registered=detailAssetCatalog.characters?.[id]||detailAssetCatalog.characters?.[aliases[1]]||{};
- return [registered.banner,registered.card,registered.portrait,registered.icon,img.banner,img.card,img.portrait,img['icon-big'],img.icon,img.full,...remote];
+ return [registered.splashArt,registered['splash-art'],registered.image,registered.portrait,registered.banner,registered.card,registered.icon,img.banner,img.card,img.portrait,img['icon-big'],img.icon,img.full,...remote];
 }
 function syncStaticLabels(){
  document.documentElement.lang=lang;
@@ -658,7 +658,9 @@ async function loadSupabaseAssetCatalog(){
    if(!owner||!url)return;
    if(asset.owner_type==='character'){
     const record=detailAssetCatalog.characters[owner]||{};
-    record[type]=url;detailAssetCatalog.characters[owner]=record;
+    record[type]=url;
+    if(type==='splash-art')record.splashArt=url;
+    detailAssetCatalog.characters[owner]=record;
    }else if(asset.owner_type==='material'&&type==='icon'){
     const record=detailAssetCatalog.materials[owner]||{};
     record.image=url;detailAssetCatalog.materials[owner]=record;
@@ -888,11 +890,14 @@ async function load(){
   if(custom[key])character={...custom[key],...character,img:{...(character.img||{}),...custom[key].img}};
   character.apiName=isTravelerProfile()?requestKey:(character.apiName||character.name||requestKey);
   baseCharacter={...character};
-  await loadDictionaries();
+  await Promise.all([
+   loadDictionaries(),
+   loadSupabaseAssetCatalog().catch(error=>{console.warn('Supabase character artwork unavailable:',error);return null;})
+  ]);
   character=await loadLocalizedGameData(baseCharacter,requestKey);
   if(isTravelerProfile())applyTravelerIdentity();
   renderHero();
-  await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex(),loadSupabaseAssetCatalog().catch(()=>null)]);
+  await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex()]);
   syncStaticLabels();
   renderTab();
  }catch(error){
