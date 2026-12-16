@@ -86,7 +86,7 @@ function cleanNote(note){
  const expand=source=>source.replace(token,(_,kind,id,label)=>{
   if(label)return label;
   const category=categories[kind];
-  const translated=category==='notes'?dict.notes?.[id]:local(id,category);
+  const translated=category==='notes'?noteValue(dict.notes?.[id]):local(id,category);
   return typeof translated==='string'&&translated!==id?translated:titleCase(id);
  });
  value=expand(value);
