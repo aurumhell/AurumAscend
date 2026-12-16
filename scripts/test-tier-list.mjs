@@ -103,7 +103,7 @@ try{
   await page.waitForSelector('.tier-role-section',{timeout:15000});
   await page.waitForSelector('.tier-character-card[data-character-key="raiden"] img',{timeout:10000});
   await page.waitForFunction(()=>document.querySelector('.tier-character-card[data-character-key="furina"] img')?.src.includes('/src/assets/character-assets/hydro/5/furina/portrait.webp'),null,{timeout:10000});
-  const guidePortrait=await page.locator('.tier-character-card[data-character-key="furina"] img').getAttribute('src');
+  const guidePortrait=await page.locator('.tier-character-card[data-character-key="furina"] img').first().getAttribute('src');
   const placeholderFallback=await page.evaluate(()=>{
     const card=document.querySelector('.tier-character-card[data-character-key="aino"]');
     const image=card?.querySelector('img');
