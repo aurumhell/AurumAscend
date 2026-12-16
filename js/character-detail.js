@@ -245,7 +245,19 @@ async function loadLocalizedGameData(base,requestedKey=key){
   localized.gameTextLocale=lang;
   return localized;
  }
- return base;
+ if(lang!=='ru')return base;
+ const entry=dict.characters?.[requestedKey]||dict.characters?.[key];
+ const dictionaryName=typeof entry==='string'?entry:(entry?.ru||'');
+ return {
+  ...base,
+  name:dictionaryName&&!/[A-Za-z]/.test(dictionaryName)?dictionaryName:(base.name||requestedKey),
+  title:'',
+  description:'Описание персонажа пока не переведено.',
+  visionLabel:ui.ru[elementMap[base.vision]]||base.vision,
+  weaponLabel:ui.ru[weaponMap[base.weapon]]||base.weapon,
+  affiliation:'',constellation:'',substatText:'',
+  skillTalents:[],passiveTalents:[],constellations:[],gameTextLocale:'ru'
+ };
 }
 function applyTravelerIdentity(){
  if(!isTravelerProfile()||!character)return;
