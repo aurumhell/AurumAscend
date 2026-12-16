@@ -303,7 +303,7 @@ function renderOverview(){
   '</div></div>';
 }
 function resolveLocalizedTokens(value){
- return String(value??'').replace(/\\[\\[element:([^\\]]+)\\]\\]/gi,(_,raw)=>{
+ return String(value??'').replace(/\[\[element:([^\]]+)\]\]/gi,(_,raw)=>{
   const element=String(raw||'').trim().toLowerCase();
   const key=element.charAt(0).toUpperCase()+element.slice(1);
   return ui[lang][elementMap[key]]||titleCase(element);
