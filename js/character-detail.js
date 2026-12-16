@@ -66,7 +66,7 @@ function renderTeams(){
 }
 function renderTab(){if(!character)return;if(activeTab==='overview')renderOverview();if(activeTab==='build')renderBuild();if(activeTab==='teams')renderTeams();}
 async function loadBuildIndex(){
- try{const tree=await get(TREE);treePaths=(tree.tree||[]).map(x=>x.path);const base=treePaths.find(p=>p.startsWith('src/content/')&&p.split('/').length===5&&p.split('/')[4]===key&&p.endsWith('/'+key));if(!base)return;buildRoot=base;const prefix=base+'/';const dirs=[...new Set(treePaths.filter(p=>p.startsWith(prefix)&&p.split('/').length===7).map(p=>p.split('/')[5]))];buildRoles=dirs.map(slug=>({slug,path:prefix+slug+'/'})).filter(r=>treePaths.includes(r.path+'build-notes.json')||treePaths.includes(r.path+'weapons.json'));}catch{buildRoles=[];}
+ try{const tree=await get(TREE);treePaths=(tree.tree||[]).map(x=>x.path);const base=treePaths.find(p=>p.startsWith('src/content/')&&p.split('/').length===5&&p.split('/')[4]===key&&p.endsWith('/'+key));if(!base)return;buildRoot=base;const prefix=base+'/';try{const meta=await get(RAW+prefix+'metadata.json');character.buildUpdated=meta.last_updated||'';}catch{}const dirs=[...new Set(treePaths.filter(p=>p.startsWith(prefix)&&p.split('/').length===7).map(p=>p.split('/')[5]))];buildRoles=dirs.map(slug=>({slug,path:prefix+slug+'/'})).filter(r=>treePaths.includes(r.path+'build-notes.json')||treePaths.includes(r.path+'weapons.json'));}catch{buildRoles=[];}
 }
 async function load(){
  if(!key){hero.innerHTML='<p>Персонаж не выбран. Вернись в каталог.</p>';return;}
