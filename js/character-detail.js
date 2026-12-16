@@ -229,7 +229,23 @@ function renderOverview(){
    '<article><b>'+t('reactions')+'</b><p>'+t('reactionsTip')+'</p></article>'+
   '</div></div>';
 }
-function roleTitle(role){return role.name?.[lang]||role.name?.en||role.name?.ru||titleCase(role.slug);}
+function roleTitle(role){
+ const known={
+  dps:{ru:'Основной урон',en:'On-field DPS'},
+  'on-field-dps':{ru:'Урон на поле',en:'On-field DPS'},
+  'off-field-dps':{ru:'Урон вне поля',en:'Off-field DPS'},
+  'buff-support':{ru:'Поддержка и усиление',en:'Buff support'},
+  'heal-support':{ru:'Лечение',en:'Healing support'},
+  'shield-support':{ru:'Защита щитом',en:'Shield support'},
+  support:{ru:'Поддержка',en:'Support'},
+  hyperbloom:{ru:'Вегетация',en:'Hyperbloom'},
+  'reaction-dps':{ru:'Урон через реакции',en:'Reaction DPS'},
+  'burst-nuke':{ru:'Взрывной урон',en:'Burst damage'},
+  'physical-dps':{ru:'Физический урон',en:'Physical DPS'},
+  'plunge-dps':{ru:'Атаки в падении',en:'Plunge DPS'}
+ };
+ return role.name?.[lang]||known[role.slug]?.[lang]||role.name?.en||role.name?.ru||titleCase(role.slug);
+}
 async function itemImage(kind,id){
  try{
   const path=kind==='artifacts'?'artifacts':kind;
@@ -241,12 +257,17 @@ async function itemImage(kind,id){
 function renderRankedItems(groups,kind){
  if(!groups?.length)return '<p class="detail-muted">'+t('noList')+'</p>';
  return '<div class="detail-ranked-list">'+groups.map((group,i)=>{
-  const items=group.items||[];
-  return '<div class="detail-rank-group"><span class="detail-rank-number">'+(i+1)+'</span><div class="detail-rank-items">'+items.map(item=>{
-   const id=typeof item==='string'?item:(item.name||item.key||'');
-   const note=typeof item==='object'?cleanNote(item.note):'';
-   return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+
-    (item.pieces?'<small>'+esc(String(item.pieces))+' '+t('piece')+'</small>':'')+(note?'<p>'+note+'</p>':'')+'</div></article>';
+  const subGroups=Array.isArray(group.groups)?group.groups:[group];
+  return '<div class="detail-rank-group"><span class="detail-rank-number">'+(i+1)+'</span><div class="detail-rank-items">'+subGroups.map(sub=>{
+   const items=sub.items||[];
+   const chooser=sub.choose?'<small class="detail-choice-label">'+t('chooseOne')+'</small>':'';
+   return chooser+items.map(item=>{
+    const id=typeof item==='string'?item:(item.name||item.key||'');
+    const note=typeof item==='object'?cleanNote(item.note):'';
+    const pieces=typeof item==='object'&&item.pieces?'<small>'+esc(String(item.pieces))+' '+t('piece')+'</small>':'';
+    const refinement=typeof item==='object'&&item.refinement?'<small>R'+esc(String(item.refinement))+'</small>':'';
+    return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+pieces+refinement+(note?'<p>'+note+'</p>':'')+'</div></article>';
+   }).join('');
   }).join('')+'</div></div>';
  }).join('')+'</div>';
 }
@@ -462,11 +483,16 @@ async function loadBuildIndex(){
   const prefix=base+'/';
   try{const meta=await get(RAW+prefix+'metadata.json');character.buildUpdated=meta.last_updated||'';}catch{}
   const dirs=[...new Set(treePaths.filter(p=>p.startsWith(prefix)&&p.split('/').length===7).map(p=>p.split('/')[5]))];
-  buildRoles=dirs.map(slug=>({slug,path:prefix+slug+'/'})).filter(r=>treePaths.includes(r.path+'build-notes.json')||treePaths.includes(r.path+'weapons.json'));
+  const available=dirs.filter(slug=>treePaths.includes(prefix+slug+'/build-notes.json')||treePaths.includes(prefix+slug+'/weapons.json'));
+  buildRoles=await Promise.all(available.map(async slug=>{
+   const role={slug,path:prefix+slug+'/'};
+   try{const notes=await get(RAW+role.path+'build-notes.json');role.name=notes.name||null;}catch{}
+   return role;
+  }));
  }catch{buildRoles=[];}
 }
 async function loadDictionaries(){
- const files=['characters','elements','weapons','artifact-sets','stats','abilities'];
+ const files=['characters','elements','weapons','artifact-sets','stats','abilities','notes'];
  const tasks=files.map(async file=>{
   try{dict[file]=await get(RAW+'src/i18n/'+lang+'/'+file+'.json');}
   catch{try{dict[file]=await get(RAW+'src/i18n/en/'+file+'.json');}catch{dict[file]={};}}
