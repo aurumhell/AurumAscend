@@ -189,14 +189,23 @@ function editorialRoles(){
  const person=window.AURUM_EDITORIAL_BUILDS?.[key];
  return person?Object.entries(person.roles||{}).map(([slug,role])=>({slug,role})): [];
 }
+function translatedEditorialRole(slug,role){
+ const translated=lang==='en'?window.AURUM_EDITORIAL_BUILDS_EN?.[key]?.roles?.[slug]:null;
+ if(!translated)return role;
+ const result={...role,...translated};
+ if(Array.isArray(translated.teams)&&Array.isArray(role.teams)){
+  result.teams=role.teams.map((team,index)=>({...team,...(translated.teams[index]||{}),members:team.members,budget:team.budget}));
+ }
+ return result;
+}
 function renderEditorialBuild(){
  const person=window.AURUM_EDITORIAL_BUILDS[key];
  const roles=editorialRoles();
  if(!roles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>';return;}
  if(!roles.some(x=>x.slug===editorialRole))editorialRole=roles[0].slug;
  const selected=roles.find(x=>x.slug===editorialRole);
- const role=selected.role;
- const roleButtons=roles.map(x=>'<button class="detail-role-tab '+(x.slug===editorialRole?'is-active':'')+'" data-editorial-role="'+esc(x.slug)+'">'+esc(locale(x.role,'label')||x.role.label||titleCase(x.slug))+'</button>').join('');
+ const role=translatedEditorialRole(selected.slug,selected.role);
+ const roleButtons=roles.map(x=>{const translated=lang==='en'?window.AURUM_EDITORIAL_BUILDS_EN?.[key]?.roles?.[x.slug]:null;return '<button class="detail-role-tab '+(x.slug===editorialRole?'is-active':'')+'" data-editorial-role="'+esc(x.slug)+'">'+esc(translated?.label||locale(x.role,'label')||x.role.label||titleCase(x.slug))+'</button>';}).join('');
  const statRows=(locale(role,'mainStats')||role.mainStats||[]).map(s=>'<div class="detail-stat-row"><b>'+esc(String(s).split(':')[0])+'</b><span>'+esc(String(s).includes(':')?String(s).slice(String(s).indexOf(':')+1).trim():s)+'</span></div>').join('');
  const subs=(locale(role,'substats')||role.substats||[]).map((s,i)=>'<li><b>'+(i+1)+'.</b> '+esc(s)+'</li>').join('');
  const weapons=role.weapons||[],artifacts=role.artifacts||[];
@@ -308,7 +317,8 @@ function renderTeams(){
  let teams=[];
  const editorial=window.AURUM_EDITORIAL_BUILDS?.[key];
  if(editorial){
-  const role=editorial.roles?.[editorialRole]||Object.values(editorial.roles||{})[0];
+  const slug=editorial.roles?.[editorialRole]?editorialRole:Object.keys(editorial.roles||{})[0];
+  const role=translatedEditorialRole(slug,editorial.roles?.[slug]||Object.values(editorial.roles||{})[0]);
   teams=role?.teams||[];
  }else teams=curatedTeams[key]||[];
  content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('teams')+'</p><h2>'+t('teamsTitle')+'</h2><p>'+t('noTeamsCopy')+'</p></div></div>'+renderTeamCards(teams);
