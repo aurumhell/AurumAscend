@@ -1,5 +1,6 @@
-/* Top recommended users from GachaFans weapon builds/tier list (version 7.2, checked 30 Nov 2026).
-   Names keep the source order. Version 7.3 weapons not covered there are shown only with their signature owner from the weapon record. */
+/* Top recommended users from the GachaFans weapon tier list.
+   Source version: 7.3 · checked by GachaFans editors: 30 Nov 2026.
+   Keep source order; do not promote unsupported weapons to universal recommendations. */
 (() => {
 'use strict';
 const entries={
@@ -17,4 +18,6 @@ const entries={
 };
 window.AURUM_WEAPON_RECOMMENDATIONS=Object.fromEntries(Object.entries(entries).map(([k,v])=>[k,v.split('|').map(s=>s.trim())]));
 window.AURUM_WEAPON_RECOMMENDATION_SOURCE='https://gachafans.com/genshin/tier-lists/weapons';
+window.AURUM_WEAPON_RECOMMENDATION_VERSION='7.3';
+window.AURUM_WEAPON_RECOMMENDATION_CHECKED_AT='2026-11-30';
 })();
