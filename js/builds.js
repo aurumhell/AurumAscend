@@ -208,23 +208,28 @@
         weapons:[
           {key:'splendor-of-tranquil-waters',name:'Блеск тихих вод',nameEn:'Splendor of Tranquil Waters',rank:'Сигнатура · 5★',note:'Крит. урон и бонус личного урона навыка.',noteEn:'CRIT DMG and Skill damage for Furina’s personal damage.'},
           {key:'favonius-sword',name:'Меч Фавония',nameEn:'Favonius Sword',rank:'Поддержка энергии · 4★',note:'Помогает Фурине и союзникам чаще использовать взрывы стихии.',noteEn:'Generates team Energy and helps meet her Burst requirement.'},
-          {key:'fleuve-cendre-ferryman',name:'Перевозчик Флёв Сандр',nameEn:'Fleuve Cendre Ferryman',rank:'Бесплатная альтернатива · 4★',note:'Восстановление энергии и усиление навыка после попаданий.',noteEn:'A free Energy Recharge option that improves Skill consistency.'}
+          {key:'fleuve-cendre-ferryman',name:'Перевозчик Флёв Сандр',nameEn:'Fleuve Cendre Ferryman',rank:'Бесплатная альтернатива · 4★',note:'Восстановление энергии и крит. шанс навыка помогают закрыть потребность в ВЭ.',noteEn:'Energy Recharge and Skill CRIT Rate help meet her Energy needs.'},
+          {key:'festering-desire',name:'Гниющий осколок',nameEn:'Festering Desire',rank:'Сильный ивентовый вариант · 4★',note:'Если он уже есть на аккаунте: ВЭ, урон навыка и крит. шанс навыка.',noteEn:'A strong event weapon if already owned: ER, Skill DMG and Skill CRIT Rate.'}
         ],
         artifacts:[
           {key:'golden-troupe',name:'Золотая труппа',nameEn:'Golden Troupe',rank:'4 предмета · личный урон',note:'Усиливает навык — основной источник её урона вне поля.',noteEn:'Boosts her Skill, the source of most off-field damage.'},
+          {key:'tenacity-of-the-millelith',name:'Стойкость Миллелита',nameEn:'Tenacity of the Millelith',rank:'Командная альтернатива',note:'Вариант для ATK-зависимого основного бойца, если Фурине не нужен максимальный личный урон.',noteEn:'A support option for an ATK-scaling carry when Furina’s personal damage is less important.'},
           {key:'noblesse-oblige',name:'Церемония древней знати',nameEn:'Noblesse Oblige',rank:'Командная альтернатива',note:'Подходит, если в отряде ещё нет носителя этого набора.',noteEn:'A team option when no one else carries Noblesse Oblige.'}
         ],
-        mainStats:['Пески: HP% или Восстановление энергии','Кубок: HP%','Корона: Крит. шанс / крит. урон'],
+        mainStats:['Пески: HP% / восстановление энергии','Кубок: HP% (обычно лучше) / бонус Гидро урона','Корона: крит. шанс / крит. урон'],
         substats:['Восстановление энергии до потребности отряда','Крит. шанс и крит. урон','HP%'],
-        targets:'Ориентир ВЭ: около 200% и выше в одиночном Гидро-слоте; в двойном Гидро обычно требуется меньше. Проверь ротацию перед заменой песков на HP%.',
+        targets:'Ориентиры ВЭ: команда с Невиллетом 110–130%; второй Гидро 140–160%; стандартная команда 160–180%; энергоёмкая команда 180–200%+. C4 снижает потребность примерно на 40%. Кубок HP% обычно немного сильнее Hydro DMG на C0, поскольку Фурина уже получает много бонуса урона.',
         teams:[
-          {name:'Пар · стандарт',members:[{key:'furina',name:'Фурина'},{key:'bennett',name:'Беннет'},{key:'xiangling',name:'Сян Лин'},{key:'xingqiu',name:'Син Цю'}],note:'Беннет лечит и усиливает атаку, Сян Лин наносит Пиро-урон из кармана, Син Цю добавляет Гидро и энергию.'},
+          {name:'Невиллет · двойной Гидро',nameEn:'Neuvillette · double Hydro',members:[{key:'neuvillette',name:'Невиллет',nameEn:'Neuvillette'},{key:'furina',name:'Фурина',nameEn:'Furina'},{key:'kazuha',name:'Кадзуха',nameEn:'Kaedehara Kazuha'},{key:'xilonen',name:'Шилонен',nameEn:'Xilonen'}],note:'Невиллет сам меняет HP и получает усиление Фурины; Кадзуха даёт Рассеивание и бонус урона, Шилонен лечит и снижает сопротивления.',noteEn:'Neuvillette naturally changes HP and builds Fanfare; Kazuha buffs and Swirls, while Xilonen heals and shreds RES.'},
+          {name:'Пар · стандарт',nameEn:'Vaporize · standard',members:[{key:'furina',name:'Фурина',nameEn:'Furina'},{key:'bennett',name:'Беннет',nameEn:'Bennett'},{key:'xiangling',name:'Сян Лин',nameEn:'Xiangling'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'}],note:'Беннет лечит и усиливает атаку, Сян Лин наносит Пиро-урон из кармана, Син Цю добавляет Гидро и энергию.',noteEn:'Bennett heals and buffs ATK, Xiangling deals off-field Pyro damage, and Xingqiu adds Hydro and Energy.'},
           {name:'Доступный состав · Гидро',budget:true,members:[{key:'furina',name:'Фурина'},{key:'barbara',name:'Барбара'},{key:'lynette',name:'Линетт'},{key:'xingqiu',name:'Син Цю'}],note:'Без лимитированных 5★ союзников: Барбара лечит весь отряд, Линетт носит Изумрудную тень, Син Цю добавляет Гидро-урон.'}
         ],
         rotation:['Навык Фурины в состоянии Усия → взрыв стихии.','Активируй навыки и взрывы поддержки; не забывай о лечении команды.','Выведи основного бойца и используй его окно урона.','Повторяй взрыв стихии по откату, сохраняя энергию на следующий цикл.'],
-        talent:'Навык > взрыв стихии > обычные атаки. Взрыв стихии важен для командного усиления, навык — для личного урона и Гидро-аппликации.',
-        usage:'Фурина обычно не занимает поле надолго: навык и взрыв стихии, затем переключение на основного бойца. Следи за HP и стабильной зарядкой.'
-      }}
+        talent:'Взрыв стихии > навык >>> обычные атаки. Взрыв даёт командный бонус урона, а навык остаётся главным источником личного урона и Гидро-аппликации.',
+        usage:'Фурина обычно не занимает поле надолго: E в режиме Усия, затем Q и переключение на драйвера. Поддерживай командное лечение, чтобы набирать Фанфары и сохранять HP.',
+        usageEn:'Furina usually takes little field time: use Skill in Ousia, cast Burst, then swap to the driver. Keep teamwide healing active to build Fanfare safely.'
+      }},
+      sources:[{name:'Icy Veins · Furina Guide',url:'https://www.icy-veins.com/genshin-impact/furina-guide-best-builds',date:'обновлено 03.11.2026'}]
     },
     nahida: {
       key:'nahida',name:'Нахида',englishName:'Nahida',title:'Дендро-поддержка и драйвер реакций',titleEn:'Dendro support and reaction driver',
@@ -244,15 +249,17 @@
         ],
         mainStats:['Пески: Мастерство стихий / Сила атаки %','Кубок: Мастерство стихий / Бонус Дендро урона','Корона: Мастерство стихий / Крит. шанс / крит. урон'],
         substats:['Мастерство стихий до нужного значения команды','Крит. шанс и крит. урон','Восстановление энергии'],
-        targets:'Не собирай 1000 МС любой ценой: оптимальный баланс зависит от того, выходит ли Нахида на поле и кто уже даёт мастерство стихий.',
+        targets:'Ориентир — около 1 000 МС для максимума её командного бонуса от пассивного таланта, но не набирай 1 000 любой ценой. Вне поля часто удобны МС/МС/МС; на поле Дендро-кубок и/или крит. корона могут дать больше личного урона. ВЭ обычно 110–150% подбирай по ротации. Воспоминания дремучего леса нужны только одному участнику отряда.',
         teams:[
           {name:'Гиперцветение',members:[{key:'nahida',name:'Нахида'},{key:'xingqiu',name:'Син Цю'},{key:'kuki-shinobu',name:'Куки Синобу'},{key:'fischl',name:'Фишль'}],note:'Син Цю создаёт Дендро-ядра, Куки запускает Гиперцветение и лечит, Фишль добавляет Электро-урон.'},
-          {name:'Доступный состав · Гиперцветение',budget:true,members:[{key:'nahida',name:'Нахида'},{key:'xingqiu',name:'Син Цю'},{key:'lisa',name:'Лиза'},{key:'barbara',name:'Барбара'}],note:'Без лимитированных персонажей. Лиза запускает реакции, Барбара лечит и помогает с Гидро; следи за энергией взрывов стихии.'}
+          {name:'Доступный состав · Гиперцветение',nameEn:'Budget Hyperbloom',budget:true,members:[{key:'nahida',name:'Нахида',nameEn:'Nahida'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'kuki-shinobu',name:'Куки Синобу',nameEn:'Kuki Shinobu'},{key:'collei',name:'Коллеи',nameEn:'Collei'}],note:'Нахида и Коллеи поддерживают Дендро, Син Цю создаёт ядра, Куки запускает Гиперцветение и лечит; Куки нужен уровень 90 и полное МС.',noteEn:'Nahida and Collei maintain Dendro, Xingqiu creates Cores, and level-90 full-EM Kuki triggers Hyperbloom and heals.'}
         ],
         rotation:['Отметь противников удержанием навыка Нахиды.','Используй взрывы стихии и навыки Гидро/Электро союзников.','Переключись на Нахиду для обычных атак либо на другого драйвера.','Повторяй навык, когда метки или эффекты заканчиваются.'],
         talent:'Элементальный навык > взрыв стихии > обычные атаки. Для игры на поле обычные атаки можно поднять выше.',
-        usage:'Нахида работает на поле и из кармана. Убедись, что Воспоминания дремучего леса есть хотя бы у одного персонажа команды.'
-      }}
+        usage:'Нахида работает на поле и из кармана. Воспоминания дремучего леса должны быть хотя бы у одного участника: если их носит другой персонаж, Нахиде можно дать Позолоченные сны. На поле чаще выгодны Дендро-кубок и крит. корона.',
+        usageEn:'Nahida works on- or off-field. Ensure one teammate carries Deepwood Memories; if another character holds it, Nahida can use Gilded Dreams. On-field builds often benefit more from a Dendro goblet and CRIT circlet.'
+      }},
+      sources:[{name:'Icy Veins · Nahida Guide',url:'https://www.icy-veins.com/genshin-impact/nahida-guide-best-builds',date:'обновлено 27.09.2025'}]
     },
     bennett: {
       key:'bennett',name:'Беннет',englishName:'Bennett',title:'Лечение и усиление силы атаки',titleEn:'Healing and ATK buff support',
@@ -264,7 +271,9 @@
         weapons:[
           {key:'sapwood-blade',name:'Деревянный клинок',nameEn:'Sapwood Blade',rank:'Бесплатный вариант · 4★',note:'Высокая базовая атака для баффа и восстановление энергии; крафтовое оружие.',noteEn:'High Base ATK for his buff plus Energy Recharge; craftable.'},
           {key:'favonius-sword',name:'Меч Фавония',nameEn:'Favonius Sword',rank:'Командная энергия · 4★',note:'Выбирай при высоких требованиях к энергии Беннета или союзников.',noteEn:'Useful when Bennett or his teammates have high Energy needs.'},
-          {key:'aquila-favonia',name:'Орлиный меч',nameEn:'Aquila Favonia',rank:'Высокая базовая атака · 5★',note:'Сильный бафф от высокой базовой атаки, если энергия уже закрыта.',noteEn:'A strong ATK buff from high Base ATK if Energy needs are met.'}
+          {key:'aquila-favonia',name:'Орлиный меч',nameEn:'Aquila Favonia',rank:'Высокая базовая атака · 5★',note:'Сильный бафф от высокой базовой атаки, если энергия уже закрыта.',noteEn:'A strong ATK buff from high Base ATK if Energy needs are met.'},
+          {key:'skyward-blade',name:'Небесный меч',nameEn:'Skyward Blade',rank:'Базовая ATK и ВЭ · 5★',note:'Совмещает высокую базовую атаку для баффа и восстановление энергии.',noteEn:'Combines high Base ATK for the buff with Energy Recharge.'},
+          {key:'the-alley-flash',name:'Вспышка во тьме',nameEn:'The Alley Flash',rank:'Высокая базовая ATK · 4★',note:'Один из сильнейших 4★ мечей для величины ATK-бонуса; почти не даёт ВЭ.',noteEn:'One of the highest-Base-ATK 4-star swords for his buff, but it provides no ER.'}
         ],
         artifacts:[
           {key:'noblesse-oblige',name:'Церемония древней знати',nameEn:'Noblesse Oblige',rank:'4 предмета · стандарт поддержки',note:'После взрыва стихии усиливает силу атаки всего отряда.',noteEn:'Adds a teamwide ATK buff after Bennett’s Burst.'},
@@ -272,15 +281,17 @@
         ],
         mainStats:['Пески: Восстановление энергии / HP%','Кубок: HP%','Корона: Бонус лечения / HP%'],
         substats:['Восстановление энергии до стабильного взрыва стихии','HP% для усиления лечения','Крит. шанс для оружия Фавония'],
-        targets:'Для поддержки часто требуется около 180–220% ВЭ и выше — в зависимости от состава и частоты использования навыка.',
+        targets:'ВЭ зависит от числа применений E и Пиро-партнёров: один E за ротацию — около 280–350% в одиночном Пиро или 180–200% при двух Пиро; два E — около 220–250% в одиночном Пиро или 150–170% при двух Пиро. Прок Фавония в команде снижает потребность примерно на 10–15%. ATK-бафф Беннета зависит от базовой ATK персонажа и оружия, а не от ATK% артефактов.',
         teams:[
           {name:'Классический Пиро-отряд',members:[{key:'bennett',name:'Беннет'},{key:'xiangling',name:'Сян Лин'},{key:'xingqiu',name:'Син Цю'},{key:'sucrose',name:'Сахароза'}],note:'Беннет усиливает и заряжает Сян Лин; Син Цю даёт Гидро, Сахароза помогает с реакциями.'},
           {name:'Доступный состав · Пиро',budget:true,members:[{key:'bennett',name:'Беннет'},{key:'xiangling',name:'Сян Лин'},{key:'kaeya',name:'Кэйа'},{key:'barbara',name:'Барбара'}],note:'Доступная команда из бесплатных и 4★ персонажей. Кэйа даёт дополнительный урон, Барбара закрывает лечение.'}
         ],
         rotation:['Используй навык Беннета, если нужно получить частицы.','Поставь взрыв стихии перед выходом основного бойца.','Наноси урон внутри поля взрыва стихии.','Передавай частицы Сян Лин: навык Беннета → переключение на Сян Лин.'],
         talent:'Взрыв стихии > элементальный навык. Обычные атаки не нужны в стандартной роли поддержки.',
-        usage:'Выбирай меч с высокой базовой атакой для максимального баффа. Если взрыв стихии не готов к следующему циклу, используй меч Фавония или добери восстановление энергии.'
-      }}
+        usage:'Для максимального ATK-баффа выбирай меч с высокой базовой атакой: ATK% артефактов сам бафф не повышает. Если Q не готов по откату, добери ВЭ, используй Фавоний или добавь второе применение E в ротацию.',
+        usageEn:'Choose a sword with high Base ATK for the strongest buff: ATK% artifacts do not increase it. If Burst is not ready each rotation, add ER, use Favonius, or fit a second Skill.'
+      }},
+      sources:[{name:'Icy Veins · Bennett Guide',url:'https://www.icy-veins.com/genshin-impact/bennett-guide-best-builds',date:'обновлено 28.09.2025'}]
     },
     xiangling: {
       key:'xiangling',name:'Сян Лин',englishName:'Xiangling',title:'Пиро-урон вне поля',titleEn:'Off-field Pyro damage',
@@ -292,7 +303,8 @@
         weapons:[
           {key:'the-catch',name:'«Улов»',nameEn:'The Catch',rank:'Бесплатный вариант · 4★',note:'Восстановление энергии и бонус урона/крит. шанса взрыва стихии; можно получить рыбалкой.',noteEn:'Free fishing weapon with Energy Recharge and Burst bonuses.'},
           {key:'favonius-lance',name:'Копьё Фавония',nameEn:'Favonius Lance',rank:'Энергетическая альтернатива · 4★',note:'Помогает Сян Лин и команде чаще использовать дорогие взрывы стихии.',noteEn:'Improves Energy for Xiangling and the whole team.'},
-          {key:'staff-of-the-scarlet-sands',name:'Посох алых песков',nameEn:'Staff of the Scarlet Sands',rank:'Сильная альтернатива · 5★',note:'Крит. шанс и высокий личный урон, если команда закрывает энергию.',noteEn:'CRIT Rate and high personal damage when Energy is covered.'}
+          {key:'staff-of-the-scarlet-sands',name:'Посох алых песков',nameEn:'Staff of the Scarlet Sands',rank:'Сильная альтернатива · 5★',note:'Крит. шанс и высокий личный урон, если команда закрывает энергию.',noteEn:'CRIT Rate and high personal damage when Energy is covered.'},
+          {key:'dragons-bane',name:'Гроза драконов',nameEn:"Dragon's Bane",rank:'Сильный 4★ для Паров',rankEn:'Strong 4★ for Vaporize',note:'МС и бонус урона против врагов под Гидро/Пиро-аурой; особенно хороша в реакционных командах.',noteEn:'EM and bonus damage against Hydro/Pyro-affected enemies; strong in reaction teams.'}
         ],
         artifacts:[
           {key:'emblem-of-severed-fate',name:'Эмблема рассечённой судьбы',nameEn:'Emblem of Severed Fate',rank:'4 предмета · универсальный набор',note:'Усиливает взрыв стихии и одновременно помогает с восстановлением энергии.',noteEn:'Boosts Burst damage while rewarding Energy Recharge.'},
@@ -300,15 +312,17 @@
         ],
         mainStats:['Пески: Восстановление энергии / Мастерство стихий / Сила атаки %','Кубок: Бонус Пиро урона','Корона: Крит. шанс / крит. урон'],
         substats:['Восстановление энергии до требования команды','Крит. шанс и крит. урон','Мастерство стихий','Сила атаки %'],
-        targets:'Потребность в энергии часто достигает 200–280% без дополнительной батарейки; с Беннетом и Фавонием может быть ниже. Проверяй готовность взрыва стихии в реальной ротации.',
+        targets:'Ориентир — около 180–220% ВЭ с Беннетом и обычной ротацией; без Пиро-батарейки или Фавония может потребоваться 200%+. Используй пески ВЭ, пока Q не готов в каждом цикле; после закрытия энергии выбирай ATK% или МС по оружию и реакции.',
         teams:[
           {name:'Пар · стандарт',members:[{key:'xiangling',name:'Сян Лин'},{key:'bennett',name:'Беннет'},{key:'xingqiu',name:'Син Цю'},{key:'sucrose',name:'Сахароза'}],note:'Син Цю поддерживает Гидро-ауру, Беннет усиливает и заряжает Сян Лин, Сахароза помогает с реакциями.'},
           {name:'Доступный состав · Пиро и Крио',budget:true,members:[{key:'xiangling',name:'Сян Лин'},{key:'bennett',name:'Беннет'},{key:'kaeya',name:'Кэйа'},{key:'barbara',name:'Барбара'}],note:'Доступная сборка с Кэйа вместо лимитированных персонажей. Урон ниже оптимальных команд через Пар, зато состав проще собрать.'}
         ],
         rotation:['Используй взрыв стихии Беннета и его навык.','Переключись на Сян Лин, поймай частицы и активируй её взрыв стихии.','Примени Гидро/Крио и выведи основного бойца или драйвера.','В конце ротации снова используй навык Беннета и передай частицы Сян Лин.'],
         talent:'Взрыв стихии > элементальный навык. Обычные атаки не важны для стандартной игры вне поля.',
-        usage:'Не активируй взрыв стихии без подготовки энергии. В команде с Беннетом используй его навык и переключайся на Сян Лин, чтобы она поймала частицы.'
-      }}
+        usage:'Не активируй Q без подготовки энергии. В команде с Беннетом используй его E и переключайся на Сян Лин, чтобы она поймала Пиро-частицы; это заметно снижает её требования к ВЭ.',
+        usageEn:'Do not Burst before preparing Energy. With Bennett, use his Skill and swap to Xiangling so she catches the Pyro particles; this lowers her ER needs.'
+      }},
+      sources:[{name:'Icy Veins · Xiangling Guide',url:'https://www.icy-veins.com/genshin-impact/xiangling-guide-best-builds',date:'обновлено 02.12.2025'}]
     },
     fischl: {
       key:'fischl',name:'Фишль',englishName:'Fischl',title:'Принцесса осуждения',titleEn:'Prinzessin der Verurteilung',
