@@ -196,7 +196,7 @@ function dictionaryAssetKey(category,raw){
  return hit?.[0]||'';
 }
 function editorialAssetKey(item,kind){
- const raw=String(item.key||item.nameEn||item.name||'');
+ const raw=String(item.key||item.nameEn||item.name||'').replace(/\s*[·•-]\s*4[- ]?(?:piece|pieces|предмета|предмета?)/ig,'').trim();
  const category=kind==='artifacts'?'artifact-sets':'weapons';
  const extras=kind==='weapons'?(window.AURUM_EXTRA_WEAPONS||[]):[];
  const extra=extras.find(weapon=>[weapon.key,weapon.name,weapon.nameRu].some(value=>String(value||'').toLowerCase()===raw.toLowerCase()));
