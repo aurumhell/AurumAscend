@@ -138,3 +138,51 @@ body.mobile-menu-open{overflow:hidden}
 .detail-team-role-guide p{margin:0 0 12px;color:#9eb0c8;font-size:11px;line-height:1.6}
 .detail-team-role-guide>div{display:flex;flex-wrap:wrap;gap:7px}
 .detail-team-role-guide span{padding:6px 9px;border:1px solid #83d6df3d;border-radius:999px;color:#bce9e9;font-size:10px;font-weight:800}
+
+/* Character materials, Traveler selector and tier-list page */
+.traveler-element-picker{display:grid;gap:7px;max-width:260px;margin:16px 0;color:#bdcbe0;font-size:12px;font-weight:800}
+.traveler-element-picker select{min-height:42px;padding:0 12px;border:1px solid #d5c18b55;border-radius:10px;background:#0a1a34;color:#f2e7ce;font:700 13px Manrope}
+.detail-weapon-stars{display:block;margin-top:5px;color:#e8c982;font-size:11px;letter-spacing:2px;white-space:nowrap}
+.detail-material-summary{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 24px}
+.detail-material-summary>div{flex:1 1 155px;padding:15px 17px;border:1px solid #d8c18a2b;border-radius:15px;background:#ffffff08}
+.detail-material-summary small{display:block;margin-bottom:5px;color:#91a5c1;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.detail-material-summary b{color:#f3e5c4;font-size:19px}
+.detail-material-section{margin:24px 0}
+.detail-material-section h3{margin:0 0 12px;color:#f0e2c5;font:600 19px Cinzel,serif}
+.detail-material-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.detail-material-item{display:flex;align-items:center;gap:11px;min-width:0;padding:10px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff07}
+.detail-material-item img,.detail-material-placeholder{width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:10px;background:#152947}
+.detail-material-placeholder{display:grid;place-items:center;color:#e3c88a;font-size:23px}
+.detail-material-copy{display:grid;gap:4px;min-width:0;flex:1}
+.detail-material-copy b{color:#e8e1d3;font-size:12px;line-height:1.35}
+.detail-material-copy small{color:#8fa4bf;font-size:10px}
+.detail-material-quantity{color:#f1d89d;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.detail-material-note{color:#9baec8;font-size:12px;line-height:1.7}
+.detail-material-retry{padding:10px 15px;border:1px solid #d9bd8366;border-radius:10px;background:#ffffff09;color:#f1dfb8;cursor:pointer}
+.detail-ranked-item .detail-weapon-stars{grid-column:2;grid-row:auto}
+.tier-page-shell{max-width:1440px;margin:0 auto;padding:34px clamp(14px,4vw,54px) 80px}
+.tier-hero{padding:clamp(28px,5vw,58px);border:1px solid #dfc58b44;border-radius:27px;background:radial-gradient(ellipse at 85% 12%,#6fd5df20,transparent 38%),linear-gradient(125deg,#142c50,#09162f 70%);box-shadow:0 20px 60px #020b1e70}
+.tier-hero h1{margin:7px 0 12px;color:#f5e8c8;font:600 clamp(34px,5vw,58px)/1.08 Cinzel,serif}
+.tier-hero>p:not(.eyebrow){max-width:720px;color:#c1cee1;line-height:1.75}
+.tier-meta{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 22px}
+.tier-meta span{padding:7px 10px;border:1px solid #d8c18a38;border-radius:9px;color:#c2d0e2;background:#ffffff08;font-size:11px;font-weight:800}
+.tier-controls{display:grid;gap:14px;margin:26px 0}
+.tier-filter-row{display:flex;flex-wrap:wrap;gap:8px}
+.tier-content{display:grid;gap:24px}
+.tier-group{padding:18px;border:1px solid #d8c18a28;border-radius:19px;background:linear-gradient(145deg,#102344e8,#09172fe8)}
+.tier-group-heading{display:flex;align-items:center;gap:14px;margin-bottom:15px}
+.tier-group-heading>span{display:grid;place-items:center;width:54px;height:54px;border-radius:15px;background:#d7bf8730;border:1px solid #e6d09b55;color:#f6dfa8;font:700 18px Cinzel,serif}
+.tier-group-heading h2{margin:0;color:#f4e5c5;font:600 22px Cinzel,serif}
+.tier-group-heading small{color:#91a5c1;font-size:10px}
+.tier-character-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:9px}
+.tier-character-card{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:10px 7px;border:1px solid #ffffff10;border-radius:13px;background:#ffffff07;text-decoration:none;transition:transform .18s,border-color .18s}
+.tier-character-card:hover{transform:translateY(-3px);border-color:#d9bd8390}
+.tier-character-art{display:grid;place-items:center;width:68px;height:68px;overflow:hidden;border-radius:50%;background:#172d4a;border:1px solid #d9bd8340;color:#e7d09a;font-size:25px}
+.tier-character-art img{width:100%;height:100%;object-fit:cover}
+.tier-character-name{color:#eee4d0;font-size:11px;font-weight:800;text-align:center;line-height:1.35}
+.tier-character-element{color:#8fa4bf;font-size:9px;text-transform:uppercase}
+.tier-disclaimer{margin:18px 0;color:#c5b28a;font-size:12px;line-height:1.7}
+.tier-group.tier-ss .tier-group-heading>span{background:#a779c42b}
+.tier-group.tier-s .tier-group-heading>span{background:#d5b45c2b}
+.tier-group.tier-a .tier-group-heading>span{background:#73b7b62b}
+@media(max-width:640px){.tier-page-shell{padding:18px 12px 55px}.tier-group{padding:12px}.tier-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-material-grid{grid-template-columns:1fr}}
