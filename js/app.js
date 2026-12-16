@@ -195,8 +195,18 @@
     }
     if (file.size > 20 * 1024 * 1024) throw new Error(t('uploadSizeError'));
     let bitmap;
+    let sourceUrl = '';
     try {
-      bitmap = await createImageBitmap(file);
+      if (typeof createImageBitmap === 'function') bitmap = await createImageBitmap(file);
+      else {
+        sourceUrl = URL.createObjectURL(file);
+        bitmap = await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error(t('uploadTypeError')));
+          image.src = sourceUrl;
+        });
+      }
       if (!bitmap.width || !bitmap.height) throw new Error(t('uploadTypeError'));
       const maxDimension = slot === 'background' ? 2560 : 1800;
       const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
@@ -216,6 +226,7 @@
       });
     } finally {
       bitmap?.close?.();
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
     }
   }
   function renderLocalImageStatus(slot, record) {
@@ -798,7 +809,8 @@
       catalog.splashArt, catalog['splash-art'], catalog.splash, catalog.portrait,
       chooseCharacterImage(characterImages), chooseCharacterImage(catalog)
     ];
-    return [...new Set(sources.map(imageUrlFromAsset).filter((url) => url && isCanvasSafeImageUrl(url)))];
+    const preferred = new Set([state.localImages?.portrait, el.charImage.value, override.portrait].filter(Boolean));
+    return [...new Set(sources.map(imageUrlFromAsset).filter((url) => url && (isCanvasSafeImageUrl(url) || (preferred.has(url) && isSafeHttpUrl(url)))))];
   }
 
   function getElementImageUrl(character) {
@@ -999,8 +1011,8 @@
     image.style.objectFit = 'fill';
   }
 
-  function updateImage(url, candidates = [], token = state.artworkImageToken) {
-    const queue = [...new Set([url, ...candidates].filter((item) => isCanvasSafeImageUrl(item)))];
+  function updateImage(url, candidates = [], token = state.artworkImageToken, allowExternalPreferred = false) {
+    const queue = [...new Set([url, ...candidates].filter((item) => isCanvasSafeImageUrl(item) || (allowExternalPreferred && isSafeHttpUrl(item)))];
     if (!queue.length) return false;
     let index = 0;
     const requestToken = token;
@@ -1051,7 +1063,9 @@
     }
 
     const candidates = getCharacterImageCandidates(character);
-    if (candidates.length) updateImage(candidates[0], candidates.slice(1), imageToken);
+    const preferredPortraits = new Set([state.localImages?.portrait, el.charImage.value, CHARACTER_OVERRIDES[character?.key]?.portrait].filter(Boolean));
+    const allowExternalPreferred = Boolean(candidates[0] && preferredPortraits.has(candidates[0]) && isSafeHttpUrl(candidates[0]));
+    if (candidates.length) updateImage(candidates[0], candidates.slice(1), imageToken, allowExternalPreferred);
     else {
       el.posterImage.hidden = true;
       resetCharacterArtworkLayout(el.posterImage);
