@@ -147,7 +147,7 @@ function gameDataCandidates(){
   'traveler':'aether','dendro-traveler':'aether'
  };
  const values=[aliases[key],key.replace(/-/g,''),key];
- if(key==='traveler')values.push('lumine');
+ if(key==='traveler'||key.startsWith('traveler-'))values.push('aether','lumine');
  return [...new Set(values.filter(Boolean))];
 }
 async function loadLocalizedGameData(base){
@@ -506,7 +506,8 @@ async function loadBuildIndex(){
  buildRoot='';buildRoles=[];
  try{
   const manifest=await get('data/character-build-index.json');
-  const entry=manifest.characters?.[key];
+  const buildKey=key.startsWith('traveler-')?'traveler':key;
+  const entry=manifest.characters?.[buildKey];
   if(!entry)return;
   buildRoot=entry.path||'';
   character.buildUpdated=manifest.version||'';
@@ -556,6 +557,7 @@ async function load(){
   catch(error){if(!custom[key])throw error;character=custom[key];}
   if(custom[key])character={...custom[key],...character,img:{...(character.img||{}),...custom[key].img}};
   character=await loadLocalizedGameData(character);
+  if(key==='traveler'||key.startsWith('traveler-'))character.visionLabel=lang==='ru'?'Меняет стихию':'Variable element';
   renderHero();
   await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex(),loadDictionaries()]);
   syncStaticLabels();
