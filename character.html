@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08152f">
+<title>AurumAscend — Персонаж и сборка</title><link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/aurum-experience.css">
+</head><body data-page="character-detail">
+<header class="topbar aurum-topbar"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span>AurumAscend</span><small>проект AurumHell</small></a>
+<nav class="site-nav" aria-label="Основная навигация"><a class="site-nav-link" href="index.html">Главная</a><a class="site-nav-link" href="card.html">Карточка</a><a class="site-nav-link" href="weapons.html">Оружие</a><a class="site-nav-link" href="banners.html">Баннеры</a><a class="site-nav-link is-active" href="characters.html">Персонажи</a><a class="site-nav-link" href="builds.html">Билды</a></nav>
+<div class="topbar-right"><a class="directory-quiet-link" href="characters.html">← Каталог</a></div></header>
+<main class="character-detail-shell">
+<div class="character-detail-back"><a href="characters.html">← Все персонажи</a><span id="detail-version">TEYVAT DATABASE</span></div>
+<section id="character-detail-hero" class="character-detail-hero"><div class="directory-loading-card"><span class="loader-orbit"></span><b>Открываем досье персонажа…</b></div></section>
+<nav class="character-detail-tabs" aria-label="Разделы персонажа" role="tablist">
+<button type="button" class="character-detail-tab is-active" data-tab="overview" role="tab" aria-selected="true">Обзор и навыки</button>
+<button type="button" class="character-detail-tab" data-tab="build" role="tab" aria-selected="false">Сборка и экипировка</button>
+<button type="button" class="character-detail-tab" data-tab="teams" role="tab" aria-selected="false">Отряды и синергия</button>
+</nav>
+<section id="character-detail-content" class="character-detail-content" aria-live="polite"></section>
+</main><footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><span>Не связан с HoYoverse.</span></footer>
+<script src="js/character-detail.js"></script><script src="js/site-nav.js"></script></body></html>
