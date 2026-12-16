@@ -203,29 +203,29 @@ async function loadLocalizedGameData(base,requestedKey=key){
   }
   if(!meta&&!talentData&&!constellationData&&!alternate)continue;
   const localized={...base};
-  if(meta){
+  if(meta||alternate){
    Object.assign(localized,{
-    name:meta.name||alternate?.name||base.name,
-    title:meta.title||alternate?.title||(lang==='ru'?'':base.title),
-    description:meta.description||alternate?.description||(lang==='ru'?'Описание персонажа пока не переведено.':base.description),
-    visionLabel:meta.elementText||(lang==='ru'?(ui.ru[elementMap[base.vision]]||base.vision):base.vision),
-    weaponLabel:meta.weaponText||(lang==='ru'?(ui.ru[weaponMap[base.weapon]]||base.weapon):base.weapon),
-    nation:meta.region||alternate?.nation||base.nation,birthday:meta.birthday||alternate?.birthday||base.birthday,
-    affiliation:meta.affiliation||alternate?.affiliation||(lang==='ru'?'':base.affiliation),
-    constellation:meta.constellation||alternate?.constellation||(lang==='ru'?'':base.constellation),
-    substatText:meta.substatText||(lang==='ru'?'':base.substatText),gender:meta.gender||base.gender
+    name:meta?.name||alternate?.name||base.name,
+    title:meta?.title||alternate?.title||(lang==='ru'?'':base.title),
+    description:meta?.description||alternate?.description||(lang==='ru'?'Описание персонажа пока не переведено.':base.description),
+    visionLabel:meta?.elementText||alternate?.vision||(lang==='ru'?(ui.ru[elementMap[base.vision]]||base.vision):base.vision),
+    weaponLabel:meta?.weaponText||alternate?.weapon||(lang==='ru'?(ui.ru[weaponMap[base.weapon]]||base.weapon):base.weapon),
+    nation:meta?.region||alternate?.nation||base.nation,birthday:meta?.birthday||alternate?.birthday||base.birthday,
+    affiliation:meta?.affiliation||alternate?.affiliation||(lang==='ru'?'':base.affiliation),
+    constellation:meta?.constellation||alternate?.constellation||(lang==='ru'?'':base.constellation),
+    substatText:meta?.substatText||(lang==='ru'?'':base.substatText),gender:meta?.gender||base.gender
    });
   }
   if(lang==='ru'){
    const entry=dict.characters?.[requestedKey]||dict.characters?.[key];
    const dictionaryName=typeof entry==='string'?entry:(entry?.ru||'');
-   if(!meta?.name&&dictionaryName&&!/[A-Za-z]/.test(dictionaryName))localized.name=dictionaryName;
-   if(!meta?.title)localized.title='';
-   if(!meta?.description)localized.description='Описание персонажа пока не переведено.';
-   if(!meta?.elementText)localized.visionLabel=ui.ru[elementMap[base.vision]]||base.vision;
-   if(!meta?.weaponText)localized.weaponLabel=ui.ru[weaponMap[base.weapon]]||base.weapon;
-   if(!meta?.affiliation)localized.affiliation='';
-   if(!meta?.constellation)localized.constellation='';
+   if(!meta?.name&&!alternate?.name&&dictionaryName&&!/[A-Za-z]/.test(dictionaryName))localized.name=dictionaryName;
+   if(!meta?.title&&!alternate?.title)localized.title='';
+   if(!meta?.description&&!alternate?.description)localized.description='Описание персонажа пока не переведено.';
+   if(!meta?.elementText&&!alternate?.vision)localized.visionLabel=ui.ru[elementMap[base.vision]]||base.vision;
+   if(!meta?.weaponText&&!alternate?.weapon)localized.weaponLabel=ui.ru[weaponMap[base.weapon]]||base.weapon;
+   if(!meta?.affiliation&&!alternate?.affiliation)localized.affiliation='';
+   if(!meta?.constellation&&!alternate?.constellation)localized.constellation='';
    if(!meta?.substatText)localized.substatText='';
   }
   if(talentData){
