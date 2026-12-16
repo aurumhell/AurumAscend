@@ -128,8 +128,8 @@ AurumAscend — независимый фанатский проект, не с�
 1. Выполните `supabase/migrations/001_aurum_asset_manager.sql` в SQL Editor.
 2. Затем выполните `supabase/migrations/002_add_foreign_key_indexes.sql`: миграция добавляет индексы для поиска по внешним ключам материалов.
 3. Убедитесь, что GitHub Secret `SUPABASE_URL` задан.
-3. Убедитесь, что `SUPABASE_SECRET_KEY` — именно серверный `sb_secret_...` либо legacy service-role JWT. Не используйте publishable key.
-4. Запустите workflow `Sync Genshin character catalog`: он сначала соберёт источник, затем импортирует подготовленные данные в AurumAssetManager.
+4. Убедитесь, что `SUPABASE_SECRET_KEY` — именно серверный `sb_secret_...` либо legacy service-role JWT. Не используйте publishable key.
+5. Запустите workflow `Sync Genshin character catalog`: он сначала соберёт источник, затем импортирует подготовленные данные в AurumAssetManager.
 
 Скрипт `scripts/aurum-asset-manager/import-legacy.mjs` переносит уже имеющийся `character_catalog` в нормализованные таблицы. Он импортирует только реальные локальные Storage URL и структурированные названия/количества. Числовые массивы `materialTotals` не превращаются в вымышленные названия предметов.
 
