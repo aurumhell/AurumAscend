@@ -54,7 +54,7 @@
     const all=filters.querySelector('[data-tier="all"]');if(all)all.textContent=en?'All tiers':'Все уровни';
     document.documentElement.lang=language;
     $('#tier-updated').textContent=(en?'Updated: ':'Обновлено: ')+new Intl.DateTimeFormat(en?'en-US':'ru-RU').format(new Date(data.updatedAt+'T12:00:00Z'));
-    const method=data.methodology;
+    const method=en?(data.methodologyEn||data.methodology):(data.methodology||'');
     $('#tier-methodology').textContent=en?'Methodology: '+method:'Методология: '+method;
     $('#tier-source').textContent=en?'GenshinLab · Version 7.3 Tier List':'GenshinLab · тир-лист версии 7.3';
     document.title=en?'AurumAscend — Character Tier List':'AurumAscend — Тир-лист персонажей';
