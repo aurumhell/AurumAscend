@@ -2,6 +2,7 @@
 'use strict';
 const API='https://genshin-api.deve.sh';
 const ALT='https://genshin.jmp.blue';
+const GAME_DATA='https://raw.githubusercontent.com/theBowja/genshin-db/main/src/data/';
 const RAW='https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/';
 const TREE='https://api.github.com/repos/Genshin-Impact-Helper-Team/genshin-builds/git/trees/main?recursive=1';
 const key=(new URLSearchParams(location.search).get('name')||'').toLowerCase();
@@ -31,7 +32,7 @@ const ui={
   characters:'Персонажей',weaponSword:'Одноручный меч',weaponClaymore:'Двуручный меч',weaponPolearm:'Копьё',weaponBow:'Лук',weaponCatalyst:'Катализатор',
   elementPyro:'Пиро',elementHydro:'Гидро',elementElectro:'Электро',elementCryo:'Крио',elementAnemo:'Анемо',elementGeo:'Гео',elementDendro:'Дендро',
   sands:'Часы',goblet:'Кубок',circlet:'Корона',other:'Другое',fourPiece:'4 предмета',piece:'предмета',
-  unknown:'Неизвестно',support:'Поддержка',dps:'Основной боец',offfield:'Урон вне поля',loading:'Загружаем данные…'
+  unknown:'Неизвестно',support:'Поддержка',dps:'Основной боец',offfield:'Урон вне поля',loading:'Загружаем данные…',birthday:'День рождения',affiliation:'Организация',ascension:'Характеристика возвышения',constellationName:'Созвездие',chooseOne:'Выбрать один',chooseTwo:'Выбрать два',gameplayTips:'Советы по игре',buildNotes:'Пояснения к сборке',rotationTitle:'Ротация'
  },
  en:{
   back:'All characters',database:'TEYVAT DATABASE',overview:'Abilities',build:'Build',teams:'Teams',
@@ -55,7 +56,7 @@ const ui={
   characters:'Characters',weaponSword:'Sword',weaponClaymore:'Claymore',weaponPolearm:'Polearm',weaponBow:'Bow',weaponCatalyst:'Catalyst',
   elementPyro:'Pyro',elementHydro:'Hydro',elementElectro:'Electro',elementCryo:'Cryo',elementAnemo:'Anemo',elementGeo:'Geo',elementDendro:'Dendro',
   sands:'Sands',goblet:'Goblet',circlet:'Circlet',other:'Other',fourPiece:'4-piece',piece:'pieces',
-  unknown:'Unknown',support:'Support',dps:'On-field DPS',offfield:'Off-field DPS',loading:'Loading data…'
+  unknown:'Unknown',support:'Support',dps:'On-field DPS',offfield:'Off-field DPS',loading:'Loading data…',birthday:'Birthday',affiliation:'Affiliation',ascension:'Ascension stat',constellationName:'Constellation',chooseOne:'Choose one',chooseTwo:'Choose two',gameplayTips:'Gameplay tips',buildNotes:'Build notes',rotationTitle:'Rotation'
  }
 };
 let lang='ru';
@@ -79,7 +80,24 @@ const local=(id,category)=>{
 const locale=(data,field)=>lang==='en'?(data?.[field+'En']||data?.[field]||''):(data?.[field]||data?.[field+'En']||'');
 const noteValue=note=>typeof note==='string'?note:(!note?'':note[lang]||note.en||note.ru||'');
 function cleanNote(note){
- return esc(noteValue(note).replace(/\[\[(?:character|ability|weapon|set|element|note):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label||titleCase(id)));
+ let value=noteValue(note);
+ const categories={character:'characters',ability:'abilities',weapon:'weapons',set:'artifact-sets',element:'elements',stat:'stats',note:'notes'};
+ const token=/\[\[(character|ability|weapon|set|element|stat|note):([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+ const expand=source=>source.replace(token,(_,kind,id,label)=>{
+  if(label)return label;
+  const category=categories[kind];
+  const translated=category==='notes'?dict.notes?.[id]:local(id,category);
+  return typeof translated==='string'&&translated!==id?translated:titleCase(id);
+ });
+ value=expand(value);
+ value=expand(value);
+ value=value.replace(/\{rot:([^}]+)\}/g,(_,combo)=>String.fromCharCode(96)+combo+String.fromCharCode(96));
+ const tick=String.fromCharCode(96);
+ return esc(value)
+  .replace(/\*\*(.+?)\*\*/gs,'<strong>$1</strong>')
+  .replace(/\*(.+?)\*/gs,'<em>$1</em>')
+  .replace(new RegExp(tick+'([^'+tick+']+)'+tick,'g'),'<code class="detail-rotation-code">$1</code>')
+  .replace(/\n/g,'<br>');
 }
 const elementMap={Pyro:'elementPyro',Hydro:'elementHydro',Electro:'elementElectro',Cryo:'elementCryo',Anemo:'elementAnemo',Geo:'elementGeo',Dendro:'elementDendro'};
 const weaponMap={Sword:'weaponSword',Claymore:'weaponClaymore',Polearm:'weaponPolearm',Bow:'weaponBow',Catalyst:'weaponCatalyst'};
