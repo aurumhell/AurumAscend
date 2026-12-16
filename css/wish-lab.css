@@ -21,3 +21,30 @@
 .wish-lab-footer{position:relative;z-index:1;border-top:1px solid var(--wl-border);padding:19px;text-align:center;color:#7382a5;font-size:9px;letter-spacing:.16em}
 @media(max-width:700px){.wish-lab-topbar{padding:17px 18px}.wish-lab-shell{padding:38px 16px 48px}.wish-lab-import-panel{padding:18px}.wish-lab-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.wish-lab-banner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wish-lab-panel-title h2{font-size:20px}.wish-lab-results-heading{align-items:flex-end}.wish-lab-footer-actions{align-items:flex-start;flex-direction:column}.wish-lab-back{font-size:10px}}
 @media(max-width:420px){.wish-lab-brand strong{font-size:13px}.wish-lab-brand small{font-size:8px}.wish-lab-heading h1{font-size:38px}.wish-lab-actions{flex-direction:column}.wish-lab-button-primary{width:100%}.wish-lab-banner-grid{grid-template-columns:1fr}}
+
+
+/* Automatic HoYoverse import */
+.wish-lab-auto-panel{padding:27px;margin-bottom:16px}
+.wish-lab-auto-copy{max-width:760px;margin:-7px 0 20px;color:#aebbd8;font-size:12px;line-height:1.75}
+.wish-lab-form-grid{display:grid;grid-template-columns:190px minmax(0,1fr);gap:13px}
+.wish-lab-field{display:flex;flex-direction:column;gap:8px;min-width:0;color:#cbd4e9;font-size:11px;font-weight:700}
+.wish-lab-control{width:100%;height:43px;min-width:0;padding:0 12px;border:1px solid var(--wl-border);border-radius:8px;outline:none;background:rgba(7,14,34,.64);color:#eaf0ff;font:12px Manrope,sans-serif}
+.wish-lab-control:focus{border-color:rgba(229,194,123,.7)}
+.wish-lab-url-wrap{display:flex;position:relative}
+.wish-lab-url-wrap .wish-lab-control{padding-right:44px}
+.wish-lab-reveal{position:absolute;right:5px;top:5px;width:33px;height:33px;border:0;border-radius:6px;color:#aebbd8;background:transparent;cursor:pointer}
+.wish-lab-reveal:hover{color:var(--wl-gold);background:rgba(255,255,255,.05)}
+.wish-lab-auto-actions{display:flex;gap:10px;align-items:center;margin-top:16px}
+.wish-lab-auto-actions [hidden],.wish-lab-progress-wrap[hidden]{display:none}
+.wish-lab-progress-wrap{margin-top:19px;padding:13px 14px;border:1px solid rgba(183,197,238,.12);border-radius:9px;background:rgba(7,14,34,.38)}
+.wish-lab-progress-heading{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px;color:#aebbd8;font-size:10px}
+.wish-lab-progress-heading strong{color:var(--wl-gold)}
+.wish-lab-progress-track{height:6px;overflow:hidden;border-radius:10px;background:rgba(255,255,255,.09)}
+.wish-lab-progress-bar{height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#bd9454,#efdb9e);transition:width .2s ease}
+.wish-lab-howto{margin-top:17px;border-top:1px solid var(--wl-border);padding-top:14px;color:#c8d2ea;font-size:11px}
+.wish-lab-howto summary{cursor:pointer;color:#d9c18d;font-weight:700}
+.wish-lab-howto p{color:#9eacc7;line-height:1.7;margin:10px 0}
+.wish-lab-howto a{color:#e4c47f;text-decoration:none}
+.wish-lab-howto a:hover{text-decoration:underline}
+.wish-lab-auto-warning{font-size:10px;line-height:1.7;color:#8392b4;margin:13px 0 0}
+@media(max-width:640px){.wish-lab-auto-panel{padding:19px}.wish-lab-form-grid{grid-template-columns:1fr}.wish-lab-auto-actions{align-items:stretch;flex-direction:column}.wish-lab-auto-actions .wish-lab-button{width:100%}}
