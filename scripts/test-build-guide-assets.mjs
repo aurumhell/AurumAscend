@@ -44,6 +44,17 @@ try{
   await page.route('https://mock-build-assets.test/**',route=>route.fulfill({
     status:200,contentType:'image/gif',body:imageBody
   }));
+  await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/**',async route=>{
+    const pathname=new URL(route.request().url()).pathname;
+    if(pathname.endsWith('/character_catalog')){
+      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{
+        characters:[{key:'furina',name:'Furina',vision:'Hydro',weapon:'Sword',rarity:5}],
+        asset_catalog:{},synced_at:'2026-12-17T00:00:00Z',character_count:1
+      }])});
+      return;
+    }
+    await route.fulfill({status:200,contentType:'application/json',body:'[]'});
+  });
   await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/**',async route=>{
     const path=new URL(route.request().url()).pathname.split('/main/')[1]||'';
     const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
