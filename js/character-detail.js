@@ -364,21 +364,39 @@ function renderRemoteBuild(){
   if(!host.isConnected)return;
   const weaponGroups=weapons.weapons||[],artifactGroups=sets.artifact_sets||[];
   const stat=main.main_stats||{};
-  const statHtml=Object.entries(stat).map(([slot,items])=>'<div class="detail-stat-row"><b>'+esc(t(({sands:'sands',goblet:'goblet',circlet:'circlet'})[slot]||'other'))+'</b><span>'+items.map(x=>esc(local(x.name,'stats'))).join(' / ')+'</span></div>').join('');
-  const subHtml=(subs.substats_priority||[]).map((x,i)=>'<li><b>'+(i+1)+'.</b> '+esc(local(typeof x==='string'?x:x.name,'stats'))+(typeof x==='object'&&x.note?'<p>'+cleanNote(x.note)+'</p>':'')+'</li>').join('');
+  const statHtml=Object.entries(stat).map(([slot,items])=>{
+   const values=(items||[]).map(item=>{
+    const id=typeof item==='string'?item:item.name;
+    return esc(local(id,'stats'))+(typeof item==='object'&&item.note?'<small>'+cleanNote(item.note)+'</small>':'');
+   }).join(' / ');
+   return '<div class="detail-stat-row"><b>'+esc(t(({sands:'sands',goblet:'goblet',circlet:'circlet'})[slot]||'other'))+'</b><span>'+values+'</span></div>';
+  }).join('');
+  const subHtml=(subs.substats_priority||[]).map((item,i)=>{
+   const id=typeof item==='string'?item:item.name;
+   const note=typeof item==='object'&&item.note?'<p>'+cleanNote(item.note)+'</p>':'';
+   return '<li><b>'+(i+1)+'.</b> '+esc(local(id,'stats'))+note+'</li>';
+  }).join('');
   const noteHtml=(notes.notes||[]).filter(n=>noteValue(n)).map(n=>'<p class="detail-build-note">'+cleanNote(n)+'</p>').join('');
-  const talentHtml=(talents.talents||[]).map((g,i)=>'<span class="detail-talent-pill">'+(i+1)+'. '+(g.items||[]).map(x=>esc(local(x.name,'abilities'))).join(' / ')+'</span>').join('');
-  host.innerHTML='<div class="detail-build-summary"><span class="detail-version-tag">'+t('updated')+': '+esc(character.buildUpdated||'Community')+'</span><h3>'+esc(roleTitle(role))+'</h3>'+noteHtml+'</div>'+
+  const talentHtml=(talents.talents||[]).map((group,i)=>'<span class="detail-talent-pill">'+(i+1)+'. '+(group.items||[]).map(item=>esc(local(item.name,'abilities'))).join(' / ')+'</span>').join('');
+  const talentNotes=(talents.notes||[]).filter(n=>noteValue(n)).map(n=>'<p class="detail-build-note">'+cleanNote(n)+'</p>').join('');
+  const tipsHtml=(notes.tips||[]).map(tip=>{
+   const title=cleanNote(tip.title),body=cleanNote(tip.content);
+   return '<article class="detail-tip-card"><h4>'+title+'</h4><p>'+body+'</p></article>';
+  }).join('');
+  const buildExtras=(tipsHtml?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('gameplayTips')+'</h3><div class="detail-tip-grid">'+tipsHtml+'</div></section>':'')+
+   (talentNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('talents')+' · '+t('buildNotes')+'</h3>'+talentNotes+'</section>':'');
+  host.innerHTML='<div class="detail-build-summary"><span class="detail-version-tag">'+t('updated')+': '+esc(character.buildUpdated||'Community')+'</span><h3>'+esc(roleTitle(role))+'</h3>'+(noteHtml?'<div class="detail-build-notes">'+noteHtml+'</div>':'')+'</div>'+
    '<div class="detail-build-columns"><section class="detail-build-panel"><h3>'+t('weapon')+'</h3>'+renderRankedItems(weaponGroups,'weapons')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('artifacts')+'</h3>'+renderRankedItems(artifactGroups,'artifacts')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('mainStats')+'</h3>'+(statHtml||'<p class="detail-muted">'+t('noStat')+'</p>')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subHtml||'<li>'+t('noStat')+'</li>')+'</ol></section>'+
-   '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><div class="detail-talent-list">'+(talentHtml||'<span class="detail-muted">'+t('noStat')+'</span>')+'</div></section></div>';
+   '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><div class="detail-talent-list">'+(talentHtml||'<span class="detail-muted">'+t('noStat')+'</span>')+'</div>'+talentNotes+'</section>'+
+   buildExtras+'</div>';
   hydrateItemImages(host);
  };
- content.querySelectorAll('[data-role-index]').forEach(b=>b.addEventListener('click',()=>{
-  content.querySelectorAll('[data-role-index]').forEach(x=>x.classList.toggle('is-active',x===b));
-  renderRole(Number(b.dataset.roleIndex));
+ content.querySelectorAll('[data-role-index]').forEach(button=>button.addEventListener('click',()=>{
+  content.querySelectorAll('[data-role-index]').forEach(item=>item.classList.toggle('is-active',item===button));
+  renderRole(Number(button.dataset.roleIndex));
  }));
  renderRole(0);
 }
