@@ -143,6 +143,7 @@ function imageListForCharacter(data,id=key){
  const remote=aliases.flatMap(candidate=>[
   ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big',
   ALT+'/characters/'+encodeURIComponent(candidate)+'/icon',
+  ALT+'/characters/'+encodeURIComponent(candidate)+'/card',
   ALT+'/characters/'+encodeURIComponent(candidate)+'/gacha-splash'
  ]);
  const registered=detailAssetCatalog.characters?.[id]||detailAssetCatalog.characters?.[aliases[1]]||{};
@@ -638,7 +639,7 @@ async function hydrateTeamImages(){
     break;
    }catch{}
   }
-  for(const candidate of aliases)urls.push(ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big',ALT+'/characters/'+encodeURIComponent(candidate)+'/icon');
+  for(const candidate of aliases)urls.push(ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big',ALT+'/characters/'+encodeURIComponent(candidate)+'/icon',ALT+'/characters/'+encodeURIComponent(candidate)+'/card');
   const localPortrait={anastasya:'tsaritsa-icon.png',danica:'danica-icon.webp'};
   if(localPortrait[id])urls.unshift(localPortrait[id]);
   art.innerHTML=imageTag(urls,titleForMember(id));
