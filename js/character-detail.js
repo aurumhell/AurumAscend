@@ -1,108 +1,386 @@
 (() => {
 'use strict';
 const API='https://genshin-api.deve.sh';
+const ALT='https://genshin.jmp.blue';
 const RAW='https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/';
 const TREE='https://api.github.com/repos/Genshin-Impact-Helper-Team/genshin-builds/git/trees/main?recursive=1';
-const key=new URLSearchParams(location.search).get('name')||'';
+const key=(new URLSearchParams(location.search).get('name')||'').toLowerCase();
 const $=s=>document.querySelector(s);
 const hero=$('#character-detail-hero'),content=$('#character-detail-content');
-let lang='ru',character=null,activeTab='overview',buildRoot='',buildRoles=[],dict={},treePaths=[];
+const ui={
+ ru:{
+  back:'Все персонажи',database:'БАЗА ТЕЙВАТА',overview:'Навыки',build:'Сборка',teams:'Отряды',
+  openBuild:'Перейти к сборке ↓',profile:'ДОСЬЕ ПЕРСОНАЖА',rarity:'Редкость',element:'Стихия',weaponType:'Оружие',region:'Регион',
+  overviewEyebrow:'НАБОР СПОСОБНОСТЕЙ',overviewTitle:'Навыки и механики',overviewCopy:'Способности, пассивные таланты и созвездия персонажа.',
+  skills:'Боевые навыки',passives:'Пассивные таланты',constellations:'Созвездия',tips:'Практические ориентиры',
+  role:'Роль',energy:'Энергия',reactions:'Реакции',roleTip:'Определи, где персонаж наносит основной урон: на поле, из кармана или через усиление команды.',
+  energyTip:'Следи за восстановлением энергии: комфортная ротация важнее небольшой прибавки к урону на бумаге.',
+  reactionsTip:'Подбирай союзников по элементальным взаимодействиям и длительности навыков.',
+  skill:'Навык',skillMissing:'Подробные описания навыков пока не доступны.',passiveEmpty:'Пассивные таланты не указаны в открытой базе.',
+  constellationEmpty:'Описание созвездий пока не найдено.',buildEyebrow:'СБОРКА ПЕРСОНАЖА',buildTitle:'Экипировка и характеристики',
+  buildCopy:'Варианты оружия, артефакты, параметры и приоритет талантов для выбранной роли.',
+  weapon:'Оружие',artifacts:'Артефакты',mainStats:'Главные характеристики',substats:'Приоритет дополнительных характеристик',
+  talents:'Приоритет талантов',rotation:'Ротация и стиль игры',teamsTitle:'Рекомендуемые отряды',
+  noBuild:'Для этого персонажа пока нет опубликованной проверенной сборки.',
+  noBuildCopy:'В профиле доступны игровые характеристики и способности. Сборка появится после публикации проверенных рекомендаций в открытой базе.',
+  noTeams:'Подтверждённые составы пока не добавлены.',
+  noTeamsCopy:'Собирай команду вокруг роли персонажа: основной источник урона, реакция, усиление и выживаемость.',
+  noList:'Для этой роли пока нет отдельного списка.',noStat:'Не указано',team:'ОТРЯД',budget:'ДОСТУПНЫЙ СОСТАВ',
+  buildData:'Открытая база сборок',updated:'Обновление данных',backCatalog:'← К каталогу',loadError:'Не удалось загрузить досье персонажа',
+  retry:'Вернись в каталог и попробуй открыть страницу ещё раз.',noCharacter:'Персонаж не выбран. Вернись в каталог.',
+  characters:'Персонажей',weaponSword:'Одноручный меч',weaponClaymore:'Двуручный меч',weaponPolearm:'Копьё',weaponBow:'Лук',weaponCatalyst:'Катализатор',
+  elementPyro:'Пиро',elementHydro:'Гидро',elementElectro:'Электро',elementCryo:'Крио',elementAnemo:'Анемо',elementGeo:'Гео',elementDendro:'Дендро',
+  sands:'Часы',goblet:'Кубок',circlet:'Корона',other:'Другое',fourPiece:'4 предмета',piece:'предмета',
+  unknown:'Неизвестно',support:'Поддержка',dps:'Основной боец',offfield:'Урон вне поля',loading:'Загружаем данные…'
+ },
+ en:{
+  back:'All characters',database:'TEYVAT DATABASE',overview:'Abilities',build:'Build',teams:'Teams',
+  openBuild:'Open build ↓',profile:'CHARACTER PROFILE',rarity:'Rarity',element:'Element',weaponType:'Weapon',region:'Region',
+  overviewEyebrow:'KIT OVERVIEW',overviewTitle:'Abilities and mechanics',overviewCopy:'Combat abilities, passive talents and constellations.',
+  skills:'Combat abilities',passives:'Passive talents',constellations:'Constellations',tips:'Gameplay essentials',
+  role:'Role',energy:'Energy',reactions:'Reactions',roleTip:'Identify where the character deals most of their damage: on-field, off-field, or through team buffs.',
+  energyTip:'Meet Energy Recharge needs first. A reliable rotation is worth more than a small theoretical damage increase.',
+  reactionsTip:'Choose teammates based on elemental interactions and ability uptime.',
+  skill:'Ability',skillMissing:'Detailed ability descriptions are not available yet.',passiveEmpty:'No passive talents were listed in the public database.',
+  constellationEmpty:'Constellation descriptions are not available yet.',buildEyebrow:'CHARACTER BUILD',buildTitle:'Gear and stats',
+  buildCopy:'Weapon options, artifact sets, stat priorities and talent investment for each role.',
+  weapon:'Weapons',artifacts:'Artifacts',mainStats:'Main stats',substats:'Substat priority',talents:'Talent priority',
+  rotation:'Rotation and playstyle',teamsTitle:'Recommended teams',noBuild:'No reviewed build has been published for this character yet.',
+  noBuildCopy:'Character stats and abilities are available here. Build recommendations will appear when reviewed data is published to the public database.',
+  noTeams:'No verified team compositions have been added yet.',
+  noTeamsCopy:'Build around the character’s role: damage source, reaction enabler, team buffer and sustain.',
+  noList:'No separate ranking is available for this role.',noStat:'Not specified',team:'TEAM',budget:'BUDGET TEAM',
+  buildData:'Public build database',updated:'Data updated',backCatalog:'← Character catalogue',loadError:'Could not load the character profile',
+  retry:'Return to the catalogue and try opening this profile again.',noCharacter:'No character selected. Return to the catalogue.',
+  characters:'Characters',weaponSword:'Sword',weaponClaymore:'Claymore',weaponPolearm:'Polearm',weaponBow:'Bow',weaponCatalyst:'Catalyst',
+  elementPyro:'Pyro',elementHydro:'Hydro',elementElectro:'Electro',elementCryo:'Cryo',elementAnemo:'Anemo',elementGeo:'Geo',elementDendro:'Dendro',
+  sands:'Sands',goblet:'Goblet',circlet:'Circlet',other:'Other',fourPiece:'4-piece',piece:'pieces',
+  unknown:'Unknown',support:'Support',dps:'On-field DPS',offfield:'Off-field DPS',loading:'Loading data…'
+ }
+};
+let lang='ru';
+try{lang=localStorage.getItem('aurumascend-language')==='en'?'en':'ru';}catch{}
+let character=null,activeTab='overview',buildRoot='',buildRoles=[],dict={},treePaths=[],editorialRole='';
+
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function get(url){const r=await fetch(url,{headers:{Accept:'application/json'},cache:'force-cache'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
+const t=k=>ui[lang][k]||ui.ru[k]||k;
+async function get(url){
+ const r=await fetch(url,{headers:{Accept:'application/json'},cache:'force-cache',signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ return r.json();
+}
 const titleCase=s=>String(s||'').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-const local=(key,category)=>{const value=dict[category]?.[key];return typeof value==='string'?value:(value?.ru||value?.en||titleCase(key));};
-function noteValue(note){if(typeof note==='string')return note;if(!note)return '';return note[lang]||note.en||note.ru||'';}
-function cleanNote(note){return esc(noteValue(note).replace(/\[\[(?:character|ability|weapon|set|element|note):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label||titleCase(id)));}
-function apiImage(kind,id){return API+'/'+kind+'/'+encodeURIComponent(id);}
-function iconHtml(url,alt=''){return url?'<img src="'+esc(url)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.style.opacity=.15">':'<span class="detail-icon-fallback">✦</span>';}
-function switchTab(tab){activeTab=tab;document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',String(on));});renderTab();}
+const local=(id,category)=>{
+ const value=dict[category]?.[id];
+ if(typeof value==='string')return value;
+ if(value&&typeof value==='object')return value[lang]||value.en||value.ru||titleCase(id);
+ return titleCase(id);
+};
+const locale=(data,field)=>lang==='en'?(data?.[field+'En']||data?.[field]||''):(data?.[field]||data?.[field+'En']||'');
+const noteValue=note=>typeof note==='string'?note:(!note?'':note[lang]||note.en||note.ru||'');
+function cleanNote(note){
+ return esc(noteValue(note).replace(/\[\[(?:character|ability|weapon|set|element|note):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label||titleCase(id)));
+}
+const elementMap={Pyro:'elementPyro',Hydro:'elementHydro',Electro:'elementElectro',Cryo:'elementCryo',Anemo:'elementAnemo',Geo:'elementGeo',Dendro:'elementDendro'};
+const weaponMap={Sword:'weaponSword',Claymore:'weaponClaymore',Polearm:'weaponPolearm',Bow:'weaponBow',Catalyst:'weaponCatalyst'};
+function imageTag(urls,alt='',className=''){
+ const list=[...new Set((Array.isArray(urls)?urls:[urls]).filter(x=>typeof x==='string'&&x.trim()))];
+ if(!list.length)return '<span class="detail-icon-fallback">✦</span>';
+ const first=list.shift();
+ return '<img class="'+esc(className)+'" src="'+esc(first)+'" data-fallback="'+esc(list.join('|'))+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){const next=this.dataset.fallback.split(\'|\');this.src=next.shift();this.dataset.fallback=next.join(\'|\')}else{this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'detail-icon-fallback\',textContent:\'✦\'}))}">';
+}
+function imageListForCharacter(data,id=key){
+ const img=data?.img||{};
+ return [img.banner,img.card,img.portrait,img['icon-big'],img.icon,img.full,
+  ALT+'/characters/'+encodeURIComponent(id)+'/gacha-splash',
+  ALT+'/characters/'+encodeURIComponent(id)+'/icon-big',
+  ALT+'/characters/'+encodeURIComponent(id)+'/icon'];
+}
+function syncStaticLabels(){
+ const back=$('.character-detail-back a');
+ if(back)back.textContent='← '+t('back');
+ const version=$('#detail-version');
+ if(version)version.textContent=t('database');
+ document.querySelectorAll('[data-tab]').forEach(button=>{
+  button.textContent=t(button.dataset.tab);
+ });
+}
+function switchTab(tab){
+ activeTab=tab;
+ document.querySelectorAll('[data-tab]').forEach(b=>{
+  const on=b.dataset.tab===tab;
+  b.classList.toggle('is-active',on);
+  b.setAttribute('aria-selected',String(on));
+ });
+ syncStaticLabels();
+ renderTab();
+}
 function renderHero(){
- const img=character.img?.card||character.img?.banner||character.img?.portrait||character.img?.icon;
- hero.innerHTML='<div class="character-detail-art">'+iconHtml(img,character.name)+'</div><div class="character-detail-copy"><p class="eyebrow">CHARACTER PROFILE · '+esc(character.nation||'TEYVAT')+'</p><div class="detail-stars">'+('★'.repeat(character.rarity||4))+'</div><h1>'+esc(character.name)+'</h1><p class="character-detail-subtitle">'+esc(character.title||'')+'</p><div class="character-detail-tags"><span>'+esc(character.vision||'')+'</span><span>'+esc(character.weapon||'')+'</span><span>'+esc(character.nation||'')+'</span><span>'+esc(character.rarity||4)+'★</span></div><p>'+esc(character.description||'Информация о персонаже из открытого игрового каталога.')+'</p><div class="character-detail-hero-actions"><a class="directory-primary-link" href="#character-detail-content" >Открыть сборку ↘</a><a class="directory-quiet-link" href="https://keqingmains.com/?s='+encodeURIComponent(character.name)+'" target="_blank" rel="noopener">Теориякрафт-гайд ↗</a></div></div>';
+ const img=imageListForCharacter(character,key);
+ const element=ui[lang][elementMap[character.vision]]||character.vision||'';
+ const weapon=ui[lang][weaponMap[character.weapon]]||character.weapon||'';
+ const rarity='★'.repeat(Number(character.rarity)||4);
+ const nation=character.nation||'Teyvat';
+ hero.innerHTML=
+  '<div class="character-detail-art">'+imageTag(img,character.name,'character-detail-main-image')+'</div>'+
+  '<div class="character-detail-copy"><p class="eyebrow">'+t('profile')+' · '+esc(nation)+'</p>'+
+  '<div class="detail-stars">'+rarity+'</div><h1>'+esc(character.name)+'</h1>'+
+  '<p class="character-detail-subtitle">'+esc(character.title||'')+'</p>'+
+  '<div class="character-detail-tags"><span>'+esc(element)+'</span><span>'+esc(weapon)+'</span><span>'+esc(nation)+'</span><span>'+esc(character.rarity||4)+'★</span></div>'+
+  '<p>'+esc(character.description||'')+'</p>'+
+  '<div class="character-detail-hero-actions"><a class="directory-primary-link" href="#character-detail-content">'+t('openBuild')+'</a></div></div>';
 }
 function renderOverview(){
  const skills=character.skillTalents||[],passives=character.passiveTalents||[],cons=character.constellations||[];
- const cards=skills.map((x,i)=>'<article class="detail-skill-card"><span class="detail-skill-index">0'+(i+1)+'</span><small>'+esc(x.unlock||x.type||'Навык')+'</small><h3>'+esc(x.name)+'</h3><p>'+esc(x.description||x.info?.description||'Описание способности')+'</p></article>').join('');
- const passive=passives.map(x=>'<article class="detail-mini-card"><b>'+esc(x.name)+'</b><p>'+esc(x.description||'')+'</p></article>').join('');
- const constellation=cons.map((x,i)=>'<article class="detail-mini-card"><small>С'+(i+1)+'</small><b>'+esc(x.name)+'</b><p>'+esc(x.description||'')+'</p></article>').join('');
- content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">KIT BREAKDOWN</p><h2>Навыки и механики</h2><p>Что делает персонаж и как устроен его игровой набор.</p></div></div><div class="detail-skill-grid">'+(cards||'<p>Подробные описания навыков пока не доступны.</p>')+'</div><div class="detail-subsection"><h2>Пассивные таланты</h2><div class="detail-mini-grid">'+passive+'</div></div><div class="detail-subsection"><h2>Созвездия</h2><div class="detail-mini-grid">'+constellation+'</div></div><div class="detail-subsection"><h2>Практические ориентиры</h2><div class="detail-tip-grid"><article><b>Роль</b><p>Определи, где персонаж наносит основной урон: на поле, из кармана или через усиление команды.</p></article><article><b>Энергия</b><p>Следи за восстановлением энергии: комфортная ротация важнее небольшой прибавки к урону на бумаге.</p></article><article><b>Реакции</b><p>Подбирай союзников по элементальным взаимодействиям и длительности навыков.</p></article></div></div>';
+ const cards=skills.map((x,i)=>
+  '<article class="detail-skill-card"><span class="detail-skill-index">0'+(i+1)+'</span><small>'+esc(x.unlock||x.type||t('skill'))+'</small><h3>'+esc(x.name||'')+'</h3><p>'+esc(x.description||x.info?.description||'')+'</p></article>'
+ ).join('');
+ const passive=passives.map(x=>'<article class="detail-mini-card"><b>'+esc(x.name||'')+'</b><p>'+esc(x.description||'')+'</p></article>').join('');
+ const constellation=cons.map((x,i)=>'<article class="detail-mini-card"><small>C'+(i+1)+'</small><b>'+esc(x.name||'')+'</b><p>'+esc(x.description||'')+'</p></article>').join('');
+ content.innerHTML=
+  '<div class="detail-section-heading"><div><p class="eyebrow">'+t('overviewEyebrow')+'</p><h2>'+t('overviewTitle')+'</h2><p>'+t('overviewCopy')+'</p></div></div>'+
+  '<div class="detail-subsection"><h2>'+t('skills')+'</h2><div class="detail-skill-grid">'+(cards||'<p class="detail-muted">'+t('skillMissing')+'</p>')+'</div></div>'+
+  '<div class="detail-subsection"><h2>'+t('passives')+'</h2><div class="detail-mini-grid">'+(passive||'<p class="detail-muted">'+t('passiveEmpty')+'</p>')+'</div></div>'+
+  '<div class="detail-subsection"><h2>'+t('constellations')+'</h2><div class="detail-mini-grid">'+(constellation||'<p class="detail-muted">'+t('constellationEmpty')+'</p>')+'</div></div>'+
+  '<div class="detail-subsection"><h2>'+t('tips')+'</h2><div class="detail-tip-grid">'+
+   '<article><b>'+t('role')+'</b><p>'+t('roleTip')+'</p></article>'+
+   '<article><b>'+t('energy')+'</b><p>'+t('energyTip')+'</p></article>'+
+   '<article><b>'+t('reactions')+'</b><p>'+t('reactionsTip')+'</p></article>'+
+  '</div></div>';
 }
-function roleTitle(role){return role.name?.[lang]||role.name?.en||titleCase(role.slug);}
-async function itemImage(kind,id){try{const data=await get(apiImage(kind,id));return data.img?.icon||data.img?.icon-big||data.img?.icon_url||data.img?.image||'';}catch{return '';}}
+function roleTitle(role){return role.name?.[lang]||role.name?.en||role.name?.ru||titleCase(role.slug);}
+async function itemImage(kind,id){
+ try{
+  const path=kind==='artifacts'?'artifacts':kind;
+  const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
+  return data.img?.icon||data.img?.icon_big||data.img?.icon-big||data.img?.icon_url||data.img?.image||'';
+ }catch{return '';}
+}
 function renderRankedItems(groups,kind){
- if(!groups?.length)return '<p class="detail-muted">В этой сборке нет отдельного списка.</p>';
+ if(!groups?.length)return '<p class="detail-muted">'+t('noList')+'</p>';
  return '<div class="detail-ranked-list">'+groups.map((group,i)=>{
   const items=group.items||[];
   return '<div class="detail-rank-group"><span class="detail-rank-number">'+(i+1)+'</span><div class="detail-rank-items">'+items.map(item=>{
-   const id=typeof item==='string'?item:item.name;const note=typeof item==='object'?cleanNote(item.note):'';
-   return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+iconHtml('',id)+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+(item.pieces?'<small>'+item.pieces+' предмета</small>':'')+(note?'<p>'+note+'</p>':'')+'</div></article>';
+   const id=typeof item==='string'?item:(item.name||item.key||'');
+   const note=typeof item==='object'?cleanNote(item.note):'';
+   return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+
+    (item.pieces?'<small>'+esc(String(item.pieces))+' '+t('piece')+'</small>':'')+(note?'<p>'+note+'</p>':'')+'</div></article>';
   }).join('')+'</div></div>';
  }).join('')+'</div>';
 }
-function renderBuild(){
- if(['anastasya','danica'].includes(key)&&!buildRoles.length){content.innerHTML='<div class="detail-empty-build"><h2>Подробная сборка версии 7.3</h2><p>Открой отдельную редакционную сборку с вариантами роли, экипировкой, статами и отрядами.</p><a class="directory-primary-link" href="builds.html?character='+encodeURIComponent(key)+'">Открыть подробную сборку ↗</a></div>';return;}
- if(!buildRoles.length){content.innerHTML='<div class="detail-empty-build"><h2>Сборка ещё не опубликована</h2><p>В открытой базе пока нет проверенного профиля экипировки для этого персонажа. Не подменяем его выдуманным тир-листом.</p><a class="directory-primary-link" href="https://keqingmains.com/?s='+encodeURIComponent(character.name)+'" target="_blank" rel="noopener">Найти руководство KQM ↗</a></div>';return;}
- content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">BUILD LAB · COMMUNITY THEORYCRAFT</p><h2>Сборка и экипировка</h2><p>Оружие, артефакты, статы и порядок прокачки из структурированных билдов.</p></div></div><div class="detail-role-tabs">'+buildRoles.map((r,i)=>'<button class="detail-role-tab '+(i===0?'is-active':'')+'" data-role-index="'+i+'">'+esc(roleTitle(r))+'</button>').join('')+'</div><div id="detail-build-role"></div>';
+async function hydrateItemImages(root=content){
+ const nodes=[...root.querySelectorAll('[data-item-kind]')];
+ await Promise.all(nodes.map(async node=>{
+  const url=await itemImage(node.dataset.itemKind,node.dataset.itemId);
+  if(url)node.innerHTML=imageTag(url,node.dataset.itemId);
+ }));
+}
+function rankNames(items){
+ return '<div class="detail-ranked-list">'+(items||[]).map((item,i)=>{
+  const name=locale(item,'name')||item.name||item.nameEn||'';
+  const note=locale(item,'note')||item.note||item.noteEn||'';
+  const rank=locale(item,'rank')||item.rank||item.rankEn||'';
+  const id=item.key||item.nameEn||item.name||'';
+  const kind=item.key?'weapon':'weapons';
+  return '<article class="detail-editorial-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div>'+
+   '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
+ }).join('')+'</div>';
+}
+function editorialRoles(){
+ const person=window.AURUM_EDITORIAL_BUILDS?.[key];
+ return person?Object.entries(person.roles||{}).map(([slug,role])=>({slug,role})): [];
+}
+function renderEditorialBuild(){
+ const person=window.AURUM_EDITORIAL_BUILDS[key];
+ const roles=editorialRoles();
+ if(!roles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>';return;}
+ if(!roles.some(x=>x.slug===editorialRole))editorialRole=roles[0].slug;
+ const selected=roles.find(x=>x.slug===editorialRole);
+ const role=selected.role;
+ const roleButtons=roles.map(x=>'<button class="detail-role-tab '+(x.slug===editorialRole?'is-active':'')+'" data-editorial-role="'+esc(x.slug)+'">'+esc(locale(x.role,'label')||x.role.label||titleCase(x.slug))+'</button>').join('');
+ const statRows=(locale(role,'mainStats')||role.mainStats||[]).map(s=>'<div class="detail-stat-row"><b>'+esc(String(s).split(':')[0])+'</b><span>'+esc(String(s).includes(':')?String(s).slice(String(s).indexOf(':')+1).trim():s)+'</span></div>').join('');
+ const subs=(locale(role,'substats')||role.substats||[]).map((s,i)=>'<li><b>'+(i+1)+'.</b> '+esc(s)+'</li>').join('');
+ const weapons=role.weapons||[],artifacts=role.artifacts||[];
+ const rotation=(locale(role,'rotation')||role.rotation||[]).map((s,i)=>'<li><b>'+(i+1)+'.</b> '+esc(s)+'</li>').join('');
+ content.innerHTML=
+  '<div class="detail-section-heading"><div><p class="eyebrow">'+t('buildEyebrow')+'</p><h2>'+t('buildTitle')+'</h2><p>'+t('buildCopy')+'</p></div></div>'+
+  '<div class="detail-role-tabs">'+roleButtons+'</div>'+
+  '<div class="detail-build-summary"><span class="detail-version-tag">'+t('buildData')+'</span><h3>'+esc(locale(role,'subtitle')||role.subtitle||'')+'</h3><p class="detail-build-note">'+esc(locale(role,'intro')||role.intro||'')+'</p></div>'+
+  '<div class="detail-build-columns">'+
+   '<section class="detail-build-panel"><h3>'+t('weapon')+'</h3>'+rankNames(weapons)+'</section>'+
+   '<section class="detail-build-panel"><h3>'+t('artifacts')+'</h3>'+rankNames(artifacts)+'</section>'+
+   '<section class="detail-build-panel"><h3>'+t('mainStats')+'</h3>'+(statRows||'<p class="detail-muted">'+t('noStat')+'</p>')+'</section>'+
+   '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subs||'<li>'+t('noStat')+'</li>')+'</ol><p class="detail-build-note">'+esc(locale(role,'targets')||role.targets||'')+'</p></section>'+
+   '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><p class="detail-build-note">'+esc(locale(role,'talent')||role.talent||'')+'</p></section>'+
+   '<section class="detail-build-panel"><h3>'+t('rotation')+'</h3><p class="detail-build-note">'+esc(locale(role,'usage')||role.usage||'')+'</p><ol class="detail-substat-list">'+rotation+'</ol></section>'+
+  '</div>';
+ content.querySelectorAll('[data-editorial-role]').forEach(button=>button.addEventListener('click',()=>{
+  editorialRole=button.dataset.editorialRole;renderEditorialBuild();
+ }));
+ hydrateItemImages(content);
+}
+function renderRemoteBuild(){
+ if(!buildRoles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>';return;}
+ content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('buildEyebrow')+'</p><h2>'+t('buildTitle')+'</h2><p>'+t('buildCopy')+'</p></div></div>'+
+  '<div class="detail-role-tabs">'+buildRoles.map((r,i)=>'<button class="detail-role-tab '+(i===0?'is-active':'')+'" data-role-index="'+i+'">'+esc(roleTitle(r))+'</button>').join('')+'</div><div id="detail-build-role"></div>';
  const renderRole=async idx=>{
   const role=buildRoles[idx],host=$('#detail-build-role');
+  host.innerHTML='<p class="detail-muted">'+t('loading')+'</p>';
   const [weapons,sets,main,subs,talents,notes]=await Promise.all(['weapons','artifacts-sets','artifacts-mainstats','artifacts-substats','talents','build-notes'].map(async file=>{try{return await get(RAW+role.path+file+'.json');}catch{return {};}}));
+  if(!host.isConnected)return;
   const weaponGroups=weapons.weapons||[],artifactGroups=sets.artifact_sets||[];
   const stat=main.main_stats||{};
-  const statHtml=Object.entries(stat).map(([slot,items])=>'<div class="detail-stat-row"><b>'+esc(({sands:'Часы',goblet:'Кубок',circlet:'Корона'})[slot]||slot)+'</b><span>'+items.map(x=>esc(local(x.name,'stats'))).join(' / ')+'</span></div>').join('');
+  const statHtml=Object.entries(stat).map(([slot,items])=>'<div class="detail-stat-row"><b>'+esc(t(({sands:'sands',goblet:'goblet',circlet:'circlet'})[slot]||'other'))+'</b><span>'+items.map(x=>esc(local(x.name,'stats'))).join(' / ')+'</span></div>').join('');
   const subHtml=(subs.substats_priority||[]).map((x,i)=>'<li><b>'+(i+1)+'.</b> '+esc(local(typeof x==='string'?x:x.name,'stats'))+(typeof x==='object'&&x.note?'<p>'+cleanNote(x.note)+'</p>':'')+'</li>').join('');
   const noteHtml=(notes.notes||[]).filter(n=>noteValue(n)).map(n=>'<p class="detail-build-note">'+cleanNote(n)+'</p>').join('');
   const talentHtml=(talents.talents||[]).map((g,i)=>'<span class="detail-talent-pill">'+(i+1)+'. '+(g.items||[]).map(x=>esc(local(x.name,'abilities'))).join(' / ')+'</span>').join('');
-  host.innerHTML='<div class="detail-build-summary"><span class="detail-version-tag">Данные: '+esc((character.buildUpdated||'Community guide'))+'</span><h3>'+esc(roleTitle(role))+'</h3>'+noteHtml+'</div><div class="detail-build-columns"><section class="detail-build-panel"><h3>Оружие</h3>'+renderRankedItems(weaponGroups,'weapons')+'</section><section class="detail-build-panel"><h3>Артефакты</h3>'+renderRankedItems(artifactGroups,'artifacts')+'</section><section class="detail-build-panel"><h3>Главные характеристики</h3>'+statHtml+'</section><section class="detail-build-panel"><h3>Приоритет сабстатов</h3><ol class="detail-substat-list">'+subHtml+'</ol></section><section class="detail-build-panel"><h3>Приоритет талантов</h3><div class="detail-talent-list">'+talentHtml+'</div></section></div>';
-  host.querySelectorAll('[data-item-kind]').forEach(async node=>{const url=await itemImage(node.dataset.itemKind,node.dataset.itemId);if(url)node.innerHTML=iconHtml(url,node.dataset.itemId);});
+  host.innerHTML='<div class="detail-build-summary"><span class="detail-version-tag">'+t('updated')+': '+esc(character.buildUpdated||'Community')+'</span><h3>'+esc(roleTitle(role))+'</h3>'+noteHtml+'</div>'+
+   '<div class="detail-build-columns"><section class="detail-build-panel"><h3>'+t('weapon')+'</h3>'+renderRankedItems(weaponGroups,'weapons')+'</section>'+
+   '<section class="detail-build-panel"><h3>'+t('artifacts')+'</h3>'+renderRankedItems(artifactGroups,'artifacts')+'</section>'+
+   '<section class="detail-build-panel"><h3>'+t('mainStats')+'</h3>'+(statHtml||'<p class="detail-muted">'+t('noStat')+'</p>')+'</section>'+
+   '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subHtml||'<li>'+t('noStat')+'</li>')+'</ol></section>'+
+   '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><div class="detail-talent-list">'+(talentHtml||'<span class="detail-muted">'+t('noStat')+'</span>')+'</div></section></div>';
+  hydrateItemImages(host);
  };
- host.querySelectorAll('[data-role-index]').forEach(b=>b.addEventListener('click',()=>{host.querySelectorAll('[data-role-index]').forEach(x=>x.classList.toggle('is-active',x===b));renderRole(Number(b.dataset.roleIndex));}));
+ content.querySelectorAll('[data-role-index]').forEach(b=>b.addEventListener('click',()=>{
+  content.querySelectorAll('[data-role-index]').forEach(x=>x.classList.toggle('is-active',x===b));
+  renderRole(Number(b.dataset.roleIndex));
+ }));
  renderRole(0);
 }
-function renderTeams(){
- if(['anastasya','danica'].includes(key)){content.innerHTML='<div class="detail-empty-build"><h2>Отряды персонажа</h2><p>Для персонажа баннера доступны редакционные варианты отрядов в разделе билдов.</p><a class="directory-primary-link" href="builds.html?character='+encodeURIComponent(key)+'">Открыть отряды ↗</a></div>';return;}
- const teams={
-  fischl:[
-   {name:'Аггравация',budget:false,members:['fischl','nahida','kazuha','zhongli'],note:'Нахида поддерживает Дендро-ауру, Фишль стабильно вызывает Вегетативное обострение, Кадзуха усиливает Электро-урон и группирует врагов, Чжун Ли даёт комфорт и срез сопротивления.'},
-   {name:'Тизер',budget:false,members:['fischl','beidou','xingqiu','sucrose'],note:'Двойной Электро снижает требования к энергии; Сахароза выступает драйвером, Син Цю и Бэй Доу дают постоянный урон вне поля.'},
-   {name:'Бюджетный электро-отряд',budget:true,members:['fischl','beidou','xingqiu','sucrose'],note:'Все четыре персонажа доступны как 4★. Хороший стартовый вариант без обязательных лимитированных героев.'}
-  ],
-  xingqiu:[
-   {name:'Национальная команда',budget:false,members:['xingqiu','xiangling','bennett','sucrose'],note:'Син Цю обеспечивает Гидро для Паров, Сян Лин наносит основной урон из кармана, Беннетт усиливает атаку и лечит, Сахароза раздувает элементы.'},
-   {name:'Гиперцветение',budget:false,members:['xingqiu','nahida','kuki-shinobu','dendro-traveler'],note:'Син Цю создаёт Дендро-ядра, Куки стабильно активирует их Электро и лечит, два Дендро повышают комфорт и частоту наложения элемента.'},
-   {name:'Доступная националка',budget:true,members:['xingqiu','xiangling','bennett','sucrose'],note:'Команда собрана из четырёхзвёздочных персонажей. Особенно важно накопить достаточно восстановления энергии Син Цю и Сян Лин.'}
-  ],
-  'kuki-shinobu':[
-   {name:'Гиперцветение',budget:false,members:['kuki-shinobu','nahida','xingqiu','alhaitham'],note:'Куки — единственный Электро-триггер: собирай ей МС во всех слотах и прокачивай уровень до 90. Нахида и Аль-Хайтам поддерживают Дендро, Син Цю создаёт ядра.'},
-   {name:'Двойное Гидро',budget:false,members:['kuki-shinobu','nahida','xingqiu','furina'],note:'Высокая частота Гидро помогает создавать ядра; лечение Куки поддерживает отряд, но следи за её HP и выживаемостью.'},
-   {name:'Бюджетное гиперцветение',budget:true,members:['kuki-shinobu','dendro-traveler','xingqiu','collei'],note:'Доступный состав из 4★ и бесплатного Путешественника. Куки собирает мастерство стихий, Син Цю даёт Гидро, два Дендро поддерживают реакцию.'}
-  ],
-  sucrose:[
-   {name:'Национальная команда',budget:false,members:['sucrose','xingqiu','xiangling','bennett'],note:'Сахароза играет на поле, раздувает Гидро и Пиро, передаёт мастерство стихий и помогает Сян Лин закрывать реакции Пар.'},
-   {name:'Тизер',budget:false,members:['sucrose','xingqiu','fischl','beidou'],note:'Сахароза — драйвер атак Син Цю и Электро-аппликации; двойной Электро делает ротацию Бэй Доу комфортнее.'},
-   {name:'Бюджетный тизер',budget:true,members:['sucrose','xingqiu','fischl','beidou'],note:'Все ключевые герои — 4★. Сахароза собирает противников и активирует рассеивание, остальные наносят урон навыками вне поля.'}
-  ]
- };
- const list=teams[key];
- content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">TEAM SYNERGY</p><h2>Отряды и синергия</h2><p>Готовые составы, роли персонажей и зачем они сочетаются.</p></div></div>'+
- (list?'<div class="detail-team-card-list">'+list.map((team,i)=>'<article class="detail-team-card '+(team.budget?'is-budget':'')+'"><div class="detail-team-card-head"><span>'+(team.budget?'ДОСТУПНЫЙ СОСТАВ':'ОТРЯД '+(i+1))+'</span><h3>'+esc(team.name)+'</h3></div><div class="detail-team-roster">'+team.members.map(id=>'<div class="detail-team-unit" data-team-member="'+id+'"><span class="detail-team-unit-art">✦</span><b>'+esc(titleCase(id))+'</b></div>').join('')+'</div><p>'+esc(team.note)+'</p></article>').join('')+'</div>':'<div class="detail-empty-build"><h3>Готовые отряды для этого героя пока не проверены</h3><p>Собирай команду вокруг основной роли, аппликатора реакции, усиления и выживаемости. Важно, чтобы длительность навыков союзников совпадала с окном урона персонажа.</p><div class="detail-team-slots"><span>01 · Основной слот</span><span>02 · Реакция</span><span>03 · Усиление</span><span>04 · Выживаемость</span></div><a class="directory-primary-link" href="https://keqingmains.com/?s='+encodeURIComponent(character.name)+'" target="_blank" rel="noopener">Посмотреть варианты в гайде ↗</a></div>');
- content.querySelectorAll('[data-team-member]').forEach(async node=>{const id=node.dataset.teamMember;try{const data=await get(API+'/characters/'+id);const url=data.img?.icon||data.img?.portrait||data.img?.card;if(url)node.querySelector('.detail-team-unit-art').innerHTML='<img src="'+esc(url)+'" alt="" loading="lazy">';}catch{}});
+function renderBuild(){
+ const editorial=window.AURUM_EDITORIAL_BUILDS?.[key];
+ if(editorial){renderEditorialBuild();return;}
+ renderRemoteBuild();
 }
-function renderTab(){if(!character)return;if(activeTab==='overview')renderOverview();if(activeTab==='build')renderBuild();if(activeTab==='teams')renderTeams();}
+function titleForMember(member){
+ if(typeof member==='object')return locale(member,'name')||member.name||member.nameEn||member.key||'';
+ const names={
+  ru:{'kuki-shinobu':'Куки Синобу','xingqiu':'Син Цю','dendro-traveler':'Путешественник (Дендро)','yae-miko':'Яэ Мико'},
+  en:{'kuki-shinobu':'Kuki Shinobu','xingqiu':'Xingqiu','dendro-traveler':'Dendro Traveler','yae-miko':'Yae Miko'}
+ };
+ const id=String(member||'');
+ return names[lang][id]||titleCase(id);
+}
+function memberKey(member){
+ if(typeof member==='object')return member.key||member.nameEn||member.name||'';
+ return String(member||'');
+}
+function renderTeamCards(teams){
+ if(!teams?.length)return '<div class="detail-empty-build"><h3>'+t('noTeams')+'</h3><p>'+t('noTeamsCopy')+'</p><div class="detail-team-slots"><span>01 · '+t('role')+'</span><span>02 · '+t('reactions')+'</span><span>03 · '+t('support')+'</span><span>04 · '+t('energy')+'</span></div></div>';
+ return '<div class="detail-team-card-list">'+teams.map((team,i)=>{
+  const name=locale(team,'name')||team.name||((lang==='en'?'Team ':'Отряд ')+(i+1));
+  const note=locale(team,'note')||team.note||team.noteEn||'';
+  return '<article class="detail-team-card '+(team.budget?'is-budget':'')+'"><div class="detail-team-card-head"><span>'+(team.budget?t('budget'):t('team')+' '+(i+1))+'</span><h3>'+esc(name)+'</h3></div>'+
+   '<div class="detail-team-roster">'+(team.members||[]).map(member=>{
+    const id=memberKey(member);
+    return '<div class="detail-team-unit" data-team-member="'+esc(id)+'"><span class="detail-team-unit-art">✦</span><b>'+esc(titleForMember(member))+'</b></div>';
+   }).join('')+'</div><p>'+esc(note)+'</p></article>';
+ }).join('')+'</div>';
+}
+const curatedTeams={
+ fischl:[
+  {name:'Аггравация',nameEn:'Aggravate',members:['fischl','nahida','kazuha','zhongli'],note:'Нахида поддерживает Дендро-ауру, Фишль стабильно вызывает Обострение, Кадзуха усиливает Электро-урон, Чжун Ли даёт защиту и снижает сопротивление.',noteEn:'Nahida maintains Dendro, Fischl triggers Aggravate, Kazuha buffs Electro damage and groups enemies, while Zhongli adds protection and resistance shred.'},
+  {name:'Тизер',nameEn:'Taser',members:['fischl','beidou','xingqiu','sucrose'],note:'Двойной Электро снижает требования к энергии; Сахароза выступает драйвером, Син Цю и Бэй Доу наносят урон вне поля.',noteEn:'Double Electro lowers Energy needs. Sucrose drives on-field while Xingqiu and Beidou deal off-field damage.'},
+  {name:'Бюджетный электро-отряд',nameEn:'Budget Electro team',budget:true,members:['fischl','beidou','xingqiu','sucrose'],note:'Все участники — 4★. Хороший вариант без обязательных лимитированных героев.',noteEn:'All four teammates are 4-star characters, making this a low-cost team without limited 5-stars.'}
+ ],
+ xingqiu:[
+  {name:'Национальная команда',nameEn:'National team',members:['xingqiu','xiangling','bennett','sucrose'],note:'Син Цю обеспечивает Гидро для Паров, Сян Лин наносит урон из кармана, Беннет усиливает атаку и лечит, Сахароза помогает с реакциями.',noteEn:'Xingqiu enables Vaporize for Xiangling, Bennett buffs and heals, and Sucrose supports elemental reactions.'},
+  {name:'Гиперцветение',nameEn:'Hyperbloom',members:['xingqiu','nahida','kuki-shinobu','dendro-traveler'],note:'Син Цю создаёт Дендро-ядра, Куки активирует Гиперцветение и лечит, Дендро-персонажи поддерживают реакцию.',noteEn:'Xingqiu creates Dendro Cores, Kuki triggers Hyperbloom and heals, while Dendro teammates maintain the reaction.'},
+  {name:'Доступная националка',nameEn:'Budget National team',budget:true,members:['xingqiu','xiangling','bennett','sucrose'],note:'Команда собрана из четырёхзвёздочных персонажей. Важно набрать достаточно восстановления энергии Син Цю и Сян Лин.',noteEn:'A four-star composition. Make sure Xingqiu and Xiangling have enough Energy Recharge.'}
+ ],
+ 'kuki-shinobu':[
+  {name:'Гиперцветение',nameEn:'Hyperbloom',members:['kuki-shinobu','nahida','xingqiu','alhaitham'],note:'Куки — Электро-триггер: собирай ей мастерство стихий и прокачивай уровень до 90. Нахида и Аль-Хайтам поддерживают Дендро, Син Цю создаёт ядра.',noteEn:'Kuki is the Electro trigger: build Elemental Mastery and level her to 90. Nahida and Alhaitham provide Dendro; Xingqiu creates cores.'},
+  {name:'Двойное Гидро',nameEn:'Double Hydro',members:['kuki-shinobu','nahida','xingqiu','furina'],note:'Два Гидро ускоряют создание ядер; лечение Куки поддерживает отряд, но следи за её HP.',noteEn:'Double Hydro creates Dendro Cores quickly. Kuki provides healing; keep an eye on her HP.'},
+  {name:'Бюджетное гиперцветение',nameEn:'Budget Hyperbloom',budget:true,members:['kuki-shinobu','dendro-traveler','xingqiu','collei'],note:'Доступный состав из 4★ и бесплатного Путешественника. Куки собирает мастерство стихий, Син Цю даёт Гидро, два Дендро поддерживают реакцию.',noteEn:'A low-cost team built from 4-star units and the free Traveler. Kuki stacks EM, Xingqiu applies Hydro, and double Dendro supports the reaction.'}
+ ],
+ sucrose:[
+  {name:'Национальная команда',nameEn:'National team',members:['sucrose','xingqiu','xiangling','bennett'],note:'Сахароза играет на поле, рассеивает Гидро и Пиро, передаёт мастерство стихий и помогает Сян Лин активировать Пар.',noteEn:'Sucrose drives on-field, Swirls Hydro and Pyro, shares Elemental Mastery and helps Xiangling trigger Vaporize.'},
+  {name:'Тизер',nameEn:'Taser',members:['sucrose','xingqiu','fischl','beidou'],note:'Сахароза — драйвер атак Син Цю и Электро-урона; двойной Электро делает ротацию Бэй Доу комфортнее.',noteEn:'Sucrose drives Xingqiu’s coordinated attacks and Electro damage; double Electro improves Beidou’s Energy.'},
+  {name:'Бюджетный тизер',nameEn:'Budget Taser',budget:true,members:['sucrose','xingqiu','fischl','beidou'],note:'Все ключевые герои — 4★. Сахароза собирает противников и активирует Рассеивание.',noteEn:'All key units are 4-star characters. Sucrose groups enemies and triggers Swirl.'}
+ ]
+};
+function renderTeams(){
+ let teams=[];
+ const editorial=window.AURUM_EDITORIAL_BUILDS?.[key];
+ if(editorial){
+  const role=editorial.roles?.[editorialRole]||Object.values(editorial.roles||{})[0];
+  teams=role?.teams||[];
+ }else teams=curatedTeams[key]||[];
+ content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('teams')+'</p><h2>'+t('teamsTitle')+'</h2><p>'+t('noTeamsCopy')+'</p></div></div>'+renderTeamCards(teams);
+ hydrateTeamImages();
+}
+async function hydrateTeamImages(){
+ const nodes=[...content.querySelectorAll('[data-team-member]')];
+ await Promise.all(nodes.map(async node=>{
+  const id=node.dataset.teamMember;
+  const art=node.querySelector('.detail-team-unit-art');
+  if(!id||!art)return;
+  try{
+   let data=await get(API+'/characters/'+encodeURIComponent(id));
+   let urls=imageListForCharacter(data,id);
+   art.innerHTML=imageTag(urls,titleForMember(id));
+  }catch{
+   art.innerHTML=imageTag([ALT+'/characters/'+encodeURIComponent(id)+'/icon-big',ALT+'/characters/'+encodeURIComponent(id)+'/icon'],titleForMember(id));
+  }
+ }));
+}
+function renderTab(){
+ if(!character)return;
+ if(activeTab==='overview')renderOverview();
+ if(activeTab==='build')renderBuild();
+ if(activeTab==='teams')renderTeams();
+}
 async function loadBuildIndex(){
- try{const tree=await get(TREE);treePaths=(tree.tree||[]).map(x=>x.path);const base=treePaths.find(p=>p.startsWith('src/content/')&&p.split('/').length===5&&p.split('/')[4]===key&&p.endsWith('/'+key));if(!base)return;buildRoot=base;const prefix=base+'/';try{const meta=await get(RAW+prefix+'metadata.json');character.buildUpdated=meta.last_updated||'';}catch{}const dirs=[...new Set(treePaths.filter(p=>p.startsWith(prefix)&&p.split('/').length===7).map(p=>p.split('/')[5]))];buildRoles=dirs.map(slug=>({slug,path:prefix+slug+'/'})).filter(r=>treePaths.includes(r.path+'build-notes.json')||treePaths.includes(r.path+'weapons.json'));}catch{buildRoles=[];}
+ buildRoot='';buildRoles=[];treePaths=[];
+ try{
+  const tree=await get(TREE);
+  treePaths=(tree.tree||[]).map(x=>x.path);
+  const base=treePaths.find(p=>p.startsWith('src/content/')&&p.split('/').length===5&&p.split('/')[4]===key&&p.endsWith('/'+key));
+  if(!base)return;
+  buildRoot=base;
+  const prefix=base+'/';
+  try{const meta=await get(RAW+prefix+'metadata.json');character.buildUpdated=meta.last_updated||'';}catch{}
+  const dirs=[...new Set(treePaths.filter(p=>p.startsWith(prefix)&&p.split('/').length===7).map(p=>p.split('/')[5]))];
+  buildRoles=dirs.map(slug=>({slug,path:prefix+slug+'/'})).filter(r=>treePaths.includes(r.path+'build-notes.json')||treePaths.includes(r.path+'weapons.json'));
+ }catch{buildRoles=[];}
+}
+async function loadDictionaries(){
+ const files=['characters','elements','weapons','artifact-sets','stats','abilities'];
+ const tasks=files.map(async file=>{
+  try{dict[file]=await get(RAW+'src/i18n/'+lang+'/'+file+'.json');}
+  catch{try{dict[file]=await get(RAW+'src/i18n/en/'+file+'.json');}catch{dict[file]={};}}
+ });
+ await Promise.allSettled(tasks);
 }
 async function load(){
- if(!key){hero.innerHTML='<p>Персонаж не выбран. Вернись в каталог.</p>';return;}
+ if(!key){hero.innerHTML='<div class="detail-empty-build"><p>'+t('noCharacter')+'</p><a href="characters.html">'+t('backCatalog')+'</a></div>';return;}
+ hero.innerHTML='<div class="directory-loading-card"><span class="loader-orbit"></span><b>'+t('loading')+'</b></div>';
  try{
-  const custom={anastasya:{name:'Анастасия',title:'Наследница Снежной',vision:'Cryo',weapon:'Bow',nation:'Snezhnaya',rarity:5,description:'Новый персонаж баннера. Для подробной сборки и вариантов роли используй отдельный профиль версии.',img:{card:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',banner:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp'}},danica:{name:'Даника',title:'Героиня Снежной',vision:'Electro',weapon:'Claymore',nation:'Snezhnaya',rarity:5,description:'Новый персонаж баннера. Для подробной сборки и вариантов роли используй отдельный профиль версии.',img:{card:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',banner:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp'}}};
-  try{character=await get(API+'/characters/'+encodeURIComponent(key)+'?lang='+lang);}catch(error){if(!custom[key])throw error;character=custom[key];}
-  renderHero();await loadBuildIndex();renderTab();
-  const tabs=document.querySelectorAll('[data-tab]');tabs.forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-  document.addEventListener('click',event=>{const a=event.target.closest('a[href="#character-detail-content"]');if(a){event.preventDefault();switchTab('build');content.scrollIntoView({behavior:'smooth'});}});
-  const langFiles=['characters','elements','weapons','artifact-sets','stats','abilities'];
-  await Promise.allSettled(langFiles.map(async file=>{dict[file]=await get('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/ru/'+file+'.json');}));
-  if(activeTab==='build')renderBuild();
- }catch(error){hero.innerHTML='<div class="detail-empty-build"><h2>Не удалось загрузить персонажа</h2><p>Проверь соединение и вернись в каталог.</p><a href="characters.html">← К каталогу</a></div>';}
+  const custom={
+   anastasya:{name:lang==='en'?'Anastasya':'Анастасия',title:lang==='en'?'Heir of Snezhnaya':'Наследница Снежной',vision:'Cryo',weapon:'Bow',nation:'Snezhnaya',rarity:5,description:lang==='en'?'A Cryo character whose kit changes between on-field damage and off-field support.':'Крио-персонаж с атакующим режимом и отдельной ролью поддержки вне поля.',img:{card:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',banner:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',portrait:'tsaritsa-icon.png'}},
+   danica:{name:lang==='en'?'Danica':'Даника',title:lang==='en'?'Maid of the Winter Palace':'Служанка Зимнего дворца',vision:'Electro',weapon:'Claymore',nation:'Snezhnaya',rarity:5,description:lang==='en'?'An Electro support who provides shielding, resistance reduction and team buffs.':'Электро-поддержка со щитом, снижением сопротивления и усилением команды.',img:{card:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',banner:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',portrait:'danica-icon.webp'}}
+  };
+  try{character=await get(API+'/characters/'+encodeURIComponent(key)+'?lang='+lang);}
+  catch(error){if(!custom[key])throw error;character=custom[key];}
+  if(custom[key]&&!character.img)character.img=custom[key].img;
+  renderHero();
+  await Promise.all([loadBuildIndex(),loadDictionaries()]);
+  syncStaticLabels();
+  renderTab();
+ }catch(error){
+  console.warn('Character profile could not be loaded:',error);
+  hero.innerHTML='<div class="detail-empty-build"><h2>'+t('loadError')+'</h2><p>'+t('retry')+'</p><a href="characters.html">'+t('backCatalog')+'</a></div>';
+ }
 }
+document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.tab)));
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[href="#character-detail-content"]');
+ if(link){event.preventDefault();switchTab('build');content.scrollIntoView({behavior:'smooth'});}
+});
+document.addEventListener('aurum-language-change',event=>{
+ const next=event.detail?.language==='en'?'en':'ru';
+ if(next!==lang){lang=next;load();}
+});
 load();
 })();
