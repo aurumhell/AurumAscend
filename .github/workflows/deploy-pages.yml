@@ -30,11 +30,15 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html _site/
+          cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
           cp avatar.png tsaritsa-icon.png danica-icon.webp Silverdawn-splash-art.webp _site/
           cp -R css js assets i18n data _site/
           echo "Files prepared for GitHub Pages:"
           find _site -maxdepth 2 -type f | sort
+          test -s _site/wish-lab-7d4c9f2b8a61e3f0c5d9.html
+          test -s _site/js/wish-lab.js
+          test -s _site/css/wish-lab.css
+          node --check _site/js/wish-lab.js
           test -s _site/index.html
           test -s _site/card.html
           test -s _site/weapons.html
