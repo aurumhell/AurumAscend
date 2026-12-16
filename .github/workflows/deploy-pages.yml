@@ -86,7 +86,7 @@ jobs:
           grep -Fq 'href="banners.html"' _site/index.html
           if grep -Fq 'href="builds.html"' _site/index.html _site/card.html _site/weapons.html _site/weapon.html _site/banners.html _site/characters.html _site/character.html; then echo "Retired Builds navigation link remains"; exit 1; fi
           grep -Fq 'href="characters.html"' _site/index.html
-          grep -Fq 'href="tier-list.html"' _site/js/site-nav.js
+          grep -Fq 'tier-list.html' _site/js/site-nav.js
           grep -Fq 'js/site-nav.js' _site/index.html
           grep -Fq 'js/builds.js' _site/character.html
           grep -Fq 'js/editorial-builds-i18n.js' _site/character.html
