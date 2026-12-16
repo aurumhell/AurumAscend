@@ -41,10 +41,21 @@
         <button type="button" class="directory-chip" data-tier="C">C</button>
         <button type="button" class="directory-chip" data-tier="D">D</button>
       </div>
+      <div class="tier-role-controls">
+        <h2 id="tier-role-title">Роли персонажей</h2>
+        <div class="tier-filter-row" id="tier-role-filters">
+          <button type="button" class="directory-chip is-active" data-role="all">Все роли</button>
+          <button type="button" class="directory-chip" data-role="main-dps">Основной ДД</button>
+          <button type="button" class="directory-chip" data-role="sub-dps">Саб-ДД</button>
+          <button type="button" class="directory-chip" data-role="support">Поддержка</button>
+        </div>
+        <p id="tier-role-note" class="tier-role-note">Роли могут пересекаться: один персонаж подходит сразу под несколько задач в команде.</p>
+      </div>
     </section>
     <div id="tier-content" class="tier-content" aria-live="polite"><div class="directory-loading-card"><span class="loader-orbit"></span><b>Загружаем рейтинг…</b></div></div>
     <p class="tier-disclaimer" id="tier-methodology"></p>
     <p class="directory-footnote"><span data-tier-i18n="sourceLabel">Источник:</span> <a id="tier-source" href="https://genshinlab.com/genshin-impact-7-3-tier-list/" target="_blank" rel="noopener noreferrer">GenshinLab · Version 7.3 Tier List</a>. <span data-tier-i18n="disclaimer">Рейтинг сторонний и субъективный; положение персонажа зависит от состава отряда, инвестиций и игрового контента.</span></p>
+    <p class="directory-footnote">Роли: <a id="tier-role-source" href="https://www.icy-veins.com/genshin-impact/tier-list" target="_blank" rel="noopener noreferrer">Icy Veins · роли персонажей версии 7.3</a>. Один герой может встречаться в нескольких ролях.</p>
   </main>
   <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><span>Не связан с HoYoverse.</span></footer>
   <script src="js/supabase-config.js"></script>
