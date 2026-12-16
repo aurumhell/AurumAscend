@@ -336,19 +336,22 @@
         weapons:[
           {key:'polar-star',name:'Полярная звезда',nameEn:'Polar Star',rank:'Сильнейший вариант · 5★',rankEn:'Top option · 5★',note:'Крит. шанс, сила атаки и усиление навыка/взрыва стихии.',noteEn:'CRIT Rate, ATK, and Skill/Burst damage.'},
           {key:'the-stringless',name:'Бесструнный',nameEn:'The Stringless',rank:'Отличный 4★ для Разрастания',rankEn:'Excellent 4★ in Aggravate',note:'Мастерство стихий и усиление навыка. Особенно хороша в командах с Дендро.',noteEn:'Elemental Mastery and Skill damage; especially strong in Dendro teams.'},
-          {key:'alley-hunter',name:'Охотник во тьме',nameEn:'Alley Hunter',rank:'Сильный 4★ для карманного урона',rankEn:'Strong 4★ off-field option',note:'Хорошо работает, когда Фишль большую часть ротации находится вне поля.',noteEn:'Performs well when Fischl spends most of the rotation off-field.'},
-          {key:'prototype-crescent',name:'Прототип: Полумесяц',nameEn:'Prototype Crescent',rank:'Бесплатный крафтовый вариант',rankEn:'Free craftable option',note:'Нужно активировать попадание по слабому месту до призыва Оза, чтобы он сохранил бонус.',noteEn:'Hit a weak point before summoning Oz so he snapshots the buff.'}
+          {key:'aqua-simulacra',name:'Аква симулякрум',nameEn:'Aqua Simulacra',rank:'Сильная альтернатива · 5★',rankEn:'Strong alternative · 5★',note:'Крит. урон и бонус личного урона по близким противникам.',noteEn:'CRIT DMG and a damage bonus against nearby enemies.'},
+          {key:'hunters-path',name:'Охотничья тропа',nameEn:"Hunter's Path",rank:'Альтернатива · 5★',rankEn:'Alternative · 5★',note:'Крит. шанс и бонус урона заряженных атак; ценность пассивного эффекта ниже в стандартном карманном билде.',noteEn:'CRIT Rate and Charged Attack bonuses; its passive is less valuable in standard off-field play.'},
+          {key:'song-of-stillness',name:'Песнь недвижности',nameEn:'Song of Stillness',rank:'Крафтовый вариант · 4★',rankEn:'Craftable option · 4★',note:'ATK% и бонус урона после лечения; нужен регулярный хил.',noteEn:'ATK% and a damage bonus after healing; requires periodic healing.'},
+          {key:'chain-breaker',name:'Разрушитель цепей',nameEn:'Chain Breaker',rank:'Сильный 4★ вариант',rankEn:'Strong 4★ option',note:'ATK% и бонус за разнообразие элементов команды.',noteEn:'ATK% and a team-element diversity bonus.'},
+          {key:'alley-hunter',name:'Охотник во тьме',nameEn:'Alley Hunter',rank:'Сильный 4★ для карманного урона',rankEn:'Strong 4★ off-field option',note:'Хорошо работает, когда Фишль большую часть ротации находится вне поля.',noteEn:'Performs well when Fischl spends most of the rotation off-field.'}
         ],
         artifacts:[
           {key:'golden-troupe',name:'Золотая труппа · 4 предмета',nameEn:'Golden Troupe · 4-piece',rank:'Лучший набор вне поля',rankEn:'Best off-field set',note:'Сильно усиливает урон элементального навыка Оза.',noteEn:'Greatly increases Oz’s Elemental Skill damage.'},
-          {key:'thundering-fury',name:'Громогласный рёв ярости · 4 предмета',nameEn:'Thundering Fury · 4-piece',rank:'Альтернатива для Разрастания',rankEn:'Aggravate alternative',note:'Подходит, если важны реакции и Фишль часто активирует Разрастание.',noteEn:'Useful when Fischl frequently triggers Aggravate.'}
+          {key:'thundering-fury',name:'Громогласный рёв ярости · 4 предмета',nameEn:'Thundering Fury · 4-piece',rank:'Ситуативная альтернатива',rankEn:'Situational alternative',note:'Подходит при сильных сабстатах и частом Разрастании; для карманного урона Золотая труппа обычно надёжнее.',noteEn:'Useful with strong substats and frequent Aggravate; Golden Troupe is generally more reliable for off-field damage.'}
         ],
-        mainStats:['Пески: Сила атаки %','Кубок: Бонус Электро урона','Корона: Крит. шанс / крит. урон'],
+        mainStats:['Пески: ATK% / МС (в Разрастании)','Кубок: бонус Электро урона','Корона: крит. шанс / крит. урон'],
         mainStatsEn:['Sands: ATK%','Goblet: Electro DMG Bonus','Circlet: CRIT Rate / CRIT DMG'],
         substats:['ВЭ до комфортного взрыва стихии','Крит. шанс и крит. урон','Сила атаки %','Мастерство стихий в командах Разрастания'],
         substatsEn:['Energy Recharge until Burst is comfortable','CRIT Rate and CRIT DMG','ATK%','Elemental Mastery in Aggravate teams'],
-        targets:'Ориентир ВЭ: около 120–140%, если используешь взрыв стихии каждый цикл; около 100%, если чередуешь его с навыком. Точная потребность зависит от команды и созвездий.',
-        targetsEn:'ER guide: around 120–140% if you Burst every rotation, and about 100% if you alternate Burst and Skill. Exact needs depend on the team and constellations.',
+        targets:'У Фишль нет одной обязательной цели ВЭ: E и Q оба призывают Оза. Чередуй их, чтобы не было пауз в присутствии Оза; добирай ВЭ только если Q не готов к нужному моменту. В Разрастании ATK% и крит. характеристики остаются важны наряду с МС.',
+        targetsEn:'There is no fixed ER breakpoint: both Skill and Burst summon Oz. Alternate them to avoid Oz downtime; only add ER if Burst is not ready when needed. In Aggravate, ATK% and CRIT remain important alongside some EM.',
         teams:[
           {name:'Тизер · стандарт',nameEn:'Taser · standard',members:[{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'beidou',name:'Бэй Доу',nameEn:'Beidou'},{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'}],note:'Сахароза играет на поле и рассеивает элементы; Фишль помогает заряжать Бэй Доу и наносит урон из кармана.',noteEn:'Sucrose drives on-field Swirls; Fischl batteries Beidou and deals off-field damage.'},
           {name:'Доступный состав · Разрастание',nameEn:'Budget team · Aggravate',budget:true,members:[{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'collei',name:'Коллеи',nameEn:'Collei'},{key:'lisa',name:'Лиза',nameEn:'Lisa'},{key:'barbara',name:'Барбара',nameEn:'Barbara'}],note:'Все персонажи 4★ или доступны бесплатно. Коллеи поддерживает Дендро-ауру, Лиза помогает с Электро, Барбара закрывает лечение.',noteEn:'All members are 4-star or freely obtainable. Collei enables Dendro, Lisa adds Electro, and Barbara provides healing.'}
@@ -360,7 +363,7 @@
         usage:'Главное — максимально поддерживать Оза на поле. Взрыв стихии используй также как второй способ призыва, чтобы закрывать простой навыка.',
         usageEn:'Prioritize Oz uptime. Use Fischl’s Burst as a second way to summon Oz and cover the Skill cooldown.'
       }},
-      sources:[{name:'KQM Fischl Quick Guide',url:'https://keqingmains.com/q/fischl-quickguide/'}]
+      sources:[{name:'Icy Veins · Fischl Guide',url:'https://www.icy-veins.com/genshin-impact/fischl-guide-best-builds',date:'обновлено 28.09.2025'},{name:'KeqingMains · Fischl Quick Guide',url:'https://keqingmains.com/q/fischl-quickguide/'}]
     },
     xingqiu: {
       key:'xingqiu',name:'Син Цю',englishName:'Xingqiu',title:'Мастер меча Гухуа',titleEn:'Guhua Geek',
@@ -398,7 +401,7 @@
         usage:'Не переключайся сразу после навыка: Син Цю должен поймать частицы, иначе ему потребуется заметно больше восстановления энергии.',
         usageEn:'Do not swap immediately after his Skill. Let Xingqiu catch the particles or he will need substantially more Energy Recharge.'
       }},
-      sources:[{name:'KQM Xingqiu Quick Guide',url:'https://keqingmains.com/q/xingqiu-quickguide/'}]
+      sources:[{name:'Icy Veins · Xingqiu Guide',url:'https://www.icy-veins.com/genshin-impact/xingqiu-guide-best-builds',date:'обновлено 26.10.2025'},{name:'KeqingMains · Xingqiu Quick Guide',url:'https://keqingmains.com/q/xingqiu-quickguide/'}]
     },
     'kuki-shinobu': {
       key:'kuki-shinobu',name:'Куки Синобу',englishName:'Kuki Shinobu',title:'Священный храм Гёэй',titleEn:'Kukishin',
@@ -436,7 +439,7 @@
         usage:'Кольцо навыка должно задевать ядра. Куки не обязана наносить урон на поле и не нуждается в дорогом оружии с пробуждениями.',
         usageEn:'Make sure her Skill ring hits Dendro Cores. Kuki does not need field time or an expensive refined weapon.'
       }},
-      sources:[{name:'KQM Kuki Shinobu Quick Guide',url:'https://keqingmains.com/q/shinobu-quickguide/'}]
+      sources:[{name:'Icy Veins · Kuki Shinobu Guide',url:'https://www.icy-veins.com/genshin-impact/kuki-shinobu-guide-best-builds',date:'проверь дату актуальности на странице'},{name:'KeqingMains · Kuki Shinobu Quick Guide',url:'https://keqingmains.com/q/shinobu-quickguide/'}]
     },
     sucrose: {
       key:'sucrose',name:'Сахароза',englishName:'Sucrose',title:'Альбедо алхимии',titleEn:'Harmless Sweetie',
@@ -448,6 +451,8 @@
         intro:'В большинстве команд Сахароза носит 4 предмета Изумрудной тени и три главных стата на мастерство стихий. В Электро-заряженных отрядах может проводить много времени на поле и запускать рассеивание.',
         introEn:'In most teams, Sucrose uses 4-piece Viridescent Venerer with triple Elemental Mastery main stats. In Electro-Charged teams she can stay on-field to drive Swirls.',
         weapons:[
+          {key:'a-thousand-floating-dreams',name:'Тысяча ночей',nameEn:'A Thousand Floating Dreams',rank:'Сигнатура · лучший вариант · 5★',rankEn:'Signature · Best in Slot · 5★',note:'Мастерство стихий и усиление урона/МС команды в зависимости от её элементов.',noteEn:'Elemental Mastery and team EM/DMG bonuses based on party elements.'},
+          {key:'wandering-evenstar',name:'Блуждающая звезда',nameEn:'Wandering Evenstar',rank:'Командный бафф · 4★',rankEn:'Team buff · 4★',note:'Даёт МС и передаёт части команды бонус ATK от МС Сахарозы.',noteEn:'Provides EM and shares an ATK buff based on Sucrose’s EM.'},
           {key:'sacrificial-fragments',name:'Жертвенные фрагменты',nameEn:'Sacrificial Fragments',rank:'Сильный вариант · 4★',rankEn:'Strong option · 4★',note:'Мастерство стихий и шанс сбросить откат навыка.',noteEn:'Elemental Mastery and a chance to reset her Skill cooldown.'},
           {key:'hakushin-ring',name:'Кольцо Хакусин',nameEn:'Hakushin Ring',rank:'Командный бонус · 4★',rankEn:'Team buff · 4★',note:'Хорошо подходит Электро-командам, где Сахароза может запускать реакции.',noteEn:'Useful in Electro teams where Sucrose can trigger reactions.'},
           {key:'thrilling-tales-of-dragon-slayers',name:'Эпос о драконоборцах',nameEn:'Thrilling Tales of Dragon Slayers',rank:'Бесплатный 3★ бафф атаки',rankEn:'Free 3★ ATK buff',note:'Передавай бонус персонажу с масштабированием от силы атаки; не лучший вариант для Гиперцветения.',noteEn:'Pass the buff to an ATK-scaling carry; it is not useful for Hyperbloom damage.'},
@@ -461,8 +466,8 @@
         mainStatsEn:['Sands: Elemental Mastery','Goblet: Elemental Mastery','Circlet: Elemental Mastery'],
         substats:['Мастерство стихий','Восстановление энергии при необходимости','Крит. шанс, если носит оружие Фавония'],
         substatsEn:['Elemental Mastery','Energy Recharge if needed','CRIT Rate if using a Favonius weapon'],
-        targets:'Взрыв стихии не обязателен в каждой команде. Сначала добери мастерство стихий; восстановление энергии нужно только если ты регулярно используешь взрыв стихии в ротации.',
-        targetsEn:'Her Burst is not mandatory in every team. Prioritize Elemental Mastery; build Energy Recharge only if your rotation consistently uses her Burst.',
+        targets:'Ориентир ВЭ: около 120% при игре на поле и примерно 160% вне поля. Взрыв стихии не обязателен в каждой команде, поэтому сначала добери МС; повышай ВЭ только если Q нужен в каждой ротации.',
+        targetsEn:'ER guide: around 120% on-field and about 160% off-field. Her Burst is not mandatory in every team, so prioritize EM and add ER only when the rotation needs Q every cycle.',
         teams:[
           {name:'Тизер · стандарт',nameEn:'Taser · standard',members:[{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'beidou',name:'Бэй Доу',nameEn:'Beidou'}],note:'Сахароза играет на поле, поддерживает рассеивание и активирует атаки Син Цю; Фишль заряжает Бэй Доу.',noteEn:'Sucrose drives Swirl and Xingqiu’s coordinated attacks; Fischl batteries Beidou.'},
           {name:'Доступный состав · Электро-заряжен',nameEn:'Budget team · Electro-Charged',budget:true,members:[{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'},{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'lisa',name:'Лиза',nameEn:'Lisa'},{key:'barbara',name:'Барбара',nameEn:'Barbara'}],note:'Доступный состав из 4★ персонажей: Сахароза наносит урон на поле и рассеивает Электро, Барбара лечит и поддерживает Гидро-ауру.',noteEn:'An accessible 4-star team: Sucrose drives on-field damage and Swirls Electro, while Barbara heals and provides Hydro.'}
@@ -474,7 +479,7 @@
         usage:'Сначала вызывай Рассеивание нужного элемента, затем переключайся на основного бойца. В Тизере Сахароза сама может оставаться на поле и наносить частые Анемо-попадания.',
         usageEn:'Swirl the element your carry needs before swapping. In Taser teams, Sucrose can stay on-field and trigger frequent Anemo hits.'
       }},
-      sources:[{name:'KQM Sucrose Quick Guide',url:'https://keqingmains.com/q/sucrose-quickguide/'}]
+      sources:[{name:'Icy Veins · Sucrose Guide',url:'https://www.icy-veins.com/genshin-impact/sucrose-guide-best-builds',date:'обновлено 02.12.2025'},{name:'KeqingMains · Sucrose Quick Guide',url:'https://keqingmains.com/q/sucrose-quickguide/'}]
     },
   };
   Object.assign(builds,standardBuilds);
