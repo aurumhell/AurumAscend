@@ -674,7 +674,7 @@ async function loadCharacterMaterials(){
   mora+=moraFromPlan(response);
   (response.materials||[]).forEach(item=>{
    const itemKey=materialSlug(item.key||item.name);
-   if(!itemKey||!item.name)return;
+   if(!itemKey||!item.name||itemKey==='mora'||item.category==='mora')return;
    const previous=map.get(itemKey)||{key:itemKey,name:item.name,nameRu:item.nameRu||'',category:item.category||'other',rarity:Number(item.rarity)||null,quantity:0,image:item.image||item.icon||item.img||'',source:item.source||'',steps:{}};
    previous.quantity+=Number(item.quantity)||0;
    previous.nameRu=previous.nameRu||item.nameRu||'';
