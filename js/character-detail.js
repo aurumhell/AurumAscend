@@ -344,7 +344,7 @@ async function itemImage(kind,id){
  try{
   const path=kind==='artifacts'?'artifacts':kind;
   const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
-  const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||data.flower||data.images?.flower||'');
+  const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||data.flower||data.images?.flower||data.pieces?.flower?.img||data.pieces?.flower?.image||'');
   return {image:image||artifactFallback,rarity:Number(data.rarity||data.stars||data.rarity_stars||data.max_rarity)||0};
  }catch{return {image:artifactFallback,rarity:0};}
 }
