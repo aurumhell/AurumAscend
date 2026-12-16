@@ -32,11 +32,12 @@
   function bindCharacterFallback(image) {
     image.addEventListener('error', () => {
       image.dataset.primaryFailed = 'true';
-      applyFallback(image);
-      if (image.dataset.registryFallbackUsed === 'true' && image.naturalWidth === 0) {
+      if (image.dataset.registryFallbackUsed === 'true') {
         image.hidden = true;
         image.closest('.banner-card-art')?.classList.add('image-unavailable');
+        return;
       }
+      applyFallback(image);
     });
   }
 
