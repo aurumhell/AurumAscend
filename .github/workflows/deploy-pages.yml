@@ -73,6 +73,7 @@ jobs:
           for (const key of ['silverdawn', 'torrents-of-spring']) {
             const weapon = weapons.find(item => item.key === key);
             if (!weapon) throw new Error('Missing local weapon record: ' + key);
+            if (!weapon.image || !weapon.icon) throw new Error('Missing weapon art: ' + key);
             if (weapon.mora !== 1131445) throw new Error('Unexpected Mora total for ' + key);
             const quantities = Object.fromEntries((weapon.materials || []).map(item => [item.key, item.quantity]));
             for (const [ore, amount] of [['mystic-enhancement-ore', 906], ['fine-enhancement-ore', 2], ['enhancement-ore', 2]]) {
@@ -91,6 +92,18 @@ jobs:
           grep -Fq 'window.AURUM_EDITORIAL_BUILDS = builds' _site/js/builds.js
           grep -Fq 'AURUM_EDITORIAL_BUILDS_EN' _site/js/editorial-builds-i18n.js
           grep -Fq 'AURUM_CUSTOM_CHARACTER_KITS' _site/js/custom-character-kits.js
+          node - <<'NODE'
+          global.window = {};
+          require('./_site/js/custom-character-kits.js');
+          for (const key of ['anastasya', 'danica']) {
+            for (const locale of ['ru', 'en']) {
+              const kit = window.AURUM_CUSTOM_CHARACTER_KITS[key]?.[locale];
+              if (!kit || kit.skillTalents?.length !== 3 || kit.passiveTalents?.length < 3 || kit.constellations?.length !== 6) {
+                throw new Error('Incomplete ' + locale + ' talent data for ' + key);
+              }
+            }
+          }
+          NODE
           grep -Fq 'loadLocalizedGameData' _site/js/character-detail.js
           grep -Fq "'notes'" _site/js/character-detail.js
           grep -Fq 'characters.html' _site/builds.html
