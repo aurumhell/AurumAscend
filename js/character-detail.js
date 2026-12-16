@@ -258,9 +258,13 @@ function titleForMember(member){
   ru:{'kuki-shinobu':'Куки Синобу','xingqiu':'Син Цю','dendro-traveler':'Путешественник (Дендро)','yae-miko':'Яэ Мико'},
   en:{'kuki-shinobu':'Kuki Shinobu','xingqiu':'Xingqiu','dendro-traveler':'Dendro Traveler','yae-miko':'Yae Miko'}
  };
- const id=String(member||'');
+ const id=memberKey(member);
  const fromDictionary=local(id,'characters');
- return names[lang][id]||((fromDictionary!==titleCase(id))?fromDictionary:titleCase(id));
+ const special={
+  ru:{anastasya:'Анастасия',danica:'Даника',odette:'Одэтта',sandrone:'Сандроне',alyosha:'Алёша','yae-miko':'Яэ Мико'},
+  en:{anastasya:'Anastasya',danica:'Danica',odette:'Odette',sandrone:'Sandrone',alyosha:'Alyosha','yae-miko':'Yae Miko'}
+ };
+ return names[lang][id]||special[lang][id]||((fromDictionary!==titleCase(id))?fromDictionary:titleCase(id));
 }
 function memberKey(member){
  if(typeof member==='object')return member.key||member.nameEn||member.name||'';
