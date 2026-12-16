@@ -91,7 +91,7 @@ try{
   });
 
   if(baseline.roles.join('|')!=='main-dps|sub-dps|support')failures.push('Default view must show Main DPS, Sub-DPS and Support sections.');
-  if(baseline.raidenPlacements!==2)failures.push('Raiden must appear in both Main DPS and Sub-DPS.');
+  if(baseline.raidenPlacements!==3)failures.push('Raiden must appear in Main DPS, Sub-DPS and Support as described by the public guide.');
   if(baseline.anastasyaPlacements!==2)failures.push('Anastasya must appear in Main DPS and Support.');
   if(baseline.danicaPlacements!==1)failures.push('Danica must appear in the Support section.');
   if(!baseline.raidenIcons.length||baseline.raidenIcons.some(src=>!src.includes('mock-icons.test')))failures.push('Raiden card must use the API character icon.');
