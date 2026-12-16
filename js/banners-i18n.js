@@ -60,10 +60,16 @@
  let language='ru';try{language=localStorage.getItem('aurumascend-language')==='en'?'en':'ru';}catch{}
  apply(language);
  document.addEventListener('aurum-language-change',event=>apply(event.detail?.language==='en'?'en':'ru'));
- document.querySelectorAll('.banner-card-art img').forEach(img=>{
+ document.querySelectorAll('.banner-card-art img').forEach((img,index)=>{
+  const fallbackSources=['tsaritsa-icon.png','danica-icon.webp','Silverdawn-splash-art.webp'];
   img.addEventListener('error',()=>{
+   if(!img.dataset.localFallbackUsed&&fallbackSources[index]){
+    img.dataset.localFallbackUsed='1';
+    img.src=fallbackSources[index];
+    return;
+   }
    const fallback=document.createElement('div');fallback.className='banner-image-fallback';fallback.textContent='✦';
    img.replaceWith(fallback);
-  },{once:true});
+  });
  });
 })();
