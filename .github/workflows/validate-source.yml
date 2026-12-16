@@ -33,6 +33,12 @@ jobs:
           node --check js/wish-lab.js
           node --check js/supabase-client.js
           node --check js/site-nav.js
+          node --check js/characters.js
+          node --check js/tier-list.js
+          node --check js/character-detail.js
+          node --check js/weapon.js
+          node --check js/weapons.js
+          node --check js/banners.js
           node --check scripts/sync-catalog.mjs
           node --check scripts/aurum-asset-manager/import-legacy.mjs
 

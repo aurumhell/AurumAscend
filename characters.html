@@ -51,8 +51,8 @@
     <section class="directory-featured" aria-label="Баннерные персонажи версии 7.3">
       <div class="directory-section-title"><div><p class="eyebrow">FEATURED · TEYVAT</p><h2>В центре внимания</h2><p>Открой подробное досье персонажа: навыки, сборка и отряды.</p></div><span class="directory-live-pill">В фокусе</span></div>
       <div class="directory-featured-grid" id="featured-characters">
-        <a class="directory-featured-card" href="builds.html?character=anastasya"><img src="https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp" data-fallback="tsaritsa-icon.png" alt="Анастасия" loading="eager" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"><span><small>Крио · Лук</small><b>Анастасия</b><em>Открыть сборку ↗</em></span></a>
-        <a class="directory-featured-card" href="character.html?name=danica"><img src="https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp" data-fallback="danica-icon.webp" alt="Даника" loading="eager" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"><span><small>Электро · Двуручный меч</small><b>Даника</b><em>Открыть сборку ↗</em></span></a>
+        <a class="directory-featured-card" href="builds.html?character=anastasya"><img data-character-asset="anastasya" src="https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp" data-fallback="tsaritsa-icon.png" alt="Анастасия" loading="eager" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"><span><small>Крио · Лук</small><b>Анастасия</b><em>Открыть сборку ↗</em></span></a>
+        <a class="directory-featured-card" href="character.html?name=danica"><img data-character-asset="danica" src="https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp" data-fallback="danica-icon.webp" alt="Даника" loading="eager" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"><span><small>Электро · Двуручный меч</small><b>Даника</b><em>Открыть сборку ↗</em></span></a>
       </div>
     </section>
 
@@ -103,6 +103,8 @@
   </main>
 
   <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><span>Не связан с HoYoverse.</span></footer>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
   <script src="js/characters.js"></script>
   <script src="js/site-nav.js"></script>
 </body>

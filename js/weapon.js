@@ -132,6 +132,9 @@
     weaponAssets = groupRegisteredAssets(weapons);
     materialAssets = groupRegisteredAssets(materials);
     characterAssets = groupRegisteredAssets(characters);
+    const moraIcon = document.querySelector('[data-material-asset="mora"]');
+    const registeredMoraIcon = registeredAssetUrl(materialAssets, 'mora', ['icon','artwork']);
+    if (moraIcon && registeredMoraIcon) moraIcon.src = registeredMoraIcon;
   }
 
   function statForMaxLevel(data) {
@@ -146,8 +149,8 @@
   function signaturePortrait(character) {
     if (!character) return '';
     const key = String(character.key || '').toLowerCase();
-    return safeImageUrl(LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait ||
-      registeredAssetUrl(characterAssets, key, ['icon','portrait','icon-big','avatar','head']) || '');
+    return safeImageUrl(registeredAssetUrl(characterAssets, key, ['splash-art','icon','portrait','icon-big','avatar','head']) ||
+      LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || '');
   }
 
   function renderSignatureCharacter(data) {
