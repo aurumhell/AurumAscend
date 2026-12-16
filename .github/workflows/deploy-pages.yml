@@ -32,7 +32,7 @@ jobs:
           mkdir -p _site
           cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html _site/
           cp avatar.png tsaritsa-icon.png danica-icon.webp Silverdawn-splash-art.webp _site/
-          cp -R css js assets i18n _site/
+          cp -R css js assets i18n data _site/
           echo "Files prepared for GitHub Pages:"
           find _site -maxdepth 2 -type f | sort
           test -s _site/index.html
@@ -136,19 +136,20 @@ jobs:
           test -d _site/css
           test -d _site/js
           test -d _site/i18n
+          test -s _site/data/character-build-index.json
+          node - <<'NODE'
+          const fs = require('fs');
+          const manifest = JSON.parse(fs.readFileSync('_site/data/character-build-index.json', 'utf8'));
+          if (manifest.profiles < 120 || manifest.buildProfiles < 125) throw new Error('Character guide manifest is incomplete');
+          if (Object.keys(manifest.characters || {}).length !== manifest.profiles) throw new Error('Character guide manifest count mismatch');
+          if (manifest.characters.traveler?.variants?.length !== 7) throw new Error('Traveler element guide coverage is incomplete');
+          for (const [key, profile] of Object.entries(manifest.characters)) {
+            const variants = profile.variants || [profile];
+            if (!variants.length || variants.some(variant => !variant.path || !variant.roles?.length)) throw new Error('Missing build roles for ' + key);
+          }
+          console.log('Verified ' + manifest.profiles + ' unique character profiles and ' + manifest.buildProfiles + ' role guides.');
+          NODE
           node --input-type=module - <<'NODE'
-          const treeResponse = await fetch('https://api.github.com/repos/Genshin-Impact-Helper-Team/genshin-builds/git/trees/main?recursive=1');
-          if (!treeResponse.ok) throw new Error('Could not inspect the public character build catalogue');
-          const tree = await treeResponse.json();
-          const paths = (tree.tree || []).map(item => item.path || '');
-          const profiles = new Set(paths.filter(path => {
-            const parts = path.split('/');
-            return parts[0] === 'src' && parts[1] === 'content' && parts.length === 7 &&
-              (path.endsWith('/build-notes.json') || path.endsWith('/weapons.json'));
-          }).map(path => path.split('/')[4]));
-          profiles.add('anastasya');
-          profiles.add('danica');
-          if (profiles.size < 125) throw new Error('Character guide coverage unexpectedly low: ' + profiles.size);
           for (const locale of ['Russian', 'English']) {
             for (const folder of ['characters', 'talents', 'constellations']) {
               const url = 'https://raw.githubusercontent.com/theBowja/genshin-db/main/src/data/' + locale + '/' + folder + '/nahida.json';
@@ -162,7 +163,6 @@ jobs:
             if (!response.ok) throw new Error('Missing ' + locale + ' build note dictionary');
             await response.json();
           }
-          console.log('Verified ' + profiles.size + ' character build profiles and RU/EN game data dictionaries.');
           NODE
 
       - name: Upload GitHub Pages artifact
