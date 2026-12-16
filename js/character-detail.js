@@ -99,6 +99,7 @@ function cleanNote(note){
  });
  value=expand(value);
  value=expand(value);
+ value=resolveLocalizedTokens(value);
  value=value.replace(/\{rot:([^}]+)\}/g,(_,combo)=>String.fromCharCode(96)+combo+String.fromCharCode(96));
  const tick=String.fromCharCode(96);
  return esc(value)
