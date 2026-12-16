@@ -50,6 +50,7 @@ jobs:
           test -s _site/tsaritsa-icon.png
           test -s _site/danica-icon.webp
           test -s _site/js/weapon-recommendations.js
+          test -s _site/js/banners-i18n.js
           node --check _site/js/weapon.js
           node --check _site/js/weapon-recommendations.js
           node --check _site/js/extra-weapons.js
@@ -58,6 +59,7 @@ jobs:
           node --check _site/js/characters.js
           node --check _site/js/character-detail.js
           node --check _site/js/site-nav.js
+          node --check _site/js/banners-i18n.js
           node -e "JSON.parse(require('fs').readFileSync('_site/i18n/ru.json','utf8')); JSON.parse(require('fs').readFileSync('_site/i18n/en.json','utf8'))"
           node - <<'NODE'
           global.window = {};
@@ -74,10 +76,13 @@ jobs:
           }
           NODE
           grep -Fq 'href="banners.html"' _site/index.html
-          grep -Fq 'href="builds.html"' _site/index.html
+          if grep -Fq 'href="builds.html"' _site/index.html _site/card.html _site/weapons.html _site/weapon.html _site/banners.html _site/characters.html _site/character.html; then echo "Retired Builds navigation link remains"; exit 1; fi
           grep -Fq 'href="characters.html"' _site/index.html
           grep -Fq 'js/site-nav.js' _site/index.html
+          grep -Fq 'js/builds.js' _site/character.html
           grep -Fq 'character-detail.js' _site/character.html
+          grep -Fq 'window.AURUM_EDITORIAL_BUILDS = builds' _site/js/builds.js
+          grep -Fq 'characters.html' _site/builds.html
           grep -Fq 'CHARACTER DATABASE' _site/characters.html
           grep -Fq 'src="./avatar.png"' _site/index.html
           grep -Fq 'src="js/weapon-recommendations.js"' _site/weapon.html
@@ -86,7 +91,9 @@ jobs:
           grep -Fq 'd86b1cd1411e80477d9d.webp' _site/banners.html
           grep -Fq 'd105138b3a5d34e0bd2a.webp' _site/banners.html
           grep -Fq '023fbf7a5c72c2c709f6.webp' _site/banners.html
-          grep -Fq 'Как использовать это оружие' _site/weapon.html
+          grep -Fq 'weapon-compatible-grid' _site/weapon.html
+          if grep -Fq 'Теориякрафт-гайд' _site/js/character-detail.js; then echo "Removed external theorycraft CTA reappeared"; exit 1; fi
+          if grep -Fq 'weapon-character-reason' _site/js/weapon.js; then echo "Verbose weapon recommendation text reappeared"; exit 1; fi
           grep -Fq 'Лучшие отряды' _site/js/builds.js
           grep -Fq 'mystic-enhancement-ore' _site/js/extra-weapons.js
           if grep -Fq 'weapon-detail-exp' _site/weapon.html; then echo "Unexpected weapon EXP summary"; exit 1; fi
