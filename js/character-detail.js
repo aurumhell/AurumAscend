@@ -380,13 +380,15 @@ function renderRemoteBuild(){
    return '<li><b>'+(i+1)+'.</b> '+esc(local(id,'stats'))+note+'</li>';
   }).join('');
   const noteHtml=(notes.notes||[]).filter(n=>noteValue(n)).map(n=>'<p class="detail-build-note">'+cleanNote(n)+'</p>').join('');
+  const rankingNotes=[...(weapons.notes||[]),...(sets.notes||[])].filter(n=>noteValue(n)).map(n=>'<p class="detail-build-note">'+cleanNote(n)+'</p>').join('');
   const talentHtml=(talents.talents||[]).map((group,i)=>'<span class="detail-talent-pill">'+(i+1)+'. '+(group.items||[]).map(item=>esc(local(item.name,'abilities'))).join(' / ')+'</span>').join('');
   const talentNotes=(talents.notes||[]).filter(n=>noteValue(n)).map(n=>'<p class="detail-build-note">'+cleanNote(n)+'</p>').join('');
   const tipsHtml=(notes.tips||[]).map(tip=>{
    const title=cleanNote(tip.title),body=cleanNote(tip.content);
    return '<article class="detail-tip-card"><h4>'+title+'</h4><p>'+body+'</p></article>';
   }).join('');
-  const buildExtras=(tipsHtml?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('gameplayTips')+'</h3><div class="detail-tip-grid">'+tipsHtml+'</div></section>':'')+
+  const buildExtras=(rankingNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('buildNotes')+'</h3>'+rankingNotes+'</section>':'')+
+   (tipsHtml?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('gameplayTips')+'</h3><div class="detail-tip-grid">'+tipsHtml+'</div></section>':'')+
    (talentNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('talents')+' · '+t('buildNotes')+'</h3>'+talentNotes+'</section>':'');
   host.innerHTML='<div class="detail-build-summary"><span class="detail-version-tag">'+t('updated')+': '+esc(character.buildUpdated||'Community')+'</span><h3>'+esc(roleTitle(role))+'</h3>'+(noteHtml?'<div class="detail-build-notes">'+noteHtml+'</div>':'')+'</div>'+
    '<div class="detail-build-columns"><section class="detail-build-panel"><h3>'+t('weapon')+'</h3>'+renderRankedItems(weaponGroups,'weapons')+'</section>'+
