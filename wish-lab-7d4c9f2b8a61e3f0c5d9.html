@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/wish-lab.css">
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="js/supabase-config.js"></script>
   <script defer src="js/wish-lab.js"></script>
 </head>
 <body class="wish-lab-page">
@@ -34,6 +35,49 @@
       <h1>Wish <em>Compiler</em></h1>
       <p class="wish-lab-lead">Твоя история молитв — в одном месте. Загрузи файл истории, чтобы собрать выпадения, pity и сводную статистику.</p>
       <div class="wish-lab-status"><span></span> ЗАКРЫТЫЙ ТЕСТ · ВЕРСИЯ 0.1</div>
+    </section>
+
+
+
+    <section class="wish-lab-panel wish-lab-auto-panel">
+      <div class="wish-lab-panel-title">
+        <div><span class="wish-lab-step">LIVE IMPORT / HOYOVERSE</span><h2>Автоматический импорт</h2></div>
+        <span class="wish-lab-panel-icon">↻</span>
+      </div>
+      <p class="wish-lab-auto-copy">Вставь ссылку истории молитв из игры. AurumAscend самостоятельно запросит доступные записи по всем типам баннеров и продолжит с того места, где закончился предыдущий импорт.</p>
+      <div class="wish-lab-form-grid">
+        <label class="wish-lab-field">
+          <span>Игровой сервер</span>
+          <select id="wish-server" class="wish-lab-control">
+            <option value="Europe" selected>Европа</option>
+            <option value="America">Америка</option>
+            <option value="Asia">Азия</option>
+            <option value="China">Китай</option>
+          </select>
+        </label>
+        <label class="wish-lab-field wish-lab-url-field">
+          <span>Ссылка истории молитв</span>
+          <div class="wish-lab-url-wrap">
+            <input id="wish-history-url" class="wish-lab-control" type="password" autocomplete="off" spellcheck="false" placeholder="Вставь полную ссылку, содержащую authkey…">
+            <button id="toggle-wish-url" class="wish-lab-reveal" type="button" aria-label="Показать или скрыть ссылку">◉</button>
+          </div>
+        </label>
+      </div>
+      <div class="wish-lab-auto-actions">
+        <button id="auto-import-button" class="wish-lab-button wish-lab-button-primary" type="button">Получить историю из HoYoverse <span>↗</span></button>
+        <button id="cancel-auto-import-button" class="wish-lab-button wish-lab-button-ghost" type="button" hidden>Остановить</button>
+      </div>
+      <div id="auto-import-progress-wrap" class="wish-lab-progress-wrap" hidden>
+        <div class="wish-lab-progress-heading"><span id="auto-import-stage">Подключение к HoYoverse…</span><strong id="auto-import-percent">0%</strong></div>
+        <div class="wish-lab-progress-track"><div id="auto-import-progress" class="wish-lab-progress-bar"></div></div>
+      </div>
+      <p id="auto-import-message" class="wish-lab-message" role="status" aria-live="polite">Ссылка используется только для запросов к HoYoverse и не сохраняется. Полученные записи сохраняются локально в этом браузере.</p>
+      <details class="wish-lab-howto">
+        <summary>Как получить ссылку истории молитв?</summary>
+        <p>Открой в Genshin Impact меню молитв и вкладку «История». После загрузки истории используй способ извлечения ссылки для своей платформы, как в инструкции Paimon.moe, затем вставь сюда полный URL. Сама история доступна через сервис HoYoverse; ссылка содержит временный ключ доступа.</p>
+        <a href="https://paimon.moe/wish/import" target="_blank" rel="noreferrer">Открыть визуальную инструкцию Paimon.moe ↗</a>
+      </details>
+      <p class="wish-lab-auto-warning">Важно: HoYoverse возвращает только тот период истории, который доступен через их API. AurumAscend сохранит полученные записи локально, чтобы последующие импорты не теряли старую историю после её исчезновения из игры.</p>
     </section>
 
     <section class="wish-lab-panel wish-lab-import-panel">
