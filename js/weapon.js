@@ -667,6 +667,19 @@
       list.unshift(merged);
     }
 
+    // Keep the curated recommendations first, then show a small set of additional
+    // compatible users returned by the API instead of leaving the section sparse.
+    const targetCount = Math.max(8, list.length);
+    available.forEach(character => {
+      if (list.length >= targetCount) return;
+      const identity = normalizedCharacterNames(character);
+      const duplicate = list.some(existing => {
+        const existingIdentity = normalizedCharacterNames(existing);
+        return [...identity].some(value => existingIdentity.has(value));
+      });
+      if (!duplicate) list.push({ ...character, img: { ...(character.img || {}) } });
+    });
+
     const rank = character => isSignatureOwner(character) ? -1 : weaponRecommendationRank(character);
     list.sort((a,b) => {
       const ra=rank(a), rb=rank(b);
