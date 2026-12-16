@@ -28,7 +28,7 @@ const [tierData,roleData]=await Promise.all([
   readFile(resolve(root,'data/character-roles-7.3.json'),'utf8').then(JSON.parse)
 ]);
 const normalizedRoleName=name=>{
-  const match=String(name).match(/^Traveler \\(([^)]+)\\)$/);
+  const match=String(name).match(/^Traveler \(([^)]+)\)$/);
   return match?match[1]+' Traveler':String(name);
 };
 const roleNames=new Set(Object.values(roleData.roles||{}).flat().map(name=>name.toLowerCase()));
@@ -71,12 +71,16 @@ try{
       {key:'raiden',name:'Raiden Shogun',img:{icon:'https://mock-icons.test/raiden-icon.webp', 'icon-big':'https://mock-icons.test/raiden-icon-big.webp'}},
       {key:'anastasya',name:'Anastasya',img:{icon:'https://mock-icons.test/anastasya-icon.webp'}},
       {key:'danica',name:'Danica',img:{icon:'https://mock-icons.test/danica-icon.webp'}},
-      {key:'ayaka',name:'Kamisato Ayaka',img:{icon:'https://mock-icons.test/ayaka-icon.webp'}},\n      {key:'furina',name:'Furina',img:{icon:'https://mock-icons.test/furina-icon.webp'}},
+      {key:'ayaka',name:'Kamisato Ayaka',img:{icon:'https://mock-icons.test/ayaka-icon.webp'}},
+      {key:'furina',name:'Furina',img:{icon:'https://mock-icons.test/furina-icon.webp'}},
       {key:'aether-cryo',name:'Traveler',img:{icon:'https://mock-icons.test/cryo-traveler-icon.webp'}}
     ]})
   }));
   await page.route('https://genshin.jmp.blue/**',route=>route.fulfill({status:404,body:'Not found'}));
   await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/ru/characters.json',route=>route.fulfill({
+    status:200,contentType:'application/json',body:JSON.stringify({})
+  }));
+  await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/en/characters.json',route=>route.fulfill({
     status:200,contentType:'application/json',body:JSON.stringify({})
   }));
 
