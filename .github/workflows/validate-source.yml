@@ -1,0 +1,53 @@
+name: Validate source
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Check JavaScript syntax
+        run: |
+          set -euo pipefail
+          node --check js/app.js
+          node --check js/wish-lab.js
+          node --check js/supabase-client.js
+          node --check js/site-nav.js
+          node --check scripts/sync-catalog.mjs
+          node --check scripts/aurum-asset-manager/import-legacy.mjs
+
+      - name: Validate application JSON data
+        run: |
+          node --input-type=module - <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const files = [
+            'i18n/ru.json',
+            'i18n/en.json',
+            'data/character-build-index.json',
+            'data/character-tier-list.json'
+          ];
+          for (const file of files) {
+            JSON.parse(readFileSync(file, 'utf8'));
+            console.log('Valid JSON:', file);
+          }
+          NODE

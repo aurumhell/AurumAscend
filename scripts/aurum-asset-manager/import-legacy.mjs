@@ -18,6 +18,59 @@ const request = async (path, options={}) => {
   if (r.status === 204) return null;
   return r.json().catch(()=>null);
 };
+let syncRunId = null;
+
+async function startSyncRun() {
+  try {
+    const rows = await request('aa_sync_runs', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ status: 'running', source: 'GachaBase legacy catalog import' })
+    });
+    const id = Number(rows?.[0]?.id);
+    if (Number.isSafeInteger(id) && id > 0) return id;
+    console.warn('Не удалось получить ID записи aa_sync_runs; импорт продолжится без журнала.');
+  } catch (error) {
+    console.warn('Не удалось начать запись aa_sync_runs; импорт продолжится:', error.message);
+  }
+  return null;
+}
+
+async function finishSyncRun(status, counts = {}, errorMessage = null) {
+  if (!syncRunId) return;
+  const payload = {
+    status,
+    finished_at: new Date().toISOString(),
+    characters_count: Number(counts.characters) || 0,
+    materials_count: Number(counts.materials) || 0,
+    assets_count: Number(counts.assets) || 0,
+    error_message: errorMessage ? String(errorMessage).slice(0, 2000) : null
+  };
+  try {
+    await request(`aa_sync_runs?id=eq.${syncRunId}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(payload)
+    });
+  } catch (error) {
+    console.warn('Не удалось завершить запись aa_sync_runs:', error.message);
+  }
+}
+
+async function exactTableCount(table) {
+  const response = await fetch(`${base}/rest/v1/${table}?select=id&limit=1`, {
+    headers: { ...headers, Prefer: 'count=exact', Range: '0-0' },
+    signal: AbortSignal.timeout(30_000)
+  });
+  if (!response.ok) {
+    throw new Error(`Не удалось получить точное количество строк ${table}: HTTP ${response.status} ${(await response.text()).slice(0, 500)}`);
+  }
+  const contentRange = response.headers.get('content-range') || '';
+  const match = contentRange.match(/\/(\d+)$/);
+  if (!match) throw new Error(`Supabase не вернул точный Content-Range для ${table}.`);
+  return Number(match[1]);
+}
+
 const upsert = async (table, rows, conflict) => {
   if (!rows.length) return;
   for (let i=0;i<rows.length;i+=250) {
@@ -33,6 +86,7 @@ const assetUrl = a => typeof a==='string' ? a : a?.image || a?.portrait || a?.sp
 const validStorageUrl = u => typeof u==='string' && u.startsWith(storagePrefix);
 
 async function main(){
+  syncRunId = await startSyncRun();
   const legacy = await request('character_catalog?select=characters,asset_catalog,synced_at,source&id=eq.1');
   if (!legacy?.[0]?.characters?.length) throw new Error('В public.character_catalog нет legacy-каталога. Сначала выполните старую синхронизацию персонажей.');
   const snapshot = legacy[0], assets = snapshot.asset_catalog || {};
@@ -191,14 +245,31 @@ async function main(){
   await upsert('aa_character_materials',links,'character_id,material_id,purpose');
   await upsert('aa_assets',assetRows,'id');
   const version=`legacy-${snapshot.synced_at || new Date().toISOString()}`;
+  const [totalCharacters, totalMaterials, totalAssets] = await Promise.all([
+    exactTableCount('aa_characters'),
+    exactTableCount('aa_materials'),
+    exactTableCount('aa_assets')
+  ]);
+  const completedAt = new Date().toISOString();
   await request('aa_catalog_state?on_conflict=singleton',{
     method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
     body:JSON.stringify({singleton:true,active_version:version,status:'ready',
-      character_count:charRows.length,material_count:materialMap.size,asset_count:assetRows.length,
-      last_success_at:new Date().toISOString(),source_revision:assets.source || snapshot.source || 'legacy'})
+      character_count:totalCharacters,material_count:totalMaterials,asset_count:totalAssets,
+      last_success_at:completedAt,updated_at:completedAt,
+      source_revision:assets.source || snapshot.source || 'legacy'})
+  });
+  await finishSyncRun('succeeded', {
+    characters: charRows.length,
+    materials: materialMap.size,
+    assets: assetRows.length
   });
   console.log(`AurumAssetManager: ${charRows.length} персонажей, ${materialMap.size} материалов, ${assetRows.length} локальных ассетов.`);
+  console.log(`В БД сейчас: ${totalCharacters} персонажей, ${totalMaterials} материалов, ${totalAssets} ассетов.`);
   console.log(`Связей материалов: ${links.length}. Числовые массивы без названий не импортировались.`);
   console.log('Полный снимок источника проверен; портреты, словарь материалов и связи персонажей импортированы.');
 }
-main().catch(e=>{console.error(`AurumAssetManager: ${e.message}`);process.exit(1);});
+main().catch(async e=>{
+  await finishSyncRun('failed', {}, e.message);
+  console.error(`AurumAssetManager: ${e.message}`);
+  process.exitCode=1;
+});
