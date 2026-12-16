@@ -42,7 +42,7 @@
   function imageSources(row){
     if(row.key==='anastasya'||row.key==='danica') return [row.img?.banner,row.img?.card,row.img?.portrait,row.img?.icon].filter(Boolean);
     const img=row.img||{};
-    return [img.banner,img.card,img.full,img['icon-big'],img.portrait,img.icon].filter(value=>typeof value==='string'&&value.startsWith('http'));
+    return [img.card,img.portrait,img['icon-big'],img.icon,img.banner,img.full].filter(value=>typeof value==='string'&&value.startsWith('http'));
   }
   function cardImage(row){
     const srcs=imageSources(row);
@@ -85,7 +85,7 @@
       const key=slugKey(row.key);
       const el=elementNames[row.vision]?.[language]||row.vision||'—';
       const weap=weaponNames[row.weapon]?.[language]||row.weapon||'—';
-      return '<a class="directory-character-card element-'+esc(String(row.vision||'').toLowerCase())+'" href="builds.html?character='+encodeURIComponent(key)+'">'+
+      return '<a class="directory-character-card element-'+esc(String(row.vision||'').toLowerCase())+'" href="character.html?name='+encodeURIComponent(key)+'">'+
         cardImage(row)+
         '<div class="directory-character-copy"><div class="directory-character-tags"><span>'+esc(el)+'</span><span>'+esc(weap)+'</span></div>'+
         '<h3>'+esc(label(row))+'</h3><span class="directory-character-title">'+esc(language==='ru'?'Путеводитель по сборке':'Build guide')+'</span></div>'+
