@@ -45,8 +45,8 @@
     const ids = (host.dataset.weaponBanner || '').split(',').map(value => value.trim()).filter(Boolean);
     const images = ids.map(id => {
       const assets = weaponAssets[id] || {};
-      return assets.artwork || assets['ascended-icon'] || assets.icon || '';
-    }).filter(Boolean);
+      return { id, url: assets.artwork || assets['ascended-icon'] || assets.icon || '' };
+    }).filter(item => item.url);
     if (!images.length) {
       host.classList.add('image-unavailable');
       return;
@@ -55,10 +55,10 @@
     fallback.className = 'banner-weapon-assets-fallback';
     fallback.setAttribute('role', 'img');
     fallback.setAttribute('aria-label', 'Оружие баннера из каталога AurumAscend');
-    images.forEach((url, index) => {
+    images.forEach(({ id, url }) => {
       const image = document.createElement('img');
       image.src = url;
-      image.alt = ids[index] || 'Оружие';
+      image.alt = id || 'Оружие';
       image.loading = 'eager';
       image.decoding = 'async';
       image.addEventListener('error', () => image.remove(), { once: true });
