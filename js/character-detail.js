@@ -13,6 +13,17 @@ if(!TRAVELER_ELEMENTS.some(value=>value.toLowerCase()===selectedTravelerElement)
 let baseCharacter=null,detailAssetCatalog={characters:{},materials:{},weapons:{},characterPlans:{}},detailAssetPromise=null,materialsRequestToken=0,materialsPlanCache=null;
 const isTravelerProfile=()=>['traveler','traveler-aether','traveler-lumine','traveler-anemo','traveler-geo','traveler-electro','traveler-dendro','traveler-hydro','traveler-pyro','traveler-cryo','dendro-traveler'].includes(key);
 const travelerSide=()=>/lumine|girl|sister/i.test(key)?'lumine':'aether';
+function recordRecentCharacterView(){
+ const recentKey='aurumascend-character-recent';
+ const recentId=isTravelerProfile()?'traveler-'+travelerSide():key;
+ if(!recentId)return;
+ try{
+  const previous=JSON.parse(localStorage.getItem(recentKey)||'[]');
+  const rows=Array.isArray(previous)?previous:[];
+  const next=[{key:recentId,viewedAt:new Date().toISOString()},...rows.filter(item=>(typeof item==='string'?item:item?.key)!==recentId)].slice(0,8);
+  localStorage.setItem(recentKey,JSON.stringify(next));
+ }catch{}
+}
 const travelerDataKey=()=> 'traveler-'+selectedTravelerElement;
 const $=s=>document.querySelector(s);
 const hero=$('#character-detail-hero'),content=$('#character-detail-content');
@@ -966,6 +977,7 @@ async function load(){
   ]);
   character=await loadLocalizedGameData(baseCharacter,requestKey);
   if(isTravelerProfile())applyTravelerIdentity();
+  recordRecentCharacterView();
   renderHero();
   await loadBuildIndex();
   syncStaticLabels();
