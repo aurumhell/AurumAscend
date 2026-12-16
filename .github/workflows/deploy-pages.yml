@@ -78,8 +78,8 @@ jobs:
             if (!weapon.image || !weapon.icon) throw new Error('Missing weapon art: ' + key);
             if (weapon.mora !== 1131445) throw new Error('Unexpected Mora total for ' + key);
             const quantities = Object.fromEntries((weapon.materials || []).map(item => [item.key, item.quantity]));
-            for (const [ore, amount] of [['mystic-enhancement-ore', 906], ['fine-enhancement-ore', 2], ['enhancement-ore', 2]]) {
-              if (quantities[ore] !== amount) throw new Error('Wrong weapon EXP materials for ' + key + ': ' + ore);
+            if (quantities['mystic-enhancement-ore'] !== 907 || Object.keys(quantities).length !== 11) {
+              throw new Error('Wrong weapon EXP materials for ' + key);
             }
           }
           NODE
