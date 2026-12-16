@@ -155,6 +155,7 @@ try{
   if(searchPlacements!==2)failures.push('Search must preserve both of Anastasya\'s role placements.');
 
   await page.locator('#language-select').selectOption('en');
+  await page.waitForFunction(()=>document.querySelector('#tier-role-filters')?.innerText.includes('Main DPS'),null,{timeout:10000});
   const englishLabels=await page.locator('#tier-role-filters').innerText();
   if(!englishLabels.includes('Main DPS')||!englishLabels.includes('Sub-DPS'))failures.push('Role filters must translate to English.');
 
