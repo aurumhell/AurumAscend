@@ -258,11 +258,14 @@
   }
   async function handleLocalImageUpload(input, slot) {
     const file = input?.files?.[0];
-    if (!file || !state.selectedCharacter) return;
+    const characterKey = state.selectedCharacter?.key;
+    const selectionToken = state.selectionToken;
+    if (!file || !characterKey) return;
     try {
       const dataUrl = await prepareLocalImage(file, slot);
       const record = { dataUrl, fileName: file.name || 'image.webp', updatedAt: new Date().toISOString() };
-      await writeLocalCardImage(state.selectedCharacter.key, slot, record);
+      await writeLocalCardImage(characterKey, slot, record);
+      if (selectionToken !== state.selectionToken || state.selectedCharacter?.key !== characterKey) return;
       state.localImages[slot] = dataUrl;
       const urlInput = slot === 'portrait' ? el.charImage : el.bgImage;
       if (urlInput) urlInput.value = '';
@@ -279,11 +282,13 @@
   }
   async function clearLocalImage(slot) {
     const characterKey = state.selectedCharacter?.key;
+    const selectionToken = state.selectionToken;
     if (!characterKey) return;
     state.localImages[slot] = '';
     try { await deleteLocalCardImage(characterKey, slot); } catch (error) {
       console.warn('Local card image removal failed:', error);
     }
+    if (selectionToken !== state.selectionToken || state.selectedCharacter?.key !== characterKey) return;
     const urlInput = slot === 'portrait' ? el.charImage : el.bgImage;
     if (urlInput) urlInput.value = '';
     renderLocalImageStatus(slot, null);
@@ -291,9 +296,12 @@
     savePreferences();
   }
   async function switchToImageUrl(slot) {
-    if (!state.selectedCharacter) return;
+    const characterKey = state.selectedCharacter?.key;
+    const selectionToken = state.selectionToken;
+    if (!characterKey) return;
     state.localImages[slot] = '';
-    try { await deleteLocalCardImage(state.selectedCharacter.key, slot); } catch { /* Локальная очистка необязательна. */ }
+    try { await deleteLocalCardImage(characterKey, slot); } catch { /* Локальная очистка необязательна. */ }
+    if (selectionToken !== state.selectionToken || state.selectedCharacter?.key !== characterKey) return;
     renderLocalImageStatus(slot, null);
     updateCharacterArtwork(state.selectedCharacter);
     savePreferences();
