@@ -205,15 +205,18 @@ async function loadLocalizedGameData(base,requestedKey=key){
     constellation:meta.constellation||(lang==='ru'?'':base.constellation),
     substatText:meta.substatText||(lang==='ru'?'':base.substatText),gender:meta.gender||base.gender
    });
-  }else if(lang==='ru'){
+  }
+  if(lang==='ru'){
    const entry=dict.characters?.[requestedKey]||dict.characters?.[key];
    const dictionaryName=typeof entry==='string'?entry:(entry?.ru||'');
-   localized.name=dictionaryName&&!/[A-Za-z]/.test(dictionaryName)?dictionaryName:(base.name||requestedKey);
-   localized.title='';
-   localized.description='Описание персонажа пока не переведено.';
-   localized.visionLabel=ui.ru[elementMap[base.vision]]||base.vision;
-   localized.weaponLabel=ui.ru[weaponMap[base.weapon]]||base.weapon;
-   localized.affiliation='';localized.constellation='';localized.substatText='';
+   if(!meta?.name&&dictionaryName&&!/[A-Za-z]/.test(dictionaryName))localized.name=dictionaryName;
+   if(!meta?.title)localized.title='';
+   if(!meta?.description)localized.description='Описание персонажа пока не переведено.';
+   if(!meta?.elementText)localized.visionLabel=ui.ru[elementMap[base.vision]]||base.vision;
+   if(!meta?.weaponText)localized.weaponLabel=ui.ru[weaponMap[base.weapon]]||base.weapon;
+   if(!meta?.affiliation)localized.affiliation='';
+   if(!meta?.constellation)localized.constellation='';
+   if(!meta?.substatText)localized.substatText='';
   }
   if(talentData){
    const unlocks=lang==='ru'?['Обычная атака','Элементальный навык','Взрыв стихии']:['Normal Attack','Elemental Skill','Elemental Burst'];
