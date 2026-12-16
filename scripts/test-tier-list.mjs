@@ -23,6 +23,18 @@ const server=createServer(async(req,res)=>{
 });
 
 const failures=[];
+const [tierData,roleData]=await Promise.all([
+  readFile(resolve(root,'data/character-tier-list.json'),'utf8').then(JSON.parse),
+  readFile(resolve(root,'data/character-roles-7.3.json'),'utf8').then(JSON.parse)
+]);
+const normalizedRoleName=name=>{
+  const match=String(name).match(/^Traveler \\(([^)]+)\\)$/);
+  return match?match[1]+' Traveler':String(name);
+};
+const roleNames=new Set(Object.values(roleData.roles||{}).flat().map(name=>name.toLowerCase()));
+const unassigned=tierData.tiers.flatMap(group=>group.characters).filter(name=>!roleNames.has(normalizedRoleName(name).toLowerCase()));
+if(unassigned.length)failures.push('Characters missing role classification: '+unassigned.join(', '));
+if(!roleData.source?.url?.includes('icy-veins.com'))failures.push('Role data must cite the public Icy Veins source.');
 const browser=await chromium.launch({headless:true});
 try{
   await new Promise((resolveListen,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolveListen);});
@@ -59,7 +71,7 @@ try{
       {key:'raiden',name:'Raiden Shogun',img:{icon:'https://mock-icons.test/raiden-icon.webp', 'icon-big':'https://mock-icons.test/raiden-icon-big.webp'}},
       {key:'anastasya',name:'Anastasya',img:{icon:'https://mock-icons.test/anastasya-icon.webp'}},
       {key:'danica',name:'Danica',img:{icon:'https://mock-icons.test/danica-icon.webp'}},
-      {key:'furina',name:'Furina',img:{icon:'https://mock-icons.test/furina-icon.webp'}},
+      {key:'ayaka',name:'Kamisato Ayaka',img:{icon:'https://mock-icons.test/ayaka-icon.webp'}},\n      {key:'furina',name:'Furina',img:{icon:'https://mock-icons.test/furina-icon.webp'}},
       {key:'aether-cryo',name:'Traveler',img:{icon:'https://mock-icons.test/cryo-traveler-icon.webp'}}
     ]})
   }));
@@ -95,7 +107,7 @@ try{
   if(baseline.anastasyaPlacements!==2)failures.push('Anastasya must appear in Main DPS and Support.');
   if(baseline.danicaPlacements!==1)failures.push('Danica must appear in the Support section.');
   if(!baseline.raidenIcons.length||baseline.raidenIcons.some(src=>!src.includes('mock-icons.test')))failures.push('Raiden card must use the API character icon.');
-  if(baseline.objectFits.some(value=>value!=='contain'))failures.push('Character icons must use object-fit: contain.');
+  if(!baseline.ayakaIcon.includes('mock-icons.test/ayaka-icon.webp'))failures.push('Kamisato Ayaka must resolve to the canonical Supabase/API asset ID ayaka.');\n  if(baseline.objectFits.some(value=>value!=='contain'))failures.push('Character icons must use object-fit: contain.');
   if(!baseline.placeholderPresent)failures.push('Missing icon must render a placeholder instead of splash art.');
   if(!baseline.roleSources?.includes('icy-veins.com'))failures.push('Role source link must be visible.');
 
