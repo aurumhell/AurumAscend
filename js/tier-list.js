@@ -100,7 +100,7 @@
     const record=apiCharacterRecords[key]||apiCharacterRecords[slug(name)]||{};
     const traveler=travelerElement(name);
     const element=String(traveler||record.vision||record.element||record.weapon_data?.element||'').toLowerCase();
-    const rarity=Number(record.rarity||record.stars||record.rarity_stars||5);
+    const rarity=Number(record.rarity||record.stars||record.rarity_stars||(traveler?5:0));
     if(!/^(anemo|cryo|dendro|electro|geo|hydro|pyro)$/.test(element)||![4,5].includes(rarity))return '';
     return GUIDE_ASSET_BASE+element+'/'+rarity+'/'+alias+'/portrait.webp';
   }
