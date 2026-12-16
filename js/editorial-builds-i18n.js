@@ -9,15 +9,18 @@
           intro:'Use the held Skill to enter Honor, then deal the main damage with the empowered sequence and Burst. Silverdawn increases ATK and Stellar Glimmer CRIT DMG while restoring Energy.',
           weapons:[
             {name:'Silverdawn',rank:'Signature · Best in Slot · 5★',note:'CRIT DMG, ATK, Stellar Glimmer CRIT DMG and Energy restoration.'},
+            {name:'The First Great Magic',rank:'Strong alternative · 5★',note:'CRIT DMG and ATK; its Charged Attack bonus is not used in Honor.'},
             {name:'Polar Star',rank:'Strong alternative · 5★',note:'CRIT Rate and ATK; Skill, Burst and Normal Attack hits build its stacks quickly.'},
-            {name:'The First Great Magic',rank:'Alternative · 5★',note:'CRIT DMG and ATK; its Charged Attack bonus is not used in Honor.'},
             {name:'Aqua Simulacra',rank:'Strong alternative · 5★',note:'CRIT DMG and a personal damage bonus that works off-field.'},
-            {name:'Jade Vista',rank:'Best 4★ · Battle Pass',note:'CRIT Rate and a party-element-dependent ATK or Elemental Mastery bonus.'}
+            {name:'Thundering Pulse',rank:'Strong alternative · 5★',note:'CRIT DMG and ATK; the Normal Attack bonus is useful in her on-field mode.'},
+            {name:'Jade Vista',rank:'Best 4★ · Battle Pass',note:'CRIT Rate and a party-element-dependent ATK or Elemental Mastery bonus.'},
+            {name:'Song of Stillness',rank:'Craftable option · 4★',note:'ATK% and a damage bonus after healing; use it with reliable healing.'}
           ],
           artifacts:[
             {name:'Epochal Advent · 4-piece',rank:'Best general set',note:'Grants ATK and stacking CRIT Rate for Cryo and Stellar Glimmer reaction damage; works in both modes.'},
             {name:'Disenchantment in Deep Shadow · 4-piece',rank:'Stellar-Conduct alternative',note:'Increases Stellar-Conduct and CRIT Rate against affected enemies; it does not benefit Stellar-Swirl teams.'},
-            {name:"Gladiator's Finale · 2-piece",rank:'Temporary 2+2 set',note:'Pair with another ATK% +18% set while farming a full set.'}
+            {name:"Gladiator's Finale · 2-piece",rank:'Temporary 2+2 set',note:'Pair with Shimenawa or another ATK% +18% set while farming a full set.'},
+            {name:"Shimenawa's Reminiscence · 2-piece",rank:'2+2 alternative',note:'Another ATK% +18% option; choose the pieces with better substats.'}
           ],
           mainStats:['Sands: ATK%','Goblet: ATK%','Circlet: CRIT Rate / CRIT DMG'],
           substats:['CRIT DMG','CRIT Rate','ATK%','Energy Recharge to rotation needs'],
