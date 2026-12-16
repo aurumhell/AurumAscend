@@ -113,3 +113,22 @@ body.mobile-menu-open{overflow:hidden}
 .weapon-character-reason{display:none!important}
 .weapon-character-art.is-placeholder{display:grid;place-items:center;background:radial-gradient(circle,#2a4b67,#10213b);color:#e7d09a}
 .banner-image-fallback{display:grid;place-items:center;width:100%;height:100%;min-height:180px;background:radial-gradient(ellipse at 50% 30%,#2a4b67,#09172f);color:#e7d09a;font:600 46px Cinzel,serif}
+
+/* Complete localized character profile facts and readable long-form notes */
+.detail-fact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:20px 0 28px}
+.detail-fact-grid article{display:grid;gap:6px;padding:13px 15px;border:1px solid #d8c18a2b;border-radius:13px;background:linear-gradient(140deg,#132a49,#0a1931)}
+.detail-fact-grid small{color:#8ed8df;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.detail-fact-grid b{color:#e9e1d1;font-size:12px;line-height:1.55}
+.detail-skill-card p,.detail-mini-card p{white-space:pre-line}
+.detail-build-notes{display:grid;gap:7px;margin-top:12px}
+.detail-build-note{white-space:pre-line}
+.detail-stat-row{align-items:flex-start}
+.detail-stat-row>span{display:grid;gap:5px;text-align:right}
+.detail-stat-row small{color:#8fa4c0;font-size:10px;line-height:1.45}
+.detail-choice-label{display:block;margin:4px 0;color:#83d6df;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.detail-tip-card{padding:13px;border:1px solid #d8c18a25;border-radius:12px;background:#ffffff06}
+.detail-tip-card h4{margin:0 0 7px;color:#e8d39e;font-size:12px}
+.detail-tip-card p{margin:0;white-space:pre-line}
+.detail-build-panel-wide{grid-column:1/-1}
+.detail-rotation-code{display:inline-block;padding:2px 6px;border:1px solid #8ad5df38;border-radius:5px;background:#06152a;color:#a8e3e7;font-size:.95em}
+@media(max-width:700px){.detail-fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-build-panel-wide{grid-column:auto}}
