@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html _site/
+          cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html _site/
           cp avatar.png tsaritsa-icon.png danica-icon.webp Silverdawn-splash-art.webp _site/
           cp -R css js assets i18n data _site/
           echo "Files prepared for GitHub Pages:"
@@ -43,6 +43,7 @@ jobs:
           test -s _site/builds.html
           test -s _site/characters.html
           test -s _site/character.html
+          test -s _site/tier-list.html
           test -s _site/assets/favicon.svg
           test -s _site/assets/aurum-symbol.svg
           test -s _site/css/aurum-experience.css
@@ -60,12 +61,13 @@ jobs:
           node --check _site/js/banners.js
           node --check _site/js/builds.js
           node --check _site/js/characters.js
+          node --check _site/js/tier-list.js
           node --check _site/js/character-detail.js
           node --check _site/js/site-nav.js
           node --check _site/js/banners-i18n.js
           node --check _site/js/editorial-builds-i18n.js
           node --check _site/js/custom-character-kits.js
-          node -e "JSON.parse(require('fs').readFileSync('_site/i18n/ru.json','utf8')); JSON.parse(require('fs').readFileSync('_site/i18n/en.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('_site/i18n/ru.json','utf8')); JSON.parse(require('fs').readFileSync('_site/i18n/en.json','utf8')); JSON.parse(require('fs').readFileSync('_site/data/character-tier-list.json','utf8'))"
           node - <<'NODE'
           global.window = {};
           require('./_site/js/extra-weapons.js');
@@ -84,6 +86,7 @@ jobs:
           grep -Fq 'href="banners.html"' _site/index.html
           if grep -Fq 'href="builds.html"' _site/index.html _site/card.html _site/weapons.html _site/weapon.html _site/banners.html _site/characters.html _site/character.html; then echo "Retired Builds navigation link remains"; exit 1; fi
           grep -Fq 'href="characters.html"' _site/index.html
+          grep -Fq 'href="tier-list.html"' _site/js/site-nav.js
           grep -Fq 'js/site-nav.js' _site/index.html
           grep -Fq 'js/builds.js' _site/character.html
           grep -Fq 'js/editorial-builds-i18n.js' _site/character.html
