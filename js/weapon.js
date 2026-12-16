@@ -146,11 +146,14 @@
 
   const LOCAL_CHARACTER_ICONS = { anastasya:'tsaritsa-icon.png', danica:'danica-icon.webp' };
 
-  function signaturePortrait(character) {
-    if (!character) return '';
+  function signaturePortraitCandidates(character) {
+    if (!character) return [];
     const key = String(character.key || '').toLowerCase();
-    return safeImageUrl(registeredAssetUrl(characterAssets, key, ['splash-art','icon','portrait','icon-big','avatar','head']) ||
-      LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || '');
+    const assets = characterAssets[key] || {};
+    return [...new Set([
+      assets['splash-art'], assets.icon, assets.portrait, assets['icon-big'], assets.avatar, assets.head,
+      LOCAL_CHARACTER_ICONS[key], character.img?.icon, character.img?.portrait
+    ].map(safeImageUrl).filter(Boolean))];
   }
 
   function renderSignatureCharacter(data) {
@@ -162,16 +165,25 @@
       el.signatureName.textContent = '';
       return;
     }
-    const portrait = signaturePortrait(owner);
-    if (portrait) {
-      el.signatureImage.src = portrait;
+    const portraits = signaturePortraitCandidates(owner);
+    el.signatureImage.dataset.fallback = portraits.slice(1).join('|');
+    el.signatureImage.onerror = () => {
+      if (el.signatureImage.dataset.fallback) {
+        const candidates = el.signatureImage.dataset.fallback.split('|');
+        el.signatureImage.src = candidates.shift();
+        el.signatureImage.dataset.fallback = candidates.join('|');
+        return;
+      }
+      el.signatureImage.hidden = true;
+    };
+    if (portraits.length) {
+      el.signatureImage.src = portraits[0];
       el.signatureImage.hidden = false;
     } else {
       el.signatureImage.removeAttribute('src');
       el.signatureImage.hidden = true;
     }
     el.signatureImage.alt = '';
-    el.signatureImage.onerror = () => { el.signatureImage.hidden = true; };
     const key = String(owner.key || '').toLowerCase();
     el.signatureName.textContent = I.getLanguage() === 'ru' && key === 'anastasya'
       ? 'Анастасия (Царица)' : I.characterName(owner);
