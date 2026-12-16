@@ -97,6 +97,10 @@ function imageListForCharacter(data,id=key){
   ALT+'/characters/'+encodeURIComponent(id)+'/icon'];
 }
 function syncStaticLabels(){
+ document.documentElement.lang=lang;
+ document.title=lang==='en'?'AurumAscend — Character profile':'AurumAscend — Досье персонажа';
+ const footer=document.querySelector('.site-footer');
+ if(footer){const spans=footer.querySelectorAll('span');if(spans[0])spans[0].textContent=lang==='en'?'AurumAscend — an independent fan project.':'AurumAscend — независимый фанатский проект.';if(spans[1])spans[1].textContent=lang==='en'?'Not affiliated with HoYoverse.':'Не связан с HoYoverse.';}
  const back=$('.character-detail-back a');
  if(back)back.textContent='← '+t('back');
  const version=$('#detail-version');
