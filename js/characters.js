@@ -3,7 +3,7 @@
   const API = 'https://genshin-api.deve.sh';
   const ALT_API = 'https://genshin.jmp.blue';
   const GH_RAW = 'https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n';
-  const GUIDE_TREE = 'https://api.github.com/repos/Genshin-Impact-Helper-Team/genshin-builds/git/trees/main?recursive=1';
+  const GUIDE_INDEX = 'data/character-build-index.json';
   const $ = selector => document.querySelector(selector);
   const grid = $('#characters-grid');
   const empty = $('#characters-empty');
@@ -173,13 +173,8 @@
     return response.json();
   }
   async function loadGuideCoverage(){
-    const tree=await fetchJSON(GUIDE_TREE);
-    const paths=(tree.tree||[]).map(item=>item.path||'');
-    const covered=new Set(paths.filter(path=>{
-      const parts=path.split('/');
-      return parts[0]==='src'&&parts[1]==='content'&&parts.length===7&&
-        (path.endsWith('/build-notes.json')||path.endsWith('/weapons.json'));
-    }).map(path=>path.split('/')[4]));
+    const manifest=await fetchJSON(GUIDE_INDEX);
+    const covered=new Set(Object.keys(manifest.characters||{}));
     ['anastasya','danica'].forEach(key=>covered.add(key));
     return covered.size;
   }
@@ -210,7 +205,7 @@
     }
     total.textContent=characters.length;
     guided.textContent='—';
-    loadGuideCoverage().then(value=>{guided.textContent=String(value);}).catch(()=>{guided.textContent='129+';});
+    loadGuideCoverage().then(value=>{guided.textContent=String(value);}).catch(()=>{guided.textContent='—';});
     translateStatic();render();
   }
   grid.addEventListener('click',event=>{
