@@ -7,7 +7,8 @@
     {href:'card.html', key:'card', ru:'Карточка', en:'Planner'},
     {href:'weapons.html', key:'weapons', ru:'Оружие', en:'Weapons'},
     {href:'banners.html', key:'banners', ru:'Баннеры', en:'Banners'},
-    {href:'characters.html', key:'characters', ru:'Персонажи', en:'Characters'}
+    {href:'characters.html', key:'characters', ru:'Персонажи', en:'Characters'},
+    {href:'tier-list.html', key:'tier-list', ru:'Тир-лист', en:'Tier List'}
   ];
   const page = document.body?.dataset.page || 'home';
   const active = page === 'weapon' ? 'weapons' : page === 'character-detail' ? 'characters' : page;
