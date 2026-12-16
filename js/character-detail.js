@@ -151,6 +151,8 @@ function gameDataCandidates(){
  return [...new Set(values.filter(Boolean))];
 }
 async function loadLocalizedGameData(base){
+ const customKit=window.AURUM_CUSTOM_CHARACTER_KITS?.[key]?.[lang];
+ if(customKit)return {...base,...customKit,gameTextLocale:lang};
  const locale=lang==='ru'?'Russian':'English';
  for(const slug of gameDataCandidates()){
   const paths=['characters','talents','constellations'].map(folder=>GAME_DATA+locale+'/'+folder+'/'+slug+'.json');
