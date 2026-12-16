@@ -844,5 +844,7 @@
       ]
     }
   },
-  "buildProfiles": 129
+  "buildProfiles": 129,
+  "sourceCheckedAt": "2026-12-17",
+  "sourceLatestChangelogDate": "2026-12-13"
 }
