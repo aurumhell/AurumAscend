@@ -11,7 +11,7 @@
     columbina:'Коломбина',lauma:'Лаума',xilonen:'Шилонен',citlali:'Ситлали',furina:'Фурина',skirk:'Скирк',flins:'Флинс',ineffa:'Инеффа',zibai:'Цзы Бай',nefer:'Нефер',
     lohen:'Лохен',durin:'Дурин',linnea:'Линнея',varka:'Варка',mavuika:'Мавуика',varesa:'Вареса',iansan:'Иансан',chasca:'Часка',escoffier:'Эскофье',
     valeriy:'Валерий',mualani:'Муалани',alyosha:'Алёша',kinich:'Кинич',wriothesley:'Ризли',prune:'Прун',illuga:'Иллуга',aino:'Айно',
-    yumemizuki-mizuki:'Юмэмидзуки Мидзуки'
+    'yumemizuki-mizuki':'Юмэмидзуки Мидзуки'
   };
   const aliases={
     'raiden shogun':'shogun-raiden','raiden':'shogun-raiden','kazuha':'kaedehara-kazuha','ayaka':'kamisato-ayaka','ayato':'kamisato-ayato',
