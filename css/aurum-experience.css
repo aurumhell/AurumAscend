@@ -223,3 +223,56 @@ body.mobile-menu-open{overflow:hidden}
   .tier-role-section .tier-character-art{width:56px;height:56px}
   .tier-role-section .tier-character-card{min-height:96px;padding:7px 4px}
 }
+
+/* Build pages: improve reading size and keep character portraits as compact icons. */
+.detail-build-summary{padding:22px 24px}
+.detail-build-summary h3{font-size:26px}
+.detail-version-tag{font-size:12px;letter-spacing:.08em}
+.detail-build-note{font-size:15px;line-height:1.85}
+.detail-build-panel{padding:22px}
+.detail-build-panel h3{font-size:21px;line-height:1.35}
+.detail-ranked-list{gap:11px}
+.detail-ranked-item{gap:12px;padding:10px}
+.detail-ranked-item b,.detail-editorial-copy b{font-size:14px;line-height:1.5}
+.detail-ranked-item small,.detail-editorial-copy small{font-size:12px;line-height:1.5}
+.detail-ranked-item p,.detail-editorial-copy p{font-size:13px;line-height:1.7}
+.detail-item-image{flex-basis:56px;width:56px;height:56px;border-radius:11px}
+.detail-item-image img{object-fit:contain;padding:3px}
+.detail-stat-row{font-size:14px;line-height:1.65;padding:13px 0}
+.detail-stat-row b{font-size:14px}
+.detail-stat-row small{font-size:12px;line-height:1.55}
+.detail-substat-list{font-size:14px;line-height:1.8}
+.detail-substat-list p{font-size:13px;line-height:1.7}
+.detail-talent-pill{font-size:13px;line-height:1.55}
+.detail-muted{font-size:13px;line-height:1.65}
+.detail-tip-card h4{font-size:14px}
+.detail-tip-card p{font-size:14px;line-height:1.8}
+.detail-team-card-list{gap:14px}
+.detail-team-card{padding:20px}
+.detail-team-card h3{font-size:21px;line-height:1.4}
+.detail-team-card>p{font-size:14px;line-height:1.8}
+.detail-team-unit{gap:8px;padding:10px 6px}
+.detail-team-unit-art{width:64px;height:64px;object-fit:contain;border-radius:14px}
+.detail-team-unit-art img{width:100%;height:100%;object-fit:contain;padding:3px}
+.detail-team-unit b{font-size:12px;line-height:1.5}
+.detail-build-team-panel .detail-team-card-list{margin-top:5px}
+.detail-build-targets{margin-top:14px}
+.detail-build-sources{margin-top:18px;padding:19px 22px;border:1px solid #d8c18a2b;border-radius:16px;background:linear-gradient(145deg,#132a49,#0a1931)}
+.detail-build-sources h3{margin:0 0 12px;color:#f0e4c9;font:600 19px Cinzel,serif}
+.detail-build-sources>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.detail-build-sources a{display:grid;gap:5px;padding:12px 14px;border:1px solid #8ad5df2a;border-radius:12px;background:#ffffff07;color:#e7d4a9;text-decoration:none}
+.detail-build-sources a:hover{border-color:#8ad5df90;background:#ffffff0d}
+.detail-build-sources a b{font-size:13px;line-height:1.6}
+.detail-build-sources a small{color:#a7b8d0;font-size:12px;line-height:1.5}
+@media(max-width:700px){
+ .detail-build-summary{padding:17px}
+ .detail-build-panel{padding:16px}
+ .detail-build-panel h3{font-size:19px}
+ .detail-build-note{font-size:14px;line-height:1.75}
+ .detail-ranked-item{align-items:flex-start}
+ .detail-item-image{flex-basis:52px;width:52px;height:52px}
+ .detail-team-unit-art{width:54px;height:54px}
+ .detail-team-unit b{font-size:11px}
+ .detail-build-sources{padding:16px}
+ .detail-build-sources>div{grid-template-columns:1fr}
+}

@@ -11,25 +11,27 @@
       weaponType: 'Лук',
       rarity: '★★★★★',
       image: 'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',
-      summary: 'Гибкий Крио-персонаж для Звёздного проводника и Звёздного рассеивания. Долгое нажатие навыка включает атакующий стиль «Слава», короткое — стиль поддержки «Любовь». За пределами Звёздных реакций значительная часть её усилений теряется.',
+      summary: 'Гибкий Крио-персонаж версии 7.3 для Звёздного проводника и Звёздного рассеивания. Удержание навыка включает Honor и основной урон на поле; короткое нажатие включает Love, Корону Полярной звезды и поддержку из кармана. Её лучшие сборки и команды зависят от выбранного режима.',
       roles: {
         dps: {
           label: 'Главный боец',
           subtitle: 'Анастасия на поле',
-          intro: 'Сборка для личного урона через Звёздный проводник. Серебряный рассвет усиливает собственный урон Анастасии и упрощает восстановление энергии.',
+          intro: 'Сборка для Honor: удерживай навык, чтобы получить боевое Благословение, а затем наноси основной урон серией обычных атак и взрывом стихии. Silverdawn усиливает ATK и крит. урон Звёздных реакций и возвращает энергию.',
           weapons: [
-            {name:'Серебряный рассвет',rank:'Лучший вариант · 5★',note:'Сигнатурный лук: крит. урон, сила атаки, усиление Звёздного сияния и возврат энергии.'},
-            {name:'Нефритовый вид',rank:'Лучший альтернативный лук · 4★',note:'Сильный вариант для атакующего стиля, если энергия уже закрыта отрядом.'},
-            {name:'Элегия погибели',rank:'Командный вариант · 5★',note:'Выбирай, если важнее усилить всю группу, чем личный урон Анастасии.'},
-            {name:'Боевой лук Фавония',rank:'Энергетическая альтернатива · 4★',note:'Помогает чаще использовать взрыв стихии, но уменьшает личный урон.'}
+            {key:'silverdawn',name:'Серебряный рассвет',nameEn:'Silverdawn',rank:'Сигнатура · лучший вариант · 5★',note:'Крит. урон, ATK, усиление крит. урона Звёздных реакций и возврат энергии.'},
+            {key:'polar-star',name:'Полярная звезда',nameEn:'Polar Star',rank:'Сильная альтернатива · 5★',note:'Крит. шанс и ATK; навык, взрыв и серия атак быстро набирают стаки.'},
+            {key:'the-first-great-magic',name:'Первый великий фокус',nameEn:'The First Great Magic',rank:'Альтернатива · 5★',note:'Крит. урон и ATK; бонус заряженных атак в Honor почти не используется.'},
+            {key:'aqua-simulacra',name:'Аква симулякрум',nameEn:'Aqua Simulacra',rank:'Сильная альтернатива · 5★',note:'Крит. урон и бонус личного урона, работающий и вне поля.'},
+            {key:'jade-vista',name:'Нефритовый вид',nameEn:'Jade Vista',rank:'Лучший 4★ вариант · боевой пропуск',note:'Крит. шанс и командно-зависимый бонус ATK/МС.'}
           ],
           artifacts: [
-            {name:'Epochal Advent · 4 предмета',rank:'Универсальный набор',note:'Стабильный вариант для атакующей сборки.'},
-            {name:'Disenchantment in Deep Shadow · 4 предмета',rank:'Для Звёздного проводника',note:'Сильный профиль именно для Звёздного проводника; ценен бонус урона реакции и более удобный набор крит. шанса.'}
+            {key:'epochal-advent',name:'Epochal Advent · 4 предмета',nameEn:'Epochal Advent · 4-piece',rank:'Лучший универсальный набор',note:'Даёт ATK и накапливаемый крит. шанс Крио и Звёздных реакций; работает в обоих режимах.'},
+            {key:'disenchantment-in-deep-shadow',name:'Disenchantment in Deep Shadow · 4 предмета',nameEn:'Disenchantment in Deep Shadow · 4-piece',rank:'Альтернатива для Stellar-Conduct',note:'Усиливает Stellar-Conduct и даёт крит. шанс против отмеченных реакцией врагов; не подходит для Stellar-Swirl.'},
+            {key:'gladiators-finale',name:'Конец гладиатора · 2 предмета',nameEn:"Gladiator's Finale · 2-piece",rank:'Временная сборка · 2+2',note:'Второй набор ATK% +18% — хороший промежуточный вариант.'}
           ],
           mainStats: ['Пески: Сила атаки %','Кубок: Сила атаки %','Корона: Крит. шанс / крит. урон'],
           substats: ['Восстановление энергии до потребности отряда','Крит. шанс и крит. урон','Сила атаки %','Мастерство стихий'],
-          targets: 'Ориентир по восстановлению энергии: примерно 100–140% на поле. Точное значение зависит от второго Крио-персонажа, оружия и частоты использования взрыва стихии.',
+          targets: 'Ориентиры DPS: ATK 2 000+ (это уже закрывает +14% к базовому урону Звёздных реакций для отряда); крит. шанс 50–60% с Epochal Advent или 60–70% с другими наборами; крит. урон 200–220%+; ВЭ 100–120%. Если взрыв стихии не готов к началу следующего окна, добери ВЭ под реальную ротацию.',
           teams: [
             {name:'Звёздный проводник · основной отряд',members:['Анастасия','Одэтта','Даника','Яэ Мико'],note:'Сбалансированный вариант с Анастасией на поле: Одэтта и Даника дают поддержку, Яэ Мико обеспечивает Электро и дополнительный урон.'},
             {name:'Звёздный проводник · замена',members:['Анастасия','Одэтта','Даника','Алюша C6'],note:'Алюша C6 — сильная замена Электро-слота; без C6 можно рассмотреть Фишль, Куки Синобу или Бэй Доу.'}
@@ -46,21 +48,21 @@
         support: {
           label: 'Поддержка',
           subtitle: 'Анастасия вне поля',
-          intro: 'Сборка для усиления отряда и периодического Крио-урона. В режиме «Любовь» Анастасия оставляет Корону Полярной звезды на поле, усиливает Звёздные реакции и после взрыва стихии может безопасно уйти в карман.',
+          intro: 'Сборка для Love: короткое нажатие навыка призывает Palestar Crown, которая наносит Крио-урон рядом с активным персонажем; взрыв стихии усиливает урон Звёздного сияния. После подготовки можно вернуться к основному бойцу.',
           weapons: [
-            {name:'Рождённая ветром мелодия',rank:'Командный выбор · 4★',note:'На высоком пробуждении даёт команде сильный бонус Звёздного сияния; часто предпочтительнее сигнатуры именно по общему урону группы.'},
-            {name:'Элегия погибели',rank:'Командный выбор · 5★',note:'Восстановление энергии и усиление всей команды.'},
-            {name:'Серебряный рассвет',rank:'Личный урон и энергия · 5★',note:'Сильная сигнатура, но в роли поддержки командный лук может дать больше общего урона.'},
-            {name:'Боевой лук Фавония',rank:'Энергетическая альтернатива · 4★',note:'Выбирай, если самой Анастасии или союзникам не хватает энергии для ротации.'}
+            {key:'breezeborne-refrain',name:'Рождённая ветром мелодия',nameEn:'Breezeborne Refrain',rank:'Лучший командный выбор · 4★',note:'Восстановление энергии и бонус Stellar Glimmer для всей команды; сильный вариант на высоких пробуждениях.'},
+            {key:'elegy-for-the-end',name:'Элегия погибели',nameEn:'Elegy for the End',rank:'Командный бафф · 5★',note:'ВЭ, мастерство стихий и ATK для команды.'},
+            {key:'silverdawn',name:'Серебряный рассвет',nameEn:'Silverdawn',rank:'Личный урон и энергия · 5★',note:'Усиливает собственный урон, возвращает энергию и работает из кармана.'},
+            {key:'favonius-warbow',name:'Боевой лук Фавония',nameEn:'Favonius Warbow',rank:'Энергетическая альтернатива · 4★',note:'Помогает самой Анастасии и союзникам чаще использовать взрывы стихии.'}
           ],
           artifacts: [
-            {name:'Heart of the Furnace · 4 предмета',rank:'Поддержка Звёздных реакций',note:'Приоритетный командный набор, если его не носит другой персонаж отряда.'},
-            {name:'Стойкость Миллелита · 4 предмета',rank:'Альтернатива поддержки',note:'Используй, когда в команде нет другого удобного носителя набора.'},
-            {name:'Epochal Advent · 4 предмета',rank:'Универсальный вариант',note:'Подойдёт, если важнее личный урон, чем максимальное усиление группы.'}
+            {key:'heart-of-the-furnace',name:'Heart of the Furnace · 4 предмета',nameEn:'Heart of the Furnace · 4-piece',rank:'Лучший командный набор',note:'Даёт команде +50% урона Звёздных реакций, если другой участник не носит этот набор.'},
+            {key:'tenacity-of-the-millelith',name:'Стойкость Миллелита · 4 предмета',nameEn:'Tenacity of the Millelith · 4-piece',rank:'Альтернатива поддержки',note:'Даёт команде +20% ATK и прочность щита, когда Heart of the Furnace занят.'},
+            {key:'noblesse-oblige',name:'Церемония древней знати · 4 предмета',nameEn:'Noblesse Oblige · 4-piece',rank:'Альтернатива взрыва стихии',note:'Даёт команде +20% ATK после взрыва стихии, если набор свободен.'}
           ],
           mainStats: ['Пески: Сила атаки %','Кубок: Сила атаки %','Корона: Крит. шанс / крит. урон'],
           substats: ['Восстановление энергии','Крит. шанс / крит. урон','Сила атаки %','Мастерство стихий'],
-          targets: 'Ориентир по восстановлению энергии: около 130–150% в типичной команде; расчётный диапазон руководства — 130–180% в зависимости от союзников и оружия.',
+          targets: 'Цели поддержки: ВЭ 130–150% с Серебряным рассветом и 150–165% с другим оружием; ATK 2 000+ уже закрывает +14% Stellar Jubilee. Оставшиеся характеристики направляй в крит. шанс и крит. урон. Повышай ВЭ, если взрыв стихии не готов к началу ротации.',
           teams: [
             {name:'Звёздный проводник · поддержка',members:['Сандроне','Анастасия','Даника','Яэ Мико'],note:'Сандроне занимает поле, Анастасия усиливает Звёздный проводник и наносит урон из кармана.'},
             {name:'Звёздное рассеивание · пример команды',members:['Сандроне','Анастасия','Одэтта','Яэ Мико'],note:'Пример команды с Анастасией вне поля: Сандроне занимает поле, а Одэтта и Яэ Мико поддерживают Звёздные реакции. Последний слот можно менять под нужную реакцию.'}
@@ -76,62 +78,125 @@
         }
       },
       sources: [
-        {name:'Mobalytics · сборка и отряды',url:'https://mobalytics.gg/genshin-impact/characters/anastasya-build-guide',date:'обновлено 12.12.2026'},
-        {name:'Icy Veins · оружие и варианты ролей',url:'https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds',date:'обновлено 28.11.2026'}
+        {name:'HoyoBuild · гайд 7.3: оружие, артефакты, роли и команды',url:'https://hoyobuild.com/en/genshin/characters/anastasya',date:'версия 7.3'},
+        {name:'Icy Veins · Anastasya guide',url:'https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds',date:'дополнительный источник'},
+        {name:'Mobalytics · сборка и отряды',url:'https://mobalytics.gg/genshin-impact/characters/anastasya-build-guide',date:'дополнительный источник'}
       ]
     },
     danica: {
-      key: 'danica',
-      name: 'Даника',
-      englishName: 'Danica',
-      title: 'Тень служанки Зимнего дворца',
-      element: 'Электро',
-      weaponType: 'Двуручный меч',
-      rarity: '★★★★★',
-      image: 'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',
-      summary: 'В первую очередь Электро-саппорт для Звёздного проводника: даёт щит, срез сопротивления, координированные Электро-атаки и усиление силы атаки от собственной характеристики. Её атакующий режим существует, но при обычных вложениях уступает основной поддерживающей роли.',
-      roles: {
-        support: {
-          label: 'Поддержка',
-          subtitle: 'Основная сборка Даники',
-          intro: 'Сборка ориентирована на постоянную доступность взрыва стихии и высокий показатель силы атаки. Не жертвуй восстановлением энергии ради формальной цели в 4000 силы атаки: 4000 — потолок её бонуса, а не обязательное условие для полезной сборки.',
-          weapons: [
-            {name:'Весенние потоки',rank:'Сигнатура · 5★',note:'Упрощает достижение высокой силы атаки и усиливает урон Звёздного проводника активного персонажа.'},
-            {name:'Меч Фавония',rank:'Лучший вариант для энергии · 4★',note:'Выбирай, если Даника или команда не успевают заряжать взрывы стихии. Командная стабильность важнее максимальной силы атаки.'},
-            {name:'«Мега-меч высшего владыки магии»',rank:'Сильная альтернатива · 4★',note:'Даёт много силы атаки и немного восстановления энергии.'},
-            {name:'Пламенный львиный клык',rank:'Бесплатная альтернатива события · 4★',note:'Хороший вариант, если нет сигнатуры и мелюзинского меча.'},
-            {name:'Небесное величие',rank:'Альтернатива · 5★',note:'Высокая базовая атака и восстановление энергии.'}
+      key:'danica',
+      name:'Даника',
+      englishName:'Danica',
+      title:'Тень служанки Зимнего дворца',
+      titleEn:"Winter Palace's Attendant Shadow",
+      element:'Электро',
+      weaponType:'Двуручный меч',
+      rarity:'★★★★★',
+      image:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',
+      summary:'Даника версии 7.3 — гибкий Электро-персонаж для Звёздного проводника: может играть саппортом со щитом, срезом сопротивлений и командным ATK-баффом или наносить основной урон в режиме Cleaner. Её Storm Anchor работает из кармана и поддерживает реакции Крио/Электро.',
+      summaryEn:'Danica is a flexible 7.3 Electro Claymore for Stellar-Conduct teams. She can support with a shield, RES shred and team ATK buff, or deal on-field damage in Cleaner form. Her Storm Anchor continues coordinated Electro attacks off-field.',
+      roles:{
+        support:{
+          label:'Поддержка',
+          labelEn:'Support / shielder',
+          subtitle:'Royal Guard · щит, срез сопротивления и ATK-бафф',
+          subtitleEn:'Royal Guard · shield, RES shred and ATK buff',
+          intro:'Поддерживающая роль строится вокруг Storm Anchor, Will to Protect и взрыва стихии. Сначала поставь Anchor, затем попади по врагам Крио- и Электро-атаками активного бойца, чтобы набрать Will. Вернись на Данику для щита и Royal Guard, затем используй Q внутри Polestar Field.',
+          introEn:'Support Danica is built around Storm Anchor, Will to Protect and her Burst. Set up the Anchor, let your active Cryo/Electro teammate build Will, then swap back for the shield and Royal Guard before using Burst inside a Polestar Field.',
+          weapons:[
+            {key:'torrents-of-spring',name:'Весенние потоки',nameEn:'Torrents of Spring',rank:'Сигнатура · лучший вариант · 5★',rankEn:'Signature · Best in Slot · 5★',note:'Высокая базовая ATK, ATK% и бонус Stellar-Conduct активного персонажа; пассивный эффект работает из кармана.',noteEn:'High Base ATK, ATK% and a Stellar-Conduct DMG buff for the active character; the passive works off-field.'},
+            {key:'wolfs-gravestone',name:'Волчья погибель',nameEn:"Wolf's Gravestone",rank:'Сильная альтернатива · 5★',rankEn:'Strong alternative · 5★',note:'Большой ATK-бонус помогает усилению отряда и прочности щита; дополнительный бафф команды срабатывает против врагов с низким HP.',noteEn:'High ATK helps her team buff and shield; its low-HP passive also buffs the party.'},
+            {key:'skyward-pride',name:'Небесное величие',nameEn:'Skyward Pride',rank:'ATK и энергия · 5★',rankEn:'ATK and Energy · 5★',note:'Высокая базовая ATK и восстановление энергии одновременно помогают баффу и Q по откату.',noteEn:'High Base ATK and Energy Recharge help both her buff and Burst uptime.'},
+            {key:'blazing-lionfang',name:'Пламенный львиный клык',nameEn:'Blazing Lionfang',rank:'Бесплатное оружие версии 7.3 · 4★',rankEn:'Free 7.3 event weapon · 4★',note:'Даёт ВЭ и ATK после нахождения вне поля; хорошо подходит саппорту.',noteEn:'Provides ER and ATK after staying off-field; a strong support option.'},
+            {key:'favonius-greatsword',name:'Двуручный меч Фавония',nameEn:'Favonius Greatsword',rank:'Командная энергия · 4★',rankEn:'Team Energy · 4★',note:'Снижает требования к энергии всего отряда, но низкая базовая ATK уменьшает собственный бафф Даники. Нужен крит. шанс для пассивного эффекта.',noteEn:'Lowers the whole team’s Energy needs, but its low Base ATK reduces Danica’s buff. Build CRIT Rate to trigger the passive.'},
+            {key:'mailed-flower',name:'Цветок в латах',nameEn:'Mailed Flower',rank:'Урон Anchor · 4★',rankEn:'Anchor damage · 4★',note:'ATK и мастерство стихий полезны для её личного урона из кармана.',noteEn:'ATK and Elemental Mastery improve her off-field Anchor damage.'}
           ],
-          artifacts: [
-            {name:'Стойкость Миллелита · 4 предмета',rank:'Обычно лучший выбор поддержки',note:'Даёт отряду силу атаки и щитовую прочность; Даника способна поддерживать эффект из кармана.'},
-            {name:'Heart of the Furnace · 4 предмета',rank:'Альтернатива, если набор свободен',note:'Особенно полезен, если другой участник команды не носит этот набор.'},
-            {name:'Инструктор · 4 предмета',rank:'Командная альтернатива',note:'Может быть сильным вариантом в составах с Митей.'}
+          artifacts:[
+            {key:'heart-of-the-furnace',name:'Heart of the Furnace · 4 предмета',nameEn:'Heart of the Furnace · 4-piece',rank:'Лучший командный набор',rankEn:'Best team set',note:'Даёт команде +50% урона Звёздных реакций и увеличивает ATK Даники, если другой герой не носит этот набор.',noteEn:'Grants the party +50% Stellar Glimmer DMG and increases Danica’s ATK, if no teammate already carries it.'},
+            {key:'tenacity-of-the-millelith',name:'Стойкость Миллелита · 4 предмета',nameEn:'Tenacity of the Millelith · 4-piece',rank:'Альтернатива, если Heart уже занят',rankEn:'Alternative when Heart is occupied',note:'Anchor часто попадает по врагам и поддерживает +20% ATK и прочность щита для отряда.',noteEn:'Frequent Anchor hits maintain +20% party ATK and Shield Strength.'},
+            {key:'noblesse-oblige',name:'Церемония древней знати · 4 предмета',nameEn:'Noblesse Oblige · 4-piece',rank:'Альтернатива взрыва стихии',rankEn:'Burst support alternative',note:'Даёт команде +20% ATK после Q, если другие поддерживающие наборы уже заняты.',noteEn:'Provides +20% party ATK after Burst if the stronger support sets are already used.'}
           ],
-          mainStats: ['Пески: Восстановление энергии или сила атаки %','Кубок: Сила атаки %','Корона: Сила атаки %'],
-          substats: ['Восстановление энергии до потребности команды','Сила атаки %','Плоская сила атаки','Крит. шанс для Меча Фавония'],
-          targets: 'Ориентир восстановления энергии для поддержки — примерно 160–250%. Разброс зависит от второго Электро-персонажа, Меча Фавония у Даники и оружия союзников.',
-          teams: [
-            {name:'Звёздный проводник · основной отряд',members:['Анастасия','Одэтта','Даника','Яэ Мико'],note:'Даника даёт усиление и щит; Анастасия и Одэтта поддерживают Звёздную реакцию, Яэ Мико обеспечивает дополнительный Электро-урон.'},
-            {name:'Звёздный проводник · другой основной боец',members:['Сандроне','Даника','Анастасия','Яэ Мико'],note:'Сандроне занимает поле, Даника и Анастасия дают усиления и урон из кармана.'}
+          mainStats:['Пески: ATK% / восстановление энергии','Кубок: ATK%','Корона: ATK% / крит. шанс (для Фавония)'],
+          mainStatsEn:['Sands: ATK% / Energy Recharge','Goblet: ATK%','Circlet: ATK% / CRIT Rate (Favonius)'],
+          substats:['Восстановление энергии до стабильного Q','ATK%','Крит. шанс для Фавония','Крит. урон и мастерство стихий после основных требований'],
+          substatsEn:['Energy Recharge until Burst is reliable','ATK%','CRIT Rate when using Favonius','CRIT DMG and Elemental Mastery after core needs'],
+          targets:'Практичный ориентир: HP 17–20 тыс., ATK 2 200–2 400, МС 110–200, крит. шанс 60–70%, крит. урон 140–150%. ВЭ: 140–160% при двух Электро, около 180% в одиночном Электро без Фавония, 105–120% при трёх Электро. 2 000 ATK уже закрывают +14% Stellar Jubilee; для максимального бонуса Q на таланте 10 нужно 4 000 ATK в бою (предел +400 ATK команде).',
+          targetsEn:'Practical targets: 17–20k HP, 2,200–2,400 ATK, 110–200 EM, 60–70% CRIT Rate and 140–150% CRIT DMG. ER: 140–160% with double Electro, around 180% as solo Electro without Favonius, or 105–120% with triple Electro. 2,000 ATK already maxes Stellar Jubilee’s +14%; 4,000 in-combat ATK maxes the Burst’s +400 party ATK at talent level 10.',
+          teams:[
+            {name:'Stellar-Conduct · Анастасия',nameEn:'Stellar-Conduct · Anastasya',members:['Анастасия','Даника','Одэтта','Яэ Мико'],note:'Анастасия — основной боец; Даника даёт щит, -RES и ATK, Одэтта усиливает Звёздное сияние, Яэ Мико добавляет Электро из кармана.',noteEn:'Anastasya carries on-field; Danica shields, shreds RES and buffs ATK, Odette buffs Stellar Glimmer, and Yae Miko supplies off-field Electro.'},
+            {name:'Stellar-Conduct · Сандроне',nameEn:'Stellar-Conduct · Sandrone',members:['Сандроне','Даника','Одэтта','Яэ Мико'],note:'Сандроне полностью использует ATK-бонус Даники; Storm Anchor снижает сопротивление Крио и Электро.',noteEn:'Sandrone fully benefits from Danica’s ATK buff; Storm Anchor shreds Cryo and Electro RES.'},
+            {name:'Бюджетный Stellar-Conduct',nameEn:'Budget Stellar-Conduct',budget:true,members:['Путешественник (Крио)','Даника','Алюша','Ци Ци'],note:'Доступный состав: Крио-Путешественник занимает поле, Алюша добавляет Электро и усиления, Ци Ци лечит и поддерживает Крио.',noteEn:'Accessible team: Cryo Traveler drives on-field, Alyosha adds Electro and buffs, and Qiqi heals while applying Cryo.'}
           ],
-          rotation: [
-            'Поставь щит и Электро-метку элементальным навыком Даники.',
-            'Используй взрыв стихии, чтобы включить командный бонус силы атаки.',
-            'Переключись на основного бойца и поддерживай Звёздный проводник.',
-            'Возвращайся на Данику по готовности навыка и взрыва стихии; не задерживай её на поле без причины.'
+          rotation:[
+            'Даника: нажми E, чтобы призвать Storm Anchor, затем переключись на активного Крио/Электро-бойца.',
+            'Два попадания Крио- или Электро-атаками по врагам заполняют Will to Cleanse.',
+            'Вернись на Данику: Will to Protect создаёт щит и переводит её в Royal Guard, обновляя Anchor.',
+            'Используй Q внутри Polestar Field для командного ATK-бонуса и переключись на основного бойца.'
           ],
-          talent: 'В поддержке: взрыв стихии > элементальный навык. Обычные атаки можно почти не прокачивать. Навык важен для прочности щита и Электро-приложения.',
-          usage: 'Держи Данику вне поля большую часть ротации: навык для щита и Электро, взрыв стихии для командного усиления, затем передавай поле основному бойцу. Не пытайся любой ценой добрать 4000 ATK, если из-за этого не заряжается взрыв стихии.'
+          rotationEn:[
+            'Danica: use E to summon Storm Anchor, then switch to an active Cryo/Electro teammate.',
+            'Two Cryo or Electro hits against enemies fill Will to Cleanse.',
+            'Switch back to Danica: Will to Protect creates the shield and enters Royal Guard, refreshing the Anchor.',
+            'Use Q inside a Polestar Field for the party ATK buff, then switch to your main damage dealer.'
+          ],
+          talent:'В поддержке: взрыв стихии > элементальный навык >>> обычные атаки. Q даёт командный ATK-бонус, E повышает прочность щита и поддерживает Anchor; обычные атаки можно оставить на 1.',
+          talentEn:'Support priority: Burst > Skill >>> Normal Attack. Burst provides the party ATK buff; Skill improves shield strength and Anchor damage. Normal Attacks can stay at level 1.',
+          usage:'Не пытайся любой ценой добрать 4 000 ATK: это лишь предел бонуса Q (+400 ATK при таланте 10), а не минимальное условие полезности. Сначала добейся готового Q в начале каждой ротации, затем повышай ATK.',
+          usageEn:'Do not chase 4,000 ATK at all costs: it is only the cap for her Burst buff (+400 ATK at talent level 10), not the minimum for a useful support build. Secure Burst uptime first, then add ATK.'
+        },
+        dps:{
+          label:'Главный ДД',
+          labelEn:'On-field DPS · Cleaner',
+          subtitle:'Cleaner · Stellar-Conduct на поле',
+          subtitleEn:'Cleaner · on-field Stellar-Conduct',
+          intro:'В DPS-режиме Даника использует Maid: Cleaner. После E набирай Will обычными атаками, затем используй Will to Purge; Q внутри Polestar Field заполняет Will и усиливает Will to Purge. Её личный урон масштабируется от ATK, а не от Electro DMG Bonus.',
+          introEn:'DPS Danica uses Maid: Cleaner. After E, build Will with Normal Attacks, then use Will to Purge; Q inside a Polestar Field fills Will and boosts Will to Purge. Her key damage scales as ATK, not Electro DMG Bonus.',
+          weapons:[
+            {key:'torrents-of-spring',name:'Весенние потоки',nameEn:'Torrents of Spring',rank:'Сигнатура · 5★',rankEn:'Signature · 5★',note:'Сильный ATK-бонус и Stellar-Conduct DMG; Will to Purge считается Stellar-Conduct.',noteEn:'Strong ATK and Stellar-Conduct bonuses; Will to Purge counts as Stellar-Conduct DMG.'},
+            {key:'a-thousand-blazing-suns',name:'Тысяча пылающих солнц',nameEn:'A Thousand Blazing Suns',rank:'Сильная альтернатива · 5★',rankEn:'Strong alternative · 5★',note:'Крит. шанс, ATK и крит. урон после E/Q; хорошо сочетается с окном Cleaner.',noteEn:'CRIT Rate, ATK and CRIT DMG after Skill/Burst; fits her Cleaner window.'},
+            {key:'a-teaspoon-of-transcendence',name:'Чайная ложка преображения',nameEn:'A Teaspoon of Transcendence',rank:'Крит. урон · 5★',rankEn:'CRIT DMG · 5★',note:'ATK и крит. урон; Charged Attack-пассив не используется, это в основном стат-стик.',noteEn:'ATK and CRIT DMG; the Charged Attack passive is not used, so treat it mainly as a stat stick.'},
+            {key:'beacon-of-the-reed-sea',name:'Маяк тростникового моря',nameEn:'Beacon of the Reed Sea',rank:'Альтернатива · 5★',rankEn:'Alternative · 5★',note:'Крит. шанс и ATK после попадания E; второй ATK-эффект зависит от получения урона.',noteEn:'CRIT Rate and ATK after Skill hits; the second ATK effect requires taking damage.'},
+            {key:'forged-by-the-golden-melody',name:'Выкуванный золотой мелодией',nameEn:'Forged by the Golden Melody',rank:'Лучший 4★ вариант',rankEn:'Best 4★ option',note:'Крит. шанс и периодические ATK, МС и Stellar Glimmer бонусы.',noteEn:'CRIT Rate and rotating ATK, EM and Stellar Glimmer buffs.'},
+            {key:'blade-of-atonement',name:'Клинок искупления',nameEn:'Blade of Atonement',rank:'Доступная альтернатива · 4★',rankEn:'Accessible alternative · 4★',note:'ATK%, МС после реакции и дополнительная ATK после Stellar Glimmer.',noteEn:'ATK%, EM after a reaction and additional ATK after Stellar Glimmer.'}
+          ],
+          artifacts:[
+            {key:'disenchantment-in-deep-shadow',name:'Disenchantment in Deep Shadow · 4 предмета',nameEn:'Disenchantment in Deep Shadow · 4-piece',rank:'Лучший набор DPS',rankEn:'Best DPS set',note:'+40% Stellar-Conduct и +16% CRIT Rate по врагам под Superconduct/Stellar-Conduct; Will to Purge получает бонус Stellar-Conduct.',noteEn:'+40% Stellar-Conduct and +16% CRIT Rate against affected enemies; Will to Purge benefits from the Stellar-Conduct bonus.'},
+            {key:'heart-of-the-furnace',name:'Heart of the Furnace · 4 предмета',nameEn:'Heart of the Furnace · 4-piece',rank:'Командный вариант',rankEn:'Team option',note:'Если другой член отряда не носит набор, он увеличивает урон Stellar Glimmer всей команды.',noteEn:'If no teammate already carries it, this set boosts the whole party’s Stellar Glimmer damage.'},
+            {key:'disenchantment-in-deep-shadow',name:'Disenchantment in Deep Shadow · 2 предмета + Heart of the Furnace · 2 предмета',nameEn:'Disenchantment in Deep Shadow + Heart of the Furnace · 2+2',rank:'Временная сборка',rankEn:'Temporary 2+2 build',note:'Два бонуса ATK% +18% на пути к полноценному набору.',noteEn:'Two ATK% +18% bonuses while farming the full set.'}
+          ],
+          mainStats:['Пески: ATK%','Кубок: ATK% / Электро урон','Корона: крит. шанс / крит. урон'],
+          mainStatsEn:['Sands: ATK%','Goblet: ATK% / Electro DMG Bonus','Circlet: CRIT Rate / CRIT DMG'],
+          substats:['Крит. шанс','Крит. урон','ATK%','ВЭ до требования ротации','Мастерство стихий'],
+          substatsEn:['CRIT Rate','CRIT DMG','ATK%','Energy Recharge to rotation needs','Elemental Mastery'],
+          targets:'Ориентиры DPS: HP 17–20 тыс., ATK 2 300–2 400, МС 110–140, ВЭ 120–130%, крит. шанс 60–70%, крит. урон 140–165%. ATK 2 000 уже закрывает +14% Stellar Jubilee.',
+          targetsEn:'DPS targets: 17–20k HP, 2,300–2,400 ATK, 110–140 EM, 120–130% ER, 60–70% CRIT Rate and 140–165% CRIT DMG. 2,000 ATK already maxes Stellar Jubilee’s +14%.',
+          teams:[
+            {name:'Cleaner · Звёздный проводник',nameEn:'Cleaner · Stellar-Conduct',members:['Даника','Анастасия','Одэтта','Яэ Мико'],note:'Даника занимает поле; Анастасия в Love усиливает Stellar Glimmer, Одэтта даёт Крио и бафф, Яэ Мико — дополнительное Электро.',noteEn:'Danica stays on-field; Anastasya in Love buffs Stellar Glimmer, Odette supplies Cryo and buffs, and Yae Miko adds Electro.'},
+            {name:'Cleaner · бюджетный вариант',nameEn:'Cleaner · budget team',budget:true,members:['Даника','Путешественник (Крио)','Алюша','Ци Ци'],note:'Крио-Путешественник и Алюша активируют Stellar-Conduct, Ци Ци лечит и поддерживает Крио; Даника играет на поле.',noteEn:'Cryo Traveler and Alyosha enable Stellar-Conduct, Qiqi heals and applies Cryo, and Danica stays on-field.'}
+          ],
+          rotation:[
+            'Подготовь Одэтту и Электро-саппорта до выхода Даники.',
+            'Даника: E для призыва Storm Anchor.',
+            'Накапливай Will обычными атаками до 100, затем используй E для Will to Purge и входа в Cleaner.',
+            'Используй Q внутри Polestar Field; чередуй обычные атаки и Will to Purge до пятого Will to Purge, который завершает форму.'
+          ],
+          rotationEn:[
+            'Set up Odette and the Electro supports before Danica takes the field.',
+            'Danica: use E to summon Storm Anchor.',
+            'Build Will with Normal Attacks to 100, then use E for Will to Purge and enter Cleaner.',
+            'Use Q inside a Polestar Field; alternate Normal Attacks and Will to Purge until the fifth Purge ends the form.'
+          ],
+          talent:'Для DPS: элементальный навык > взрыв стихии >>> обычные атаки. Will to Purge и атаки Anchor масштабируются уровнем E; обычную атаку можно оставить на 1.',
+          talentEn:'DPS priority: Skill > Burst >>> Normal Attack. Will to Purge and Anchor attacks scale with Skill level; Normal Attack can stay at level 1.',
+          usage:'Will to Purge считается Stellar-Conduct DMG, поэтому ATK% обычно ценнее Electro DMG Bonus на кубке. Не путай её обычные атаки с талантом Normal Attack: Anchor наносит урон по уровню E.',
+          usageEn:'Will to Purge counts as Stellar-Conduct DMG, so ATK% is usually more valuable than an Electro goblet. Anchor attacks scale with Skill level, not the Normal Attack talent.'
         }
       },
-      sources: [
-        {name:'Mobalytics · сборка, требования к статам и команды',url:'https://mobalytics.gg/genshin-impact/characters/danica-build-guide',date:'обновлено 12.12.2026'},
-        {name:'Icy Veins · оружие, артефакты и таланты',url:'https://www.icy-veins.com/genshin-impact/danica-guide-best-builds',date:'обновлено 10.11.2026'}
+      sources:[
+        {name:'Icy Veins · Danica Guide, обновлён 16.12.2026',url:'https://www.icy-veins.com/genshin-impact/danica-guide-best-builds',date:'16.12.2026'},
+        {name:'HoyoBuild · Danica build 7.3',url:'https://hoyobuild.com/en/genshin/characters/danica',date:'версия 7.3'}
       ]
-    }
-  };
-
-
+    },
   const standardBuilds = {
     furina: {
       key:'furina',name:'Фурина',englishName:'Furina',title:'Гидро-урон и усиление отряда',titleEn:'Off-field Hydro damage and team buffs',
@@ -143,23 +208,28 @@
         weapons:[
           {key:'splendor-of-tranquil-waters',name:'Блеск тихих вод',nameEn:'Splendor of Tranquil Waters',rank:'Сигнатура · 5★',note:'Крит. урон и бонус личного урона навыка.',noteEn:'CRIT DMG and Skill damage for Furina’s personal damage.'},
           {key:'favonius-sword',name:'Меч Фавония',nameEn:'Favonius Sword',rank:'Поддержка энергии · 4★',note:'Помогает Фурине и союзникам чаще использовать взрывы стихии.',noteEn:'Generates team Energy and helps meet her Burst requirement.'},
-          {key:'fleuve-cendre-ferryman',name:'Перевозчик Флёв Сандр',nameEn:'Fleuve Cendre Ferryman',rank:'Бесплатная альтернатива · 4★',note:'Восстановление энергии и усиление навыка после попаданий.',noteEn:'A free Energy Recharge option that improves Skill consistency.'}
+          {key:'fleuve-cendre-ferryman',name:'Перевозчик Флёв Сандр',nameEn:'Fleuve Cendre Ferryman',rank:'Бесплатная альтернатива · 4★',note:'Восстановление энергии и крит. шанс навыка помогают закрыть потребность в ВЭ.',noteEn:'Energy Recharge and Skill CRIT Rate help meet her Energy needs.'},
+          {key:'festering-desire',name:'Гниющий осколок',nameEn:'Festering Desire',rank:'Сильный ивентовый вариант · 4★',note:'Если он уже есть на аккаунте: ВЭ, урон навыка и крит. шанс навыка.',noteEn:'A strong event weapon if already owned: ER, Skill DMG and Skill CRIT Rate.'}
         ],
         artifacts:[
           {key:'golden-troupe',name:'Золотая труппа',nameEn:'Golden Troupe',rank:'4 предмета · личный урон',note:'Усиливает навык — основной источник её урона вне поля.',noteEn:'Boosts her Skill, the source of most off-field damage.'},
+          {key:'tenacity-of-the-millelith',name:'Стойкость Миллелита',nameEn:'Tenacity of the Millelith',rank:'Командная альтернатива',note:'Вариант для ATK-зависимого основного бойца, если Фурине не нужен максимальный личный урон.',noteEn:'A support option for an ATK-scaling carry when Furina’s personal damage is less important.'},
           {key:'noblesse-oblige',name:'Церемония древней знати',nameEn:'Noblesse Oblige',rank:'Командная альтернатива',note:'Подходит, если в отряде ещё нет носителя этого набора.',noteEn:'A team option when no one else carries Noblesse Oblige.'}
         ],
-        mainStats:['Пески: HP% или Восстановление энергии','Кубок: HP%','Корона: Крит. шанс / крит. урон'],
+        mainStats:['Пески: HP% / восстановление энергии','Кубок: HP% (обычно лучше) / бонус Гидро урона','Корона: крит. шанс / крит. урон'],
         substats:['Восстановление энергии до потребности отряда','Крит. шанс и крит. урон','HP%'],
-        targets:'Ориентир ВЭ: около 200% и выше в одиночном Гидро-слоте; в двойном Гидро обычно требуется меньше. Проверь ротацию перед заменой песков на HP%.',
+        targets:'Ориентиры ВЭ: команда с Невиллетом 110–130%; второй Гидро 140–160%; стандартная команда 160–180%; энергоёмкая команда 180–200%+. C4 снижает потребность примерно на 40%. Кубок HP% обычно немного сильнее Hydro DMG на C0, поскольку Фурина уже получает много бонуса урона.',
         teams:[
-          {name:'Пар · стандарт',members:[{key:'furina',name:'Фурина'},{key:'bennett',name:'Беннет'},{key:'xiangling',name:'Сян Лин'},{key:'xingqiu',name:'Син Цю'}],note:'Беннет лечит и усиливает атаку, Сян Лин наносит Пиро-урон из кармана, Син Цю добавляет Гидро и энергию.'},
+          {name:'Невиллет · двойной Гидро',nameEn:'Neuvillette · double Hydro',members:[{key:'neuvillette',name:'Невиллет',nameEn:'Neuvillette'},{key:'furina',name:'Фурина',nameEn:'Furina'},{key:'kazuha',name:'Кадзуха',nameEn:'Kaedehara Kazuha'},{key:'xilonen',name:'Шилонен',nameEn:'Xilonen'}],note:'Невиллет сам меняет HP и получает усиление Фурины; Кадзуха даёт Рассеивание и бонус урона, Шилонен лечит и снижает сопротивления.',noteEn:'Neuvillette naturally changes HP and builds Fanfare; Kazuha buffs and Swirls, while Xilonen heals and shreds RES.'},
+          {name:'Пар · стандарт',nameEn:'Vaporize · standard',members:[{key:'furina',name:'Фурина',nameEn:'Furina'},{key:'bennett',name:'Беннет',nameEn:'Bennett'},{key:'xiangling',name:'Сян Лин',nameEn:'Xiangling'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'}],note:'Беннет лечит и усиливает атаку, Сян Лин наносит Пиро-урон из кармана, Син Цю добавляет Гидро и энергию.',noteEn:'Bennett heals and buffs ATK, Xiangling deals off-field Pyro damage, and Xingqiu adds Hydro and Energy.'},
           {name:'Доступный состав · Гидро',budget:true,members:[{key:'furina',name:'Фурина'},{key:'barbara',name:'Барбара'},{key:'lynette',name:'Линетт'},{key:'xingqiu',name:'Син Цю'}],note:'Без лимитированных 5★ союзников: Барбара лечит весь отряд, Линетт носит Изумрудную тень, Син Цю добавляет Гидро-урон.'}
         ],
         rotation:['Навык Фурины в состоянии Усия → взрыв стихии.','Активируй навыки и взрывы поддержки; не забывай о лечении команды.','Выведи основного бойца и используй его окно урона.','Повторяй взрыв стихии по откату, сохраняя энергию на следующий цикл.'],
-        talent:'Навык > взрыв стихии > обычные атаки. Взрыв стихии важен для командного усиления, навык — для личного урона и Гидро-аппликации.',
-        usage:'Фурина обычно не занимает поле надолго: навык и взрыв стихии, затем переключение на основного бойца. Следи за HP и стабильной зарядкой.'
-      }}
+        talent:'Взрыв стихии > навык >>> обычные атаки. Взрыв даёт командный бонус урона, а навык остаётся главным источником личного урона и Гидро-аппликации.',
+        usage:'Фурина обычно не занимает поле надолго: E в режиме Усия, затем Q и переключение на драйвера. Поддерживай командное лечение, чтобы набирать Фанфары и сохранять HP.',
+        usageEn:'Furina usually takes little field time: use Skill in Ousia, cast Burst, then swap to the driver. Keep teamwide healing active to build Fanfare safely.'
+      }},
+      sources:[{name:'Icy Veins · Furina Guide',url:'https://www.icy-veins.com/genshin-impact/furina-guide-best-builds',date:'обновлено 03.11.2026'}]
     },
     nahida: {
       key:'nahida',name:'Нахида',englishName:'Nahida',title:'Дендро-поддержка и драйвер реакций',titleEn:'Dendro support and reaction driver',
@@ -179,15 +249,17 @@
         ],
         mainStats:['Пески: Мастерство стихий / Сила атаки %','Кубок: Мастерство стихий / Бонус Дендро урона','Корона: Мастерство стихий / Крит. шанс / крит. урон'],
         substats:['Мастерство стихий до нужного значения команды','Крит. шанс и крит. урон','Восстановление энергии'],
-        targets:'Не собирай 1000 МС любой ценой: оптимальный баланс зависит от того, выходит ли Нахида на поле и кто уже даёт мастерство стихий.',
+        targets:'Ориентир — около 1 000 МС для максимума её командного бонуса от пассивного таланта, но не набирай 1 000 любой ценой. Вне поля часто удобны МС/МС/МС; на поле Дендро-кубок и/или крит. корона могут дать больше личного урона. ВЭ обычно 110–150% подбирай по ротации. Воспоминания дремучего леса нужны только одному участнику отряда.',
         teams:[
           {name:'Гиперцветение',members:[{key:'nahida',name:'Нахида'},{key:'xingqiu',name:'Син Цю'},{key:'kuki-shinobu',name:'Куки Синобу'},{key:'fischl',name:'Фишль'}],note:'Син Цю создаёт Дендро-ядра, Куки запускает Гиперцветение и лечит, Фишль добавляет Электро-урон.'},
-          {name:'Доступный состав · Гиперцветение',budget:true,members:[{key:'nahida',name:'Нахида'},{key:'xingqiu',name:'Син Цю'},{key:'lisa',name:'Лиза'},{key:'barbara',name:'Барбара'}],note:'Без лимитированных персонажей. Лиза запускает реакции, Барбара лечит и помогает с Гидро; следи за энергией взрывов стихии.'}
+          {name:'Доступный состав · Гиперцветение',nameEn:'Budget Hyperbloom',budget:true,members:[{key:'nahida',name:'Нахида',nameEn:'Nahida'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'kuki-shinobu',name:'Куки Синобу',nameEn:'Kuki Shinobu'},{key:'collei',name:'Коллеи',nameEn:'Collei'}],note:'Нахида и Коллеи поддерживают Дендро, Син Цю создаёт ядра, Куки запускает Гиперцветение и лечит; Куки нужен уровень 90 и полное МС.',noteEn:'Nahida and Collei maintain Dendro, Xingqiu creates Cores, and level-90 full-EM Kuki triggers Hyperbloom and heals.'}
         ],
         rotation:['Отметь противников удержанием навыка Нахиды.','Используй взрывы стихии и навыки Гидро/Электро союзников.','Переключись на Нахиду для обычных атак либо на другого драйвера.','Повторяй навык, когда метки или эффекты заканчиваются.'],
         talent:'Элементальный навык > взрыв стихии > обычные атаки. Для игры на поле обычные атаки можно поднять выше.',
-        usage:'Нахида работает на поле и из кармана. Убедись, что Воспоминания дремучего леса есть хотя бы у одного персонажа команды.'
-      }}
+        usage:'Нахида работает на поле и из кармана. Воспоминания дремучего леса должны быть хотя бы у одного участника: если их носит другой персонаж, Нахиде можно дать Позолоченные сны. На поле чаще выгодны Дендро-кубок и крит. корона.',
+        usageEn:'Nahida works on- or off-field. Ensure one teammate carries Deepwood Memories; if another character holds it, Nahida can use Gilded Dreams. On-field builds often benefit more from a Dendro goblet and CRIT circlet.'
+      }},
+      sources:[{name:'Icy Veins · Nahida Guide',url:'https://www.icy-veins.com/genshin-impact/nahida-guide-best-builds',date:'обновлено 27.09.2025'}]
     },
     bennett: {
       key:'bennett',name:'Беннет',englishName:'Bennett',title:'Лечение и усиление силы атаки',titleEn:'Healing and ATK buff support',
@@ -199,7 +271,9 @@
         weapons:[
           {key:'sapwood-blade',name:'Деревянный клинок',nameEn:'Sapwood Blade',rank:'Бесплатный вариант · 4★',note:'Высокая базовая атака для баффа и восстановление энергии; крафтовое оружие.',noteEn:'High Base ATK for his buff plus Energy Recharge; craftable.'},
           {key:'favonius-sword',name:'Меч Фавония',nameEn:'Favonius Sword',rank:'Командная энергия · 4★',note:'Выбирай при высоких требованиях к энергии Беннета или союзников.',noteEn:'Useful when Bennett or his teammates have high Energy needs.'},
-          {key:'aquila-favonia',name:'Орлиный меч',nameEn:'Aquila Favonia',rank:'Высокая базовая атака · 5★',note:'Сильный бафф от высокой базовой атаки, если энергия уже закрыта.',noteEn:'A strong ATK buff from high Base ATK if Energy needs are met.'}
+          {key:'aquila-favonia',name:'Орлиный меч',nameEn:'Aquila Favonia',rank:'Высокая базовая атака · 5★',note:'Сильный бафф от высокой базовой атаки, если энергия уже закрыта.',noteEn:'A strong ATK buff from high Base ATK if Energy needs are met.'},
+          {key:'skyward-blade',name:'Небесный меч',nameEn:'Skyward Blade',rank:'Базовая ATK и ВЭ · 5★',note:'Совмещает высокую базовую атаку для баффа и восстановление энергии.',noteEn:'Combines high Base ATK for the buff with Energy Recharge.'},
+          {key:'the-alley-flash',name:'Вспышка во тьме',nameEn:'The Alley Flash',rank:'Высокая базовая ATK · 4★',note:'Один из сильнейших 4★ мечей для величины ATK-бонуса; почти не даёт ВЭ.',noteEn:'One of the highest-Base-ATK 4-star swords for his buff, but it provides no ER.'}
         ],
         artifacts:[
           {key:'noblesse-oblige',name:'Церемония древней знати',nameEn:'Noblesse Oblige',rank:'4 предмета · стандарт поддержки',note:'После взрыва стихии усиливает силу атаки всего отряда.',noteEn:'Adds a teamwide ATK buff after Bennett’s Burst.'},
@@ -207,15 +281,17 @@
         ],
         mainStats:['Пески: Восстановление энергии / HP%','Кубок: HP%','Корона: Бонус лечения / HP%'],
         substats:['Восстановление энергии до стабильного взрыва стихии','HP% для усиления лечения','Крит. шанс для оружия Фавония'],
-        targets:'Для поддержки часто требуется около 180–220% ВЭ и выше — в зависимости от состава и частоты использования навыка.',
+        targets:'ВЭ зависит от числа применений E и Пиро-партнёров: один E за ротацию — около 280–350% в одиночном Пиро или 180–200% при двух Пиро; два E — около 220–250% в одиночном Пиро или 150–170% при двух Пиро. Прок Фавония в команде снижает потребность примерно на 10–15%. ATK-бафф Беннета зависит от базовой ATK персонажа и оружия, а не от ATK% артефактов.',
         teams:[
           {name:'Классический Пиро-отряд',members:[{key:'bennett',name:'Беннет'},{key:'xiangling',name:'Сян Лин'},{key:'xingqiu',name:'Син Цю'},{key:'sucrose',name:'Сахароза'}],note:'Беннет усиливает и заряжает Сян Лин; Син Цю даёт Гидро, Сахароза помогает с реакциями.'},
           {name:'Доступный состав · Пиро',budget:true,members:[{key:'bennett',name:'Беннет'},{key:'xiangling',name:'Сян Лин'},{key:'kaeya',name:'Кэйа'},{key:'barbara',name:'Барбара'}],note:'Доступная команда из бесплатных и 4★ персонажей. Кэйа даёт дополнительный урон, Барбара закрывает лечение.'}
         ],
         rotation:['Используй навык Беннета, если нужно получить частицы.','Поставь взрыв стихии перед выходом основного бойца.','Наноси урон внутри поля взрыва стихии.','Передавай частицы Сян Лин: навык Беннета → переключение на Сян Лин.'],
         talent:'Взрыв стихии > элементальный навык. Обычные атаки не нужны в стандартной роли поддержки.',
-        usage:'Выбирай меч с высокой базовой атакой для максимального баффа. Если взрыв стихии не готов к следующему циклу, используй меч Фавония или добери восстановление энергии.'
-      }}
+        usage:'Для максимального ATK-баффа выбирай меч с высокой базовой атакой: ATK% артефактов сам бафф не повышает. Если Q не готов по откату, добери ВЭ, используй Фавоний или добавь второе применение E в ротацию.',
+        usageEn:'Choose a sword with high Base ATK for the strongest buff: ATK% artifacts do not increase it. If Burst is not ready each rotation, add ER, use Favonius, or fit a second Skill.'
+      }},
+      sources:[{name:'Icy Veins · Bennett Guide',url:'https://www.icy-veins.com/genshin-impact/bennett-guide-best-builds',date:'обновлено 28.09.2025'}]
     },
     xiangling: {
       key:'xiangling',name:'Сян Лин',englishName:'Xiangling',title:'Пиро-урон вне поля',titleEn:'Off-field Pyro damage',
@@ -227,7 +303,8 @@
         weapons:[
           {key:'the-catch',name:'«Улов»',nameEn:'The Catch',rank:'Бесплатный вариант · 4★',note:'Восстановление энергии и бонус урона/крит. шанса взрыва стихии; можно получить рыбалкой.',noteEn:'Free fishing weapon with Energy Recharge and Burst bonuses.'},
           {key:'favonius-lance',name:'Копьё Фавония',nameEn:'Favonius Lance',rank:'Энергетическая альтернатива · 4★',note:'Помогает Сян Лин и команде чаще использовать дорогие взрывы стихии.',noteEn:'Improves Energy for Xiangling and the whole team.'},
-          {key:'staff-of-the-scarlet-sands',name:'Посох алых песков',nameEn:'Staff of the Scarlet Sands',rank:'Сильная альтернатива · 5★',note:'Крит. шанс и высокий личный урон, если команда закрывает энергию.',noteEn:'CRIT Rate and high personal damage when Energy is covered.'}
+          {key:'staff-of-the-scarlet-sands',name:'Посох алых песков',nameEn:'Staff of the Scarlet Sands',rank:'Сильная альтернатива · 5★',note:'Крит. шанс и высокий личный урон, если команда закрывает энергию.',noteEn:'CRIT Rate and high personal damage when Energy is covered.'},
+          {key:'dragons-bane',name:'Гроза драконов',nameEn:"Dragon's Bane",rank:'Сильный 4★ для Паров',rankEn:'Strong 4★ for Vaporize',note:'МС и бонус урона против врагов под Гидро/Пиро-аурой; особенно хороша в реакционных командах.',noteEn:'EM and bonus damage against Hydro/Pyro-affected enemies; strong in reaction teams.'}
         ],
         artifacts:[
           {key:'emblem-of-severed-fate',name:'Эмблема рассечённой судьбы',nameEn:'Emblem of Severed Fate',rank:'4 предмета · универсальный набор',note:'Усиливает взрыв стихии и одновременно помогает с восстановлением энергии.',noteEn:'Boosts Burst damage while rewarding Energy Recharge.'},
@@ -235,15 +312,17 @@
         ],
         mainStats:['Пески: Восстановление энергии / Мастерство стихий / Сила атаки %','Кубок: Бонус Пиро урона','Корона: Крит. шанс / крит. урон'],
         substats:['Восстановление энергии до требования команды','Крит. шанс и крит. урон','Мастерство стихий','Сила атаки %'],
-        targets:'Потребность в энергии часто достигает 200–280% без дополнительной батарейки; с Беннетом и Фавонием может быть ниже. Проверяй готовность взрыва стихии в реальной ротации.',
+        targets:'Ориентир — около 180–220% ВЭ с Беннетом и обычной ротацией; без Пиро-батарейки или Фавония может потребоваться 200%+. Используй пески ВЭ, пока Q не готов в каждом цикле; после закрытия энергии выбирай ATK% или МС по оружию и реакции.',
         teams:[
           {name:'Пар · стандарт',members:[{key:'xiangling',name:'Сян Лин'},{key:'bennett',name:'Беннет'},{key:'xingqiu',name:'Син Цю'},{key:'sucrose',name:'Сахароза'}],note:'Син Цю поддерживает Гидро-ауру, Беннет усиливает и заряжает Сян Лин, Сахароза помогает с реакциями.'},
           {name:'Доступный состав · Пиро и Крио',budget:true,members:[{key:'xiangling',name:'Сян Лин'},{key:'bennett',name:'Беннет'},{key:'kaeya',name:'Кэйа'},{key:'barbara',name:'Барбара'}],note:'Доступная сборка с Кэйа вместо лимитированных персонажей. Урон ниже оптимальных команд через Пар, зато состав проще собрать.'}
         ],
         rotation:['Используй взрыв стихии Беннета и его навык.','Переключись на Сян Лин, поймай частицы и активируй её взрыв стихии.','Примени Гидро/Крио и выведи основного бойца или драйвера.','В конце ротации снова используй навык Беннета и передай частицы Сян Лин.'],
         talent:'Взрыв стихии > элементальный навык. Обычные атаки не важны для стандартной игры вне поля.',
-        usage:'Не активируй взрыв стихии без подготовки энергии. В команде с Беннетом используй его навык и переключайся на Сян Лин, чтобы она поймала частицы.'
-      }}
+        usage:'Не активируй Q без подготовки энергии. В команде с Беннетом используй его E и переключайся на Сян Лин, чтобы она поймала Пиро-частицы; это заметно снижает её требования к ВЭ.',
+        usageEn:'Do not Burst before preparing Energy. With Bennett, use his Skill and swap to Xiangling so she catches the Pyro particles; this lowers her ER needs.'
+      }},
+      sources:[{name:'Icy Veins · Xiangling Guide',url:'https://www.icy-veins.com/genshin-impact/xiangling-guide-best-builds',date:'обновлено 02.12.2025'}]
     },
     fischl: {
       key:'fischl',name:'Фишль',englishName:'Fischl',title:'Принцесса осуждения',titleEn:'Prinzessin der Verurteilung',
@@ -257,19 +336,22 @@
         weapons:[
           {key:'polar-star',name:'Полярная звезда',nameEn:'Polar Star',rank:'Сильнейший вариант · 5★',rankEn:'Top option · 5★',note:'Крит. шанс, сила атаки и усиление навыка/взрыва стихии.',noteEn:'CRIT Rate, ATK, and Skill/Burst damage.'},
           {key:'the-stringless',name:'Бесструнный',nameEn:'The Stringless',rank:'Отличный 4★ для Разрастания',rankEn:'Excellent 4★ in Aggravate',note:'Мастерство стихий и усиление навыка. Особенно хороша в командах с Дендро.',noteEn:'Elemental Mastery and Skill damage; especially strong in Dendro teams.'},
-          {key:'alley-hunter',name:'Охотник во тьме',nameEn:'Alley Hunter',rank:'Сильный 4★ для карманного урона',rankEn:'Strong 4★ off-field option',note:'Хорошо работает, когда Фишль большую часть ротации находится вне поля.',noteEn:'Performs well when Fischl spends most of the rotation off-field.'},
-          {key:'prototype-crescent',name:'Прототип: Полумесяц',nameEn:'Prototype Crescent',rank:'Бесплатный крафтовый вариант',rankEn:'Free craftable option',note:'Нужно активировать попадание по слабому месту до призыва Оза, чтобы он сохранил бонус.',noteEn:'Hit a weak point before summoning Oz so he snapshots the buff.'}
+          {key:'aqua-simulacra',name:'Аква симулякрум',nameEn:'Aqua Simulacra',rank:'Сильная альтернатива · 5★',rankEn:'Strong alternative · 5★',note:'Крит. урон и бонус личного урона по близким противникам.',noteEn:'CRIT DMG and a damage bonus against nearby enemies.'},
+          {key:'hunters-path',name:'Охотничья тропа',nameEn:"Hunter's Path",rank:'Альтернатива · 5★',rankEn:'Alternative · 5★',note:'Крит. шанс и бонус урона заряженных атак; ценность пассивного эффекта ниже в стандартном карманном билде.',noteEn:'CRIT Rate and Charged Attack bonuses; its passive is less valuable in standard off-field play.'},
+          {key:'song-of-stillness',name:'Песнь недвижности',nameEn:'Song of Stillness',rank:'Крафтовый вариант · 4★',rankEn:'Craftable option · 4★',note:'ATK% и бонус урона после лечения; нужен регулярный хил.',noteEn:'ATK% and a damage bonus after healing; requires periodic healing.'},
+          {key:'chain-breaker',name:'Разрушитель цепей',nameEn:'Chain Breaker',rank:'Сильный 4★ вариант',rankEn:'Strong 4★ option',note:'ATK% и бонус за разнообразие элементов команды.',noteEn:'ATK% and a team-element diversity bonus.'},
+          {key:'alley-hunter',name:'Охотник во тьме',nameEn:'Alley Hunter',rank:'Сильный 4★ для карманного урона',rankEn:'Strong 4★ off-field option',note:'Хорошо работает, когда Фишль большую часть ротации находится вне поля.',noteEn:'Performs well when Fischl spends most of the rotation off-field.'}
         ],
         artifacts:[
           {key:'golden-troupe',name:'Золотая труппа · 4 предмета',nameEn:'Golden Troupe · 4-piece',rank:'Лучший набор вне поля',rankEn:'Best off-field set',note:'Сильно усиливает урон элементального навыка Оза.',noteEn:'Greatly increases Oz’s Elemental Skill damage.'},
-          {key:'thundering-fury',name:'Громогласный рёв ярости · 4 предмета',nameEn:'Thundering Fury · 4-piece',rank:'Альтернатива для Разрастания',rankEn:'Aggravate alternative',note:'Подходит, если важны реакции и Фишль часто активирует Разрастание.',noteEn:'Useful when Fischl frequently triggers Aggravate.'}
+          {key:'thundering-fury',name:'Громогласный рёв ярости · 4 предмета',nameEn:'Thundering Fury · 4-piece',rank:'Ситуативная альтернатива',rankEn:'Situational alternative',note:'Подходит при сильных сабстатах и частом Разрастании; для карманного урона Золотая труппа обычно надёжнее.',noteEn:'Useful with strong substats and frequent Aggravate; Golden Troupe is generally more reliable for off-field damage.'}
         ],
-        mainStats:['Пески: Сила атаки %','Кубок: Бонус Электро урона','Корона: Крит. шанс / крит. урон'],
+        mainStats:['Пески: ATK% / МС (в Разрастании)','Кубок: бонус Электро урона','Корона: крит. шанс / крит. урон'],
         mainStatsEn:['Sands: ATK%','Goblet: Electro DMG Bonus','Circlet: CRIT Rate / CRIT DMG'],
         substats:['ВЭ до комфортного взрыва стихии','Крит. шанс и крит. урон','Сила атаки %','Мастерство стихий в командах Разрастания'],
         substatsEn:['Energy Recharge until Burst is comfortable','CRIT Rate and CRIT DMG','ATK%','Elemental Mastery in Aggravate teams'],
-        targets:'Ориентир ВЭ: около 120–140%, если используешь взрыв стихии каждый цикл; около 100%, если чередуешь его с навыком. Точная потребность зависит от команды и созвездий.',
-        targetsEn:'ER guide: around 120–140% if you Burst every rotation, and about 100% if you alternate Burst and Skill. Exact needs depend on the team and constellations.',
+        targets:'У Фишль нет одной обязательной цели ВЭ: E и Q оба призывают Оза. Чередуй их, чтобы не было пауз в присутствии Оза; добирай ВЭ только если Q не готов к нужному моменту. В Разрастании ATK% и крит. характеристики остаются важны наряду с МС.',
+        targetsEn:'There is no fixed ER breakpoint: both Skill and Burst summon Oz. Alternate them to avoid Oz downtime; only add ER if Burst is not ready when needed. In Aggravate, ATK% and CRIT remain important alongside some EM.',
         teams:[
           {name:'Тизер · стандарт',nameEn:'Taser · standard',members:[{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'beidou',name:'Бэй Доу',nameEn:'Beidou'},{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'}],note:'Сахароза играет на поле и рассеивает элементы; Фишль помогает заряжать Бэй Доу и наносит урон из кармана.',noteEn:'Sucrose drives on-field Swirls; Fischl batteries Beidou and deals off-field damage.'},
           {name:'Доступный состав · Разрастание',nameEn:'Budget team · Aggravate',budget:true,members:[{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'collei',name:'Коллеи',nameEn:'Collei'},{key:'lisa',name:'Лиза',nameEn:'Lisa'},{key:'barbara',name:'Барбара',nameEn:'Barbara'}],note:'Все персонажи 4★ или доступны бесплатно. Коллеи поддерживает Дендро-ауру, Лиза помогает с Электро, Барбара закрывает лечение.',noteEn:'All members are 4-star or freely obtainable. Collei enables Dendro, Lisa adds Electro, and Barbara provides healing.'}
@@ -281,7 +363,7 @@
         usage:'Главное — максимально поддерживать Оза на поле. Взрыв стихии используй также как второй способ призыва, чтобы закрывать простой навыка.',
         usageEn:'Prioritize Oz uptime. Use Fischl’s Burst as a second way to summon Oz and cover the Skill cooldown.'
       }},
-      sources:[{name:'KQM Fischl Quick Guide',url:'https://keqingmains.com/q/fischl-quickguide/'}]
+      sources:[{name:'Icy Veins · Fischl Guide',url:'https://www.icy-veins.com/genshin-impact/fischl-guide-best-builds',date:'обновлено 28.09.2025'},{name:'KeqingMains · Fischl Quick Guide',url:'https://keqingmains.com/q/fischl-quickguide/'}]
     },
     xingqiu: {
       key:'xingqiu',name:'Син Цю',englishName:'Xingqiu',title:'Мастер меча Гухуа',titleEn:'Guhua Geek',
@@ -319,7 +401,7 @@
         usage:'Не переключайся сразу после навыка: Син Цю должен поймать частицы, иначе ему потребуется заметно больше восстановления энергии.',
         usageEn:'Do not swap immediately after his Skill. Let Xingqiu catch the particles or he will need substantially more Energy Recharge.'
       }},
-      sources:[{name:'KQM Xingqiu Quick Guide',url:'https://keqingmains.com/q/xingqiu-quickguide/'}]
+      sources:[{name:'Icy Veins · Xingqiu Guide',url:'https://www.icy-veins.com/genshin-impact/xingqiu-guide-best-builds',date:'обновлено 26.10.2025'},{name:'KeqingMains · Xingqiu Quick Guide',url:'https://keqingmains.com/q/xingqiu-quickguide/'}]
     },
     'kuki-shinobu': {
       key:'kuki-shinobu',name:'Куки Синобу',englishName:'Kuki Shinobu',title:'Священный храм Гёэй',titleEn:'Kukishin',
@@ -357,7 +439,7 @@
         usage:'Кольцо навыка должно задевать ядра. Куки не обязана наносить урон на поле и не нуждается в дорогом оружии с пробуждениями.',
         usageEn:'Make sure her Skill ring hits Dendro Cores. Kuki does not need field time or an expensive refined weapon.'
       }},
-      sources:[{name:'KQM Kuki Shinobu Quick Guide',url:'https://keqingmains.com/q/shinobu-quickguide/'}]
+      sources:[{name:'Icy Veins · Kuki Shinobu Guide',url:'https://www.icy-veins.com/genshin-impact/kuki-shinobu-guide-best-builds',date:'проверено 17.12.2026'},{name:'KeqingMains · Kuki Shinobu Quick Guide',url:'https://keqingmains.com/q/shinobu-quickguide/'}]
     },
     sucrose: {
       key:'sucrose',name:'Сахароза',englishName:'Sucrose',title:'Альбедо алхимии',titleEn:'Harmless Sweetie',
@@ -369,6 +451,8 @@
         intro:'В большинстве команд Сахароза носит 4 предмета Изумрудной тени и три главных стата на мастерство стихий. В Электро-заряженных отрядах может проводить много времени на поле и запускать рассеивание.',
         introEn:'In most teams, Sucrose uses 4-piece Viridescent Venerer with triple Elemental Mastery main stats. In Electro-Charged teams she can stay on-field to drive Swirls.',
         weapons:[
+          {key:'a-thousand-floating-dreams',name:'Тысяча ночей',nameEn:'A Thousand Floating Dreams',rank:'Сигнатура · лучший вариант · 5★',rankEn:'Signature · Best in Slot · 5★',note:'Мастерство стихий и усиление урона/МС команды в зависимости от её элементов.',noteEn:'Elemental Mastery and team EM/DMG bonuses based on party elements.'},
+          {key:'wandering-evenstar',name:'Блуждающая звезда',nameEn:'Wandering Evenstar',rank:'Командный бафф · 4★',rankEn:'Team buff · 4★',note:'Даёт МС и передаёт части команды бонус ATK от МС Сахарозы.',noteEn:'Provides EM and shares an ATK buff based on Sucrose’s EM.'},
           {key:'sacrificial-fragments',name:'Жертвенные фрагменты',nameEn:'Sacrificial Fragments',rank:'Сильный вариант · 4★',rankEn:'Strong option · 4★',note:'Мастерство стихий и шанс сбросить откат навыка.',noteEn:'Elemental Mastery and a chance to reset her Skill cooldown.'},
           {key:'hakushin-ring',name:'Кольцо Хакусин',nameEn:'Hakushin Ring',rank:'Командный бонус · 4★',rankEn:'Team buff · 4★',note:'Хорошо подходит Электро-командам, где Сахароза может запускать реакции.',noteEn:'Useful in Electro teams where Sucrose can trigger reactions.'},
           {key:'thrilling-tales-of-dragon-slayers',name:'Эпос о драконоборцах',nameEn:'Thrilling Tales of Dragon Slayers',rank:'Бесплатный 3★ бафф атаки',rankEn:'Free 3★ ATK buff',note:'Передавай бонус персонажу с масштабированием от силы атаки; не лучший вариант для Гиперцветения.',noteEn:'Pass the buff to an ATK-scaling carry; it is not useful for Hyperbloom damage.'},
@@ -382,8 +466,8 @@
         mainStatsEn:['Sands: Elemental Mastery','Goblet: Elemental Mastery','Circlet: Elemental Mastery'],
         substats:['Мастерство стихий','Восстановление энергии при необходимости','Крит. шанс, если носит оружие Фавония'],
         substatsEn:['Elemental Mastery','Energy Recharge if needed','CRIT Rate if using a Favonius weapon'],
-        targets:'Взрыв стихии не обязателен в каждой команде. Сначала добери мастерство стихий; восстановление энергии нужно только если ты регулярно используешь взрыв стихии в ротации.',
-        targetsEn:'Her Burst is not mandatory in every team. Prioritize Elemental Mastery; build Energy Recharge only if your rotation consistently uses her Burst.',
+        targets:'Ориентир ВЭ: около 120% при игре на поле и примерно 160% вне поля. Взрыв стихии не обязателен в каждой команде, поэтому сначала добери МС; повышай ВЭ только если Q нужен в каждой ротации.',
+        targetsEn:'ER guide: around 120% on-field and about 160% off-field. Her Burst is not mandatory in every team, so prioritize EM and add ER only when the rotation needs Q every cycle.',
         teams:[
           {name:'Тизер · стандарт',nameEn:'Taser · standard',members:[{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'},{key:'xingqiu',name:'Син Цю',nameEn:'Xingqiu'},{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'beidou',name:'Бэй Доу',nameEn:'Beidou'}],note:'Сахароза играет на поле, поддерживает рассеивание и активирует атаки Син Цю; Фишль заряжает Бэй Доу.',noteEn:'Sucrose drives Swirl and Xingqiu’s coordinated attacks; Fischl batteries Beidou.'},
           {name:'Доступный состав · Электро-заряжен',nameEn:'Budget team · Electro-Charged',budget:true,members:[{key:'sucrose',name:'Сахароза',nameEn:'Sucrose'},{key:'fischl',name:'Фишль',nameEn:'Fischl'},{key:'lisa',name:'Лиза',nameEn:'Lisa'},{key:'barbara',name:'Барбара',nameEn:'Barbara'}],note:'Доступный состав из 4★ персонажей: Сахароза наносит урон на поле и рассеивает Электро, Барбара лечит и поддерживает Гидро-ауру.',noteEn:'An accessible 4-star team: Sucrose drives on-field damage and Swirls Electro, while Barbara heals and provides Hydro.'}
@@ -395,7 +479,7 @@
         usage:'Сначала вызывай Рассеивание нужного элемента, затем переключайся на основного бойца. В Тизере Сахароза сама может оставаться на поле и наносить частые Анемо-попадания.',
         usageEn:'Swirl the element your carry needs before swapping. In Taser teams, Sucrose can stay on-field and trigger frequent Anemo hits.'
       }},
-      sources:[{name:'KQM Sucrose Quick Guide',url:'https://keqingmains.com/q/sucrose-quickguide/'}]
+      sources:[{name:'Icy Veins · Sucrose Guide',url:'https://www.icy-veins.com/genshin-impact/sucrose-guide-best-builds',date:'обновлено 02.12.2025'},{name:'KeqingMains · Sucrose Quick Guide',url:'https://keqingmains.com/q/sucrose-quickguide/'}]
     },
   };
   Object.assign(builds,standardBuilds);
