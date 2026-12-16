@@ -908,7 +908,8 @@ async function loadBuildIndex(){
     })());
    }
   }
-  buildRoles=await Promise.all(jobs);
+  const loadedRoles=await Promise.all(jobs);
+  buildRoles=loadedRoles.filter(role=>String(role.updated||'').trim().toUpperCase()!=='WIP');
   if(entry.path){
    try{const meta=await get(RAW+entry.path+'metadata.json');character.buildUpdated=meta.last_updated||character.buildUpdated;}catch{}
   }else if(entry.variants?.[0]?.path){
