@@ -78,10 +78,58 @@
       ]
     },
     "traveler": {
-      "path": "src/content/pyro/5/traveler/",
-      "roles": [
-        "buff-support",
-        "dps"
+      "variants": [
+        {
+          "element": "anemo",
+          "path": "src/content/anemo/5/traveler/",
+          "roles": [
+            "anemo-quickswap-support"
+          ]
+        },
+        {
+          "element": "cryo",
+          "path": "src/content/cryo/5/traveler/",
+          "roles": [
+            "stellar-glimmer-dps",
+            "stellar-glimmer-support"
+          ]
+        },
+        {
+          "element": "dendro",
+          "path": "src/content/dendro/5/traveler/",
+          "roles": [
+            "reaction-support"
+          ]
+        },
+        {
+          "element": "electro",
+          "path": "src/content/electro/5/traveler/",
+          "roles": [
+            "energy-support"
+          ]
+        },
+        {
+          "element": "geo",
+          "path": "src/content/geo/5/traveler/",
+          "roles": [
+            "geo-quickswap-dps-and-support"
+          ]
+        },
+        {
+          "element": "hydro",
+          "path": "src/content/hydro/5/traveler/",
+          "roles": [
+            "support"
+          ]
+        },
+        {
+          "element": "pyro",
+          "path": "src/content/pyro/5/traveler/",
+          "roles": [
+            "buff-support",
+            "dps"
+          ]
+        }
       ]
     },
     "varka": {
@@ -795,5 +843,6 @@
         "vape-melt-dps"
       ]
     }
-  }
+  },
+  "buildProfiles": 129
 }
