@@ -65,6 +65,10 @@ try{
     status:200,contentType:'image/gif',
     body:Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=','base64')
   }));
+  await page.route('https://mock-icons.test/**',route=>route.fulfill({
+    status:200,contentType:'image/gif',
+    body:Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=','base64')
+  }));
   const apiKeyAliases={
     'raiden shogun':'raiden','kamisato ayaka':'ayaka','kamisato ayato':'ayato','kaedehara kazuha':'kazuha',
     'sangonomiya kokomi':'kokomi','arataki itto':'itto','shikanoin heizou':'heizou','kuki shinobu':'kuki',
