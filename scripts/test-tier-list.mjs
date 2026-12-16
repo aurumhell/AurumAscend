@@ -97,7 +97,14 @@ try{
   await page.goto(`http://127.0.0.1:${port}/tier-list.html`,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('.tier-role-section',{timeout:15000});
   await page.waitForSelector('.tier-character-card[data-character-key="raiden"] img',{timeout:10000});
-  await page.waitForFunction(()=>document.querySelector('.tier-character-card[data-character-key="aino"] .tier-character-icon-placeholder'),null,{timeout:10000});
+  const placeholderFallback=await page.evaluate(()=>{
+    const card=document.querySelector('.tier-character-card[data-character-key="aino"]');
+    const image=card?.querySelector('img');
+    if(!card||!image)return false;
+    image.dataset.fallback='';
+    image.dispatchEvent(new Event('error'));
+    return Boolean(card.querySelector('.tier-character-icon-placeholder'));
+  });
 
   const baseline=await page.evaluate(()=>{
     const roles=[...document.querySelectorAll('.tier-role-section')].map(node=>node.dataset.role);
@@ -112,7 +119,7 @@ try{
     return {
       roles,raidenPlacements:raiden.length,anastasyaPlacements:anastasya.length,danicaPlacements:danica.length,
       ayakaIcon:ayaka[0]?.querySelector('img')?.getAttribute('src')||'',raidenIcons,objectFits:styles,
-      placeholderPresent:Boolean(document.querySelector('.tier-character-card[data-character-key="aino"] .tier-character-icon-placeholder')),
+      placeholderPresent:placeholderFallback,
       roleSources:document.querySelector('#tier-role-source')?.href
     };
   });
