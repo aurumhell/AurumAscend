@@ -293,12 +293,36 @@ async function itemImage(kind,id){
  try{
   const path=kind==='artifacts'?'artifacts':kind;
   const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
-  if(typeof data.img==='string')return data.img;
-  return data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||'';
- }catch{return '';}
+  const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||'');
+  return {image,rarity:Number(data.rarity||data.stars||data.rarity_stars)||0};
+ }catch{return {image:'',rarity:0};}
+}
+function weaponRarity(item,id){
+ const extra=(window.AURUM_EXTRA_WEAPONS||[]).find(weapon=>[weapon.key,weapon.name,weapon.nameRu].some(value=>String(value||'').toLowerCase()===String(id||'').toLowerCase()));
+ const value=typeof item==='object'?(item.rarity||item.stars||item.rarity_stars):0;
+ return Math.max(0,Math.min(5,Number(value)||Number(extra?.rarity)||0));
+}
+function weaponStars(rarity){
+ const value=Math.max(0,Math.min(5,Number(rarity)||0));
+ return value?'<small class="detail-weapon-stars" aria-label="'+value+'★">'+('★'.repeat(value))+'</small>':'';
+}
+function topWeaponGroups(groups,limit=5){
+ let remaining=limit;const result=[];
+ for(const group of groups||[]){
+  const subGroups=Array.isArray(group.groups)?group.groups:[group],kept=[];
+  for(const sub of subGroups){
+   if(remaining<=0)break;
+   const items=(sub.items||[]).slice(0,remaining);
+   if(items.length){kept.push({...sub,items});remaining-=items.length;}
+  }
+  if(kept.length)result.push(Array.isArray(group.groups)?{...group,groups:kept}:{...group,items:kept[0].items});
+  if(remaining<=0)break;
+ }
+ return result;
 }
 function renderRankedItems(groups,kind){
  if(!groups?.length)return '<p class="detail-muted">'+t('noList')+'</p>';
+ if(kind==='weapons')groups=topWeaponGroups(groups,5);
  return '<div class="detail-ranked-list">'+groups.map((group,i)=>{
   const subGroups=Array.isArray(group.groups)?group.groups:[group];
   return '<div class="detail-rank-group"><span class="detail-rank-number">'+(i+1)+'</span><div class="detail-rank-items">'+subGroups.map(sub=>{
@@ -309,7 +333,8 @@ function renderRankedItems(groups,kind){
     const note=typeof item==='object'?cleanNote(item.note):'';
     const pieces=typeof item==='object'&&item.pieces?'<small>'+esc(String(item.pieces))+' '+t('piece')+'</small>':'';
     const refinement=typeof item==='object'&&item.refinement?'<small>R'+esc(String(item.refinement))+'</small>':'';
-    return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+pieces+refinement+(note?'<p>'+note+'</p>':'')+'</div></article>';
+    const stars=kind==='weapons'?weaponStars(weaponRarity(item,id)):'';
+    return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+stars+pieces+refinement+(note?'<p>'+note+'</p>':'')+'</div></article>';
    }).join('');
   }).join('')+'</div></div>';
  }).join('')+'</div>';
@@ -318,9 +343,17 @@ async function hydrateItemImages(root=content){
  const nodes=[...root.querySelectorAll('[data-item-kind]')];
  await Promise.all(nodes.map(async node=>{
   const localImage=node.dataset.localImage||'';
-  const url=await itemImage(node.dataset.itemKind,node.dataset.itemId);
-  if(url)node.innerHTML=imageTag([localImage,url],node.dataset.itemId);
+  const details=await itemImage(node.dataset.itemKind,node.dataset.itemId);
+  if(details.image)node.innerHTML=imageTag([localImage,details.image],node.dataset.itemId);
   else if(localImage)node.innerHTML=imageTag(localImage,node.dataset.itemId);
+  if(node.dataset.itemKind==='weapons'){
+   const rarity=details.rarity||Number(node.dataset.rarity)||0;
+   if(rarity){
+    const row=node.closest('.detail-ranked-item,.detail-editorial-item');
+    const copy=row?.querySelector('.detail-ranked-copy,.detail-editorial-copy,div:last-child');
+    if(copy&&!copy.querySelector('.detail-weapon-stars'))copy.insertAdjacentHTML('beforeend',weaponStars(rarity));
+   }
+  }
  }));
 }
 function normalizeAssetKey(value){
@@ -344,15 +377,17 @@ function editorialAssetKey(item,kind){
  return item.key||extra?.key||dictionaryAssetKey(category,raw)||normalizeAssetKey(raw);
 }
 function rankNames(items,kind='weapons'){
- return '<div class="detail-ranked-list">'+(items||[]).map(item=>{
+ const list=kind==='weapons'?(items||[]).slice(0,5):(items||[]);
+ return '<div class="detail-ranked-list">'+list.map(item=>{
   const name=locale(item,'name')||item.name||item.nameEn||'';
   const note=locale(item,'note')||item.note||item.noteEn||'';
   const rank=locale(item,'rank')||item.rank||item.rankEn||'';
   const id=editorialAssetKey(item,kind);
   const extra=(window.AURUM_EXTRA_WEAPONS||[]).find(weapon=>weapon.key===id);
   const localImage=extra?.image||(id==='silverdawn'?'Silverdawn-splash-art.webp':'');
+  const rarity=kind==='weapons'?weaponRarity(item,id):0;
   return '<article class="detail-editorial-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'" data-local-image="'+esc(localImage)+'">'+imageTag(localImage,'')+'</div>'+
-   '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
+   '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+weaponStars(rarity)+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
  }).join('')+'</div>';
 }
 function editorialRoles(){
@@ -523,20 +558,171 @@ function renderTeams(){
  hydrateTeamImages();
 }
 async function hydrateTeamImages(){
+ await loadSupabaseAssetCatalog().catch(()=>null);
  const nodes=[...content.querySelectorAll('[data-team-member]')];
  await Promise.all(nodes.map(async node=>{
   const id=node.dataset.teamMember;
   const art=node.querySelector('.detail-team-unit-art');
   if(!id||!art)return;
-  try{
-   let data=await get(API+'/characters/'+encodeURIComponent(id));
-   let urls=imageListForCharacter(data,id);
-   art.innerHTML=imageTag(urls,titleForMember(id));
-  }catch{
-   const localPortrait={anastasya:'tsaritsa-icon.png',danica:'danica-icon.webp'}[id]||'';
-   art.innerHTML=imageTag([localPortrait,ALT+'/characters/'+encodeURIComponent(id)+'/icon-big',ALT+'/characters/'+encodeURIComponent(id)+'/icon'],titleForMember(id));
+  const aliases=[id,CHARACTER_IMAGE_ALIASES[id]].filter(Boolean);
+  const registered=detailAssetCatalog.characters?.[id]||detailAssetCatalog.characters?.[aliases[1]]||{};
+  const urls=[registered.portrait,registered.card,registered.icon];
+  for(const candidate of aliases){
+   try{
+    const data=await get(API+'/characters/'+encodeURIComponent(candidate));
+    urls.push(...imageListForCharacter(data,candidate));
+    break;
+   }catch{}
   }
+  for(const candidate of aliases)urls.push(ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big',ALT+'/characters/'+encodeURIComponent(candidate)+'/icon');
+  const localPortrait={anastasya:'tsaritsa-icon.png',danica:'danica-icon.webp'};
+  if(localPortrait[id])urls.unshift(localPortrait[id]);
+  art.innerHTML=imageTag(urls,titleForMember(id));
  }));
+}
+async function loadSupabaseAssetCatalog(){
+ if(detailAssetPromise)return detailAssetPromise;
+ detailAssetPromise=(async()=>{
+  if(!window.GenshinSupabase?.isConfigured?.())return detailAssetCatalog;
+  const row=await window.GenshinSupabase.getCharacterCatalog();
+  detailAssetCatalog={characters:{},materials:{},characterPlans:{},...(row.asset_catalog||{})};
+  const assets=await window.GenshinSupabase.getRegisteredAssets().catch(()=>[]);
+  assets.forEach(asset=>{
+   const owner=String(asset.owner_id||''),type=String(asset.asset_type||'').toLowerCase();
+   const url=asset.public_url||asset.publicUrl||asset.image||asset.portrait||'';
+   if(!owner||!url)return;
+   if(asset.owner_type==='character'){
+    const record=detailAssetCatalog.characters[owner]||{};
+    record[type]=url;detailAssetCatalog.characters[owner]=record;
+   }else if(asset.owner_type==='material'&&type==='icon'){
+    const record=detailAssetCatalog.materials[owner]||{};
+    record.image=url;detailAssetCatalog.materials[owner]=record;
+   }
+  });
+  return detailAssetCatalog;
+ })();
+ try{return await detailAssetPromise;}catch(error){detailAssetPromise=null;throw error;}
+}
+function materialSlug(value){
+ return String(value||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9а-яё]+/gi,'-').replace(/^-|-$/g,'');
+}
+function materialCategoryLabel(category){
+ const labels=lang==='en'?{
+  'character-ascension':'Character ascension','local-specialty':'Local specialty','boss-material':'Boss materials',
+  'common-ascension':'Common materials','talent-book':'Talent books','talent-boss':'Weekly boss materials',
+  'character-experience':'Character EXP','mora':'Mora','other':'Other'
+ }:{
+  'character-ascension':'Камни возвышения','local-specialty':'Диковинки региона','boss-material':'Материалы боссов',
+  'common-ascension':'Обычные материалы','talent-book':'Книги талантов','talent-boss':'Материалы еженедельных боссов',
+  'character-experience':'Опыт персонажа','mora':'Мора','other':'Другие материалы'
+ };
+ return labels[category]||labels.other;
+}
+function materialDisplayName(item){
+ if(lang==='en')return item.name||item.key||'';
+ if(item.nameRu)return item.nameRu;
+ const known=dict.materials?.[item.key]||dict.materials?.[item.name];
+ if(typeof known==='string')return known;
+ if(known&&typeof known==='object')return known.ru||known.en||item.name;
+ return item.name||item.key||'';
+}
+function materialAssetImage(item){
+ const key=materialSlug(item.key||item.name),record=detailAssetCatalog.materials?.[key]||detailAssetCatalog.materials?.[item.key]||{};
+ return item.image||item.icon||item.img||record.image||record.icon||record.public_url||'';
+}
+function moraFromPlan(plan){
+ const value=plan?.mora??plan?.mora_total??0;
+ if(typeof value==='number')return value;
+ return Number(value.total)||Number(value.leveling)||0;
+}
+async function requestMaterialPlan(target){
+ const response=await fetch(API+'/planner/plan',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({targets:[target]}),signal:AbortSignal.timeout(25000)});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.message||payload.error||('Planner HTTP '+response.status));
+ return payload.result||payload.data||payload;
+}
+async function loadCharacterMaterials(){
+ await loadSupabaseAssetCatalog().catch(()=>null);
+ const planKey=isTravelerProfile()?'traveler':key;
+ const snapshot=detailAssetCatalog.characterPlans?.[key]||detailAssetCatalog.characterPlans?.[planKey];
+ if(snapshot?.materials?.length){
+  return {materials:snapshot.materials.map(item=>({...item,key:item.key||materialSlug(item.name),quantity:Number(item.quantity)||0})).filter(item=>item.quantity>0),
+   mora:Number(snapshot.mora)||0,source:snapshot.source||'GachaBase',partial:false};
+ }
+ const cacheKey='aurumascend-detail-materials-v1:'+key+(isTravelerProfile()?':'+selectedTravelerElement:'');
+ try{
+  const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');
+  if(saved&&saved.savedAt>Date.now()-6*60*60*1000&&Array.isArray(saved.materials))return saved;
+ }catch{}
+ const name=isTravelerProfile()?travelerDataKey():(character.apiName||character.plannerKey||baseCharacter?.name||character.name||key);
+ const targets=[
+  {type:'character',name,level:{from:1,to:90}},
+  {type:'character',name,talents:{normal_attack:{from:1,to:10}}},
+  {type:'character',name,talents:{elemental_skill:{from:1,to:10}}},
+  {type:'character',name,talents:{elemental_burst:{from:1,to:10}}}
+ ];
+ const responses=await Promise.allSettled(targets.map(requestMaterialPlan));
+ const map=new Map();let mora=0,completed=0;
+ responses.forEach((result,index)=>{
+  if(result.status!=='fulfilled')return;
+  completed++;
+  const response=result.value;
+  mora+=moraFromPlan(response);
+  (response.materials||[]).forEach(item=>{
+   const itemKey=materialSlug(item.key||item.name);
+   if(!itemKey||!item.name)return;
+   const previous=map.get(itemKey)||{key:itemKey,name:item.name,nameRu:item.nameRu||'',category:item.category||'other',rarity:Number(item.rarity)||null,quantity:0,image:item.image||item.icon||item.img||'',source:item.source||'',steps:{}};
+   previous.quantity+=Number(item.quantity)||0;
+   previous.nameRu=previous.nameRu||item.nameRu||'';
+   previous.image=previous.image||item.image||item.icon||item.img||'';
+   previous.steps[index]=Number(item.quantity)||0;
+   map.set(itemKey,previous);
+  });
+ });
+ if(!completed||!map.size){
+  const failed=responses.find(result=>result.status==='rejected');
+  throw new Error(failed?.reason?.message||t('materialsError'));
+ }
+ const plan={materials:[...map.values()].filter(item=>item.quantity>0),mora,source:'Genshin API planner',partial:completed<targets.length,savedAt:Date.now()};
+ if(!plan.partial){try{localStorage.setItem(cacheKey,JSON.stringify(plan));}catch{}}
+ return plan;
+}
+function renderMaterialSections(materials){
+ const order=['character-ascension','local-specialty','boss-material','common-ascension','talent-book','talent-boss','character-experience','other','mora'];
+ const grouped=new Map();
+ materials.forEach(item=>{
+  const category=item.category||'other';
+  if(!grouped.has(category))grouped.set(category,[]);
+  grouped.get(category).push(item);
+ });
+ return [...grouped.entries()].sort((a,b)=>{
+  const left=order.indexOf(a[0]),right=order.indexOf(b[0]);
+  return (left<0?order.length:left)-(right<0?order.length:right);
+ }).map(([category,items])=>'<section class="detail-material-section"><h3>'+esc(materialCategoryLabel(category))+'</h3><div class="detail-material-grid">'+items.map(item=>{
+  const image=materialAssetImage(item),name=materialDisplayName(item);
+  const art=image?imageTag(image,name):'<span class="detail-material-placeholder">✦</span>';
+  return '<article class="detail-material-item"><div class="detail-item-image">'+art+'</div><div class="detail-material-copy"><b>'+esc(name)+'</b><small>'+esc(materialCategoryLabel(category))+(item.rarity?' · '+('★'.repeat(Math.max(1,Math.min(5,Number(item.rarity))))):'')+'</small></div><strong class="detail-material-quantity">×'+Number(item.quantity).toLocaleString(lang==='ru'?'ru-RU':'en-US')+'</strong></article>';
+ }).join('')+'</div></section>').join('');
+}
+async function renderMaterials(){
+ const token=++materialsRequestToken;
+ content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('materialsTitle').toUpperCase()+'</p><h2>'+t('materialsTitle')+'</h2><p>'+t('materialsCopy')+'</p></div></div><p class="detail-muted">'+t('materialsLoading')+'</p>';
+ try{
+  const plan=await loadCharacterMaterials();
+  if(token!==materialsRequestToken||activeTab!=='materials')return;
+  if(!plan.materials?.length)throw new Error(t('materialsNoData'));
+  const count=plan.materials.length;
+  content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('materialsTitle').toUpperCase()+'</p><h2>'+t('materialsTitle')+'</h2><p>'+t('materialsCopy')+'</p></div></div>'+
+   '<div class="detail-material-summary"><div><small>'+t('materialsCount')+'</small><b>'+count+'</b></div><div><small>'+t('materialsMora')+'</small><b>'+Number(plan.mora||0).toLocaleString(lang==='ru'?'ru-RU':'en-US')+'</b></div><div><small>'+t('materialsTarget')+'</small><b>90 · 10/10/10</b></div></div>'+
+   (plan.partial?'<p class="detail-material-note">'+t('materialsPartial')+'</p>':'')+
+   renderMaterialSections(plan.materials)+
+   '<p class="detail-material-note">'+(lang==='ru'?'Источник: ':'Source: ')+esc(plan.source||'Planner')+'. '+(lang==='ru'?'Количество зависит от выбранной цели прокачки; расчёт не включает случайные затраты на улучшение артефактов.':'Quantities follow the selected upgrade target and do not include random artifact enhancement costs.')+'</p>';
+  content.querySelectorAll('.detail-material-item img').forEach(image=>image.addEventListener('error',()=>{const fallback=document.createElement('span');fallback.className='detail-material-placeholder';fallback.textContent='✦';image.replaceWith(fallback);},{once:true}));
+ }catch(error){
+  if(token!==materialsRequestToken||activeTab!=='materials')return;
+  content.innerHTML='<div class="detail-empty-build"><h2>'+t('materialsError')+'</h2><p>'+esc(error.message||t('materialsNoData'))+'</p><button type="button" class="detail-material-retry" id="retry-character-materials">'+t('materialsRetry')+'</button></div>';
+  $('#retry-character-materials')?.addEventListener('click',renderMaterials);
+ }
 }
 function renderTab(){
  if(!character)return;
