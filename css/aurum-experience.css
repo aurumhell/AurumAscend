@@ -334,3 +334,11 @@ body.mobile-menu-open{overflow:hidden}
  .tier-role-heading h2{font-size:19px}
  .tier-role-count{font-size:9px;padding:6px 7px}
 }
+
+
+/* Build-version badges in the role picker */
+.detail-role-tabs .detail-role-tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.detail-role-tabs .detail-role-tab small{display:inline-flex;align-items:center;padding:3px 6px;border:1px solid #8bd9e32c;border-radius:6px;color:#9bdde3;background:#8bd9e30b;font:800 9px Manrope,sans-serif;letter-spacing:.04em}
+.detail-role-tabs .detail-role-tab.is-active small{border-color:#d8c18a65;color:#f0d99e;background:#d8c18a12}
+.detail-icon-fallback{display:grid;place-items:center;width:100%;height:100%;color:#e2c98f;font-size:23px;background:radial-gradient(circle,#2a4160,#111d34)}
+.detail-item-image img{object-fit:contain!important;padding:3px}
