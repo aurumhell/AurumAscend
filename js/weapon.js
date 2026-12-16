@@ -151,8 +151,8 @@
     const key = String(character.key || '').toLowerCase();
     const assets = characterAssets[key] || {};
     return [...new Set([
-      assets['splash-art'], assets.icon, assets.portrait, assets['icon-big'], assets.avatar, assets.head,
-      LOCAL_CHARACTER_ICONS[key], character.img?.icon, character.img?.portrait
+      LOCAL_CHARACTER_ICONS[key], assets.icon, assets.portrait, assets['icon-big'], assets.avatar, assets.head,
+      assets['splash-art'], character.img?.icon, character.img?.portrait
     ].map(safeImageUrl).filter(Boolean))];
   }
 
