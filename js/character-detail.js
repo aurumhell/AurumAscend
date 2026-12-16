@@ -10,7 +10,7 @@ const key=(params.get('name')||'').toLowerCase();
 const TRAVELER_ELEMENTS=['Anemo','Cryo','Dendro','Electro','Geo','Hydro','Pyro'];
 let selectedTravelerElement=(params.get('element')||(key==='dendro-traveler'?'dendro':key.startsWith('traveler-')&&!['traveler-aether','traveler-lumine'].includes(key)?key.slice(9):'anemo')).toLowerCase();
 if(!TRAVELER_ELEMENTS.some(value=>value.toLowerCase()===selectedTravelerElement))selectedTravelerElement='anemo';
-let baseCharacter=null,detailAssetCatalog={characters:{},materials:{},characterPlans:{}},detailAssetPromise=null,materialsRequestToken=0,materialsPlanCache=null;
+let baseCharacter=null,detailAssetCatalog={characters:{},materials:{},weapons:{},characterPlans:{}},detailAssetPromise=null,materialsRequestToken=0,materialsPlanCache=null;
 const isTravelerProfile=()=>['traveler','traveler-aether','traveler-lumine','traveler-anemo','traveler-geo','traveler-electro','traveler-dendro','traveler-hydro','traveler-pyro','traveler-cryo','dendro-traveler'].includes(key);
 const travelerSide=()=>/lumine|girl|sister/i.test(key)?'lumine':'aether';
 const travelerDataKey=()=> 'traveler-'+selectedTravelerElement;
@@ -137,7 +137,8 @@ function imageListForCharacter(data,id=key){
  if(id===key&&isTravelerProfile()){
   const icon=travelerSide()==='lumine'?'https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png':'https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png';
   const variant=travelerDataKey();
-  return [icon,img.banner,img.card,img.portrait,img.icon,ALT+'/characters/'+variant+'/icon-big',ALT+'/characters/'+variant+'/icon'];
+  const registered=detailAssetCatalog.characters?.[travelerSide()+'-'+selectedTravelerElement]||{};
+  return [registered.splashArt,registered['splash-art'],registered.image,registered.portrait,icon,img.banner,img.card,img.portrait,img.icon,ALT+'/characters/'+variant+'/icon-big',ALT+'/characters/'+variant+'/icon'];
  }
  const aliases=[id,CHARACTER_IMAGE_ALIASES[id]].filter(Boolean);
  const remote=aliases.flatMap(candidate=>[
@@ -351,12 +352,14 @@ function roleTitle(role){
 }
 async function itemImage(kind,id){
  const artifactFallback=kind==='artifacts'?ALT+'/artifacts/'+encodeURIComponent(id)+'/flower':'';
+ const weaponKey=String(id||'').toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const registeredWeapon=kind==='weapons'?(detailAssetCatalog.weapons?.[id]?.artwork||detailAssetCatalog.weapons?.[id]?.['ascended-icon']||detailAssetCatalog.weapons?.[id]?.icon||detailAssetCatalog.weapons?.[weaponKey]?.artwork||detailAssetCatalog.weapons?.[weaponKey]?.['ascended-icon']||detailAssetCatalog.weapons?.[weaponKey]?.icon||''):'';
  try{
   const path=kind==='artifacts'?'artifacts':kind;
   const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
   const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||data.flower||data.images?.flower||data.pieces?.flower?.img||data.pieces?.flower?.image||'');
-  return {image:image||artifactFallback,rarity:Number(data.rarity||data.stars||data.rarity_stars||data.max_rarity)||0};
- }catch{return {image:artifactFallback,rarity:0};}
+  return {image:registeredWeapon||image||artifactFallback,rarity:Number(data.rarity||data.stars||data.rarity_stars||data.max_rarity)||0};
+ }catch{return {image:registeredWeapon||artifactFallback,rarity:0};}
 }
 function weaponRarity(item,id){
  const extra=(window.AURUM_EXTRA_WEAPONS||[]).find(weapon=>[weapon.key,weapon.name,weapon.nameRu].some(value=>String(value||'').toLowerCase()===String(id||'').toLowerCase()));
@@ -631,7 +634,7 @@ async function hydrateTeamImages(){
   if(!id||!art)return;
   const aliases=[id,CHARACTER_IMAGE_ALIASES[id]].filter(Boolean);
   const registered=detailAssetCatalog.characters?.[id]||detailAssetCatalog.characters?.[aliases[1]]||{};
-  const urls=[registered.portrait,registered.card,registered.icon];
+  const urls=[registered.splashArt,registered['splash-art'],registered.image,registered.portrait,registered.card,registered.icon];
   for(const candidate of aliases){
    try{
     const data=await get(API+'/characters/'+encodeURIComponent(candidate));
@@ -650,7 +653,7 @@ async function loadSupabaseAssetCatalog(){
  detailAssetPromise=(async()=>{
   if(!window.GenshinSupabase?.isConfigured?.())return detailAssetCatalog;
   const row=await window.GenshinSupabase.getCharacterCatalog();
-  detailAssetCatalog={characters:{},materials:{},characterPlans:{},...(row.asset_catalog||{})};
+  detailAssetCatalog={characters:{},materials:{},weapons:{},characterPlans:{},...(row.asset_catalog||{})};
   const assets=await window.GenshinSupabase.getRegisteredAssets().catch(()=>[]);
   assets.forEach(asset=>{
    const owner=String(asset.owner_id||''),type=String(asset.asset_type||'').toLowerCase();
@@ -664,6 +667,9 @@ async function loadSupabaseAssetCatalog(){
    }else if(asset.owner_type==='material'&&type==='icon'){
     const record=detailAssetCatalog.materials[owner]||{};
     record.image=url;detailAssetCatalog.materials[owner]=record;
+   }else if(asset.owner_type==='weapon'){
+    const record=detailAssetCatalog.weapons[owner]||{};
+    record[type]=url;detailAssetCatalog.weapons[owner]=record;
    }
   });
   return detailAssetCatalog;
