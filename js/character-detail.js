@@ -308,7 +308,8 @@ function rankNames(items,kind='weapons'){
   const note=locale(item,'note')||item.note||item.noteEn||'';
   const rank=locale(item,'rank')||item.rank||item.rankEn||'';
   const id=editorialAssetKey(item,kind);
-  const localImage=id==='silverdawn'?'Silverdawn-splash-art.webp':'';
+  const extra=(window.AURUM_EXTRA_WEAPONS||[]).find(weapon=>weapon.key===id);
+  const localImage=extra?.image||(id==='silverdawn'?'Silverdawn-splash-art.webp':'');
   return '<article class="detail-editorial-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'" data-local-image="'+esc(localImage)+'">'+imageTag(localImage,'')+'</div>'+
    '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
  }).join('')+'</div>';
