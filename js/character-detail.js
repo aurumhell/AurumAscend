@@ -8,7 +8,7 @@ const TREE='https://api.github.com/repos/Genshin-Impact-Helper-Team/genshin-buil
 const params=new URLSearchParams(location.search);
 const key=(params.get('name')||'').toLowerCase();
 const TRAVELER_ELEMENTS=['Anemo','Cryo','Dendro','Electro','Geo','Hydro','Pyro'];
-let selectedTravelerElement=(params.get('element')||'Anemo').toLowerCase();
+let selectedTravelerElement=(params.get('element')||(key==='dendro-traveler'?'dendro':key.startsWith('traveler-')&&!['traveler-aether','traveler-lumine'].includes(key)?key.slice(9):'anemo')).toLowerCase();
 if(!TRAVELER_ELEMENTS.some(value=>value.toLowerCase()===selectedTravelerElement))selectedTravelerElement='anemo';
 let baseCharacter=null,detailAssetCatalog={characters:{},materials:{},characterPlans:{}},detailAssetPromise=null,materialsRequestToken=0,materialsPlanCache=null;
 const isTravelerProfile=()=>['traveler','traveler-aether','traveler-lumine','traveler-anemo','traveler-geo','traveler-electro','traveler-dendro','traveler-hydro','traveler-pyro','traveler-cryo','dendro-traveler'].includes(key);
@@ -507,7 +507,11 @@ function memberKey(member){
   'Анастасия':'anastasya','Anastasya':'anastasya','Даника':'danica','Danica':'danica',
   'Одетта':'odette','Одэтта':'odette','Odette':'odette','Сандроне':'sandrone','Sandrone':'sandrone',
   'Алёша':'alyosha','Алюша C6':'alyosha','Alyosha C6':'alyosha','Яэ Мико':'yae-miko',
-  'Син Цю':'xingqiu','Куки Синобу':'kuki-shinobu','Путешественник (Дендро)':'dendro-traveler'
+  'Син Цю':'xingqiu','Куки Синобу':'kuki-shinobu','Путешественник (Дендро)':'dendro-traveler',
+  'Kazuha':'kaedehara-kazuha','Кадзуха':'kaedehara-kazuha','Raiden':'shogun-raiden','Райдэн':'shogun-raiden',
+  'Kokomi':'sangonomiya-kokomi','Кокоми':'sangonomiya-kokomi','Ayaka':'kamisato-ayaka','Аяка':'kamisato-ayaka',
+  'Ayato':'kamisato-ayato','Аято':'kamisato-ayato','Itto':'arataki-itto','Итто':'arataki-itto',
+  'Heizou':'shikanoin-heizou','Хэйдзо':'shikanoin-heizou'
  };
  return aliases[raw]||raw;
 }
@@ -812,7 +816,7 @@ async function load(){
    }else throw error;
   }
   if(custom[key])character={...custom[key],...character,img:{...(character.img||{}),...custom[key].img}};
-  character.apiName=character.apiName||character.name||requestKey;
+  character.apiName=isTravelerProfile()?requestKey:(character.apiName||character.name||requestKey);
   baseCharacter={...character};
   character=await loadLocalizedGameData(baseCharacter,requestKey);
   if(isTravelerProfile())applyTravelerIdentity();
