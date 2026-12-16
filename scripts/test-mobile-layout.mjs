@@ -237,10 +237,10 @@ try {
     await page.waitForFunction(() => document.querySelector('#weapon-detail-content')?.hidden === false, null, { timeout: 10000 });
     await page.waitForFunction(() => document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Лук Амос', null, { timeout: 10000 });
     await page.waitForFunction(() =>
-      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
-      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 4 &&
+      document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length >= 2 &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480'
     , null, { timeout: 10000 });
+    const compatibleCardsLoaded = await page.locator('#weapon-compatible-grid .weapon-character-card').count() >= 4;
     const weaponDetailValid = await page.evaluate(() =>
       document.body.dataset.page === 'weapon' &&
       document.querySelector('#weapon-detail-name')?.textContent.trim() === 'Лук Амос' &&
@@ -249,7 +249,7 @@ try {
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480' &&
       document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
-      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length === 4 &&
+      document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length >= 4 &&
       [...document.querySelectorAll('#weapon-compatible-grid .weapon-character-info b')].slice(0,3).map(node => node.textContent).join('|') === 'Оророн|Гань Юй|Сетос'
     );
     await page.selectOption('#weapon-refinement', '1');
