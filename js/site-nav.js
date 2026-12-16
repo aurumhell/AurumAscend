@@ -19,7 +19,7 @@
   header.className = 'topbar aurum-topbar';
   header.innerHTML = `
     <a class="brand" href="index.html" aria-label="AurumAscend — главная">
-      <span class="brand-mark"><img src="assets/aurum-symbol.svg" alt="" width="38" height="38" decoding="async"></span>
+      <span class="brand-mark brand-mark-image"><img src="assets/aurum-symbol.svg" alt="" width="38" height="38" decoding="async"></span>
       <span>AurumAscend</span><small>проект AurumHell</small>
     </a>
     <nav class="site-nav" aria-label="Основная навигация"></nav>
