@@ -183,7 +183,11 @@
       sourceLabel:en?'Overall tier source:':'Источник общего рейтинга:',
       disclaimer:en?'This is a third-party, subjective ranking. Placement depends on team composition, investment and content.':'Рейтинг сторонний и субъективный; положение персонажа зависит от состава отряда, инвестиций и игрового контента.',
       rolesTitle:en?'Browse by combat role':'Роли персонажей',
-      roleNote:en?'Role labels follow the Version '+roleVersion+' role guide. SS–D remains GenshinLab’s overall ranking, not a role-specific ranking.':'Роли сверены с гайдом версии '+roleVersion+'. Ранг SS–D остаётся общим рейтингом GenshinLab, а не оценкой персонажа внутри конкретной роли.'
+      roleNote:en?'Role labels follow the Version '+roleVersion+' role guide. SS–D remains GenshinLab’s overall ranking, not a role-specific ranking.':'Роли сверены с гайдом версии '+roleVersion+'. Ранг SS–D остаётся общим рейтингом GenshinLab, а не оценкой персонажа внутри конкретной роли.',
+      roleSourceLabel:en?'Roles:':'Роли:',
+      roleOverlap:en?'A character may appear in more than one role.':'Один герой может встречаться в нескольких ролях.',
+      freshnessLabel:en?'Freshness cross-check:':'Сверка свежести:',
+      freshnessNote:en?'Prydwen is a newer independent snapshot; rankings from different publishers are not merged.':'Prydwen — более свежий независимый срез; рейтинги разных редакций не объединяются.'
     };
     document.querySelectorAll('[data-tier-i18n]').forEach(node=>{const k=node.dataset.tierI18n;if(strings[k])node.textContent=strings[k];});
     search.placeholder=en?'Search characters…':'Поиск персонажа…';
@@ -202,6 +206,11 @@
     $('#tier-source').textContent=en?'GenshinLab · Version '+version+' Tier List':'GenshinLab · тир-лист версии '+version;
     const roleSource=$('#tier-role-source');
     if(roleSource)roleSource.textContent=en?'Icy Veins · Version '+roleVersion+' character roles':'Icy Veins · роли персонажей версии '+roleVersion;
+    const verified=$('#tier-role-verified');
+    if(verified){
+      const checked=roleData?.verifiedAt?new Intl.DateTimeFormat(en?'en-GB':'ru-RU').format(new Date(roleData.verifiedAt+'T12:00:00Z')):'';
+      verified.textContent=checked?(en?'Verified: '+checked+'.':'Проверено: '+checked+'.'):'';
+    }
     document.title=en?'AurumAscend — Character Tier List':'AurumAscend — Тир-лист персонажей';
   }
   function renderTierGroup(group,characters){
