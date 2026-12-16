@@ -501,7 +501,7 @@ try {
     );
 
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#character-select option[value="nahida"]', { timeout: 15000 });
+    await page.waitForFunction(() => Boolean(document.querySelector('#character-select option[value="nahida"]')), null, { timeout: 15000 });
     await page.selectOption('#character-select', 'nahida');
     await page.waitForFunction(() => {
       const portrait = document.querySelector('#poster-character-image');
