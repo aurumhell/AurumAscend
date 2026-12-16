@@ -31,7 +31,7 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html _site/
-          cp avatar.png tsaritsa-icon.png danica-icon.webp _site/
+          cp avatar.png tsaritsa-icon.png danica-icon.webp Silverdawn-splash-art.webp _site/
           cp -R css js assets i18n _site/
           echo "Files prepared for GitHub Pages:"
           find _site -maxdepth 2 -type f | sort
@@ -49,6 +49,7 @@ jobs:
           test -s _site/avatar.png
           test -s _site/tsaritsa-icon.png
           test -s _site/danica-icon.webp
+          test -s _site/Silverdawn-splash-art.webp
           test -s _site/js/weapon-recommendations.js
           test -s _site/js/banners-i18n.js
           test -s _site/js/editorial-builds-i18n.js
