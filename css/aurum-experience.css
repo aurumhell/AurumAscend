@@ -186,3 +186,5 @@ body.mobile-menu-open{overflow:hidden}
 .tier-group.tier-s .tier-group-heading>span{background:#d5b45c2b}
 .tier-group.tier-a .tier-group-heading>span{background:#73b7b62b}
 @media(max-width:640px){.tier-page-shell{padding:18px 12px 55px}.tier-group{padding:12px}.tier-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-material-grid{grid-template-columns:1fr}}
+
+.detail-team-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.detail-team-links a{padding:9px 12px;border:1px solid #d9bd8355;border-radius:10px;color:#e7d4a9;background:#ffffff08;text-decoration:none;font-size:11px;font-weight:800}.detail-team-links a:hover{border-color:#9bdbe4;color:#bdeff0}
