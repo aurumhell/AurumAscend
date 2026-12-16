@@ -144,10 +144,11 @@ function gameDataCandidates(){
   'kaedehara-kazuha':'kaedeharakazuha','sangonomiya-kokomi':'sangonomiyakokomi',
   'shikanoin-heizou':'shikanoinheizou','yae-miko':'yaemiko','arataki-itto':'aratakiitto',
   'kujou-sara':'kujousara','yun-jin':'yunjin','yumemizuki-mizuki':'yumemizukimizuki',
-  'traveler':'aether','dendro-traveler':'aether'
+  'traveler':'traveleranemo','dendro-traveler':'travelerdendro','dendro-traveler':'aether'
  };
  const values=[aliases[key],key.replace(/-/g,''),key];
- if(key==='traveler'||key.startsWith('traveler-'))values.push('aether','lumine');
+ if(key.startsWith('traveler-'))values.unshift('traveler'+key.slice('traveler-'.length));
+ if(key==='traveler')values.unshift('traveleranemo');
  return [...new Set(values.filter(Boolean))];
 }
 async function loadLocalizedGameData(base){
