@@ -131,8 +131,7 @@
     }catch(primary){
       try{
         const rows=await fetchJSON(ALT_API+'/characters/all?lang=en');
-        characters=addCustom(Array.isArray(rows)?rows:[]);
-        characters=characters.map(row=>({...row,vision:row.vision||row.element,weapon:row.weapon||row.weapon_type,img:row.img||{icon:row.images?.icon,card:row.images?.card,portrait:row.images?.portrait}}));
+        characters=addCustom((Array.isArray(rows)?rows:[]).map(row=>({...row,key:slugKey(row.key||row.id||row.name),vision:row.vision||row.element,weapon:row.weapon||row.weapon_type,img:row.img||{icon:row.images?.icon,card:row.images?.card,portrait:row.images?.portrait}})));
       }catch(secondary){
         loadError=true;
         grid.innerHTML='<div class="directory-loading-card"><b>Не удалось подключиться к каталогу</b><small>Проверь соединение и попробуй ещё раз.</small><button type="button" id="characters-retry">Повторить</button></div>';
