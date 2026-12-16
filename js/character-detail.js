@@ -650,7 +650,7 @@ async function loadCharacterMaterials(){
  const planKey=isTravelerProfile()?'traveler':key;
  const snapshot=detailAssetCatalog.characterPlans?.[key]||detailAssetCatalog.characterPlans?.[planKey];
  if(snapshot?.materials?.length){
-  return {materials:snapshot.materials.map(item=>({...item,key:item.key||materialSlug(item.name),quantity:Number(item.quantity)||0})).filter(item=>item.quantity>0),
+  return {materials:snapshot.materials.map(item=>({...item,key:item.key||materialSlug(item.name),quantity:Number(item.quantity)||0})).filter(item=>item.quantity>0&&item.key!=='mora'&&item.category!=='mora'),
    mora:Number(snapshot.mora)||0,source:snapshot.source||'GachaBase',partial:false};
  }
  const cacheKey='aurumascend-detail-materials-v1:'+key+(isTravelerProfile()?':'+selectedTravelerElement:'');
