@@ -16,6 +16,7 @@
   let language = 'ru';
   try { language = localStorage.getItem('aurumascend-language') === 'en' ? 'en' : 'ru'; } catch {}
   let characters = [];
+  let registeredCharacterAssets = {};
   let dictionaries = {characters:{},elements:{},weapons:{}};
   let filter = {element:'all',weapon:'all',rarity:'all',favorites:false};
   let searchTerm = '';
@@ -64,14 +65,45 @@
   const label=(row)=>language==='ru'?(row.nameRu||dictionaries.characters[row.key]||fallbackRu[row.key]||transliterate(row.name)):row.name;
   const slugKey=key=>String(key||'').toLowerCase().replace(/_/g,'-');
   function imageSources(row){
-    const img=row.img||{};
-    const remote=[img.card,img.portrait,img['icon-big'],img.icon,img.banner,img.full];
-    if(row.key==='anastasya'||row.key==='danica') remote.unshift(img.banner,img.card);
+    const img=row.img||row.images||{};
+    const registered=registeredCharacterAssets[slugKey(row.key)]||registeredCharacterAssets[row.key]||{};
+    const databaseImage=registered.splashArt||registered['splash-art']||registered.image||registered.portrait||registered.banner||'';
+    const sources=[databaseImage,registered.card,registered.icon,img.banner,img.card,img.portrait,img['icon-big'],img.icon,img.full];
     const fallbacks=[
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon-big',
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon'
     ];
-    return [...new Set(remote.concat(fallbacks).filter(value=>typeof value==='string'&&(value.startsWith('http')||value.endsWith('.png')||value.endsWith('.webp'))))];
+    const validImage = value => typeof value === 'string' &&
+      (value.startsWith('http') || ['.png', '.webp', '.jpg', '.jpeg'].some(extension => value.toLowerCase().endsWith(extension))) &&
+      !value.includes('..');
+    return [...new Set(sources.concat(fallbacks).filter(validImage))];
+  }
+  function bestRegisteredCharacterImage(key){
+    const asset=registeredCharacterAssets[slugKey(key)]||registeredCharacterAssets[key]||{};
+    return asset.splashArt||asset['splash-art']||asset.image||asset.portrait||asset.card||asset.icon||'';
+  }
+  async function loadRegisteredCharacterAssets(){
+    const client=window.GenshinSupabase;
+    if(!client?.isConfigured?.())return [];
+    const [snapshot,assets]=await Promise.all([
+      client.getCharacterCatalog().catch(()=>null),
+      client.getRegisteredAssets('character').catch(()=>[])
+    ]);
+    registeredCharacterAssets={...(snapshot?.asset_catalog?.characters||{})};
+    (Array.isArray(assets)?assets:[]).forEach(asset=>{
+      if(asset.owner_type!=='character'||!asset.owner_id||!asset.asset_type||!asset.public_url)return;
+      const owner=slugKey(asset.owner_id);
+      const record=registeredCharacterAssets[owner]||{};
+      const type=String(asset.asset_type).toLowerCase();
+      record[type]=asset.public_url;
+      if(type==='splash-art')record.splashArt=asset.public_url;
+      registeredCharacterAssets[owner]=record;
+    });
+    document.querySelectorAll('[data-character-asset]').forEach(image=>{
+      const url=bestRegisteredCharacterImage(image.dataset.characterAsset);
+      if(url){image.src=url;image.hidden=false;}
+    });
+    return Array.isArray(snapshot?.characters)?snapshot.characters:[];
   }
   function cardImage(row){
     const srcs=imageSources(row);
@@ -237,13 +269,16 @@
   }
   async function loadCharacters(){
     grid.innerHTML='<div class="directory-loading-card"><span class="loader-orbit"></span><b>Собираем архив Тейвата…</b><small>Загружаем портреты и характеристики персонажей</small></div>';
-    const sources=await Promise.allSettled([
-      fetchJSON(API+'/characters?details=true&sort=name&order=asc'),
-      fetchJSON(ALT_API+'/characters/all?lang=en')
+    const [databaseRows,sources]=await Promise.all([
+      loadRegisteredCharacterAssets().catch(error=>{console.warn('Supabase character images unavailable:',error);return []; }),
+      Promise.allSettled([
+        fetchJSON(API+'/characters?details=true&sort=name&order=asc'),
+        fetchJSON(ALT_API+'/characters/all?lang=en')
+      ])
     ]);
     const primary=sources[0].status==='fulfilled'?(sources[0].value.characters||[]):[];
     const secondary=sources[1].status==='fulfilled'?(Array.isArray(sources[1].value)?sources[1].value:[]):[];
-    const rows=[...primary,...secondary];
+    const rows=databaseRows.length?databaseRows:[...primary,...secondary];
     characters=addCustom(rows);
     if(!rows.length)loadError=true;
     total.textContent=characters.length;
