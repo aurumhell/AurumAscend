@@ -653,7 +653,12 @@
 
   function getCharacterNamecardUrl(character) {
     const assets = state.assetCatalog?.characters?.[character?.key] || {};
-    const candidate = imageUrlFromAsset(assets['namecard-background']);
+    // Some characters (notably Traveler variants and newer additions) do not
+    // have a registered namecard background yet. Their verified splash art is
+    // a safe visual fallback so the poster never leaves this layer empty.
+    const candidate = imageUrlFromAsset(
+      assets['namecard-background'] || assets['splash-art'] || assets.splashArt
+    );
     return candidate && isSafeImageUrl(candidate) ? candidate : '';
   }
 

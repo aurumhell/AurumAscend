@@ -42,6 +42,7 @@ jobs:
           node --check js/extra-weapons.js
           node --check js/weapon-recommendations.js
           node --check js/supabase-client.js
+          node --check js/banners.js
           python -m py_compile scripts/upload-asset-archive.py
           python -m py_compile scripts/test-weapon-asset-import.py
           node --check scripts/sync-catalog.mjs
@@ -62,13 +63,13 @@ jobs:
             python scripts/upload-asset-archive.py "$archive" --source weapon-archive --dry-run
           done
 
+      - name: Audit every registered character artwork
+        run: node scripts/audit-character-artwork.mjs
+
       - name: Run viewport checks
         run: |
           mkdir -p artifacts
           node scripts/test-mobile-layout.mjs
-
-      - name: Audit every registered character artwork
-        run: node scripts/audit-character-artwork.mjs
 
       - name: Upload mobile and artwork audit artifacts
         if: always()

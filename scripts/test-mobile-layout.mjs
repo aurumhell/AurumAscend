@@ -240,6 +240,7 @@ try {
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length >= 2 &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480'
     , null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length >= 4, null, { timeout: 10000 });
     const compatibleCardsLoaded = await page.locator('#weapon-compatible-grid .weapon-character-card').count() >= 4;
     const weaponDetailValid = await page.evaluate(() =>
       document.body.dataset.page === 'weapon' &&
@@ -263,6 +264,7 @@ try {
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 11 &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131445'
     , null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector('#weapon-compatible-grid .weapon-character-info b')?.textContent === 'Анастасия (Царица)', null, { timeout: 10000 });
     const silverdawnDetailValid = await page.evaluate(() =>
       document.querySelector('#weapon-detail-atk')?.textContent === '674' &&
       document.querySelector('#weapon-detail-substat')?.textContent === '44,1%' &&
@@ -283,6 +285,7 @@ try {
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 11 &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131445'
     , null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector('#weapon-compatible-grid .weapon-character-info b')?.textContent === 'Даника', null, { timeout: 10000 });
     const torrentsDetailValid = await page.evaluate(() =>
       document.querySelector('#weapon-detail-atk')?.textContent === '741' &&
       document.querySelector('#weapon-detail-substat')?.textContent === '16,5%' &&

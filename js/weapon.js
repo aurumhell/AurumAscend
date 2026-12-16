@@ -132,6 +132,9 @@
     weaponAssets = groupRegisteredAssets(weapons);
     materialAssets = groupRegisteredAssets(materials);
     characterAssets = groupRegisteredAssets(characters);
+    const moraIcon = document.querySelector('[data-material-asset="mora"]');
+    const registeredMoraIcon = registeredAssetUrl(materialAssets, 'mora', ['icon','artwork']);
+    if (moraIcon && registeredMoraIcon) moraIcon.src = registeredMoraIcon;
   }
 
   function statForMaxLevel(data) {
@@ -143,11 +146,14 @@
 
   const LOCAL_CHARACTER_ICONS = { anastasya:'tsaritsa-icon.png', danica:'danica-icon.webp' };
 
-  function signaturePortrait(character) {
-    if (!character) return '';
+  function signaturePortraitCandidates(character) {
+    if (!character) return [];
     const key = String(character.key || '').toLowerCase();
-    return safeImageUrl(LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait ||
-      registeredAssetUrl(characterAssets, key, ['icon','portrait','icon-big','avatar','head']) || '');
+    const assets = characterAssets[key] || {};
+    return [...new Set([
+      LOCAL_CHARACTER_ICONS[key], assets.icon, assets.portrait, assets['icon-big'], assets.avatar, assets.head,
+      assets['splash-art'], character.img?.icon, character.img?.portrait
+    ].map(safeImageUrl).filter(Boolean))];
   }
 
   function renderSignatureCharacter(data) {
@@ -159,16 +165,25 @@
       el.signatureName.textContent = '';
       return;
     }
-    const portrait = signaturePortrait(owner);
-    if (portrait) {
-      el.signatureImage.src = portrait;
+    const portraits = signaturePortraitCandidates(owner);
+    el.signatureImage.dataset.fallback = portraits.slice(1).join('|');
+    el.signatureImage.onerror = () => {
+      if (el.signatureImage.dataset.fallback) {
+        const candidates = el.signatureImage.dataset.fallback.split('|');
+        el.signatureImage.src = candidates.shift();
+        el.signatureImage.dataset.fallback = candidates.join('|');
+        return;
+      }
+      el.signatureImage.hidden = true;
+    };
+    if (portraits.length) {
+      el.signatureImage.src = portraits[0];
       el.signatureImage.hidden = false;
     } else {
       el.signatureImage.removeAttribute('src');
       el.signatureImage.hidden = true;
     }
     el.signatureImage.alt = '';
-    el.signatureImage.onerror = () => { el.signatureImage.hidden = true; };
     const key = String(owner.key || '').toLowerCase();
     el.signatureName.textContent = I.getLanguage() === 'ru' && key === 'anastasya'
       ? 'Анастасия (Царица)' : I.characterName(owner);
@@ -280,11 +295,32 @@
     const images = weaponData.img || {};
     const weaponSlug = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const assetKeys = [...new Set([weaponData.key, weaponSlug(weaponData.name), weaponSlug(weaponData.key)])];
-    const registeredImage = assetKeys.map(key => registeredAssetUrl(weaponAssets, key, ['artwork', 'transparent-art', 'cutout', 'full', 'splash-art', 'icon'])).find(Boolean) || '';
-    const imageUrl = safeImageUrl(registeredImage || images.full || images['icon-awaken'] || images.icon);
+    const registeredImages = assetKeys.flatMap(key => {
+      const assets = weaponAssets[key] || {};
+      return ['artwork', 'transparent-art', 'cutout', 'full', 'splash-art', 'ascended-icon', 'icon']
+        .map(kind => assets[kind] || '');
+    });
+    const imageCandidates = [...new Set([
+      ...registeredImages, images.full, images['icon-awaken'], images.icon
+    ].map(safeImageUrl).filter(Boolean))];
     el.image.parentElement.querySelector('.weapon-detail-image-fallback')?.remove();
-    if (imageUrl) {
-      el.image.src = imageUrl;
+    el.image.dataset.fallback = imageCandidates.slice(1).join('|');
+    el.image.onerror = () => {
+      if (el.image.dataset.fallback) {
+        const candidates = el.image.dataset.fallback.split('|');
+        el.image.src = candidates.shift();
+        el.image.dataset.fallback = candidates.join('|');
+        return;
+      }
+      el.image.hidden = true;
+      const fallback = document.createElement('span');
+      fallback.className = 'weapon-card-fallback weapon-detail-image-fallback';
+      fallback.setAttribute('aria-hidden', 'true');
+      fallback.textContent = '✦';
+      el.image.parentElement.append(fallback);
+    };
+    if (imageCandidates.length) {
+      el.image.src = imageCandidates[0];
       el.image.hidden = false;
     } else {
       el.image.removeAttribute('src');
@@ -297,14 +333,6 @@
     if (el.refinement.parentElement) el.refinement.parentElement.hidden = refinementLevels === 1;
     [...el.refinement.options].forEach((option, index) => { option.disabled = index >= refinementLevels; });
     el.refinement.value = '0';
-    el.image.onerror = () => {
-      el.image.hidden = true;
-      const fallback = document.createElement('span');
-      fallback.className = 'weapon-card-fallback weapon-detail-image-fallback';
-      fallback.setAttribute('aria-hidden', 'true');
-      fallback.textContent = '✦';
-      el.image.parentElement.append(fallback);
-    };
     el.name.textContent = weaponData.name || t('weaponUnknown');
     el.rarity.textContent = '★'.repeat(rarity);
     el.type.textContent = localizedType(weaponData.type);
@@ -638,6 +666,19 @@
       // A signature owner is the first recommendation, regardless of API order.
       list.unshift(merged);
     }
+
+    // Keep the curated recommendations first, then show a small set of additional
+    // compatible users returned by the API instead of leaving the section sparse.
+    const targetCount = Math.max(8, list.length);
+    available.forEach(character => {
+      if (list.length >= targetCount) return;
+      const identity = normalizedCharacterNames(character);
+      const duplicate = list.some(existing => {
+        const existingIdentity = normalizedCharacterNames(existing);
+        return [...identity].some(value => existingIdentity.has(value));
+      });
+      if (!duplicate) list.push({ ...character, img: { ...(character.img || {}) } });
+    });
 
     const rank = character => isSignatureOwner(character) ? -1 : weaponRecommendationRank(character);
     list.sort((a,b) => {

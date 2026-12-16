@@ -85,9 +85,13 @@
       const registered = weaponAssets[weapon.key] || {};
       const slug = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
       const asset = weaponAssets[weapon.key] || weaponAssets[slug(weapon.name)] || weaponAssets[slug(weapon.key)] || registered;
-      const image = asset.artwork || asset['transparent-art'] || asset.cutout || asset.full || asset['splash-art'] || asset.icon || weapon.img?.full || weapon.img?.['icon-awaken'] || weapon.img?.icon || '';
+      const imageCandidates = [...new Set([
+        asset.artwork, asset['transparent-art'], asset.cutout, asset.full, asset['splash-art'],
+        asset['ascended-icon'], asset.icon, weapon.img?.full, weapon.img?.['icon-awaken'], weapon.img?.icon
+      ].filter(value => typeof value === 'string' && (value.startsWith('https://') || value.startsWith('http://'))))];
+      const image = imageCandidates[0] || '';
       const imageMarkup = image
-        ? `<img class="weapon-card-image" src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async">`
+        ? `<img class="weapon-card-image" src="${escapeHtml(image)}" data-fallback="${escapeHtml(imageCandidates.slice(1).join('|'))}" alt="" loading="lazy" decoding="async">`
         : `<span class="weapon-card-fallback" aria-hidden="true">✦</span>`;
       const stars = '★'.repeat(rarity);
       return `<a class="weapon-card weapon-card-link rarity-${rarity}" href="weapon.html?weapon=${encodeURIComponent(weapon.key)}" data-weapon-key="${escapeHtml(weapon.key)}" aria-label="${escapeHtml(t('weaponDetailsOpen'))}: ${escapeHtml(weapon.name || weapon.key)}">
@@ -106,12 +110,18 @@
 
     el.grid.querySelectorAll('.weapon-card-image').forEach((image) => {
       image.addEventListener('error', () => {
+        if (image.dataset.fallback) {
+          const candidates = image.dataset.fallback.split('|');
+          image.src = candidates.shift();
+          image.dataset.fallback = candidates.join('|');
+          return;
+        }
         const fallback = document.createElement('span');
         fallback.className = 'weapon-card-fallback';
         fallback.setAttribute('aria-hidden', 'true');
         fallback.textContent = '✦';
         image.replaceWith(fallback);
-      }, { once: true });
+      });
     });
     observeWeaponTranslations();
   }

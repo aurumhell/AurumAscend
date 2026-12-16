@@ -4,7 +4,7 @@
   const NAMES_URL='https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n';
   const $=selector=>document.querySelector(selector);
   const content=$('#tier-content'),search=$('#tier-search'),filters=$('#tier-filters');
-  let language='ru',data=null,dictionary={},activeTier='all',query='';
+  let language='ru',data=null,dictionary={},activeTier='all',query='',characterAssets={};
   try{language=localStorage.getItem('aurumascend-language')==='en'?'en':'ru';}catch{}
   const extraRu={
     anastasya:'Анастасия',danica:'Даника',vodyanitsa:'Водяница',mitya:'Митя',vesna:'Весна',odette:'Одетта',sandrone:'Сандроне',nicole:'Николь',
@@ -37,13 +37,40 @@
     const element=travelerElement(name);
     return 'character.html?name=traveler-aether'+(element?'&element='+encodeURIComponent(element.toLowerCase()):'');
   }
-  function imageFor(name){
+  function imageCandidates(name){
     const key=keyFor(name);
-    if(key==='anastasya')return 'https://i.gachabase.net/clKrrBG_qfDv9jHuUE_GnqVlloP79lxQG9ay6m_lNAA/q%3A50/f%3Awebp/plain/gi/assets/7d45a97221f1bab0b57a641ff1a25710.png';
-    if(key==='danica')return 'danica-icon.webp';
-    if(key==='traveler-aether')return 'https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png';
-    const candidate=key==='traveler-aether'?'traveler-anemo':key;
-    return 'https://genshin.jmp.blue/characters/'+encodeURIComponent(candidate)+'/icon-big';
+    const element=travelerElement(name).toLowerCase();
+    const ids=element?['aether-'+slug(element),key]:[key];
+    const urls=[];
+    ids.forEach(id=>{
+      const asset=characterAssets[id]||{};
+      urls.push(asset['splash-art'],asset.splashArt,asset.image,asset.portrait,asset.card,asset.icon);
+    });
+    if(key==='anastasya')urls.push('https://i.gachabase.net/clKrrBG_qfDv9jHuUE_GnqVlloP79lxQG9ay6m_lNAA/q%3A50/f%3Awebp/plain/gi/assets/7d45a97221f1bab0b57a641ff1a25710.png');
+    else if(key==='danica')urls.push('danica-icon.webp');
+    else if(key==='traveler-aether')urls.push('https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png');
+    else {
+      urls.push('https://genshin.jmp.blue/characters/'+encodeURIComponent(key)+'/icon-big');
+      urls.push('https://genshin.jmp.blue/characters/'+encodeURIComponent(key)+'/icon');
+    }
+    return [...new Set(urls.filter(url=>typeof url==='string'&&(url.startsWith('http')||['.png','.webp','.jpg','.jpeg'].some(ext=>url.toLowerCase().endsWith(ext)))))];
+  }
+  function imageTag(name){
+    const urls=imageCandidates(name);
+    const first=urls.shift()||'';
+    return `<img src="${esc(first)}" data-fallback="${esc(urls.join('|'))}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){const next=this.dataset.fallback.split('|');this.src=next.shift();this.dataset.fallback=next.join('|')}else{this.replaceWith(Object.assign(document.createElement('span'),{textContent:'✦'}))}">`;
+  }
+  async function loadCharacterAssets(){
+    const client=window.GenshinSupabase;
+    if(!client?.getRegisteredAssets)return;
+    const rows=await client.getRegisteredAssets('character');
+    characterAssets={};
+    (Array.isArray(rows)?rows:[]).forEach(asset=>{
+      if(asset.owner_type!=='character'||!asset.owner_id||!asset.asset_type||!asset.public_url)return;
+      const owner=slug(asset.owner_id);
+      const record=characterAssets[owner]||(characterAssets[owner]={});
+      record[String(asset.asset_type).toLowerCase()]=asset.public_url;
+    });
   }
   function syncCopy(){
     const en=language==='en';
@@ -72,7 +99,7 @@
       const members=group.characters.filter(name=>!needle||name.toLowerCase().includes(needle)||localizedName(name).toLowerCase().includes(needle));
       return {...group,characters:members};
     }).filter(group=>group.characters.length);
-    content.innerHTML=groups.map(group=>'<section class="tier-group tier-'+group.tier.toLowerCase()+'"><div class="tier-group-heading"><span>'+esc(group.tier)+'</span><div><h2>'+esc(language==='en'?'Tier '+group.tier:'Уровень '+group.tier)+'</h2><small>'+group.characters.length+' '+(language==='en'?'characters':'персонажей')+'</small></div></div><div class="tier-character-grid">'+group.characters.map(name=>'<a class="tier-character-card" href="'+esc(linkFor(name))+'"><div class="tier-character-art"><img src="'+esc(imageFor(name))+'" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{textContent:\'✦\'}))"></div><span class="tier-character-name">'+esc(localizedName(name))+'</span><span class="tier-character-element">'+esc(travelerElement(name)||'')+'</span></a>').join('')+'</div></section>').join('')||'<div class="directory-empty-state"><b>'+(language==='en'?'No characters found':'Персонажи не найдены')+'</b><p>'+(language==='en'?'Try a different search or tier.':'Измени запрос или выбери другой уровень.')+'</p></div>';
+    content.innerHTML=groups.map(group=>'<section class="tier-group tier-'+group.tier.toLowerCase()+'"><div class="tier-group-heading"><span>'+esc(group.tier)+'</span><div><h2>'+esc(language==='en'?'Tier '+group.tier:'Уровень '+group.tier)+'</h2><small>'+group.characters.length+' '+(language==='en'?'characters':'персонажей')+'</small></div></div><div class="tier-character-grid">'+group.characters.map(name=>'<a class="tier-character-card" href="'+esc(linkFor(name))+'"><div class="tier-character-art">'+imageTag(name)+'</div><span class="tier-character-name">'+esc(localizedName(name))+'</span><span class="tier-character-element">'+esc(travelerElement(name)||'')+'</span></a>').join('')+'</div></section>').join('')||'<div class="directory-empty-state"><b>'+(language==='en'?'No characters found':'Персонажи не найдены')+'</b><p>'+(language==='en'?'Try a different search or tier.':'Измени запрос или выбери другой уровень.')+'</p></div>';
   }
   async function init(){
     try{
@@ -81,10 +108,10 @@
       data=await response.json();
       $('#tier-version').textContent='Genshin Impact '+data.version;
       $('#tier-source').href=data.sourceUrl;
-      try{
-        const names=await fetch(NAMES_URL+'/'+language+'/characters.json');
-        if(names.ok)dictionary=await names.json();
-      }catch{}
+      await Promise.all([
+        loadCharacterAssets().catch(error=>console.warn('Supabase tier-list artwork unavailable:',error)),
+        (async()=>{try{const names=await fetch(NAMES_URL+'/'+language+'/characters.json');if(names.ok)dictionary=await names.json();}catch{}})()
+      ]);
       syncCopy();render();
     }catch(error){content.innerHTML='<div class="directory-loading-card"><b>'+(language==='en'?'Tier list unavailable':'Не удалось загрузить тир-лист')+'</b><small>'+esc(error.message)+'</small></div>';}
   }
