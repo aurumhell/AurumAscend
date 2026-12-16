@@ -139,7 +139,7 @@ function switchTab(tab){
 }
 function gameDataCandidates(){
  const aliases={
-  'shogun-raiden':'raidenshogun','raiden':'raidenshogun','hu-tao':'hutao',
+  'shogun-raiden':'raidenshogun','raiden-shogun':'raidenshogun','raiden':'raidenshogun','hu-tao':'hutao',
   'kuki-shinobu':'kukishinobu','kamisato-ayaka':'kamisatoayaka','kamisato-ayato':'kamisatoayato',
   'kaedehara-kazuha':'kaedeharakazuha','sangonomiya-kokomi':'sangonomiyakokomi',
   'shikanoin-heizou':'shikanoinheizou','yae-miko':'yaemiko','arataki-itto':'aratakiitto',
