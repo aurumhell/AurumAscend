@@ -111,7 +111,8 @@ try{
   if(baseline.anastasyaPlacements!==2)failures.push('Anastasya must appear in Main DPS and Support.');
   if(baseline.danicaPlacements!==1)failures.push('Danica must appear in the Support section.');
   if(!baseline.raidenIcons.length||baseline.raidenIcons.some(src=>!src.includes('mock-icons.test')))failures.push('Raiden card must use the API character icon.');
-  if(!baseline.ayakaIcon.includes('mock-icons.test/ayaka-icon.webp'))failures.push('Kamisato Ayaka must resolve to the canonical Supabase/API asset ID ayaka.');\n  if(baseline.objectFits.some(value=>value!=='contain'))failures.push('Character icons must use object-fit: contain.');
+  if(!baseline.ayakaIcon.includes('mock-icons.test/ayaka-icon.webp'))failures.push('Kamisato Ayaka must resolve to the canonical Supabase/API asset ID ayaka.');
+  if(baseline.objectFits.some(value=>value!=='contain'))failures.push('Character icons must use object-fit: contain.');
   if(!baseline.placeholderPresent)failures.push('Missing icon must render a placeholder instead of splash art.');
   if(!baseline.roleSources?.includes('icy-veins.com'))failures.push('Role source link must be visible.');
 
