@@ -88,7 +88,7 @@
       const imageCandidates = [...new Set([
         asset.artwork, asset['transparent-art'], asset.cutout, asset.full, asset['splash-art'],
         asset['ascended-icon'], asset.icon, weapon.img?.full, weapon.img?.['icon-awaken'], weapon.img?.icon
-      ].filter(value => typeof value === 'string' && /^https?:\\/\\//i.test(value)))];
+      ].filter(value => typeof value === 'string' && (value.startsWith('https://') || value.startsWith('http://')))];
       const image = imageCandidates[0] || '';
       const imageMarkup = image
         ? `<img class="weapon-card-image" src="${escapeHtml(image)}" data-fallback="${escapeHtml(imageCandidates.slice(1).join('|'))}" alt="" loading="lazy" decoding="async">`
