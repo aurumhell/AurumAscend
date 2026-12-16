@@ -259,7 +259,8 @@ function titleForMember(member){
   en:{'kuki-shinobu':'Kuki Shinobu','xingqiu':'Xingqiu','dendro-traveler':'Dendro Traveler','yae-miko':'Yae Miko'}
  };
  const id=String(member||'');
- return names[lang][id]||titleCase(id);
+ const fromDictionary=local(id,'characters');
+ return names[lang][id]||((fromDictionary!==titleCase(id))?fromDictionary:titleCase(id));
 }
 function memberKey(member){
  if(typeof member==='object')return member.key||member.nameEn||member.name||'';
@@ -362,9 +363,9 @@ async function load(){
   };
   try{character=await get(API+'/characters/'+encodeURIComponent(key)+'?lang='+lang);}
   catch(error){if(!custom[key])throw error;character=custom[key];}
-  if(custom[key]&&!character.img)character.img=custom[key].img;
+  if(custom[key])character={...custom[key],...character,img:{...(character.img||{}),...custom[key].img}};
   renderHero();
-  await Promise.all([loadBuildIndex(),loadDictionaries()]);
+  await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex(),loadDictionaries()]);
   syncStaticLabels();
   renderTab();
  }catch(error){
