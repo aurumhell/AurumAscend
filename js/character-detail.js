@@ -99,6 +99,7 @@ function cleanNote(note){
  });
  value=expand(value);
  value=expand(value);
+ value=resolveLocalizedTokens(value);
  value=value.replace(/\{rot:([^}]+)\}/g,(_,combo)=>String.fromCharCode(96)+combo+String.fromCharCode(96));
  const tick=String.fromCharCode(96);
  return esc(value)
@@ -124,20 +125,26 @@ const CHARACTER_IMAGE_ALIASES={
  kuki:'kuki-shinobu','kuki-shinobu':'kuki',
  'dendro-traveler':'traveler-dendro','traveler-dendro':'travelerdendro',
  'traveler-anemo':'traveleranemo','traveler-geo':'travelergeo','traveler-electro':'travelerelectro',
- 'traveler-hydro':'travelerhydro','traveler-pyro':'travelerpyro','traveler-cryo':'travelercryo'
+ 'traveler-hydro':'travelerhydro','traveler-pyro':'travelerpyro','traveler-cryo':'travelercryo',
+ 'yae-miko':'yaemiko','yaemiko':'yae-miko','hu-tao':'hutao','hutao':'hu-tao',
+ 'kuki-shinobu':'kukishinobu','kukishinobu':'kuki-shinobu',
+ 'kujou-sara':'kujou-sara','yun-jin':'yunjin','yunjin':'yun-jin',
+ 'xianyun':'cloud-retainer','cloud-retainer':'xianyun',
+ 'sangonomiya-kokomi':'kokomi','kamisato-ayaka':'ayaka','kamisato-ayato':'ayato'
 };
 function imageListForCharacter(data,id=key){
  const img=data?.img||{};
- if(isTravelerProfile()){
+ if(id===key&&isTravelerProfile()){
   const icon=travelerSide()==='lumine'?'https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png':'https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png';
   const variant=travelerDataKey();
   return [icon,img.banner,img.card,img.portrait,img.icon,ALT+'/characters/'+variant+'/icon-big',ALT+'/characters/'+variant+'/icon'];
  }
  const aliases=[id,CHARACTER_IMAGE_ALIASES[id]].filter(Boolean);
  const remote=aliases.flatMap(candidate=>[
-  ALT+'/characters/'+encodeURIComponent(candidate)+'/gacha-splash',
   ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big',
-  ALT+'/characters/'+encodeURIComponent(candidate)+'/icon'
+  ALT+'/characters/'+encodeURIComponent(candidate)+'/icon',
+  ALT+'/characters/'+encodeURIComponent(candidate)+'/card',
+  ALT+'/characters/'+encodeURIComponent(candidate)+'/gacha-splash'
  ]);
  const registered=detailAssetCatalog.characters?.[id]||detailAssetCatalog.characters?.[aliases[1]]||{};
  return [registered.banner,registered.card,registered.portrait,registered.icon,img.banner,img.card,img.portrait,img['icon-big'],img.icon,img.full,...remote];
@@ -174,7 +181,8 @@ function gameDataCandidates(requestedKey=key){
   'kujou-sara':'kujousara','yun-jin':'yunjin','yumemizuki-mizuki':'yumemizukimizuki',
   'traveler':'traveler'+selectedTravelerElement,'dendro-traveler':'travelerdendro','traveler-aether':'traveler'+selectedTravelerElement,'traveler-lumine':'traveler'+selectedTravelerElement
  };
- const values=[aliases[requestedKey],requestedKey.replace(/-/g,''),requestedKey];
+ const baseNames=[baseCharacter?.name,baseCharacter?.apiName].map(value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''));
+ const values=[aliases[requestedKey],...baseNames,requestedKey.replace(/-/g,''),requestedKey];
  if(requestedKey.startsWith('traveler-'))values.unshift('traveler'+requestedKey.slice('traveler-'.length));
  if(requestedKey==='traveler')values.unshift('traveler'+selectedTravelerElement);
  return [...new Set(values.filter(Boolean))];
@@ -190,16 +198,36 @@ async function loadLocalizedGameData(base,requestedKey=key){
   const meta=metaResult.status==='fulfilled'?metaResult.value:null;
   const talentData=talentResult.status==='fulfilled'?talentResult.value:null;
   const constellationData=constellationResult.status==='fulfilled'?constellationResult.value:null;
-  if(!meta&&!talentData&&!constellationData)continue;
+  let alternate=null;
+  if(lang==='ru'&&(!meta||!talentData||!constellationData)){
+   try{alternate=await get(ALT+'/characters/'+encodeURIComponent(slug)+'?lang=ru');}catch{}
+  }
+  if(!meta&&!talentData&&!constellationData&&!alternate)continue;
   const localized={...base};
-  if(meta){
+  if(meta||alternate){
    Object.assign(localized,{
-    name:meta.name||base.name,title:meta.title||base.title,description:meta.description||base.description,
-    visionLabel:meta.elementText||base.vision,weaponLabel:meta.weaponText||base.weapon,
-    nation:meta.region||base.nation,birthday:meta.birthday||base.birthday,
-    affiliation:meta.affiliation||base.affiliation,constellation:meta.constellation||base.constellation,
-    substatText:meta.substatText||base.substatText,gender:meta.gender||base.gender
+    name:meta?.name||alternate?.name||base.name,
+    title:meta?.title||alternate?.title||(lang==='ru'?'':base.title),
+    description:meta?.description||alternate?.description||(lang==='ru'?'Описание персонажа пока не переведено.':base.description),
+    visionLabel:meta?.elementText||alternate?.vision||(lang==='ru'?(ui.ru[elementMap[base.vision]]||base.vision):base.vision),
+    weaponLabel:meta?.weaponText||alternate?.weapon||(lang==='ru'?(ui.ru[weaponMap[base.weapon]]||base.weapon):base.weapon),
+    nation:meta?.region||alternate?.nation||base.nation,birthday:meta?.birthday||alternate?.birthday||base.birthday,
+    affiliation:meta?.affiliation||alternate?.affiliation||(lang==='ru'?'':base.affiliation),
+    constellation:meta?.constellation||alternate?.constellation||(lang==='ru'?'':base.constellation),
+    substatText:meta?.substatText||(lang==='ru'?'':base.substatText),gender:meta?.gender||base.gender
    });
+  }
+  if(lang==='ru'){
+   const entry=dict.characters?.[requestedKey]||dict.characters?.[key];
+   const dictionaryName=typeof entry==='string'?entry:(entry?.ru||'');
+   if(!meta?.name&&!alternate?.name&&dictionaryName&&!/[A-Za-z]/.test(dictionaryName))localized.name=dictionaryName;
+   if(!meta?.title&&!alternate?.title)localized.title='';
+   if(!meta?.description&&!alternate?.description)localized.description='Описание персонажа пока не переведено.';
+   if(!meta?.elementText&&!alternate?.vision)localized.visionLabel=ui.ru[elementMap[base.vision]]||base.vision;
+   if(!meta?.weaponText&&!alternate?.weapon)localized.weaponLabel=ui.ru[weaponMap[base.weapon]]||base.weapon;
+   if(!meta?.affiliation&&!alternate?.affiliation)localized.affiliation='';
+   if(!meta?.constellation&&!alternate?.constellation)localized.constellation='';
+   if(!meta?.substatText)localized.substatText='';
   }
   if(talentData){
    const unlocks=lang==='ru'?['Обычная атака','Элементальный навык','Взрыв стихии']:['Normal Attack','Elemental Skill','Elemental Burst'];
@@ -209,16 +237,38 @@ async function loadLocalizedGameData(base,requestedKey=key){
    localized.passiveTalents=['passive1','passive2','passive3'].map(field=>{
     const row=talentData[field];return row?{name:row.name,description:row.description||row.descriptionRaw||''}:null;
    }).filter(Boolean);
+  }else if(alternate?.skillTalents?.length){
+   localized.skillTalents=alternate.skillTalents;
+   localized.passiveTalents=alternate.passiveTalents||[];
   }
   if(constellationData){
    localized.constellations=['c1','c2','c3','c4','c5','c6'].map((field,index)=>{
     const row=constellationData[field];return row?{name:row.name,description:row.description||row.descriptionRaw||'',level:index+1}:null;
    }).filter(Boolean);
+  }else if(alternate?.constellations?.length){
+   localized.constellations=alternate.constellations;
+  }else if(lang==='ru'){
+   localized.constellations=[];
+  }
+  if(lang==='ru'&&!talentData&&!alternate?.skillTalents?.length){
+   localized.skillTalents=[];localized.passiveTalents=[];
   }
   localized.gameTextLocale=lang;
   return localized;
  }
- return base;
+ if(lang!=='ru')return base;
+ const entry=dict.characters?.[requestedKey]||dict.characters?.[key];
+ const dictionaryName=typeof entry==='string'?entry:(entry?.ru||'');
+ return {
+  ...base,
+  name:dictionaryName&&!/[A-Za-z]/.test(dictionaryName)?dictionaryName:(base.name||requestedKey),
+  title:'',
+  description:'Описание персонажа пока не переведено.',
+  visionLabel:ui.ru[elementMap[base.vision]]||base.vision,
+  weaponLabel:ui.ru[weaponMap[base.weapon]]||base.weapon,
+  affiliation:'',constellation:'',substatText:'',
+  skillTalents:[],passiveTalents:[],constellations:[],gameTextLocale:'ru'
+ };
 }
 function applyTravelerIdentity(){
  if(!isTravelerProfile()||!character)return;
@@ -275,6 +325,13 @@ function renderOverview(){
    '<article><b>'+t('reactions')+'</b><p>'+t('reactionsTip')+'</p></article>'+
   '</div></div>';
 }
+function resolveLocalizedTokens(value){
+ return String(value??'').replace(/\[\[element:([^\]]+)\]\]/gi,(_,raw)=>{
+  const element=String(raw||'').trim().toLowerCase();
+  const key=element.charAt(0).toUpperCase()+element.slice(1);
+  return ui[lang][elementMap[key]]||titleCase(element);
+ });
+}
 function roleTitle(role){
  const known={
   dps:{ru:'Основной урон',en:'On-field DPS'},
@@ -290,15 +347,16 @@ function roleTitle(role){
   'physical-dps':{ru:'Физический урон',en:'Physical DPS'},
   'plunge-dps':{ru:'Атаки в падении',en:'Plunge DPS'}
  };
- return role.name?.[lang]||known[role.slug]?.[lang]||role.name?.en||role.name?.ru||titleCase(role.slug);
+ return resolveLocalizedTokens(role.name?.[lang]||known[role.slug]?.[lang]||role.name?.en||role.name?.ru||titleCase(role.slug));
 }
 async function itemImage(kind,id){
+ const artifactFallback=kind==='artifacts'?ALT+'/artifacts/'+encodeURIComponent(id)+'/flower':'';
  try{
   const path=kind==='artifacts'?'artifacts':kind;
   const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
-  const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||'');
-  return {image,rarity:Number(data.rarity||data.stars||data.rarity_stars)||0};
- }catch{return {image:'',rarity:0};}
+  const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||data.flower||data.images?.flower||data.pieces?.flower?.img||data.pieces?.flower?.image||'');
+  return {image:image||artifactFallback,rarity:Number(data.rarity||data.stars||data.rarity_stars||data.max_rarity)||0};
+ }catch{return {image:artifactFallback,rarity:0};}
 }
 function weaponRarity(item,id){
  const extra=(window.AURUM_EXTRA_WEAPONS||[]).find(weapon=>[weapon.key,weapon.name,weapon.nameRu].some(value=>String(value||'').toLowerCase()===String(id||'').toLowerCase()));
@@ -504,7 +562,7 @@ function titleForMember(member){
  return names[lang][id]||special[lang][id]||((fromDictionary!==titleCase(id))?fromDictionary:titleCase(id));
 }
 function memberKey(member){
- if(typeof member==='object')return member.key||member.nameEn||member.name||'';
+ if(typeof member==='object')member=member.key||member.nameEn||member.name||'';
  const raw=String(member||'').trim();
  const aliases={
   'Анастасия':'anastasya','Anastasya':'anastasya','Даника':'danica','Danica':'danica',
@@ -516,7 +574,7 @@ function memberKey(member){
   'Ayato':'kamisato-ayato','Аято':'kamisato-ayato','Itto':'arataki-itto','Итто':'arataki-itto',
   'Heizou':'shikanoin-heizou','Хэйдзо':'shikanoin-heizou'
  };
- return aliases[raw]||raw;
+ return aliases[raw]||raw.toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 }
 function renderTeamCards(teams){
  if(!teams?.length)return '<div class="detail-empty-build"><h3>'+t('noTeams')+'</h3><p>'+t('noTeamsCopy')+'</p><div class="detail-team-slots"><span>01 · '+t('role')+'</span><span>02 · '+t('reactions')+'</span><span>03 · '+t('support')+'</span><span>04 · '+t('energy')+'</span></div><p class="detail-material-note">'+t('teamCommunityNote')+'</p><div class="detail-team-links"><a href="https://genshinlab.com/team/" target="_blank" rel="noopener noreferrer">'+t('teamCommunityGenshinLab')+' ↗</a><a href="https://gamewith.net/genshin-impact/article/show/22362" target="_blank" rel="noopener noreferrer">'+t('teamCommunityGameWith')+' ↗</a></div></div>';
@@ -527,7 +585,7 @@ function renderTeamCards(teams){
    '<div class="detail-team-roster">'+(team.members||[]).map(member=>{
     const id=memberKey(member);
     return '<div class="detail-team-unit" data-team-member="'+esc(id)+'"><span class="detail-team-unit-art">✦</span><b>'+esc(titleForMember(member))+'</b></div>';
-   }).join('')+'</div><p>'+esc(note)+'</p></article>';
+   }).join('')+'</div><p>'+cleanNote(note)+'</p></article>';
  }).join('')+'</div>';
 }
 const curatedTeams={
@@ -581,7 +639,7 @@ async function hydrateTeamImages(){
     break;
    }catch{}
   }
-  for(const candidate of aliases)urls.push(ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big',ALT+'/characters/'+encodeURIComponent(candidate)+'/icon');
+  for(const candidate of aliases)urls.push(ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big',ALT+'/characters/'+encodeURIComponent(candidate)+'/icon',ALT+'/characters/'+encodeURIComponent(candidate)+'/card');
   const localPortrait={anastasya:'tsaritsa-icon.png',danica:'danica-icon.webp'};
   if(localPortrait[id])urls.unshift(localPortrait[id]);
   art.innerHTML=imageTag(urls,titleForMember(id));
@@ -661,36 +719,45 @@ async function loadCharacterMaterials(){
   const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');
   if(saved&&saved.savedAt>Date.now()-6*60*60*1000&&Array.isArray(saved.materials))return saved;
  }catch{}
- const name=isTravelerProfile()?travelerDataKey():(character.apiName||character.plannerKey||baseCharacter?.name||character.name||key);
- const targets=[
+ const names=isTravelerProfile()
+  ?[travelerDataKey(),'Traveler', 'Aether']
+  :[character.plannerKey,character.apiName,baseCharacter?.name,character.name,key,key.replace(/-/g,' ')];
+ const candidates=[...new Set(names.map(value=>String(value||'').trim()).filter(Boolean))];
+ const targetsFor=name=>[
   {type:'character',name,level:{from:1,to:90}},
   {type:'character',name,talents:{normal_attack:{from:1,to:10}}},
   {type:'character',name,talents:{elemental_skill:{from:1,to:10}}},
   {type:'character',name,talents:{elemental_burst:{from:1,to:10}}}
  ];
- const responses=await Promise.allSettled(targets.map(requestMaterialPlan));
- const map=new Map();let mora=0,completed=0;
- responses.forEach((result,index)=>{
-  if(result.status!=='fulfilled')return;
-  completed++;
-  const response=result.value;
-  mora+=moraFromPlan(response);
-  (response.materials||[]).forEach(item=>{
-   const itemKey=materialSlug(item.key||item.name);
-   if(!itemKey||!item.name||itemKey==='mora'||item.category==='mora')return;
-   const previous=map.get(itemKey)||{key:itemKey,name:item.name,nameRu:item.nameRu||'',category:item.category||'other',rarity:Number(item.rarity)||null,quantity:0,image:item.image||item.icon||item.img||'',source:item.source||'',steps:{}};
-   previous.quantity+=Number(item.quantity)||0;
-   previous.nameRu=previous.nameRu||item.nameRu||'';
-   previous.image=previous.image||item.image||item.icon||item.img||'';
-   previous.steps[index]=Number(item.quantity)||0;
-   map.set(itemKey,previous);
+ let plan=null,lastError=null;
+ for(const name of candidates){
+  const responses=await Promise.allSettled(targetsFor(name).map(requestMaterialPlan));
+  const map=new Map();let mora=0,completed=0;
+  responses.forEach((result,index)=>{
+   if(result.status!=='fulfilled'){lastError=result.reason;return;}
+   completed++;
+   const response=result.value;
+   mora+=moraFromPlan(response);
+   (response.materials||[]).forEach(item=>{
+    const itemKey=materialSlug(item.key||item.name);
+    if(!itemKey||!item.name||itemKey==='mora'||item.category==='mora')return;
+    const previous=map.get(itemKey)||{key:itemKey,name:item.name,nameRu:item.nameRu||'',category:item.category||'other',rarity:Number(item.rarity)||null,quantity:0,image:item.image||item.icon||item.img||'',source:item.source||'',steps:{}};
+    previous.quantity+=Number(item.quantity)||0;
+    previous.nameRu=previous.nameRu||item.nameRu||'';
+    previous.image=previous.image||item.image||item.icon||item.img||'';
+    previous.steps[index]=Number(item.quantity)||0;
+    map.set(itemKey,previous);
+   });
   });
- });
- if(!completed||!map.size){
-  const failed=responses.find(result=>result.status==='rejected');
-  throw new Error(failed?.reason?.message||t('materialsError'));
+  if(completed&&map.size){
+   const candidate={materials:[...map.values()].filter(item=>item.quantity>0),mora,source:'Genshin API planner',partial:completed<4,savedAt:Date.now()};
+   if(!plan||candidate.materials.length>plan.materials.length||(!candidate.partial&&plan.partial))plan=candidate;
+   if(!candidate.partial)break;
+  }
  }
- const plan={materials:[...map.values()].filter(item=>item.quantity>0),mora,source:'Genshin API planner',partial:completed<targets.length,savedAt:Date.now()};
+ if(!plan){
+  throw new Error(lastError?.message||t('materialsError'));
+ }
  if(!plan.partial){try{localStorage.setItem(cacheKey,JSON.stringify(plan));}catch{}}
  return plan;
 }
@@ -821,10 +888,11 @@ async function load(){
   if(custom[key])character={...custom[key],...character,img:{...(character.img||{}),...custom[key].img}};
   character.apiName=isTravelerProfile()?requestKey:(character.apiName||character.name||requestKey);
   baseCharacter={...character};
+  await loadDictionaries();
   character=await loadLocalizedGameData(baseCharacter,requestKey);
   if(isTravelerProfile())applyTravelerIdentity();
   renderHero();
-  await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex(),loadDictionaries(),loadSupabaseAssetCatalog().catch(()=>null)]);
+  await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex(),loadSupabaseAssetCatalog().catch(()=>null)]);
   syncStaticLabels();
   renderTab();
  }catch(error){

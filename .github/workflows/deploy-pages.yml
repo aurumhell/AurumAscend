@@ -113,6 +113,11 @@ jobs:
           }
           NODE
           grep -Fq 'loadLocalizedGameData' _site/js/character-detail.js
+          grep -Fq "ALT+'/artifacts/'+encodeURIComponent(id)+'/flower'" _site/js/character-detail.js
+          grep -Fq 'cleanNote(note)' _site/js/character-detail.js
+          grep -Fq 'resolveLocalizedTokens' _site/js/character-detail.js
+          grep -Fq 'if(id===key&&isTravelerProfile())' _site/js/character-detail.js
+          grep -Fq 'for(const name of candidates)' _site/js/character-detail.js
           grep -Fq "'notes'" _site/js/character-detail.js
           grep -Fq 'characters.html' _site/builds.html
           grep -Fq 'CHARACTER DATABASE' _site/characters.html
