@@ -507,7 +507,7 @@ async function loadBuildIndex(){
  buildRoot='';buildRoles=[];
  try{
   const manifest=await get('data/character-build-index.json');
-  const buildKey=key.startsWith('traveler-')?'traveler':key;
+  const buildKey=(key==='dendro-traveler'||key.startsWith('traveler-'))?'traveler':key;
   const entry=manifest.characters?.[buildKey];
   if(!entry)return;
   buildRoot=entry.path||'';
@@ -558,7 +558,17 @@ async function load(){
   catch(error){if(!custom[key])throw error;character=custom[key];}
   if(custom[key])character={...custom[key],...character,img:{...(character.img||{}),...custom[key].img}};
   character=await loadLocalizedGameData(character);
-  if(key==='traveler'||key.startsWith('traveler-'))character.visionLabel=lang==='ru'?'Меняет стихию':'Variable element';
+  const travelerElement=key==='dendro-traveler'?'dendro':key.startsWith('traveler-')?key.slice(9):'';
+  const travelerNames={
+   ru:{anemo:'Анемо',geo:'Гео',electro:'Электро',dendro:'Дендро',hydro:'Гидро',pyro:'Пиро',cryo:'Крио'},
+   en:{anemo:'Anemo',geo:'Geo',electro:'Electro',dendro:'Dendro',hydro:'Hydro',pyro:'Pyro',cryo:'Cryo'}
+  };
+  if(travelerElement&&travelerNames[lang][travelerElement]){
+   const label=travelerNames[lang][travelerElement];
+   character.name=lang==='ru'?'Путешественник ('+label+')':'Traveler ('+label+')';
+   character.vision=travelerElement[0].toUpperCase()+travelerElement.slice(1);
+   character.visionLabel=label;
+  }else if(key==='traveler')character.visionLabel=lang==='ru'?'Меняет стихию':'Variable element';
   renderHero();
   await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex(),loadDictionaries()]);
   syncStaticLabels();
