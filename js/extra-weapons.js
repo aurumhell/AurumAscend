@@ -2,9 +2,7 @@
 (() => {
   'use strict';
   const weaponExpMaterials = [
-    {key:'mystic-enhancement-ore',name:'Mystic Enhancement Ore',quantity:906,rarity:3,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104013.png'},
-    {key:'fine-enhancement-ore',name:'Fine Enhancement Ore',quantity:2,rarity:2,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104012.png'},
-    {key:'enhancement-ore',name:'Enhancement Ore',quantity:2,rarity:1,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104011.png'}
+    {key:'mystic-enhancement-ore',name:'Mystic Enhancement Ore',quantity:907,rarity:3,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104013.png'}
   ];
   const silverdawnMaterials = [
     {key:'ethereal-glimmershard',name:'Ethereal Glimmershard',quantity:15,rarity:2,category:'weapon-ascension'},
