@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a3c">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="AurumAscend Wish Lab — закрытая тестовая страница импорта истории молитв.">
+  <title>Wish Lab — AurumAscend</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/wish-lab.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="js/wish-lab.js"></script>
+</head>
+<body class="wish-lab-page">
+  <div class="wish-lab-ambient wish-lab-ambient-a"></div>
+  <div class="wish-lab-ambient wish-lab-ambient-b"></div>
+
+  <header class="wish-lab-topbar">
+    <a class="wish-lab-brand" href="index.html" aria-label="Вернуться в AurumAscend">
+      <span class="wish-lab-brand-mark">✦</span>
+      <span><strong>AurumAscend</strong><small>WISH LAB · EARLY ACCESS</small></span>
+    </a>
+    <a class="wish-lab-back" href="index.html">← На главную</a>
+  </header>
+
+  <main class="wish-lab-shell">
+    <section class="wish-lab-heading">
+      <p class="wish-lab-eyebrow">AURUMASCEND · PRIVATE TEST AREA</p>
+      <h1>Wish <em>Compiler</em></h1>
+      <p class="wish-lab-lead">Твоя история молитв — в одном месте. Загрузи файл истории, чтобы собрать выпадения, pity и сводную статистику.</p>
+      <div class="wish-lab-status"><span></span> ЗАКРЫТЫЙ ТЕСТ · ВЕРСИЯ 0.1</div>
+    </section>
+
+    <section class="wish-lab-panel wish-lab-import-panel">
+      <div class="wish-lab-panel-title">
+        <div><span class="wish-lab-step">01 / IMPORT</span><h2>Импорт истории</h2></div>
+        <span class="wish-lab-panel-icon">⇧</span>
+      </div>
+      <div id="drop-zone" class="wish-lab-dropzone" tabindex="0" role="button" aria-label="Выбрать файл истории молитв">
+        <div class="wish-lab-upload-icon">↑</div>
+        <strong>Перетащи файл сюда</strong>
+        <span>или нажми, чтобы выбрать на устройстве</span>
+        <small>Поддерживаются XLSX, XLS, CSV и JSON · обработка происходит в браузере</small>
+        <input id="file-input" type="file" accept=".xlsx,.xls,.csv,.json,application/json,text/csv" hidden>
+      </div>
+
+      <div class="wish-lab-or"><span>ИЛИ ВСТАВЬ JSON</span></div>
+      <label class="wish-lab-label" for="json-input">Данные истории</label>
+      <textarea id="json-input" class="wish-lab-textarea" rows="5" spellcheck="false" placeholder='Вставь JSON-массив истории или объект с полем "list" / "wishes"...'></textarea>
+      <div class="wish-lab-actions">
+        <button id="analyze-button" class="wish-lab-button wish-lab-button-primary" type="button">Собрать историю <span>↗</span></button>
+        <button id="clear-input-button" class="wish-lab-button wish-lab-button-ghost" type="button">Очистить</button>
+      </div>
+      <p id="import-message" class="wish-lab-message" role="status" aria-live="polite">Файлы не отправляются на сервер. История обрабатывается только в этой вкладке.</p>
+    </section>
+
+    <section id="results-section" class="wish-lab-results" hidden>
+      <div class="wish-lab-panel-title wish-lab-results-heading">
+        <div><span class="wish-lab-step">02 / ANALYSIS</span><h2>Результат разбора</h2></div>
+        <button id="export-button" class="wish-lab-button wish-lab-button-small" type="button">Экспорт JSON ↓</button>
+      </div>
+      <div class="wish-lab-stats">
+        <article class="wish-lab-stat"><span>Всего круток</span><strong id="stat-total">0</strong></article>
+        <article class="wish-lab-stat wish-lab-stat-gold"><span>Выпадения 5★</span><strong id="stat-five">0</strong></article>
+        <article class="wish-lab-stat wish-lab-stat-purple"><span>Выпадения 4★</span><strong id="stat-four">0</strong></article>
+        <article class="wish-lab-stat"><span>Неопределённая редкость</span><strong id="stat-unknown">0</strong></article>
+      </div>
+
+      <div class="wish-lab-panel wish-lab-banner-panel">
+        <div class="wish-lab-subheading"><h3>Разбивка по типам молитв</h3><span id="source-name">Импорт</span></div>
+        <div id="banner-summary" class="wish-lab-banner-grid"></div>
+      </div>
+
+      <div class="wish-lab-panel wish-lab-table-panel">
+        <div class="wish-lab-subheading"><h3>История выпадений</h3><span id="rows-count">0 записей</span></div>
+        <div class="wish-lab-table-wrap">
+          <table class="wish-lab-table">
+            <thead><tr><th>№</th><th>Дата</th><th>Баннер</th><th>Предмет</th><th>Тип</th><th>★</th><th>Pity</th></tr></thead>
+            <tbody id="wish-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="wish-lab-footer-actions">
+        <button id="reset-results-button" class="wish-lab-button wish-lab-button-ghost" type="button">Удалить загруженную историю</button>
+        <span>Данные хранятся только в памяти этой вкладки.</span>
+      </div>
+    </section>
+
+    <section class="wish-lab-note">
+      <span class="wish-lab-note-mark">✦</span>
+      <div><strong>Тестовая версия</strong><p>Сейчас доступен локальный разбор XLSX / CSV / JSON. Прямое получение истории по ссылке HoYoverse, автоматическая синхронизация и полный расчёт гаранта будут добавлены следующим этапом. Не вставляй сюда пароли или коды авторизации.</p></div>
+    </section>
+  </main>
+  <footer class="wish-lab-footer">AURUMASCEND · MADE BY AURUMHELL · NOT AFFILIATED WITH HOYOVERSE</footer>
+</body>
+</html>
