@@ -600,11 +600,15 @@ try {
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
 
+    const recentCharacterFixtures = [
+      {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,img:{}},
+      {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,img:{}}
+    ];
+    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/character_catalog**', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify([{characters:recentCharacterFixtures,asset_catalog:{}}])
+    }));
     await page.route('https://genshin-api.deve.sh/characters?details=true&sort=name&order=asc', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({characters:[
-        {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,img:{}},
-        {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,img:{}}
-      ]})
+      status:200, contentType:'application/json', body:JSON.stringify({characters:recentCharacterFixtures})
     }));
     await page.route('https://genshin.jmp.blue/characters/all?lang=en', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify([])
