@@ -26,7 +26,7 @@
   const fallbackRu = {
     anastasya:'Анастасия',danica:'Даника',furina:'Фурина',nahida:'Нахида',fischl:'Фишль',xingqiu:'Син Цю',
     'kuki-shinobu':'Куки Синобу',sucrose:'Сахароза','shogun-raiden':'Райдэн',raiden:'Райдэн',xiangling:'Сян Лин',
-    'traveler-anemo':'Путешественник (Анемо)','traveler-geo':'Путешественник (Гео)','traveler-electro':'Путешественник (Электро)','traveler-dendro':'Путешественник (Дендро)','traveler-hydro':'Путешественник (Гидро)','traveler-pyro':'Путешественник (Пиро)','traveler-cryo':'Путешественник (Крио)','dendro-traveler':'Путешественник (Дендро)',
+    'traveler-aether':'Путешественник (брат)','traveler-lumine':'Путешественник (сестра)','traveler-anemo':'Путешественник (Анемо)','traveler-geo':'Путешественник (Гео)','traveler-electro':'Путешественник (Электро)','traveler-dendro':'Путешественник (Дендро)','traveler-hydro':'Путешественник (Гидро)','traveler-pyro':'Путешественник (Пиро)','traveler-cryo':'Путешественник (Крио)','dendro-traveler':'Путешественник (Дендро)',
     bennett:'Беннет',columbina:'Коломбина',alyosha:'Алёша',odette:'Одетта',sandrone:'Сандроне',mitya:'Митя',vesna:'Весна',valeriy:'Валерий',
     qingping:'Цинпин',pingmo:'Пинмо',vodyanitsa:'Водяница',lohen:'Лохен',durin:'Дурин',linnea:'Линнея',varka:'Варка',mavuika:'Мавуика',
     nicole:'Николь',nefer:'Нефер',flins:'Флинс',ineffa:'Инеффа',zibai:'Цзы Бай',prune:'Прун',illuga:'Иллуга',aino:'Айно',
@@ -182,8 +182,16 @@
     button.parentElement.querySelectorAll('.directory-chip').forEach(chip=>chip.classList.toggle('is-active',chip===button));
     render();
   }
+  const canonicalCharacterKeys={
+    raiden:'shogun-raiden','raiden-shogun':'shogun-raiden','raidenshogun':'shogun-raiden',
+    hutao:'hu-tao','hu-tao':'hu-tao','kamisatoayaka':'kamisato-ayaka','kamisatoayato':'kamisato-ayato',
+    kaedeharakazuha:'kaedehara-kazuha','sangonomiyakokomi':'sangonomiya-kokomi',
+    kukishinobu:'kuki-shinobu','aratakiitto':'arataki-itto','shikanoinheizou':'shikanoin-heizou',
+    yaemiko:'yae-miko'
+  };
   function normalizeApiCharacter(row){
-    const key=slugKey(row?.key||row?.id||row?.name);
+    const rawKey=slugKey(row?.key||row?.id||row?.name);
+    const key=canonicalCharacterKeys[rawKey]||rawKey;
     return {...row,key,name:row?.name||row?.nameEn||key,vision:row?.vision||row?.element||null,
       weapon:row?.weapon||row?.weapon_type||null,nation:row?.nation||row?.region||null,
       rarity:Number(row?.rarity)||null,img:row?.img||row?.images||{}};
@@ -194,7 +202,15 @@
   function addCustom(rows){
     const byKey=new Map();
     (Array.isArray(rows)?rows:[]).map(normalizeApiCharacter).filter(row=>row.key&&!isTravelerVariant(row.key))
-      .forEach(row=>byKey.set(row.key,{...(byKey.get(row.key)||{}),...row,img:{...(byKey.get(row.key)?.img||{}),...(row.img||{})}}));
+      .forEach(row=>{
+        const previous=byKey.get(row.key)||{};
+        byKey.set(row.key,{
+          ...row,...previous,key:row.key,
+          name:previous.name||row.name,vision:previous.vision||row.vision,weapon:previous.weapon||row.weapon,
+          nation:previous.nation||row.nation,rarity:previous.rarity||row.rarity,
+          img:{...(row.img||{}),...(previous.img||{})}
+        });
+      });
     customCharacters.forEach(custom=>{
       const previous=byKey.get(custom.key)||{};
       byKey.set(custom.key,{...previous,...custom,img:{...(previous.img||{}),...custom.img}});
