@@ -147,13 +147,18 @@
     apiCharacterIcons={};
     apiCharacterRecords={};
     payload.characters.forEach(character=>{
-      const key=slug(character.key||character.name);
       const images=character.img||{};
       const candidates=[images.icon,images['icon-big']].filter(safeImageUrl);
-      if(key){
+      const aliases=new Set([
+        slug(character.key||''),slug(character.name||''),
+        assetKeyFor(character.name||character.key),
+        assetKeyFor(character.key||character.name),
+        altApiKeyFor(character.name||character.key)
+      ].filter(Boolean));
+      aliases.forEach(key=>{
         apiCharacterRecords[key]=character;
-        if(candidates.length)apiCharacterIcons[key]=[...new Set(candidates)];
-      }
+        if(candidates.length)apiCharacterIcons[key]=[...new Set([...(apiCharacterIcons[key]||[]),...candidates])];
+      });
     });
   }
   function roleTitle(role){
