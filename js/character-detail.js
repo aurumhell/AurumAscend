@@ -503,22 +503,37 @@ function renderTab(){
  if(activeTab==='teams')renderTeams();
 }
 async function loadBuildIndex(){
- buildRoot='';buildRoles=[];treePaths=[];
+ buildRoot='';buildRoles=[];
  try{
-  const tree=await get(TREE);
-  treePaths=(tree.tree||[]).map(x=>x.path);
-  const base=treePaths.find(p=>p.startsWith('src/content/')&&p.split('/').length===5&&p.split('/')[4]===key&&p.endsWith('/'+key));
-  if(!base)return;
-  buildRoot=base;
-  const prefix=base+'/';
-  try{const meta=await get(RAW+prefix+'metadata.json');character.buildUpdated=meta.last_updated||'';}catch{}
-  const dirs=[...new Set(treePaths.filter(p=>p.startsWith(prefix)&&p.split('/').length===7).map(p=>p.split('/')[5]))];
-  const available=dirs.filter(slug=>treePaths.includes(prefix+slug+'/build-notes.json')||treePaths.includes(prefix+slug+'/weapons.json'));
-  buildRoles=await Promise.all(available.map(async slug=>{
-   const role={slug,path:prefix+slug+'/'};
-   try{const notes=await get(RAW+role.path+'build-notes.json');role.name=notes.name||null;}catch{}
-   return role;
-  }));
+  const manifest=await get('data/character-build-index.json');
+  const entry=manifest.characters?.[key];
+  if(!entry)return;
+  buildRoot=entry.path||'';
+  character.buildUpdated=manifest.version||'';
+  const variants=entry.variants||[{element:'',path:entry.path,roles:entry.roles||[]}];
+  const jobs=[];
+  for(const variant of variants){
+   for(const slug of variant.roles||[]){
+    jobs.push((async()=>{
+     const role={slug,path:variant.path+slug+'/'};
+     let name=null;
+     try{const notes=await get(RAW+role.path+'build-notes.json');name=notes.name||null;}catch{}
+     if(variant.element){
+      const elementKey=variant.element[0].toUpperCase()+variant.element.slice(1);
+      const elementLabel=ui[lang][elementMap[elementKey]]||titleCase(variant.element);
+      const label=value=>typeof value==='object'?(value?.[lang]||value?.en||value?.ru||''):String(value||'');
+      role.name={ru:elementLabel+' · '+label(name),en:elementLabel+' · '+label(name)};
+     }else role.name=name;
+     return role;
+    })());
+   }
+  }
+  buildRoles=await Promise.all(jobs);
+  if(entry.path){
+   try{const meta=await get(RAW+entry.path+'metadata.json');character.buildUpdated=meta.last_updated||character.buildUpdated;}catch{}
+  }else if(entry.variants?.[0]?.path){
+   try{const meta=await get(RAW+entry.variants[0].path+'metadata.json');character.buildUpdated=meta.last_updated||character.buildUpdated;}catch{}
+  }
  }catch{buildRoles=[];}
 }
 async function loadDictionaries(){
