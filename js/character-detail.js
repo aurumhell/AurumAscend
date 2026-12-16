@@ -137,10 +137,62 @@ function switchTab(tab){
  syncStaticLabels();
  renderTab();
 }
+function gameDataCandidates(){
+ const aliases={
+  'shogun-raiden':'raidenshogun','raiden':'raidenshogun','hu-tao':'hutao',
+  'kuki-shinobu':'kukishinobu','kamisato-ayaka':'kamisatoayaka','kamisato-ayato':'kamisatoayato',
+  'kaedehara-kazuha':'kaedeharakazuha','sangonomiya-kokomi':'sangonomiyakokomi',
+  'shikanoin-heizou':'shikanoinheizou','yae-miko':'yaemiko','arataki-itto':'aratakiitto',
+  'kujou-sara':'kujousara','yun-jin':'yunjin','yumemizuki-mizuki':'yumemizukimizuki',
+  'traveler':'aether'
+ };
+ const values=[aliases[key],key.replace(/-/g,''),key];
+ if(key==='traveler')values.push('lumine');
+ return [...new Set(values.filter(Boolean))];
+}
+async function loadLocalizedGameData(base){
+ const locale=lang==='ru'?'Russian':'English';
+ for(const slug of gameDataCandidates()){
+  const paths=['characters','talents','constellations'].map(folder=>GAME_DATA+locale+'/'+folder+'/'+slug+'.json');
+  const results=await Promise.allSettled(paths.map(url=>get(url)));
+  const [metaResult,talentResult,constellationResult]=results;
+  const meta=metaResult.status==='fulfilled'?metaResult.value:null;
+  const talentData=talentResult.status==='fulfilled'?talentResult.value:null;
+  const constellationData=constellationResult.status==='fulfilled'?constellationResult.value:null;
+  if(!meta&&!talentData&&!constellationData)continue;
+  const localized={...base};
+  if(meta){
+   Object.assign(localized,{
+    name:meta.name||base.name,title:meta.title||base.title,description:meta.description||base.description,
+    visionLabel:meta.elementText||base.vision,weaponLabel:meta.weaponText||base.weapon,
+    nation:meta.region||base.nation,birthday:meta.birthday||base.birthday,
+    affiliation:meta.affiliation||base.affiliation,constellation:meta.constellation||base.constellation,
+    substatText:meta.substatText||base.substatText,gender:meta.gender||base.gender
+   });
+  }
+  if(talentData){
+   const unlocks=lang==='ru'?['Обычная атака','Элементальный навык','Взрыв стихии']:['Normal Attack','Elemental Skill','Elemental Burst'];
+   localized.skillTalents=['combat1','combat2','combat3'].map((field,index)=>{
+    const row=talentData[field];return row?{name:row.name,unlock:unlocks[index],description:row.description||row.descriptionRaw||''}:null;
+   }).filter(Boolean);
+   localized.passiveTalents=['passive1','passive2','passive3'].map(field=>{
+    const row=talentData[field];return row?{name:row.name,description:row.description||row.descriptionRaw||''}:null;
+   }).filter(Boolean);
+  }
+  if(constellationData){
+   localized.constellations=['c1','c2','c3','c4','c5','c6'].map((field,index)=>{
+    const row=constellationData[field];return row?{name:row.name,description:row.description||row.descriptionRaw||'',level:index+1}:null;
+   }).filter(Boolean);
+  }
+  localized.gameTextLocale=lang;
+  return localized;
+ }
+ return base;
+}
 function renderHero(){
  const img=imageListForCharacter(character,key);
- const element=ui[lang][elementMap[character.vision]]||character.vision||'';
- const weapon=ui[lang][weaponMap[character.weapon]]||character.weapon||'';
+ const element=character.visionLabel||ui[lang][elementMap[character.vision]]||character.vision||'';
+ const weapon=character.weaponLabel||ui[lang][weaponMap[character.weapon]]||character.weapon||'';
  const rarity='★'.repeat(Number(character.rarity)||4);
  const nation=character.nation||'Teyvat';
  hero.innerHTML=
@@ -154,6 +206,13 @@ function renderHero(){
 }
 function renderOverview(){
  const skills=character.skillTalents||[],passives=character.passiveTalents||[],cons=character.constellations||[];
+ const facts=[
+  [t('birthday'),character.birthday],
+  [t('affiliation'),character.affiliation],
+  [t('constellationName'),character.constellation],
+  [t('ascension'),character.substatText]
+ ].filter(item=>item[1]);
+ const factHtml=facts.length?'<div class="detail-fact-grid">'+facts.map(([label,value])=>'<article><small>'+esc(label)+'</small><b>'+esc(value)+'</b></article>').join('')+'</div>':'';
  const cards=skills.map((x,i)=>
   '<article class="detail-skill-card"><span class="detail-skill-index">0'+(i+1)+'</span><small>'+esc(x.unlock||x.type||t('skill'))+'</small><h3>'+esc(x.name||'')+'</h3><p>'+esc(x.description||x.info?.description||'')+'</p></article>'
  ).join('');
@@ -161,7 +220,7 @@ function renderOverview(){
  const constellation=cons.map((x,i)=>'<article class="detail-mini-card"><small>C'+(i+1)+'</small><b>'+esc(x.name||'')+'</b><p>'+esc(x.description||'')+'</p></article>').join('');
  content.innerHTML=
   '<div class="detail-section-heading"><div><p class="eyebrow">'+t('overviewEyebrow')+'</p><h2>'+t('overviewTitle')+'</h2><p>'+t('overviewCopy')+'</p></div></div>'+
-  '<div class="detail-subsection"><h2>'+t('skills')+'</h2><div class="detail-skill-grid">'+(cards||'<p class="detail-muted">'+t('skillMissing')+'</p>')+'</div></div>'+
+  factHtml+'<div class="detail-subsection"><h2>'+t('skills')+'</h2><div class="detail-skill-grid">'+(cards||'<p class="detail-muted">'+t('skillMissing')+'</p>')+'</div></div>'+
   '<div class="detail-subsection"><h2>'+t('passives')+'</h2><div class="detail-mini-grid">'+(passive||'<p class="detail-muted">'+t('passiveEmpty')+'</p>')+'</div></div>'+
   '<div class="detail-subsection"><h2>'+t('constellations')+'</h2><div class="detail-mini-grid">'+(constellation||'<p class="detail-muted">'+t('constellationEmpty')+'</p>')+'</div></div>'+
   '<div class="detail-subsection"><h2>'+t('tips')+'</h2><div class="detail-tip-grid">'+
@@ -422,9 +481,10 @@ async function load(){
    anastasya:{name:lang==='en'?'Anastasya':'Анастасия',title:lang==='en'?'Heir of Snezhnaya':'Наследница Снежной',vision:'Cryo',weapon:'Bow',nation:'Snezhnaya',rarity:5,description:lang==='en'?'A Cryo character whose kit changes between on-field damage and off-field support.':'Крио-персонаж с атакующим режимом и отдельной ролью поддержки вне поля.',img:{card:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',banner:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',portrait:'tsaritsa-icon.png'}},
    danica:{name:lang==='en'?'Danica':'Даника',title:lang==='en'?'Maid of the Winter Palace':'Служанка Зимнего дворца',vision:'Electro',weapon:'Claymore',nation:'Snezhnaya',rarity:5,description:lang==='en'?'An Electro support who provides shielding, resistance reduction and team buffs.':'Электро-поддержка со щитом, снижением сопротивления и усилением команды.',img:{card:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',banner:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',portrait:'danica-icon.webp'}}
   };
-  try{character=await get(API+'/characters/'+encodeURIComponent(key)+'?lang='+lang);}
+  try{character=await get(API+'/characters/'+encodeURIComponent(key));}
   catch(error){if(!custom[key])throw error;character=custom[key];}
   if(custom[key])character={...custom[key],...character,img:{...(character.img||{}),...custom[key].img}};
+  character=await loadLocalizedGameData(character);
   renderHero();
   await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex(),loadDictionaries()]);
   syncStaticLabels();
