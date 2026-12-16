@@ -116,9 +116,12 @@ function imageTag(urls,alt='',className=''){
  return '<img class="'+esc(className)+'" src="'+esc(first)+'" data-fallback="'+esc(list.join('|'))+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){const next=this.dataset.fallback.split(\'|\');this.src=next.shift();this.dataset.fallback=next.join(\'|\')}else{this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'detail-icon-fallback\',textContent:\'✦\'}))}">';
 }
 const CHARACTER_IMAGE_ALIASES={
- kazuha:'kaedehara-kazuha','raiden':'raiden-shogun','shogun-raiden':'raiden-shogun',
- kokomi:'sangonomiya-kokomi','ayaka':'kamisato-ayaka','ayato':'kamisato-ayato',
- itto:'arataki-itto','heizou':'shikanoin-heizou','kuki':'kuki-shinobu',
+ kazuha:'kaedehara-kazuha','kaedehara-kazuha':'kazuha',
+ 'raiden':'raiden-shogun','shogun-raiden':'raiden-shogun','raiden-shogun':'raiden',
+ kokomi:'sangonomiya-kokomi','sangonomiya-kokomi':'kokomi',
+ ayaka:'kamisato-ayaka','kamisato-ayaka':'ayaka','ayato':'kamisato-ayato','kamisato-ayato':'ayato',
+ itto:'arataki-itto','arataki-itto':'itto','heizou':'shikanoin-heizou','shikanoin-heizou':'heizou',
+ kuki:'kuki-shinobu','kuki-shinobu':'kuki',
  'dendro-traveler':'traveler-dendro','traveler-dendro':'travelerdendro',
  'traveler-anemo':'traveleranemo','traveler-geo':'travelergeo','traveler-electro':'travelerelectro',
  'traveler-hydro':'travelerhydro','traveler-pyro':'travelerpyro','traveler-cryo':'travelercryo'
