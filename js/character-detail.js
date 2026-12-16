@@ -40,6 +40,7 @@ function renderRankedItems(groups,kind){
  }).join('')+'</div>';
 }
 function renderBuild(){
+ if(['anastasya','danica'].includes(key)&&!buildRoles.length){content.innerHTML='<div class="detail-empty-build"><h2>Подробная сборка версии 7.3</h2><p>Открой отдельную редакционную сборку с вариантами роли, экипировкой, статами и отрядами.</p><a class="directory-primary-link" href="builds.html?character='+encodeURIComponent(key)+'">Открыть подробную сборку ↗</a></div>';return;}
  if(!buildRoles.length){content.innerHTML='<div class="detail-empty-build"><h2>Сборка ещё не опубликована</h2><p>В открытой базе пока нет проверенного профиля экипировки для этого персонажа. Не подменяем его выдуманным тир-листом.</p><a class="directory-primary-link" href="https://keqingmains.com/?s='+encodeURIComponent(character.name)+'" target="_blank" rel="noopener">Найти руководство KQM ↗</a></div>';return;}
  content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">BUILD LAB · COMMUNITY THEORYCRAFT</p><h2>Сборка и экипировка</h2><p>Оружие, артефакты, статы и порядок прокачки из структурированных билдов.</p></div></div><div class="detail-role-tabs">'+buildRoles.map((r,i)=>'<button class="detail-role-tab '+(i===0?'is-active':'')+'" data-role-index="'+i+'">'+esc(roleTitle(r))+'</button>').join('')+'</div><div id="detail-build-role"></div>';
  const renderRole=async idx=>{
@@ -58,6 +59,7 @@ function renderBuild(){
  renderRole(0);
 }
 function renderTeams(){
+ if(['anastasya','danica'].includes(key)){content.innerHTML='<div class="detail-empty-build"><h2>Отряды персонажа</h2><p>Для персонажа баннера доступны редакционные варианты отрядов в разделе билдов.</p><a class="directory-primary-link" href="builds.html?character='+encodeURIComponent(key)+'">Открыть отряды ↗</a></div>';return;}
  const localTeam=window.AURUM_TEAMS?.[key];
  content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">TEAM SYNERGY</p><h2>Отряды и синергия</h2><p>Собирай команду вокруг роли персонажа, реакции и времени действия навыков.</p></div></div>'+
  (localTeam?localTeam:'<div class="detail-empty-build"><h3>Готовые отряды для этого героя пока не проверены</h3><p>Вместо случайных четырёх имён показываем полезную схему подбора: основной дамагер/драйвер, аппликатор реакции, баффер или резист-шред и выживаемость (щит/лечение). Подбирай союзников с совместимым временем навыков.</p><div class="detail-team-slots"><span>01 · Основной слот</span><span>02 · Реакция</span><span>03 · Усиление</span><span>04 · Выживаемость</span></div><a class="directory-primary-link" href="https://keqingmains.com/?s='+encodeURIComponent(character.name)+'" target="_blank" rel="noopener">Посмотреть командные варианты в гайде ↗</a></div>');
@@ -69,8 +71,9 @@ async function loadBuildIndex(){
 async function load(){
  if(!key){hero.innerHTML='<p>Персонаж не выбран. Вернись в каталог.</p>';return;}
  try{
-  const [data]=await Promise.all([get(API+'/characters/'+encodeURIComponent(key)+'?lang='+lang)]);
-  character=data;renderHero();await loadBuildIndex();renderTab();
+  const custom={anastasya:{name:'Анастасия',title:'Наследница Снежной',vision:'Cryo',weapon:'Bow',nation:'Snezhnaya',rarity:5,description:'Новый персонаж баннера. Для подробной сборки и вариантов роли используй отдельный профиль версии.',img:{card:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',banner:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp'}},danica:{name:'Даника',title:'Героиня Снежной',vision:'Electro',weapon:'Claymore',nation:'Snezhnaya',rarity:5,description:'Новый персонаж баннера. Для подробной сборки и вариантов роли используй отдельный профиль версии.',img:{card:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',banner:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp'}}};
+  try{character=await get(API+'/characters/'+encodeURIComponent(key)+'?lang='+lang);}catch(error){if(!custom[key])throw error;character=custom[key];}
+  renderHero();await loadBuildIndex();renderTab();
   const tabs=document.querySelectorAll('[data-tab]');tabs.forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
   document.addEventListener('click',event=>{const a=event.target.closest('a[href="#character-detail-content"]');if(a){event.preventDefault();switchTab('build');content.scrollIntoView({behavior:'smooth'});}});
   const langFiles=['characters','elements','weapons','artifact-sets','stats','abilities'];
