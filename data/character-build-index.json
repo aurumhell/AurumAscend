@@ -1,0 +1,799 @@
+{
+  "source": "Genshin-Impact-Helper-Team/genshin-builds",
+  "version": "7.2",
+  "profiles": 123,
+  "characters": {
+    "faruzan": {
+      "path": "src/content/anemo/4/faruzan/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "ifa": {
+      "path": "src/content/anemo/4/ifa/",
+      "roles": [
+        "anemo-dps",
+        "reaction-dps"
+      ]
+    },
+    "jahoda": {
+      "path": "src/content/anemo/4/jahoda/",
+      "roles": [
+        "off-field-reaction-dps-heal-support"
+      ]
+    },
+    "lan-yan": {
+      "path": "src/content/anemo/4/lan-yan/",
+      "roles": [
+        "shield-buff-support"
+      ]
+    },
+    "lynette": {
+      "path": "src/content/anemo/4/lynette/",
+      "roles": [
+        "off-field-dps"
+      ]
+    },
+    "prune": {
+      "path": "src/content/anemo/4/prune/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "sayu": {
+      "path": "src/content/anemo/4/sayu/",
+      "roles": [
+        "heal-support"
+      ]
+    },
+    "shikanoin-heizou": {
+      "path": "src/content/anemo/4/shikanoin-heizou/",
+      "roles": [
+        "anemo-dps"
+      ]
+    },
+    "sucrose": {
+      "path": "src/content/anemo/4/sucrose/",
+      "roles": [
+        "em-support"
+      ]
+    },
+    "chasca": {
+      "path": "src/content/anemo/5/chasca/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "jean": {
+      "path": "src/content/anemo/5/jean/",
+      "roles": [
+        "heal-support-damage",
+        "reaction-dps"
+      ]
+    },
+    "kaedehara-kazuha": {
+      "path": "src/content/anemo/5/kaedehara-kazuha/",
+      "roles": [
+        "reaction-dps-buff-support"
+      ]
+    },
+    "traveler": {
+      "path": "src/content/pyro/5/traveler/",
+      "roles": [
+        "buff-support",
+        "dps"
+      ]
+    },
+    "varka": {
+      "path": "src/content/anemo/5/varka/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "venti": {
+      "path": "src/content/anemo/5/venti/",
+      "roles": [
+        "off-field-dps",
+        "on-field-dps"
+      ]
+    },
+    "vesna": {
+      "path": "src/content/anemo/5/vesna/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "wanderer": {
+      "path": "src/content/anemo/5/wanderer/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "xianyun": {
+      "path": "src/content/anemo/5/xianyun/",
+      "roles": [
+        "high-energy-requirement",
+        "low-energy-requirement"
+      ]
+    },
+    "xiao": {
+      "path": "src/content/anemo/5/xiao/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "yumemizuki-mizuki": {
+      "path": "src/content/anemo/5/yumemizuki-mizuki/",
+      "roles": [
+        "reaction-dps",
+        "stellar-swirl"
+      ]
+    },
+    "charlotte": {
+      "path": "src/content/cryo/4/charlotte/",
+      "roles": [
+        "heal-support"
+      ]
+    },
+    "chongyun": {
+      "path": "src/content/cryo/4/chongyun/",
+      "roles": [
+        "burst-nuke",
+        "infusion-support"
+      ]
+    },
+    "diona": {
+      "path": "src/content/cryo/4/diona/",
+      "roles": [
+        "heal-shield-support"
+      ]
+    },
+    "freminet": {
+      "path": "src/content/cryo/4/freminet/",
+      "roles": [
+        "cryo-dps",
+        "physical-dps"
+      ]
+    },
+    "kaeya": {
+      "path": "src/content/cryo/4/kaeya/",
+      "roles": [
+        "freeze-mono-cryo",
+        "reverse-melt"
+      ]
+    },
+    "layla": {
+      "path": "src/content/cryo/4/layla/",
+      "roles": [
+        "shield-support",
+        "shield-support-damage"
+      ]
+    },
+    "mika": {
+      "path": "src/content/cryo/4/mika/",
+      "roles": [
+        "heal-buff-support"
+      ]
+    },
+    "rosaria": {
+      "path": "src/content/cryo/4/rosaria/",
+      "roles": [
+        "buff-support",
+        "freeze",
+        "reverse-melt"
+      ]
+    },
+    "aloy": {
+      "path": "src/content/cryo/5/aloy/",
+      "roles": [
+        "burst-support"
+      ]
+    },
+    "citlali": {
+      "path": "src/content/cryo/5/citlali/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "escoffier": {
+      "path": "src/content/cryo/5/escoffier/",
+      "roles": [
+        "high-energy-requirement-off-field-dps",
+        "low-energy-requirement-off-field-dps"
+      ]
+    },
+    "eula": {
+      "path": "src/content/cryo/5/eula/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "ganyu": {
+      "path": "src/content/cryo/5/ganyu/",
+      "roles": [
+        "freeze-dps",
+        "melt-dps",
+        "mono-cryo-dps"
+      ]
+    },
+    "kamisato-ayaka": {
+      "path": "src/content/cryo/5/kamisato-ayaka/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "lohen": {
+      "path": "src/content/cryo/5/lohen/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "odette": {
+      "path": "src/content/cryo/5/odette/",
+      "roles": [
+        "off-field-dps"
+      ]
+    },
+    "qiqi": {
+      "path": "src/content/cryo/5/qiqi/",
+      "roles": [
+        "heal-support"
+      ]
+    },
+    "sandrone": {
+      "path": "src/content/cryo/5/sandrone/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "shenhe": {
+      "path": "src/content/cryo/5/shenhe/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "skirk": {
+      "path": "src/content/cryo/5/skirk/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "wriothesley": {
+      "path": "src/content/cryo/5/wriothesley/",
+      "roles": [
+        "melt-dps",
+        "mono-cryo-freeze-dps",
+        "stellar-conduct-dps"
+      ]
+    },
+    "collei": {
+      "path": "src/content/dendro/4/collei/",
+      "roles": [
+        "reaction-support"
+      ]
+    },
+    "kaveh": {
+      "path": "src/content/dendro/4/kaveh/",
+      "roles": [
+        "bloom-burgeon-driver"
+      ]
+    },
+    "kirara": {
+      "path": "src/content/dendro/4/kirara/",
+      "roles": [
+        "shield-support"
+      ]
+    },
+    "yaoyao": {
+      "path": "src/content/dendro/4/yaoyao/",
+      "roles": [
+        "heal-support"
+      ]
+    },
+    "alhaitham": {
+      "path": "src/content/dendro/5/alhaitham/",
+      "roles": [
+        "spread-dps"
+      ]
+    },
+    "baizhu": {
+      "path": "src/content/dendro/5/baizhu/",
+      "roles": [
+        "heal-support"
+      ]
+    },
+    "emilie": {
+      "path": "src/content/dendro/5/emilie/",
+      "roles": [
+        "off-field-dps"
+      ]
+    },
+    "kinich": {
+      "path": "src/content/dendro/5/kinich/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "lauma": {
+      "path": "src/content/dendro/5/lauma/",
+      "roles": [
+        "high-energy-requirement",
+        "low-energy-requirement"
+      ]
+    },
+    "nahida": {
+      "path": "src/content/dendro/5/nahida/",
+      "roles": [
+        "buff-support-damage"
+      ]
+    },
+    "nefer": {
+      "path": "src/content/dendro/5/nefer/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "tighnari": {
+      "path": "src/content/dendro/5/tighnari/",
+      "roles": [
+        "quick-swap-dps"
+      ]
+    },
+    "alyosha": {
+      "path": "src/content/electro/4/alyosha/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "beidou": {
+      "path": "src/content/electro/4/beidou/",
+      "roles": [
+        "high-energy-requirement",
+        "low-energy-requirement"
+      ]
+    },
+    "dori": {
+      "path": "src/content/electro/4/dori/",
+      "roles": [
+        "heal-support"
+      ]
+    },
+    "fischl": {
+      "path": "src/content/electro/4/fischl/",
+      "roles": [
+        "off-field-aggravate-dps",
+        "off-field-dps"
+      ]
+    },
+    "iansan": {
+      "path": "src/content/electro/4/iansan/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "kujou-sara": {
+      "path": "src/content/electro/4/kujou-sara/",
+      "roles": [
+        "buff-support-damage"
+      ]
+    },
+    "kuki-shinobu": {
+      "path": "src/content/electro/4/kuki-shinobu/",
+      "roles": [
+        "heal-support",
+        "hyperbloom"
+      ]
+    },
+    "lisa": {
+      "path": "src/content/electro/4/lisa/",
+      "roles": [
+        "aggravate-dps",
+        "off-field-dps-support",
+        "reaction-dps"
+      ]
+    },
+    "ororon": {
+      "path": "src/content/electro/4/ororon/",
+      "roles": [
+        "off-field-dps",
+        "reaction-dps"
+      ]
+    },
+    "razor": {
+      "path": "src/content/electro/4/razor/",
+      "roles": [
+        "dps",
+        "hyperbloom-reaction-dps"
+      ]
+    },
+    "sethos": {
+      "path": "src/content/electro/4/sethos/",
+      "roles": [
+        "charged-attack-dps",
+        "normal-attack-dps"
+      ]
+    },
+    "valeriy": {
+      "path": "src/content/electro/4/valeriy/",
+      "roles": [
+        "buff-shield-support"
+      ]
+    },
+    "clorinde": {
+      "path": "src/content/electro/5/clorinde/",
+      "roles": [
+        "electro-dendro-dps",
+        "electro-dps"
+      ]
+    },
+    "cyno": {
+      "path": "src/content/electro/5/cyno/",
+      "roles": [
+        "electro-dps",
+        "stellar-conduct-dps"
+      ]
+    },
+    "flins": {
+      "path": "src/content/electro/5/flins/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "ineffa": {
+      "path": "src/content/electro/5/ineffa/",
+      "roles": [
+        "off-field-dps-buff-shield-support"
+      ]
+    },
+    "keqing": {
+      "path": "src/content/electro/5/keqing/",
+      "roles": [
+        "aggravate-dps",
+        "quickbloom-dps"
+      ]
+    },
+    "mitya": {
+      "path": "src/content/electro/5/mitya/",
+      "roles": [
+        "off-field-dps",
+        "on-field-dps"
+      ]
+    },
+    "shogun-raiden": {
+      "path": "src/content/electro/5/shogun-raiden/",
+      "roles": [
+        "dps-energy-support",
+        "hyperbloom"
+      ]
+    },
+    "varesa": {
+      "path": "src/content/electro/5/varesa/",
+      "roles": [
+        "plunge-dps"
+      ]
+    },
+    "yae-miko": {
+      "path": "src/content/electro/5/yae-miko/",
+      "roles": [
+        "electro-off-field-dps",
+        "stellar-conduct-off-field-dps"
+      ]
+    },
+    "gorou": {
+      "path": "src/content/geo/4/gorou/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "illuga": {
+      "path": "src/content/geo/4/illuga/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "kachina": {
+      "path": "src/content/geo/4/kachina/",
+      "roles": [
+        "buff-reaction-support"
+      ]
+    },
+    "ningguang": {
+      "path": "src/content/geo/4/ningguang/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "noelle": {
+      "path": "src/content/geo/4/noelle/",
+      "roles": [
+        "dps",
+        "dps-lunar-crystallize",
+        "driver"
+      ]
+    },
+    "yun-jin": {
+      "path": "src/content/geo/4/yun-jin/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "albedo": {
+      "path": "src/content/geo/5/albedo/",
+      "roles": [
+        "off-field-dps"
+      ]
+    },
+    "arataki-itto": {
+      "path": "src/content/geo/5/arataki-itto/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "chiori": {
+      "path": "src/content/geo/5/chiori/",
+      "roles": [
+        "off-field-dps"
+      ]
+    },
+    "linnea": {
+      "path": "src/content/geo/5/linnea/",
+      "roles": [
+        "off-field-dps-buff-heal-support"
+      ]
+    },
+    "navia": {
+      "path": "src/content/geo/5/navia/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "xilonen": {
+      "path": "src/content/geo/5/xilonen/",
+      "roles": [
+        "buff-heal-support"
+      ]
+    },
+    "zhongli": {
+      "path": "src/content/geo/5/zhongli/",
+      "roles": [
+        "burst-support",
+        "shield-support"
+      ]
+    },
+    "zibai": {
+      "path": "src/content/geo/5/zibai/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "aino": {
+      "path": "src/content/hydro/4/aino/",
+      "roles": [
+        "reaction-support"
+      ]
+    },
+    "barbara": {
+      "path": "src/content/hydro/4/barbara/",
+      "roles": [
+        "bloom-dps",
+        "heal-support"
+      ]
+    },
+    "candace": {
+      "path": "src/content/hydro/4/candace/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "dahlia": {
+      "path": "src/content/hydro/4/dahlia/",
+      "roles": [
+        "shield-support"
+      ]
+    },
+    "xingqiu": {
+      "path": "src/content/hydro/4/xingqiu/",
+      "roles": [
+        "high-energy-requirement",
+        "low-energy-requirement"
+      ]
+    },
+    "columbina": {
+      "path": "src/content/hydro/5/columbina/",
+      "roles": [
+        "high-energy-requirement",
+        "low-energy-requirement",
+        "on-field-dps"
+      ]
+    },
+    "furina": {
+      "path": "src/content/hydro/5/furina/",
+      "roles": [
+        "high-energy-requirement",
+        "low-energy-requirement"
+      ]
+    },
+    "kamisato-ayato": {
+      "path": "src/content/hydro/5/kamisato-ayato/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "mona": {
+      "path": "src/content/hydro/5/mona/",
+      "roles": [
+        "buff-support"
+      ]
+    },
+    "mualani": {
+      "path": "src/content/hydro/5/mualani/",
+      "roles": [
+        "vaporize-dps"
+      ]
+    },
+    "neuvillette": {
+      "path": "src/content/hydro/5/neuvillette/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "nilou": {
+      "path": "src/content/hydro/5/nilou/",
+      "roles": [
+        "bloom-support"
+      ]
+    },
+    "sangonomiya-kokomi": {
+      "path": "src/content/hydro/5/sangonomiya-kokomi/",
+      "roles": [
+        "bloom-dps",
+        "dps",
+        "heal-support"
+      ]
+    },
+    "sigewinne": {
+      "path": "src/content/hydro/5/sigewinne/",
+      "roles": [
+        "heal-support"
+      ]
+    },
+    "tartaglia": {
+      "path": "src/content/hydro/5/tartaglia/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "vodyanitsa": {
+      "path": "src/content/hydro/5/vodyanitsa/",
+      "roles": [
+        "heal-buff-support"
+      ]
+    },
+    "yelan": {
+      "path": "src/content/hydro/5/yelan/",
+      "roles": [
+        "high-energy-requirement",
+        "low-energy-requirement"
+      ]
+    },
+    "amber": {
+      "path": "src/content/pyro/4/amber/",
+      "roles": [
+        "buff-support",
+        "melt-DPS"
+      ]
+    },
+    "bennett": {
+      "path": "src/content/pyro/4/bennett/",
+      "roles": [
+        "support"
+      ]
+    },
+    "chevreuse": {
+      "path": "src/content/pyro/4/chevreuse/",
+      "roles": [
+        "buff-support",
+        "buff-support-damage"
+      ]
+    },
+    "gaming": {
+      "path": "src/content/pyro/4/gaming/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "thoma": {
+      "path": "src/content/pyro/4/thoma/",
+      "roles": [
+        "burgeon",
+        "shield-support"
+      ]
+    },
+    "xiangling": {
+      "path": "src/content/pyro/4/xiangling/",
+      "roles": [
+        "off-field-dps",
+        "off-field-vaporize-dps"
+      ]
+    },
+    "xinyan": {
+      "path": "src/content/pyro/4/xinyan/",
+      "roles": [
+        "physical-dps",
+        "pyro-dps",
+        "shield-support"
+      ]
+    },
+    "yanfei": {
+      "path": "src/content/pyro/4/yanfei/",
+      "roles": [
+        "shield-support",
+        "vaporize-dps"
+      ]
+    },
+    "arlecchino": {
+      "path": "src/content/pyro/5/arlecchino/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "dehya": {
+      "path": "src/content/pyro/5/dehya/",
+      "roles": [
+        "on-field-dps",
+        "reaction-dps",
+        "support"
+      ]
+    },
+    "diluc": {
+      "path": "src/content/pyro/5/diluc/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "durin": {
+      "path": "src/content/pyro/5/durin/",
+      "roles": [
+        "support-dps",
+        "vape-melt-dps"
+      ]
+    },
+    "hu-tao": {
+      "path": "src/content/pyro/5/hu-tao/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "klee": {
+      "path": "src/content/pyro/5/klee/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "lyney": {
+      "path": "src/content/pyro/5/lyney/",
+      "roles": [
+        "dps"
+      ]
+    },
+    "mavuika": {
+      "path": "src/content/pyro/5/mavuika/",
+      "roles": [
+        "dps-buff-support"
+      ]
+    },
+    "nicole": {
+      "path": "src/content/pyro/5/nicole/",
+      "roles": [
+        "shield-buff-support"
+      ]
+    },
+    "yoimiya": {
+      "path": "src/content/pyro/5/yoimiya/",
+      "roles": [
+        "overload-dps",
+        "vape-melt-dps"
+      ]
+    }
+  }
+}
