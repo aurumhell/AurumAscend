@@ -663,6 +663,14 @@ function characterIconCandidates(data,id){
  const urls=[];
  urls.push(registered.icon,registered['character-icon'],registered.avatar,registered.head,registered['icon-big']);
  urls.push(img.icon,img.icon_big,img['icon-big'],img.icon_url);
+ const guideAliases={raiden:'shogun-raiden','raiden-shogun':'shogun-raiden',ayaka:'kamisato-ayaka','kamisato-ayaka':'kamisato-ayaka',ayato:'kamisato-ayato',kokomi:'sangonomiya-kokomi',itto:'arataki-itto',heizou:'shikanoin-heizou',kazuha:'kaedehara-kazuha',yae:'yae-miko','yae-miko':'yae-miko','kuki-shinobu':'kuki-shinobu','hu-tao':'hu-tao',traveler:'traveler','traveler-anemo':'traveler','traveler-cryo':'traveler','traveler-dendro':'traveler','traveler-electro':'traveler','traveler-geo':'traveler','traveler-hydro':'traveler','traveler-pyro':'traveler','aether-anemo':'traveler','aether-cryo':'traveler','aether-dendro':'traveler','aether-electro':'traveler','aether-geo':'traveler','aether-hydro':'traveler','aether-pyro':'traveler'};
+ const travelerElement=String(id).match(/(?:traveler|aether)[- ](anemo|cryo|dendro|electro|geo|hydro|pyro)/i)?.[1]||'';
+ const element=String(data?.vision||data?.element||travelerElement).toLowerCase();
+ const rarity=Number(data?.rarity||data?.stars||(travelerElement?5:0));
+ const guideKey=guideAliases[id]||guideAliases[aliases[1]]||id;
+ if(/^(anemo|cryo|dendro|electro|geo|hydro|pyro)$/.test(element)&&[4,5].includes(rarity)){
+  urls.push(RAW+'src/assets/character-assets/'+element+'/'+rarity+'/'+encodeURIComponent(guideKey)+'/portrait.webp');
+ }
  for(const candidate of aliases){
   urls.push(ALT+'/characters/'+encodeURIComponent(candidate)+'/icon',ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big');
  }
