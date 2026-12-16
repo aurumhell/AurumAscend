@@ -66,7 +66,7 @@ async function exactTableCount(table) {
     throw new Error(`Не удалось получить точное количество строк ${table}: HTTP ${response.status} ${(await response.text()).slice(0, 500)}`);
   }
   const contentRange = response.headers.get('content-range') || '';
-  const match = contentRange.match(/\\/(\\d+)$/);
+  const match = contentRange.match(/\/(\d+)$/);
   if (!match) throw new Error(`Supabase не вернул точный Content-Range для ${table}.`);
   return Number(match[1]);
 }
