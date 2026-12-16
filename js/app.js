@@ -1012,7 +1012,7 @@
   }
 
   function updateImage(url, candidates = [], token = state.artworkImageToken, allowExternalPreferred = false) {
-    const queue = [...new Set([url, ...candidates].filter((item) => isCanvasSafeImageUrl(item) || (allowExternalPreferred && isSafeHttpUrl(item)))];
+    const queue = [...new Set([url, ...candidates].filter((item) => isCanvasSafeImageUrl(item) || (allowExternalPreferred && isSafeHttpUrl(item))) )];
     if (!queue.length) return false;
     let index = 0;
     const requestToken = token;
