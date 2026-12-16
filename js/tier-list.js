@@ -5,12 +5,13 @@
   const API='https://genshin-api.deve.sh';
   const ALT_API='https://genshin.jmp.blue';
   const NAMES_URL='https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n';
+  const GUIDE_ASSET_BASE='https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/assets/character-assets/';
   const $=selector=>document.querySelector(selector);
   const content=$('#tier-content'),search=$('#tier-search'),filters=$('#tier-filters');
   const roleFilters=$('#tier-role-filters');
   const ROLE_ORDER=['main-dps','sub-dps','support'];
   let language='ru',data=null,roleData=null,dictionary={},activeTier='all',activeRole='all',query='';
-  let characterAssets={},apiCharacterIcons={};
+  let characterAssets={},apiCharacterIcons={},apiCharacterRecords={};
   try{language=localStorage.getItem('aurumascend-language')==='en'?'en':'ru';}catch{}
 
   const extraRu={
@@ -34,6 +35,12 @@
     'yae miko':'yae','kujou sara':'sara','yun jin':'yun-jin',
     'traveler (anemo)':'aether-anemo','traveler (geo)':'aether-geo','traveler (electro)':'aether-electro',
     'traveler (dendro)':'aether-dendro','traveler (hydro)':'aether-hydro','traveler (pyro)':'aether-pyro','traveler (cryo)':'aether-cryo'
+  };
+  const GUIDE_ASSET_ALIASES={
+    raiden:'shogun-raiden',ayaka:'kamisato-ayaka',ayato:'kamisato-ayato',kokomi:'sangonomiya-kokomi',
+    itto:'arataki-itto',heizou:'shikanoin-heizou',kazuha:'kaedehara-kazuha',yae:'yae-miko',sara:'kujou-sara',
+    'yun-jin':'yun-jin','aether-anemo':'traveler','aether-geo':'traveler','aether-electro':'traveler',
+    'aether-dendro':'traveler','aether-hydro':'traveler','aether-pyro':'traveler','aether-cryo':'traveler'
   };
   const ALT_API_ALIASES={
     raiden:'raiden-shogun',ayaka:'kamisato-ayaka',ayato:'kamisato-ayato',kazuha:'kaedehara-kazuha',
@@ -87,6 +94,16 @@
     if(typeof value!=='string'||!value.trim()||value.includes('..'))return false;
     return /^https:\/\//i.test(value)||/^[a-z0-9_./-]+\.(?:png|webp|jpe?g)$/i.test(value);
   }
+  function guidePortrait(name){
+    const key=assetKeyFor(name);
+    const alias=GUIDE_ASSET_ALIASES[key]||key;
+    const record=apiCharacterRecords[key]||apiCharacterRecords[slug(name)]||{};
+    const traveler=travelerElement(name);
+    const element=String(traveler||record.vision||record.element||record.weapon_data?.element||'').toLowerCase();
+    const rarity=Number(record.rarity||record.stars||record.rarity_stars||5);
+    if(!/^(anemo|cryo|dendro|electro|geo|hydro|pyro)$/.test(element)||![4,5].includes(rarity))return '';
+    return GUIDE_ASSET_BASE+element+'/'+rarity+'/'+alias+'/portrait.webp';
+  }
   function imageCandidates(name){
     const key=assetKeyFor(name);
     const registered=characterAssets[key]||{};
@@ -94,7 +111,7 @@
     const altKey=altApiKeyFor(name);
     const urls=[
       registered.icon,registered['icon-big'],registered.avatar,registered.head,registered['character-icon'],
-      ...api,LOCAL_ICON_OVERRIDES[key],
+      ...api,LOCAL_ICON_OVERRIDES[key],guidePortrait(name),
       ALT_API+'/characters/'+encodeURIComponent(altKey)+'/icon',
       ALT_API+'/characters/'+encodeURIComponent(altKey)+'/icon-big'
     ];
@@ -128,11 +145,15 @@
     const payload=await response.json();
     if(!Array.isArray(payload.characters))throw new Error('Genshin character API returned an invalid roster.');
     apiCharacterIcons={};
+    apiCharacterRecords={};
     payload.characters.forEach(character=>{
       const key=slug(character.key||character.name);
       const images=character.img||{};
       const candidates=[images.icon,images['icon-big']].filter(safeImageUrl);
-      if(key&&candidates.length)apiCharacterIcons[key]=[...new Set(candidates)];
+      if(key){
+        apiCharacterRecords[key]=character;
+        if(candidates.length)apiCharacterIcons[key]=[...new Set(candidates)];
+      }
     });
   }
   function roleTitle(role){
@@ -147,15 +168,17 @@
   }
   function syncCopy(){
     const en=language==='en';
+    const version=data?.version||'—';
+    const roleVersion=roleData?.version||version;
     const strings={
-      eyebrow:en?'META · VERSION 7.3':'МЕТА · ВЕРСИЯ 7.3',
+      eyebrow:en?'META · VERSION '+version:'МЕТА · ВЕРСИЯ '+version,
       title:en?'Character tier list':'Тир-лист персонажей',
       intro:en?'A comparative snapshot of character performance in the current game version. Browse the roster by combat role; characters may appear in more than one role.':'Сравнение персонажей по общей эффективности в текущей версии игры. Переключайся между боевыми ролями: персонаж может подходить сразу для нескольких.',
       back:en?'← Character directory':'← К каталогу персонажей',
       sourceLabel:en?'Overall tier source:':'Источник общего рейтинга:',
       disclaimer:en?'This is a third-party, subjective ranking. Placement depends on team composition, investment and content.':'Рейтинг сторонний и субъективный; положение персонажа зависит от состава отряда, инвестиций и игрового контента.',
       rolesTitle:en?'Browse by combat role':'Роли персонажей',
-      roleNote:en?'Role labels follow the Version 7.3 role guide. SS–D remains GenshinLab’s overall ranking, not a role-specific ranking.':'Роли сверены с гайдом версии 7.3. Ранг SS–D остаётся общим рейтингом GenshinLab, а не оценкой персонажа внутри конкретной роли.'
+      roleNote:en?'Role labels follow the Version '+roleVersion+' role guide. SS–D remains GenshinLab’s overall ranking, not a role-specific ranking.':'Роли сверены с гайдом версии '+roleVersion+'. Ранг SS–D остаётся общим рейтингом GenshinLab, а не оценкой персонажа внутри конкретной роли.'
     };
     document.querySelectorAll('[data-tier-i18n]').forEach(node=>{const k=node.dataset.tierI18n;if(strings[k])node.textContent=strings[k];});
     search.placeholder=en?'Search characters…':'Поиск персонажа…';
@@ -171,14 +194,14 @@
     $('#tier-updated').textContent=(en?'Updated: ':'Обновлено: ')+new Intl.DateTimeFormat(en?'en-US':'ru-RU').format(new Date(data.updatedAt+'T12:00:00Z'));
     const method=en?(data.methodologyEn||data.methodology):(data.methodology||'');
     $('#tier-methodology').textContent=en?'Methodology: '+method:'Методология: '+method;
-    $('#tier-source').textContent=en?'GenshinLab · Version 7.3 Tier List':'GenshinLab · тир-лист версии 7.3';
+    $('#tier-source').textContent=en?'GenshinLab · Version '+version+' Tier List':'GenshinLab · тир-лист версии '+version;
     const roleSource=$('#tier-role-source');
-    if(roleSource)roleSource.textContent=en?'Icy Veins · Version 7.3 character roles':'Icy Veins · роли персонажей версии 7.3';
+    if(roleSource)roleSource.textContent=en?'Icy Veins · Version '+roleVersion+' character roles':'Icy Veins · роли персонажей версии '+roleVersion;
     document.title=en?'AurumAscend — Character Tier List':'AurumAscend — Тир-лист персонажей';
   }
   function renderTierGroup(group,characters){
     if(!characters.length)return '';
-    return '<section class="tier-group tier-'+esc(group.tier.toLowerCase())+'"><div class="tier-group-heading"><span>'+esc(group.tier)+'</span><div><h2>'+esc(language==='en'?'Tier '+group.tier:'Уровень '+group.tier)+'</h2><small>'+characters.length+' '+(language==='en'?'characters':'персонажей')+'</small></div></div><div class="tier-character-grid">'+characters.map(name=>'<a class="tier-character-card" href="'+esc(linkFor(name))+'" data-character-key="'+esc(assetKeyFor(name))+'"><div class="tier-character-art">'+imageTag(name)+'</div><span class="tier-character-name">'+esc(localizedName(name))+'</span><span class="tier-character-element">'+esc(travelerElement(name)||'')+'</span></a>').join('')+'</div></section>';
+    return '<section class="tier-group tier-'+esc(group.tier.toLowerCase())+'"><header class="tier-group-heading"><span>'+esc(group.tier)+'</span><div><h2>'+esc(language==='en'?'Tier '+group.tier:'Уровень '+group.tier)+'</h2><small>'+characters.length+' '+(language==='en'?'characters':'персонажей')+'</small></div></header><div class="tier-character-grid">'+characters.map(name=>'<a class="tier-character-card" href="'+esc(linkFor(name))+'" data-character-key="'+esc(assetKeyFor(name))+'"><div class="tier-character-art">'+imageTag(name)+'</div><span class="tier-character-copy"><b class="tier-character-name">'+esc(localizedName(name))+'</b><small class="tier-character-element">'+esc(travelerElement(name)||'')+'</small></span><span class="tier-card-arrow" aria-hidden="true">↗</span></a>').join('')+'</div></section>';
   }
   function render(){
     if(!data||!roleData)return;
@@ -198,7 +221,7 @@
       }).filter(item=>item.members.length);
       const count=tiers.reduce((total,item)=>total+item.members.length,0);
       if(!count)return '';
-      return '<section class="tier-role-section" data-role="'+esc(role)+'"><header class="tier-role-heading"><div><p class="eyebrow">'+esc(language==='en'?'COMBAT ROLE':'БОЕВАЯ РОЛЬ')+'</p><h2>'+esc(roleTitle(role))+'</h2><p>'+esc(roleDescription(role))+'</p></div><span class="tier-role-count">'+count+' '+(language==='en'?'placements':'позиций')+'</span></header><div class="tier-role-tier-stack">'+tiers.map(item=>renderTierGroup(item.group,item.members)).join('')+'</div></section>';
+      return '<section class="tier-role-section" data-role="'+esc(role)+'"><header class="tier-role-heading"><div><p class="eyebrow">'+esc(language==='en'?'COMBAT ROLE':'БОЕВАЯ РОЛЬ')+'</p><h2>'+esc(roleTitle(role))+'</h2><p>'+esc(roleDescription(role))+'</p></div><span class="tier-role-count">'+count+' '+(language==='en'?'placements':'позиций')+'</span></header><div class="tier-role-tier-stack" aria-label="'+esc(roleTitle(role))+' '+(language==='en'?'tier lanes':'тиры')+'">'+tiers.map(item=>renderTierGroup(item.group,item.members)).join('')+'</div></section>';
     }).filter(Boolean);
     content.innerHTML=roleSections.join('')||'<div class="directory-empty-state"><b>'+(language==='en'?'No characters found':'Персонажи не найдены')+'</b><p>'+(language==='en'?'Try a different search, tier or role.':'Измени запрос, тир или роль.')+'</p></div>';
   }
