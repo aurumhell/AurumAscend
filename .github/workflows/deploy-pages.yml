@@ -3,6 +3,8 @@ name: Deploy static site to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +62,11 @@ jobs:
           test -s _site/js/banners-i18n.js
           test -s _site/js/editorial-builds-i18n.js
           test -s _site/js/custom-character-kits.js
+          node --check _site/js/app.js
+          node --check _site/js/wish-lab.js
+          node --check _site/js/supabase-client.js
+          node --check scripts/sync-catalog.mjs
+          node --check scripts/aurum-asset-manager/import-legacy.mjs
           node --check _site/js/weapon.js
           node --check _site/js/weapon-recommendations.js
           node --check _site/js/extra-weapons.js
@@ -185,6 +192,7 @@ jobs:
           retention-days: 1
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
