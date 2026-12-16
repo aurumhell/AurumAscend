@@ -106,11 +106,12 @@ try{
     const raiden=[...document.querySelectorAll('.tier-character-card[data-character-key="raiden"]')];
     const anastasya=[...document.querySelectorAll('.tier-character-card[data-character-key="anastasya"]')];
     const danica=[...document.querySelectorAll('.tier-character-card[data-character-key="danica"]')];
+    const ayaka=[...document.querySelectorAll('.tier-character-card[data-character-key="ayaka"]')];
     const raidenIcons=raiden.map(card=>card.querySelector('img')?.getAttribute('src')||'');
     const styles=raiden.map(card=>getComputedStyle(card.querySelector('.tier-character-art img')).objectFit).filter(Boolean);
     return {
       roles,raidenPlacements:raiden.length,anastasyaPlacements:anastasya.length,danicaPlacements:danica.length,
-      raidenIcons,objectFits:styles,
+      ayakaIcon:ayaka[0]?.querySelector('img')?.getAttribute('src')||'',raidenIcons,objectFits:styles,
       placeholderPresent:Boolean(document.querySelector('.tier-character-card[data-character-key="aino"] .tier-character-icon-placeholder')),
       roleSources:document.querySelector('#tier-role-source')?.href
     };
