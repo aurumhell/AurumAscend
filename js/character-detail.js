@@ -45,7 +45,7 @@ function renderBuild(){
  content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">BUILD LAB · COMMUNITY THEORYCRAFT</p><h2>Сборка и экипировка</h2><p>Оружие, артефакты, статы и порядок прокачки из структурированных билдов.</p></div></div><div class="detail-role-tabs">'+buildRoles.map((r,i)=>'<button class="detail-role-tab '+(i===0?'is-active':'')+'" data-role-index="'+i+'">'+esc(roleTitle(r))+'</button>').join('')+'</div><div id="detail-build-role"></div>';
  const renderRole=async idx=>{
   const role=buildRoles[idx],host=$('#detail-build-role');
-  const [weapons,sets,main,subs,talents,notes]=await Promise.all(['weapons','artifacts-sets','artifacts-mainstats','artifacts-substats','talents','build-notes'].map(async file=>{try{return await get(RAW+role.path+'/'+file+'.json');}catch{return {};}}));
+  const [weapons,sets,main,subs,talents,notes]=await Promise.all(['weapons','artifacts-sets','artifacts-mainstats','artifacts-substats','talents','build-notes'].map(async file=>{try{return await get(RAW+role.path+file+'.json');}catch{return {};}}));
   const weaponGroups=weapons.weapons||[],artifactGroups=sets.artifact_sets||[];
   const stat=main.main_stats||{};
   const statHtml=Object.entries(stat).map(([slot,items])=>'<div class="detail-stat-row"><b>'+esc(({sands:'Часы',goblet:'Кубок',circlet:'Корона'})[slot]||slot)+'</b><span>'+items.map(x=>esc(local(x.name,'stats'))).join(' / ')+'</span></div>').join('');
