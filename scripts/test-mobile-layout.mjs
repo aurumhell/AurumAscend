@@ -525,6 +525,11 @@ try {
       document.querySelector('#background-image-file-name')?.textContent.includes('custom-background.png')
     );
 
+    await page.waitForFunction(() => {
+      const icon = document.querySelector('.element-chip-icon');
+      return Boolean(icon && icon.complete && icon.naturalWidth > 0 && icon.src.includes('/elements/'));
+    }, null, { timeout: 10000 });
+
     const registryAudit = width === 360 ? await page.evaluate(async () => {
       const rows = await window.GenshinSupabase.getRegisteredAssets();
       return {
