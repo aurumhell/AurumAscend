@@ -269,21 +269,8 @@
     };
   }
 
-  function renderWeaponUsage(data) {
-    if (!el.usagePanel || !el.usageSummary || !el.usageTips) return;
-    const usage = weaponUsageText(data || weapon || {});
-    if (!usage?.summary) {
-      el.usagePanel.hidden = true;
-      return;
-    }
-    el.usageSummary.textContent = usage.summary;
-    el.usageTips.replaceChildren();
-    usage.tips.forEach(tip => {
-      const item = document.createElement('li');
-      item.textContent = tip;
-      el.usageTips.append(item);
-    });
-    el.usagePanel.hidden = false;
+  function renderWeaponUsage() {
+    if (el.usagePanel) el.usagePanel.hidden = true;
   }
 
   function renderWeapon(weaponData) {
@@ -666,7 +653,7 @@
     const typeLabel=compatibleType(weapon?.type || '');
     el.compatibleTitle.textContent=t('weaponCompatibleCharactersHeading');
     el.compatibleCount.textContent=t('weaponCompatibleCharactersCount',{count:list.length});
-    el.compatibleCopy.textContent=t(hasCuratedOrder?'weaponCompatibleCharactersRankedCopy':'weaponCompatibleCharactersCopy',{type:typeLabel});
+    el.compatibleCopy.textContent='';
     if (!list.length) {
       el.compatibleGrid.innerHTML=`<div class="weapon-characters-empty">${escapeHtml(t('weaponNoCharacters'))}</div>`;
       return;
@@ -679,23 +666,31 @@
       const img=safeImageUrl(registered || LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || character.img?.['icon-big'] || '');
       const elementKey=character.vision||character.element||'';
       const element=elementKey?I.t(`elements.${elementKey}`):'';
-      const fitReason=characterWeaponFit(character,weapon);
       const name=I.getLanguage()==='ru' && key==='anastasya' ? 'Анастасия (Царица)' : I.characterName(character);
       const characterRank=weaponRecommendationRank(character);
-      const recommended=isSignatureOwner(character)||characterRank>=0;
-      const label=recommended
-        ? ((isSignatureOwner(character)||characterRank===0)?t('weaponBestRecommendation'):t('weaponRecommendationRank',{rank:characterRank+1}))
-        : '';
-      return `<article class="weapon-character-card">
-        <div class="weapon-character-art">${img?`<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">`:'<span aria-hidden="true">✦</span>'}</div>
+      const label=isSignatureOwner(character)
+        ? (I.getLanguage()==='ru'?'Сигнатурное оружие':'Signature weapon')
+        : characterRank===0
+          ? (I.getLanguage()==='ru'?'Лучший вариант':'Best fit')
+          : (I.getLanguage()==='ru'?'Подходит':'Compatible');
+      const fallback='https://genshin.jmp.blue/characters/'+encodeURIComponent(key)+'/icon-big';
+      return `<article class="weapon-character-card" data-character-key="${escapeHtml(key)}">
+        <div class="weapon-character-art">${img?`<img src="${escapeHtml(img)}" data-fallback="${escapeHtml(fallback)}" alt="" loading="lazy" decoding="async">`:`<img src="${escapeHtml(fallback)}" alt="" loading="lazy" decoding="async">`}</div>
         <div class="weapon-character-info">
           <b>${escapeHtml(name)}</b>
           <small>${escapeHtml([element||elementKey,label].filter(Boolean).join(' · '))}</small>
-          <p class="weapon-character-reason">${escapeHtml(fitReason)}</p>
         </div>
       </article>`;
     }).join('');
-    el.compatibleGrid.querySelectorAll('img').forEach(image=>image.addEventListener('error',()=>image.remove(),{once:true}));
+    el.compatibleGrid.querySelectorAll('img').forEach(image=>{
+      image.addEventListener('error',()=>{
+        if(image.dataset.fallback && image.src!==image.dataset.fallback){
+          const next=image.dataset.fallback;image.dataset.fallback='';image.src=next;return;
+        }
+        const art=image.closest('.weapon-character-art');
+        if(art){art.innerHTML='<span aria-hidden="true">✦</span>';art.classList.add('is-placeholder');}
+      });
+    });
   }
   async function loadCompatibleCharacters(type) {
     // Render curated names immediately; this section remains useful even when
