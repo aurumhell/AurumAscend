@@ -112,6 +112,17 @@ try {
         body: JSON.stringify(filtered.slice(offset, offset + limit))
       });
     });
+    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/character_catalog**', route => route.fulfill({
+      status:200,
+      contentType:'application/json',
+      body:JSON.stringify([{
+        characters:[
+          {key:'mitya',name:'Mitya',vision:'Electro',weapon:'Catalyst',rarity:5,nation:'Snezhnaya',img:{}},
+          {key:'ayato',name:'Kamisato Ayato',vision:'Hydro',weapon:'Sword',rarity:5,nation:'Inazuma',img:{}}
+        ],
+        asset_catalog:{characters:{},materials:{},elements:{}},synced_at:'2026-12-17T00:00:00Z',character_count:2
+      }])
+    }));
     await page.route('https://genshin-api.deve.sh/weapons?details=true&sort=name&order=asc', route => route.fulfill({
       status: 200,
       contentType: 'application/json',
