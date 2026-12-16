@@ -153,7 +153,8 @@ async function itemImage(kind,id){
  try{
   const path=kind==='artifacts'?'artifacts':kind;
   const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
-  return data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||'';
+  if(typeof data.img==='string')return data.img;
+  return data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||'';
  }catch{return '';}
 }
 function renderRankedItems(groups,kind){
@@ -171,17 +172,40 @@ function renderRankedItems(groups,kind){
 async function hydrateItemImages(root=content){
  const nodes=[...root.querySelectorAll('[data-item-kind]')];
  await Promise.all(nodes.map(async node=>{
+  const localImage=node.dataset.localImage||'';
   const url=await itemImage(node.dataset.itemKind,node.dataset.itemId);
-  if(url)node.innerHTML=imageTag(url,node.dataset.itemId);
+  if(url)node.innerHTML=imageTag([localImage,url],node.dataset.itemId);
+  else if(localImage)node.innerHTML=imageTag(localImage,node.dataset.itemId);
  }));
 }
+function normalizeAssetKey(value){
+ return String(value||'').toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+}
+function dictionaryAssetKey(category,raw){
+ const normalize=value=>String(value||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim();
+ const target=normalize(raw);
+ if(!target)return '';
+ const hit=Object.entries(dict[category]||{}).find(([,value])=>{
+  const label=typeof value==='string'?value:(value?.[lang]||value?.en||value?.ru||'');
+  return normalize(label)===target;
+ });
+ return hit?.[0]||'';
+}
+function editorialAssetKey(item,kind){
+ const raw=String(item.key||item.nameEn||item.name||'');
+ const category=kind==='artifacts'?'artifact-sets':'weapons';
+ const extras=kind==='weapons'?(window.AURUM_EXTRA_WEAPONS||[]):[];
+ const extra=extras.find(weapon=>[weapon.key,weapon.name,weapon.nameRu].some(value=>String(value||'').toLowerCase()===raw.toLowerCase()));
+ return item.key||extra?.key||dictionaryAssetKey(category,raw)||normalizeAssetKey(raw);
+}
 function rankNames(items,kind='weapons'){
- return '<div class="detail-ranked-list">'+(items||[]).map((item,i)=>{
+ return '<div class="detail-ranked-list">'+(items||[]).map(item=>{
   const name=locale(item,'name')||item.name||item.nameEn||'';
   const note=locale(item,'note')||item.note||item.noteEn||'';
   const rank=locale(item,'rank')||item.rank||item.rankEn||'';
-  const id=item.key||item.nameEn||item.name||'';
-  return '<article class="detail-editorial-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div>'+
+  const id=editorialAssetKey(item,kind);
+  const localImage=id==='silverdawn'?'Silverdawn-splash-art.webp':'';
+  return '<article class="detail-editorial-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'" data-local-image="'+esc(localImage)+'">'+imageTag(localImage,'')+'</div>'+
    '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
  }).join('')+'</div>';
 }
