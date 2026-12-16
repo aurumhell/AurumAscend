@@ -53,6 +53,7 @@ jobs:
           test -s _site/js/weapon-recommendations.js
           test -s _site/js/banners-i18n.js
           test -s _site/js/editorial-builds-i18n.js
+          test -s _site/js/custom-character-kits.js
           node --check _site/js/weapon.js
           node --check _site/js/weapon-recommendations.js
           node --check _site/js/extra-weapons.js
@@ -63,6 +64,7 @@ jobs:
           node --check _site/js/site-nav.js
           node --check _site/js/banners-i18n.js
           node --check _site/js/editorial-builds-i18n.js
+          node --check _site/js/custom-character-kits.js
           node -e "JSON.parse(require('fs').readFileSync('_site/i18n/ru.json','utf8')); JSON.parse(require('fs').readFileSync('_site/i18n/en.json','utf8'))"
           node - <<'NODE'
           global.window = {};
@@ -84,9 +86,13 @@ jobs:
           grep -Fq 'js/site-nav.js' _site/index.html
           grep -Fq 'js/builds.js' _site/character.html
           grep -Fq 'js/editorial-builds-i18n.js' _site/character.html
+          grep -Fq 'js/custom-character-kits.js' _site/character.html
           grep -Fq 'character-detail.js' _site/character.html
           grep -Fq 'window.AURUM_EDITORIAL_BUILDS = builds' _site/js/builds.js
           grep -Fq 'AURUM_EDITORIAL_BUILDS_EN' _site/js/editorial-builds-i18n.js
+          grep -Fq 'AURUM_CUSTOM_CHARACTER_KITS' _site/js/custom-character-kits.js
+          grep -Fq 'loadLocalizedGameData' _site/js/character-detail.js
+          grep -Fq "'notes'" _site/js/character-detail.js
           grep -Fq 'characters.html' _site/builds.html
           grep -Fq 'CHARACTER DATABASE' _site/characters.html
           grep -Fq 'src="./avatar.png"' _site/index.html
@@ -117,6 +123,34 @@ jobs:
           test -d _site/css
           test -d _site/js
           test -d _site/i18n
+          node --input-type=module - <<'NODE'
+          const treeResponse = await fetch('https://api.github.com/repos/Genshin-Impact-Helper-Team/genshin-builds/git/trees/main?recursive=1');
+          if (!treeResponse.ok) throw new Error('Could not inspect the public character build catalogue');
+          const tree = await treeResponse.json();
+          const paths = (tree.tree || []).map(item => item.path || '');
+          const profiles = new Set(paths.filter(path => {
+            const parts = path.split('/');
+            return parts[0] === 'src' && parts[1] === 'content' && parts.length === 7 &&
+              (path.endsWith('/build-notes.json') || path.endsWith('/weapons.json'));
+          }).map(path => path.split('/')[4]));
+          profiles.add('anastasya');
+          profiles.add('danica');
+          if (profiles.size < 125) throw new Error('Character guide coverage unexpectedly low: ' + profiles.size);
+          for (const locale of ['Russian', 'English']) {
+            for (const folder of ['characters', 'talents', 'constellations']) {
+              const url = 'https://raw.githubusercontent.com/theBowja/genshin-db/main/src/data/' + locale + '/' + folder + '/nahida.json';
+              const response = await fetch(url);
+              if (!response.ok) throw new Error('Missing ' + locale + ' localized ' + folder + ' game data');
+              await response.json();
+            }
+          }
+          for (const locale of ['ru', 'en']) {
+            const response = await fetch('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/' + locale + '/notes.json');
+            if (!response.ok) throw new Error('Missing ' + locale + ' build note dictionary');
+            await response.json();
+          }
+          console.log('Verified ' + profiles.size + ' character build profiles and RU/EN game data dictionaries.');
+          NODE
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
