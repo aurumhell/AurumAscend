@@ -54,6 +54,9 @@ try {
       Boolean(document.querySelector('.developer-card') &&
         document.querySelector('.site-nav-link[href="card.html"]') &&
         document.querySelector('.site-nav-link[href="weapons.html"]') &&
+        document.querySelector('.site-nav-link[href="tier-list.html"]') &&
+        document.querySelector('.home-tools') &&
+        document.querySelector('.home-tool-card[href="characters.html"]') &&
         !document.querySelector('.settings-panel'))
     );
     const registryFixtures = [
@@ -219,7 +222,9 @@ try {
       document.body.dataset.page === 'weapons' &&
       document.querySelector('.weapons-shell h1')?.textContent.trim() === 'Оружие Тейвата' &&
       document.querySelectorAll('#weapons-grid .weapon-card').length === 5 &&
-      document.querySelector('#weapon-type-filter') && !document.querySelector('.settings-panel')
+      document.querySelector('#weapon-type-filter') &&
+      document.querySelector('.weapons-intro-copy')?.textContent.includes('характеристики на 90 уровне') &&
+      !document.querySelector('.settings-panel')
     );
     await page.waitForFunction(() => [...document.querySelectorAll('#weapons-grid .weapon-card-title')].some(node => node.textContent.trim() === 'Посох Хомы'), null, { timeout: 10000 });
     await page.locator('#weapon-search').fill('Staff');
@@ -461,6 +466,54 @@ try {
     }, null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(250);
 
+    const imageFixtureBase64 = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 96; canvas.height = 96;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#d7bd85'; context.fillRect(0, 0, 96, 96);
+      context.fillStyle = '#18243c'; context.fillRect(24, 24, 48, 48);
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    const imageFixture = Buffer.from(imageFixtureBase64, 'base64');
+    await page.locator('#character-image-file').setInputFiles({
+      name: 'custom-portrait.png', mimeType: 'image/png', buffer: imageFixture
+    });
+    await page.waitForFunction(() => {
+      const image = document.querySelector('#poster-character-image');
+      return Boolean(image && !image.hidden && image.complete && image.naturalWidth > 0 &&
+        image.src.startsWith('data:image/webp;base64,'));
+    }, null, { timeout: 10000 });
+    const uploadedPortraitValid = await page.evaluate(() =>
+      document.querySelector('#poster-character-image')?.src.startsWith('data:image/webp;base64,') &&
+      document.querySelector('#character-image-file-name')?.textContent.includes('custom-portrait.png') &&
+      !document.querySelector('#character-image-remove')?.hidden
+    );
+
+    await page.locator('#background-image-file').setInputFiles({
+      name: 'custom-background.png', mimeType: 'image/png', buffer: imageFixture
+    });
+    await page.waitForFunction(() =>
+      document.querySelector('#poster')?.style.backgroundImage.includes('data:image/webp;base64,')
+    , null, { timeout: 10000 });
+    const uploadedBackgroundValid = await page.evaluate(() =>
+      document.querySelector('#poster')?.style.backgroundImage.includes('data:image/webp;base64,') &&
+      document.querySelector('#background-image-file-name')?.textContent.includes('custom-background.png')
+    );
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#character-select option[value="nahida"]', { timeout: 15000 });
+    await page.selectOption('#character-select', 'nahida');
+    await page.waitForFunction(() => {
+      const portrait = document.querySelector('#poster-character-image');
+      return Boolean(portrait && portrait.src.startsWith('data:image/webp;base64,') && !portrait.hidden);
+    }, null, { timeout: 10000 });
+    const localImagesRestoreValid = await page.evaluate(() =>
+      document.querySelector('#poster-character-image')?.src.startsWith('data:image/webp;base64,') &&
+      document.querySelector('#poster')?.style.backgroundImage.includes('data:image/webp;base64,') &&
+      document.querySelector('#character-image-file-name')?.textContent.includes('custom-portrait.png') &&
+      document.querySelector('#background-image-file-name')?.textContent.includes('custom-background.png')
+    );
+
     const registryAudit = width === 360 ? await page.evaluate(async () => {
       const rows = await window.GenshinSupabase.getRegisteredAssets();
       return {
@@ -523,6 +576,9 @@ try {
       mityaIdentityValid &&
       ayatoIdentityValid &&
       previewZoomValid &&
+      uploadedPortraitValid &&
+      uploadedBackgroundValid &&
+      localImagesRestoreValid &&
       travelerOptions.unifiedCount === 1 &&
       travelerOptions.splitCount === 0 &&
       travelerDialogOpened &&
@@ -543,7 +599,7 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
+    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, uploadedPortraitValid, uploadedBackgroundValid, localImagesRestoreValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
