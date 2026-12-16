@@ -106,7 +106,7 @@ try{
     return Boolean(card.querySelector('.tier-character-icon-placeholder'));
   });
 
-  const baseline=await page.evaluate(()=>{
+  const baseline=await page.evaluate(placeholderFallback=>{
     const roles=[...document.querySelectorAll('.tier-role-section')].map(node=>node.dataset.role);
     const namesInRole=role=>[...document.querySelectorAll(`.tier-role-section[data-role="${role}"] .tier-character-card`)]
       .map(card=>card.querySelector('.tier-character-name')?.textContent.trim());
@@ -122,7 +122,7 @@ try{
       placeholderPresent:placeholderFallback,
       roleSources:document.querySelector('#tier-role-source')?.href
     };
-  });
+  },placeholderFallback);
 
   if(baseline.roles.join('|')!=='main-dps|sub-dps|support')failures.push('Default view must show Main DPS, Sub-DPS and Support sections.');
   if(baseline.raidenPlacements!==3)failures.push('Raiden must appear in Main DPS, Sub-DPS and Support as described by the public guide.');
