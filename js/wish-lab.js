@@ -291,7 +291,7 @@
     if (!window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey || !window.SUPABASE_CONFIG?.anonKey) {
       throw new Error('Не найдена публичная конфигурация Supabase. Обнови страницу после публикации.');
     }
-    const endpoint = window.SUPABASE_CONFIG.url.replace(/\\/$/, '') + '/functions/v1/wish-history-proxy';
+    const endpoint = window.SUPABASE_CONFIG.url.replace(/\/$/, '') + '/functions/v1/wish-history-proxy';
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
