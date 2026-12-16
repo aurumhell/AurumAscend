@@ -146,8 +146,8 @@
   function signaturePortrait(character) {
     if (!character) return '';
     const key = String(character.key || '').toLowerCase();
-    return safeImageUrl(LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait ||
-      registeredAssetUrl(characterAssets, key, ['icon','portrait','icon-big','avatar','head']) || '');
+    return safeImageUrl(registeredAssetUrl(characterAssets, key, ['splash-art','icon','portrait','icon-big','avatar','head']) ||
+      LOCAL_CHARACTER_ICONS[key] || character.img?.icon || character.img?.portrait || '');
   }
 
   function renderSignatureCharacter(data) {
