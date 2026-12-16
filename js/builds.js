@@ -403,6 +403,9 @@
   builds.anastasya.roles.support.teams.push({name:'Доступный состав · поддержка',budget:true,members:[{key:'anastasya',name:'Анастасия'},{key:'layla',name:'Лайла'},{key:'fischl',name:'Фишль'},{key:'sucrose',name:'Сахароза'}],note:'Состав из 4★ партнёров: Лайла защищает, Фишль даёт Электро из кармана, Сахароза помогает с контролем.'});
   builds.danica.roles.support.teams.push({name:'Доступный состав · Электро-поддержка',budget:true,members:[{key:'danica',name:'Даника'},{key:'xiangling',name:'Сян Лин'},{key:'xingqiu',name:'Син Цю'},{key:'sucrose',name:'Сахароза'}],note:'Даника занимает слот Электро-поддержки, остальные участники — доступные 4★ персонажи.'});
 
+  // Reuse the same reviewed build dataset inside each character profile.
+  window.AURUM_EDITORIAL_BUILDS = builds;
+  if (!document.getElementById('build-detail')) return;
 
   const $ = (selector) => document.querySelector(selector);
   const characterList = $('#build-character-list');
