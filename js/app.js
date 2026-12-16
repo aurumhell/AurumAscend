@@ -17,14 +17,19 @@
     selectionToken: 0,
     travelerDraft: null,
     posterZoom: 1,
-    elementFilter: 'all'
+    elementFilter: 'all',
+    localImages: { portrait: '', background: '' }
   };
 
   const el = {
     search: $('#character-search'), select: $('#character-select'), elementFilter: $('#character-element-filter'),
     levelFrom: $('#level-from'), levelTo: $('#level-to'), fromAscended: $('#from-ascended'), toAscended: $('#to-ascended'),
     talentNormal: $('#talent-normal'), talentSkill: $('#talent-skill'), talentBurst: $('#talent-burst'),
-    charImage: $('#character-image'), bgImage: $('#background-image'), language: $('#language-select'),
+    charImage: $('#character-image'), bgImage: $('#background-image'),
+    charImageFile: $('#character-image-file'), bgImageFile: $('#background-image-file'),
+    charImageFileName: $('#character-image-file-name'), bgImageFileName: $('#background-image-file-name'),
+    charImageRemove: $('#character-image-remove'), bgImageRemove: $('#background-image-remove'),
+    language: $('#language-select'),
     generate: $('#generate-button'), status: $('#status-message'), connection: $('#connection-label'), rosterHint: $('#roster-hint'), dataStatus: $('#character-data-status'),
     travelerDialog: $('#traveler-dialog'), travelerElementGrid: $('#traveler-element-grid'),
     travelerConfirm: $('#traveler-confirm'), travelerChange: $('#traveler-change'),
@@ -111,9 +116,12 @@
   function isSafeHttpUrl(value) {
     try { const url = new URL(value); return url.protocol === 'https:' || url.protocol === 'http:'; } catch { return false; }
   }
+  function isSafeLocalImageDataUrl(value) {
+    return /^data:image\/(?:png|jpeg|webp|avif);base64,[a-z0-9+/]+={0,2}$/i.test(String(value || '').trim());
+  }
   function isSafeImageUrl(value) {
     const raw = String(value || '').trim();
-    if (isSafeHttpUrl(raw) || /^data:image\/svg\+xml;charset=utf-8,/i.test(raw)) return true;
+    if (isSafeHttpUrl(raw) || isSafeLocalImageDataUrl(raw) || /^data:image\/svg\+xml;charset=utf-8,/i.test(raw)) return true;
     return /^\.?\/?assets\/[a-z0-9_./-]+\.(?:svg|png|jpe?g|webp|gif)$/i.test(raw) && !raw.includes('..');
   }
 
@@ -122,7 +130,7 @@
   // браузер показывает их в <img>, но запрещает рисовать на Canvas.
   function isCanvasSafeImageUrl(value) {
     const raw = String(value || '').trim();
-    if (/^data:image\/svg\+xml;charset=utf-8,/i.test(raw)) return true;
+    if (isSafeLocalImageDataUrl(raw) || /^data:image\/svg\+xml;charset=utf-8,/i.test(raw)) return true;
     if (/^\.?\/?assets\/[a-z0-9_./-]+\.(?:svg|png|jpe?g|webp|gif)$/i.test(raw) && !raw.includes('..')) return true;
     try {
       const imageUrl = new URL(raw, window.location.href);
@@ -133,6 +141,151 @@
       }
     } catch { /* Небезопасный URL не допускаем в Canvas. */ }
     return false;
+  }
+
+
+  const LOCAL_CARD_IMAGE_DB = 'aurumascend-card-assets-v1';
+  const LOCAL_CARD_IMAGE_STORE = 'images';
+  function openLocalCardImageDb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB недоступен в этом браузере.'));
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(LOCAL_CARD_IMAGE_DB, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(LOCAL_CARD_IMAGE_STORE)) db.createObjectStore(LOCAL_CARD_IMAGE_STORE);
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Не удалось открыть локальное хранилище изображений.'));
+      request.onblocked = () => reject(new Error('Локальное хранилище изображений заблокировано другой вкладкой.'));
+    });
+  }
+  async function readLocalCardImage(characterKey, slot) {
+    const db = await openLocalCardImageDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(LOCAL_CARD_IMAGE_STORE, 'readonly');
+      const request = tx.objectStore(LOCAL_CARD_IMAGE_STORE).get(`${characterKey}:${slot}`);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error('Не удалось прочитать изображение.'));
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Ошибка чтения изображения.')); };
+    });
+  }
+  async function writeLocalCardImage(characterKey, slot, record) {
+    const db = await openLocalCardImageDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(LOCAL_CARD_IMAGE_STORE, 'readwrite');
+      tx.objectStore(LOCAL_CARD_IMAGE_STORE).put(record, `${characterKey}:${slot}`);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Не удалось сохранить изображение.')); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error('Сохранение изображения отменено.')); };
+    });
+  }
+  async function deleteLocalCardImage(characterKey, slot) {
+    const db = await openLocalCardImageDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(LOCAL_CARD_IMAGE_STORE, 'readwrite');
+      tx.objectStore(LOCAL_CARD_IMAGE_STORE).delete(`${characterKey}:${slot}`);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Не удалось удалить изображение.')); };
+    });
+  }
+  async function prepareLocalImage(file, slot) {
+    if (!file || !/^image\/(?:png|jpe?g|webp|avif)$/i.test(file.type)) {
+      throw new Error(t('uploadTypeError'));
+    }
+    if (file.size > 20 * 1024 * 1024) throw new Error(t('uploadSizeError'));
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+      if (!bitmap.width || !bitmap.height) throw new Error(t('uploadTypeError'));
+      const maxDimension = slot === 'background' ? 2560 : 1800;
+      const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error(t('uploadFailed'));
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .88));
+      if (!blob) throw new Error(t('uploadFailed'));
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(reader.error || new Error(t('uploadFailed')));
+        reader.readAsDataURL(blob);
+      });
+    } finally {
+      bitmap?.close?.();
+    }
+  }
+  function renderLocalImageStatus(slot, record) {
+    const isPortrait = slot === 'portrait';
+    const nameNode = isPortrait ? el.charImageFileName : el.bgImageFileName;
+    const removeButton = isPortrait ? el.charImageRemove : el.bgImageRemove;
+    if (nameNode) nameNode.textContent = record?.fileName
+      ? `${t('uploadedImagePrefix')} ${record.fileName}`
+      : '';
+    if (removeButton) removeButton.hidden = !record?.dataUrl;
+  }
+  async function hydrateLocalCardImages(characterKey, token) {
+    try {
+      const [portrait, background] = await Promise.all([
+        readLocalCardImage(characterKey, 'portrait').catch(() => null),
+        readLocalCardImage(characterKey, 'background').catch(() => null)
+      ]);
+      if (token !== state.selectionToken || state.selectedCharacter?.key !== characterKey) return;
+      state.localImages = {
+        portrait: isSafeLocalImageDataUrl(portrait?.dataUrl) ? portrait.dataUrl : '',
+        background: isSafeLocalImageDataUrl(background?.dataUrl) ? background.dataUrl : ''
+      };
+      renderLocalImageStatus('portrait', state.localImages.portrait ? portrait : null);
+      renderLocalImageStatus('background', state.localImages.background ? background : null);
+      updateCharacterArtwork(state.selectedCharacter);
+    } catch (error) {
+      console.warn('Local card images could not be restored:', error);
+    }
+  }
+  async function handleLocalImageUpload(input, slot) {
+    const file = input?.files?.[0];
+    if (!file || !state.selectedCharacter) return;
+    try {
+      const dataUrl = await prepareLocalImage(file, slot);
+      const record = { dataUrl, fileName: file.name || 'image.webp', updatedAt: new Date().toISOString() };
+      await writeLocalCardImage(state.selectedCharacter.key, slot, record);
+      state.localImages[slot] = dataUrl;
+      const urlInput = slot === 'portrait' ? el.charImage : el.bgImage;
+      if (urlInput) urlInput.value = '';
+      renderLocalImageStatus(slot, record);
+      updateCharacterArtwork(state.selectedCharacter);
+      savePreferences();
+      setStatus(t('uploadSuccess'), 'success');
+    } catch (error) {
+      console.error('Local card image upload failed:', error);
+      setStatus(`${t('uploadFailed')} ${error.message || ''}`.trim(), 'error');
+    } finally {
+      if (input) input.value = '';
+    }
+  }
+  async function clearLocalImage(slot) {
+    const characterKey = state.selectedCharacter?.key;
+    if (!characterKey) return;
+    state.localImages[slot] = '';
+    try { await deleteLocalCardImage(characterKey, slot); } catch (error) {
+      console.warn('Local card image removal failed:', error);
+    }
+    const urlInput = slot === 'portrait' ? el.charImage : el.bgImage;
+    if (urlInput) urlInput.value = '';
+    renderLocalImageStatus(slot, null);
+    updateCharacterArtwork(state.selectedCharacter);
+    savePreferences();
+  }
+  async function switchToImageUrl(slot) {
+    if (!state.selectedCharacter) return;
+    state.localImages[slot] = '';
+    try { await deleteLocalCardImage(state.selectedCharacter.key, slot); } catch { /* Локальная очистка необязательна. */ }
+    renderLocalImageStatus(slot, null);
+    updateCharacterArtwork(state.selectedCharacter);
+    savePreferences();
   }
 
   async function fetchJson(url, options = {}) {
@@ -573,6 +726,10 @@
     const override = CHARACTER_OVERRIDES[character.key] || {};
     el.charImage.value = override.portrait || savedImages.portrait || '';
     el.bgImage.value = override.background || savedImages.background || '';
+    state.localImages = { portrait: '', background: '' };
+    renderLocalImageStatus('portrait', null);
+    renderLocalImageStatus('background', null);
+    void hydrateLocalCardImages(character.key, token);
     updatePosterIdentity(character);
     updateCharacterArtwork(character);
     el.poster.classList.remove('character-switch');
@@ -637,9 +794,9 @@
     const catalog = state.assetCatalog?.characters?.[character?.key] || {};
     const characterImages = character?.img || character?.images || {};
     const sources = [
+      state.localImages?.portrait, el.charImage.value, override.portrait,
       catalog.splashArt, catalog['splash-art'], catalog.splash, catalog.portrait,
-      chooseCharacterImage(characterImages), chooseCharacterImage(catalog),
-      override.portrait, el.charImage.value
+      chooseCharacterImage(characterImages), chooseCharacterImage(catalog)
     ];
     return [...new Set(sources.map(imageUrlFromAsset).filter((url) => url && isCanvasSafeImageUrl(url)))];
   }
@@ -906,7 +1063,7 @@
       el.poster.classList.remove('has-image');
     }
     const override = CHARACTER_OVERRIDES[character.key] || {};
-    const background = el.bgImage.value || override.background;
+    const background = state.localImages?.background || el.bgImage.value || override.background;
     if (background && isSafeImageUrl(background)) {
       el.poster.style.backgroundImage = `linear-gradient(180deg, rgba(9,18,40,.12), rgba(9,18,40,.64)), url("${background.replace(/["\\]/g, '')}")`;
       el.poster.style.backgroundSize = 'cover';
@@ -1476,8 +1633,12 @@
     el.travelerDialog?.addEventListener('click', (event) => {
       if (event.target === el.travelerDialog) el.travelerDialog.close();
     });
-    el.charImage.addEventListener('change', () => { updateCharacterArtwork(state.selectedCharacter); savePreferences(); });
-    el.bgImage.addEventListener('change', () => { updateCharacterArtwork(state.selectedCharacter); savePreferences(); });
+    el.charImage.addEventListener('change', () => { void switchToImageUrl('portrait'); });
+    el.bgImage.addEventListener('change', () => { void switchToImageUrl('background'); });
+    el.charImageFile?.addEventListener('change', () => { void handleLocalImageUpload(el.charImageFile, 'portrait'); });
+    el.bgImageFile?.addEventListener('change', () => { void handleLocalImageUpload(el.bgImageFile, 'background'); });
+    el.charImageRemove?.addEventListener('click', () => { void clearLocalImage('portrait'); });
+    el.bgImageRemove?.addEventListener('click', () => { void clearLocalImage('background'); });
     el.generate.addEventListener('click', calculate);
     el.posterZoomOut?.addEventListener('click', () => setPosterZoom(state.posterZoom - 0.1));
     el.posterZoomReset?.addEventListener('click', () => setPosterZoom(1));
@@ -1640,7 +1801,7 @@
       const bg = ctx.createLinearGradient(0, 0, width, height);
       bg.addColorStop(0, '#101c37'); bg.addColorStop(.48, '#17294b'); bg.addColorStop(1, '#071126');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, width, height);
-      const backgroundUrl = (el.bgImage?.value || CHARACTER_OVERRIDES[state.selectedCharacter?.key]?.background || '').trim();
+      const backgroundUrl = (state.localImages?.background || el.bgImage?.value || CHARACTER_OVERRIDES[state.selectedCharacter?.key]?.background || '').trim();
       if (backgroundUrl && isSafeImageUrl(backgroundUrl)) {
         const backgroundImage = await loadCanvasImage(backgroundUrl);
         if (!backgroundImage) throw new Error(t('exportBackgroundUnavailable'));
