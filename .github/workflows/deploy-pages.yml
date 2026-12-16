@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html card.html weapons.html weapon.html banners.html builds.html _site/
+          cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html _site/
           cp avatar.png tsaritsa-icon.png danica-icon.webp _site/
           cp -R css js assets i18n _site/
           echo "Files prepared for GitHub Pages:"
@@ -41,6 +41,11 @@ jobs:
           test -s _site/weapon.html
           test -s _site/banners.html
           test -s _site/builds.html
+          test -s _site/characters.html
+          test -s _site/character.html
+          test -s _site/assets/favicon.svg
+          test -s _site/assets/aurum-symbol.svg
+          test -s _site/css/aurum-experience.css
           test -s _site/avatar.png
           test -s _site/tsaritsa-icon.png
           test -s _site/danica-icon.webp
@@ -50,6 +55,9 @@ jobs:
           node --check _site/js/extra-weapons.js
           node --check _site/js/banners.js
           node --check _site/js/builds.js
+          node --check _site/js/characters.js
+          node --check _site/js/character-detail.js
+          node --check _site/js/site-nav.js
           node -e "JSON.parse(require('fs').readFileSync('_site/i18n/ru.json','utf8')); JSON.parse(require('fs').readFileSync('_site/i18n/en.json','utf8'))"
           node - <<'NODE'
           global.window = {};
@@ -67,6 +75,10 @@ jobs:
           NODE
           grep -Fq 'href="banners.html"' _site/index.html
           grep -Fq 'href="builds.html"' _site/index.html
+          grep -Fq 'href="characters.html"' _site/index.html
+          grep -Fq 'js/site-nav.js' _site/index.html
+          grep -Fq 'character-detail.js' _site/character.html
+          grep -Fq 'CHARACTER DATABASE' _site/characters.html
           grep -Fq 'src="./avatar.png"' _site/index.html
           grep -Fq 'src="js/weapon-recommendations.js"' _site/weapon.html
           grep -Fq 'UI_ItemIcon_202.png' _site/weapon.html
