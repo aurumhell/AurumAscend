@@ -40,6 +40,7 @@ jobs:
           node --check js/weapon.js
           node --check scripts/test-tier-list.mjs
           node --check scripts/test-build-guide-coverage.mjs
+          node --check scripts/test-build-guide-assets.mjs
           node --check js/data.js
           node --check js/i18n.js
           node --check js/weapons.js
@@ -76,6 +77,9 @@ jobs:
 
       - name: Verify build-guide coverage and source versions
         run: node scripts/test-build-guide-coverage.mjs
+
+      - name: Verify canonical weapon and artifact icons in character builds
+        run: node scripts/test-build-guide-assets.mjs
 
       - name: Run viewport checks
         run: |
