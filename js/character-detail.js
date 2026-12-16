@@ -335,7 +335,8 @@ async function hydrateTeamImages(){
    let urls=imageListForCharacter(data,id);
    art.innerHTML=imageTag(urls,titleForMember(id));
   }catch{
-   art.innerHTML=imageTag([ALT+'/characters/'+encodeURIComponent(id)+'/icon-big',ALT+'/characters/'+encodeURIComponent(id)+'/icon'],titleForMember(id));
+   const localPortrait={anastasya:'tsaritsa-icon.png',danica:'danica-icon.webp'}[id]||'';
+   art.innerHTML=imageTag([localPortrait,ALT+'/characters/'+encodeURIComponent(id)+'/icon-big',ALT+'/characters/'+encodeURIComponent(id)+'/icon'],titleForMember(id));
   }
  }));
 }
