@@ -98,12 +98,16 @@
     set('.directory-browser-heading .eyebrow',en?'CHARACTER DATABASE':'БАЗА ПЕРСОНАЖЕЙ');
     set('.directory-browser-heading h2',en?'All characters':'Все персонажи');
     if(search)search.placeholder=en?'Search by character name…':'Поиск по имени персонажа…';
+    if(search){const label=search.closest('label');if(label){const kbd=label.querySelector('kbd');label.childNodes[0].textContent=en?'⌕ ':'⌕ ';if(kbd)kbd.textContent=en?'Ctrl K':'⌘ K';}}
+    if(sort)sort.setAttribute('aria-label',en?'Sort characters':'Сортировка персонажей');
+    const favorites=$('#characters-favorites-only');if(favorites)favorites.setAttribute('aria-label',en?'Show favorites only':'Показывать только избранных');
     const sortOptions=sort?.options||[];
     if(sortOptions[0])sortOptions[0].textContent=en?'Name':'По имени';
     if(sortOptions[1])sortOptions[1].textContent=en?'5★ first':'Сначала 5★';
     if(sortOptions[2])sortOptions[2].textContent=en?'Newest':'Новые персонажи';
-    set('.directory-filter-row:nth-of-type(1) .directory-filter-label',en?'Element':'Стихия');
-    set('.directory-filter-row:nth-of-type(2) .directory-filter-label',en?'Weapon type':'Тип оружия');
+    const filterLabels=document.querySelectorAll('.directory-filter-label');
+    if(filterLabels[0])filterLabels[0].textContent=en?'Element':'Стихия';
+    if(filterLabels[1])filterLabels[1].textContent=en?'Weapon type':'Тип оружия';
     set('.directory-filter-bottom .directory-show-favorites span',en?'Favorites only':'Только избранные');
     const chipText={
       element:{all:en?'All':'Все',Pyro:en?'Pyro':'Пиро',Hydro:en?'Hydro':'Гидро',Electro:en?'Electro':'Электро',Cryo:en?'Cryo':'Крио',Anemo:en?'Anemo':'Анемо',Geo:en?'Geo':'Гео',Dendro:en?'Dendro':'Дендро'},
@@ -113,6 +117,7 @@
     document.querySelectorAll('[data-element]').forEach(node=>node.textContent=chipText.element[node.dataset.element]||node.textContent);
     document.querySelectorAll('[data-weapon]').forEach(node=>node.textContent=chipText.weapon[node.dataset.weapon]||node.textContent);
     document.querySelectorAll('[data-rarity]').forEach(node=>node.textContent=chipText.rarity[node.dataset.rarity]||node.textContent);
+    set('.directory-result-count',en?'Loading…':'Загружаем…');
     set('.directory-empty-state b',en?'No characters found':'Никого не нашли');
     set('.directory-empty-state p',en?'Change the search or reset the filters.':'Измени запрос или сбрось фильтры.');
     set('#characters-reset',en?'Reset filters':'Сбросить фильтры');
