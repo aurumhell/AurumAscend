@@ -25,6 +25,11 @@
   function keyFor(name){const raw=String(name||'').trim();return aliases[raw.toLowerCase()]||slug(raw);}
   function localizedName(name){
     if(language==='en')return name;
+    const element=travelerElement(name);
+    if(element){
+      const labels={Anemo:'Анемо',Cryo:'Крио',Dendro:'Дендро',Electro:'Электро',Geo:'Гео',Hydro:'Гидро',Pyro:'Пиро'};
+      return 'Путешественник ('+(labels[element]||element)+')';
+    }
     const key=keyFor(name);
     return dictionary[key]||extraRu[key]||name;
   }
