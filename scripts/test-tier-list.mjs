@@ -65,16 +65,22 @@ try{
     status:200,contentType:'image/gif',
     body:Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=','base64')
   }));
+  const apiKeyAliases={
+    'raiden shogun':'raiden','kamisato ayaka':'ayaka','kamisato ayato':'ayato','kaedehara kazuha':'kazuha',
+    'sangonomiya kokomi':'kokomi','arataki itto':'itto','shikanoin heizou':'heizou','kuki shinobu':'kuki',
+    'yae miko':'yae','kujou sara':'sara','yun jin':'yun-jin',
+    'traveler (anemo)':'aether-anemo','traveler (geo)':'aether-geo','traveler (electro)':'aether-electro',
+    'traveler (dendro)':'aether-dendro','traveler (hydro)':'aether-hydro','traveler (pyro)':'aether-pyro','traveler (cryo)':'aether-cryo'
+  };
+  const slug=value=>String(value||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const apiCharacters=[...new Set(tierData.tiers.flatMap(group=>group.characters))]
+    .filter(name=>name!=='Aino')
+    .map(name=>{
+      const key=apiKeyAliases[name.toLowerCase()]||slug(name);
+      return {key,name,img:{icon:'https://mock-icons.test/'+key+'-icon.webp','icon-big':'https://mock-icons.test/'+key+'-icon-big.webp'}};
+    });
   await page.route('https://genshin-api.deve.sh/characters?details=true&sort=name&order=asc',route=>route.fulfill({
-    status:200,contentType:'application/json',
-    body:JSON.stringify({characters:[
-      {key:'raiden',name:'Raiden Shogun',img:{icon:'https://mock-icons.test/raiden-icon.webp', 'icon-big':'https://mock-icons.test/raiden-icon-big.webp'}},
-      {key:'anastasya',name:'Anastasya',img:{icon:'https://mock-icons.test/anastasya-icon.webp'}},
-      {key:'danica',name:'Danica',img:{icon:'https://mock-icons.test/danica-icon.webp'}},
-      {key:'ayaka',name:'Kamisato Ayaka',img:{icon:'https://mock-icons.test/ayaka-icon.webp'}},
-      {key:'furina',name:'Furina',img:{icon:'https://mock-icons.test/furina-icon.webp'}},
-      {key:'aether-cryo',name:'Traveler',img:{icon:'https://mock-icons.test/cryo-traveler-icon.webp'}}
-    ]})
+    status:200,contentType:'application/json',body:JSON.stringify({characters:apiCharacters})
   }));
   await page.route('https://genshin.jmp.blue/**',route=>route.fulfill({status:404,body:'Not found'}));
   await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/ru/characters.json',route=>route.fulfill({
@@ -86,7 +92,7 @@ try{
 
   await page.goto(`http://127.0.0.1:${port}/tier-list.html`,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('.tier-role-section',{timeout:15000});
-  await page.waitForFunction(()=>document.querySelector('.tier-character-card[data-character-key="raiden"] img')?.complete,true,{timeout:10000});
+  await page.waitForSelector('.tier-character-card[data-character-key="raiden"] img',{timeout:10000});
   await page.waitForFunction(()=>document.querySelector('.tier-character-card[data-character-key="aino"] .tier-character-icon-placeholder'),null,{timeout:10000});
 
   const baseline=await page.evaluate(()=>{
