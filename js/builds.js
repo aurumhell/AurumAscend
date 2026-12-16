@@ -19,15 +19,18 @@
           intro: 'Сборка для Honor: удерживай навык, чтобы получить боевое Благословение, а затем наноси основной урон серией обычных атак и взрывом стихии. Silverdawn усиливает ATK и крит. урон Звёздных реакций и возвращает энергию.',
           weapons: [
             {key:'silverdawn',name:'Серебряный рассвет',nameEn:'Silverdawn',rank:'Сигнатура · лучший вариант · 5★',note:'Крит. урон, ATK, усиление крит. урона Звёздных реакций и возврат энергии.'},
+            {key:'the-first-great-magic',name:'Первый великий фокус',nameEn:'The First Great Magic',rank:'Сильная альтернатива · 5★',note:'Крит. урон и ATK; бонус заряженных атак в Honor почти не используется.'},
             {key:'polar-star',name:'Полярная звезда',nameEn:'Polar Star',rank:'Сильная альтернатива · 5★',note:'Крит. шанс и ATK; навык, взрыв и серия атак быстро набирают стаки.'},
-            {key:'the-first-great-magic',name:'Первый великий фокус',nameEn:'The First Great Magic',rank:'Альтернатива · 5★',note:'Крит. урон и ATK; бонус заряженных атак в Honor почти не используется.'},
             {key:'aqua-simulacra',name:'Аква симулякрум',nameEn:'Aqua Simulacra',rank:'Сильная альтернатива · 5★',note:'Крит. урон и бонус личного урона, работающий и вне поля.'},
-            {key:'jade-vista',name:'Нефритовый вид',nameEn:'Jade Vista',rank:'Лучший 4★ вариант · боевой пропуск',note:'Крит. шанс и командно-зависимый бонус ATK/МС.'}
+            {key:'thundering-pulse',name:'Громовой пульс',nameEn:'Thundering Pulse',rank:'Сильная альтернатива · 5★',note:'Крит. урон и бонус ATK; усиление обычных атак полезно в атакующем режиме.'},
+            {key:'jade-vista',name:'Нефритовый вид',nameEn:'Jade Vista',rank:'Лучший 4★ вариант · боевой пропуск',note:'Крит. шанс и командно-зависимый бонус ATK/МС.'},
+            {key:'song-of-stillness',name:'Песня тишины',nameEn:'Song of Stillness',rank:'Крафтовый вариант · 4★',note:'ATK% и бонус урона после лечения; подходит командам с надёжным целителем.'}
           ],
           artifacts: [
             {key:'epochal-advent',name:'Epochal Advent · 4 предмета',nameEn:'Epochal Advent · 4-piece',rank:'Лучший универсальный набор',note:'Даёт ATK и накапливаемый крит. шанс Крио и Звёздных реакций; работает в обоих режимах.'},
             {key:'disenchantment-in-deep-shadow',name:'Disenchantment in Deep Shadow · 4 предмета',nameEn:'Disenchantment in Deep Shadow · 4-piece',rank:'Альтернатива для Stellar-Conduct',note:'Усиливает Stellar-Conduct и даёт крит. шанс против отмеченных реакцией врагов; не подходит для Stellar-Swirl.'},
-            {key:'gladiators-finale',name:'Конец гладиатора · 2 предмета',nameEn:"Gladiator's Finale · 2-piece",rank:'Временная сборка · 2+2',note:'Второй набор ATK% +18% — хороший промежуточный вариант.'}
+            {key:'gladiators-finale',name:'Конец гладиатора · 2 предмета',nameEn:"Gladiator's Finale · 2-piece",rank:'Временная сборка · 2+2',note:'Комбинируй с 2 предметами Симэнавы или другим набором ATK% +18%.'},
+            {key:'shimenawas-reminiscence',name:'Воспоминания Симэнавы · 2 предмета',nameEn:"Shimenawa's Reminiscence · 2-piece",rank:'Вариант для 2+2',note:'Ещё один набор ATK% +18%; выбирай по лучшим дополнительным характеристикам.'}
           ],
           mainStats: ['Пески: Сила атаки %','Кубок: Сила атаки %','Корона: Крит. шанс / крит. урон'],
           substats: ['Восстановление энергии до потребности отряда','Крит. шанс и крит. урон','Сила атаки %','Мастерство стихий'],
@@ -78,9 +81,8 @@
         }
       },
       sources: [
-        {name:'HoyoBuild · гайд 7.3: оружие, артефакты, роли и команды',url:'https://hoyobuild.com/en/genshin/characters/anastasya',date:'версия 7.3'},
-        {name:'Icy Veins · Anastasya guide',url:'https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds',date:'дополнительный источник'},
-        {name:'Mobalytics · сборка и отряды',url:'https://mobalytics.gg/genshin-impact/characters/anastasya-build-guide',date:'дополнительный источник'}
+        {name:'HoyoBuild · сборка Анастасии версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/anastasya',date:'версия 7.3 · игра обновлена 16.12.2026'},
+        {name:'Icy Veins · Anastasya Guide',url:'https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds',date:'обновлён 28.11.2026 · предрелизный справочник'}
       ]
     },
     danica: {
@@ -193,8 +195,8 @@
         }
       },
       sources:[
-        {name:'Icy Veins · Danica Guide, обновлён 16.12.2026',url:'https://www.icy-veins.com/genshin-impact/danica-guide-best-builds',date:'16.12.2026'},
-        {name:'HoyoBuild · Danica build 7.3',url:'https://hoyobuild.com/en/genshin/characters/danica',date:'версия 7.3'}
+        {name:'Icy Veins · Danica Guide',url:'https://www.icy-veins.com/genshin-impact/danica-guide-best-builds',date:'обновлён 16.12.2026'},
+        {name:'HoyoBuild · сборка Даники версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/danica',date:'версия 7.3 · игра обновлена 16.12.2026'}
       ]
     }
   };
