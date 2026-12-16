@@ -10,7 +10,7 @@ let lang='ru',character=null,activeTab='overview',buildRoot='',buildRoles=[],dic
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function get(url){const r=await fetch(url,{headers:{Accept:'application/json'},cache:'force-cache'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
 const titleCase=s=>String(s||'').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-const local=(key,category)=>dict[category]?.[key]?.ru||dict[category]?.[key]?.en||titleCase(key);
+const local=(key,category)=>{const value=dict[category]?.[key];return typeof value==='string'?value:(value?.ru||value?.en||titleCase(key));};
 function noteValue(note){if(typeof note==='string')return note;if(!note)return '';return note[lang]||note.en||note.ru||'';}
 function cleanNote(note){return esc(noteValue(note).replace(/\[\[(?:character|ability|weapon|set|element|note):([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label||titleCase(id)));}
 function apiImage(kind,id){return API+'/'+kind+'/'+encodeURIComponent(id);}
