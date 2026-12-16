@@ -2,16 +2,100 @@
   'use strict';
   const client = window.GenshinSupabase;
   if (!client?.getRegisteredAssets) return;
-  client.getRegisteredAssets('weapon').then(rows => {
-    const byOwner = {};
+
+  const groupByOwner = rows => {
+    const grouped = {};
     (Array.isArray(rows) ? rows : []).forEach(asset => {
-      if (!asset.owner_id || !asset.public_url) return;
-      (byOwner[asset.owner_id] ||= {})[String(asset.asset_type || '').toLowerCase()] = asset.public_url;
+      if (!asset?.owner_id || !asset?.public_url) return;
+      const owner = String(asset.owner_id).toLowerCase();
+      (grouped[owner] ||= {})[String(asset.asset_type || '').toLowerCase()] = asset.public_url;
     });
-    document.querySelectorAll('[data-weapon-asset]').forEach(image => {
-      const assets = byOwner[image.dataset.weaponAsset] || {};
-      const url = assets.artwork || assets['transparent-art'] || assets.cutout || assets.icon || '';
-      if (url) { image.src = url; image.hidden = false; }
+    return grouped;
+  };
+
+  function setFallback(image, url) {
+    if (!url) return;
+    image.dataset.registryFallback = url;
+    if (image.dataset.primaryFailed === 'true' || (image.complete && image.naturalWidth === 0)) {
+      applyFallback(image);
+    }
+  }
+
+  function applyFallback(image) {
+    const fallback = image.dataset.registryFallback;
+    if (!fallback || image.dataset.registryFallbackUsed === 'true') return;
+    image.dataset.registryFallbackUsed = 'true';
+    image.src = fallback;
+    image.hidden = false;
+  }
+
+  function bindCharacterFallback(image) {
+    image.addEventListener('error', () => {
+      image.dataset.primaryFailed = 'true';
+      applyFallback(image);
+      if (image.dataset.registryFallbackUsed === 'true' && image.naturalWidth === 0) {
+        image.hidden = true;
+        image.closest('.banner-card-art')?.classList.add('image-unavailable');
+      }
     });
-  }).catch(error => console.warn('Banner artwork registry unavailable:', error));
+  }
+
+  function renderWeaponFallback(host, weaponAssets) {
+    const ids = (host.dataset.weaponBanner || '').split(',').map(value => value.trim()).filter(Boolean);
+    const images = ids.map(id => {
+      const assets = weaponAssets[id] || {};
+      return assets.artwork || assets['ascended-icon'] || assets.icon || '';
+    }).filter(Boolean);
+    if (!images.length) {
+      host.classList.add('image-unavailable');
+      return;
+    }
+    const fallback = document.createElement('div');
+    fallback.className = 'banner-weapon-assets-fallback';
+    fallback.setAttribute('role', 'img');
+    fallback.setAttribute('aria-label', 'Оружие баннера из каталога AurumAscend');
+    images.forEach((url, index) => {
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = ids[index] || 'Оружие';
+      image.loading = 'eager';
+      image.decoding = 'async';
+      image.addEventListener('error', () => image.remove(), { once: true });
+      fallback.append(image);
+    });
+    host.replaceChildren(fallback);
+  }
+
+  Promise.all([
+    client.getRegisteredAssets('character').catch(error => {
+      console.warn('Character artwork registry unavailable:', error);
+      return [];
+    }),
+    client.getRegisteredAssets('weapon').catch(error => {
+      console.warn('Weapon artwork registry unavailable:', error);
+      return [];
+    })
+  ]).then(([characterRows, weaponRows]) => {
+    const characters = groupByOwner(characterRows);
+    const weapons = groupByOwner(weaponRows);
+
+    document.querySelectorAll('img[data-character-asset]').forEach(image => {
+      bindCharacterFallback(image);
+      const assets = characters[image.dataset.characterAsset.toLowerCase()] || {};
+      setFallback(image, assets['splash-art'] || assets.portrait || assets.card || assets.icon || '');
+    });
+
+    document.querySelectorAll('[data-weapon-banner]').forEach(host => {
+      const image = host.querySelector('img');
+      if (!image) return;
+      image.addEventListener('error', () => renderWeaponFallback(host, weapons), { once: true });
+      if (image.complete && image.naturalWidth === 0) renderWeaponFallback(host, weapons);
+    });
+
+    document.querySelectorAll('img[data-weapon-asset]').forEach(image => {
+      const assets = weapons[image.dataset.weaponAsset.toLowerCase()] || {};
+      const url = assets.artwork || assets['ascended-icon'] || assets.icon || '';
+      if (url) image.src = url;
+    });
+  }).catch(error => console.warn('Banner asset registry unavailable:', error));
 })();
