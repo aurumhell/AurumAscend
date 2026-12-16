@@ -73,7 +73,10 @@
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon-big',
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon'
     ];
-    return [...new Set(sources.concat(fallbacks).filter(value=>typeof value==='string'&&(value.startsWith('http')||/^[a-z0-9_./-]+\\.(?:png|webp|jpe?g)$/i.test(value))&&!value.includes('..')))];
+    const validImage = value => typeof value === 'string' &&
+      (value.startsWith('http') || ['.png', '.webp', '.jpg', '.jpeg'].some(extension => value.toLowerCase().endsWith(extension))) &&
+      !value.includes('..');
+    return [...new Set(sources.concat(fallbacks).filter(validImage))];
   }
   function bestRegisteredCharacterImage(key){
     const asset=registeredCharacterAssets[slugKey(key)]||registeredCharacterAssets[key]||{};
