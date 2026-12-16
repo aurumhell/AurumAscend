@@ -132,6 +132,9 @@
     weaponAssets = groupRegisteredAssets(weapons);
     materialAssets = groupRegisteredAssets(materials);
     characterAssets = groupRegisteredAssets(characters);
+    const moraIcon = document.querySelector('[data-material-asset="mora"]');
+    const registeredMoraIcon = registeredAssetUrl(materialAssets, 'mora', ['icon','artwork']);
+    if (moraIcon && registeredMoraIcon) moraIcon.src = registeredMoraIcon;
   }
 
   function statForMaxLevel(data) {
