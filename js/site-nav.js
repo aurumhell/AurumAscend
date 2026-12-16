@@ -2,54 +2,104 @@
   'use strict';
   const header = document.querySelector('.topbar');
   if (!header) return;
-
-  document.querySelectorAll('.brand-mark').forEach(mark => {
-    mark.innerHTML = '<img src="assets/aurum-symbol.svg" alt="" width="38" height="38" decoding="async">';
-    mark.classList.add('brand-mark-image');
-  });
-
+  const links = [
+    {href:'index.html', key:'home', ru:'Главная', en:'Home'},
+    {href:'card.html', key:'card', ru:'Карточка', en:'Planner'},
+    {href:'weapons.html', key:'weapons', ru:'Оружие', en:'Weapons'},
+    {href:'banners.html', key:'banners', ru:'Баннеры', en:'Banners'},
+    {href:'characters.html', key:'characters', ru:'Персонажи', en:'Characters'}
+  ];
+  const page = document.body?.dataset.page || 'home';
+  const active = page === 'weapon' ? 'weapons' : page === 'character-detail' ? 'characters' : page;
+  const readLanguage = () => {
+    try { return window.AurumI18n?.getLanguage?.() || localStorage.getItem('aurumascend-language') || 'ru'; }
+    catch { return 'ru'; }
+  };
+  let language = readLanguage() === 'en' ? 'en' : 'ru';
+  header.className = 'topbar aurum-topbar';
+  header.innerHTML = `
+    <a class="brand" href="index.html" aria-label="AurumAscend — главная">
+      <span class="brand-mark"><img src="assets/aurum-symbol.svg" alt="" width="38" height="38" decoding="async"></span>
+      <span>AurumAscend</span><small>проект AurumHell</small>
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация"></nav>
+    <div class="topbar-right">
+      <label class="language-picker" for="language-select"><span class="language-glyph">文</span>
+        <select id="language-select" class="language-select" aria-label="Язык">
+          <option value="ru">Русский</option><option value="en">English</option>
+        </select>
+      </label>
+    </div>`;
   const desktopNav = header.querySelector('.site-nav');
-  if (!desktopNav || header.querySelector('.mobile-menu-toggle')) return;
+  const picker = header.querySelector('#language-select');
+  let mobileLinks = null;
 
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'mobile-menu-toggle';
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-label', 'Открыть меню');
-  toggle.setAttribute('aria-controls', 'mobile-site-menu');
-  toggle.innerHTML = '<span></span><span></span><span></span>';
+  function renderLinks(target, mobile = false) {
+    target.innerHTML = links.map(item =>
+      '<a class="site-nav-link' + (item.key === active ? ' is-active' : '') + '" href="' + item.href + '">' +
+      (language === 'en' ? item.en : item.ru) + '</a>'
+    ).join('');
+    if (mobile) target.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
+  }
+  function renderNav() {
+    renderLinks(desktopNav);
+    picker.value = language;
+    picker.setAttribute('aria-label', language === 'en' ? 'Language' : 'Язык');
+    document.documentElement.lang = language;
+    const sub = header.querySelector('.brand small');
+    if (sub) sub.textContent = language === 'en' ? 'AurumHell project' : 'проект AurumHell';
+    if (mobileLinks) renderLinks(mobileLinks, true);
+  }
 
-  const drawer = document.createElement('div');
-  drawer.className = 'mobile-menu-layer';
-  drawer.id = 'mobile-site-menu';
-  drawer.innerHTML = '<button class="mobile-menu-backdrop" type="button" aria-label="Закрыть меню"></button>';
-  const panel = document.createElement('nav');
-  panel.className = 'mobile-menu-panel';
-  panel.setAttribute('aria-label', 'Мобильная навигация');
-  const cloned = desktopNav.cloneNode(true);
-  cloned.className = 'mobile-menu-links';
-  panel.append(cloned);
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'mobile-menu-close';
-  close.textContent = '×';
-  close.setAttribute('aria-label', 'Закрыть меню');
-  panel.append(close);
-  drawer.append(panel);
-  header.append(toggle);
-  document.body.append(drawer);
-
+  let drawer, toggle;
   const setOpen = open => {
+    if (!drawer || !toggle) return;
     drawer.classList.toggle('is-open', open);
     toggle.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    toggle.setAttribute('aria-label', open ? (language === 'en' ? 'Close menu' : 'Закрыть меню') : (language === 'en' ? 'Open menu' : 'Открыть меню'));
     document.body.classList.toggle('mobile-menu-open', open);
   };
-  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-  drawer.querySelector('.mobile-menu-backdrop').addEventListener('click', () => setOpen(false));
-  close.addEventListener('click', () => setOpen(false));
-  cloned.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
-  window.addEventListener('resize', () => { if (window.innerWidth > 960) setOpen(false); });
+  function buildMobileMenu() {
+    toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'mobile-menu-toggle';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', language === 'en' ? 'Open menu' : 'Открыть меню');
+    toggle.setAttribute('aria-controls', 'mobile-site-menu');
+    toggle.innerHTML = '<span></span><span></span><span></span>';
+    drawer = document.createElement('div');
+    drawer.className = 'mobile-menu-layer'; drawer.id = 'mobile-site-menu';
+    drawer.innerHTML = '<button class="mobile-menu-backdrop" type="button" aria-label="' + (language === 'en' ? 'Close menu' : 'Закрыть меню') + '"></button>';
+    const panel = document.createElement('nav');
+    panel.className = 'mobile-menu-panel';
+    panel.setAttribute('aria-label', language === 'en' ? 'Mobile navigation' : 'Мобильная навигация');
+    mobileLinks = document.createElement('div');
+    mobileLinks.className = 'mobile-menu-links';
+    renderLinks(mobileLinks, true);
+    panel.append(mobileLinks);
+    const close = document.createElement('button');
+    close.type = 'button'; close.className = 'mobile-menu-close'; close.textContent = '×';
+    close.setAttribute('aria-label', language === 'en' ? 'Close menu' : 'Закрыть меню');
+    panel.append(close); drawer.append(panel);
+    header.append(toggle); document.body.append(drawer);
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    drawer.querySelector('.mobile-menu-backdrop').addEventListener('click', () => setOpen(false));
+    close.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
+    window.addEventListener('resize', () => { if (window.innerWidth > 960) setOpen(false); });
+  }
+
+  picker.addEventListener('change', () => {
+    language = picker.value === 'en' ? 'en' : 'ru';
+    try { localStorage.setItem('aurumascend-language', language); } catch {}
+    if (window.AurumI18n?.setLanguage) window.AurumI18n.setLanguage(language);
+    else document.dispatchEvent(new CustomEvent('aurum-language-change', {detail:{language}}));
+    renderNav();
+  });
+  document.addEventListener('aurum-language-change', event => {
+    language = event.detail?.language === 'en' ? 'en' : 'ru';
+    renderNav();
+  });
+  renderNav();
+  buildMobileMenu();
 })();
