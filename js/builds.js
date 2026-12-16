@@ -84,57 +84,119 @@
       ]
     },
     danica: {
-      key: 'danica',
-      name: 'Даника',
-      englishName: 'Danica',
-      title: 'Тень служанки Зимнего дворца',
-      element: 'Электро',
-      weaponType: 'Двуручный меч',
-      rarity: '★★★★★',
-      image: 'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',
-      summary: 'В первую очередь Электро-саппорт для Звёздного проводника: даёт щит, срез сопротивления, координированные Электро-атаки и усиление силы атаки от собственной характеристики. Её атакующий режим существует, но при обычных вложениях уступает основной поддерживающей роли.',
-      roles: {
-        support: {
-          label: 'Поддержка',
-          subtitle: 'Основная сборка Даники',
-          intro: 'Сборка ориентирована на постоянную доступность взрыва стихии и высокий показатель силы атаки. Не жертвуй восстановлением энергии ради формальной цели в 4000 силы атаки: 4000 — потолок её бонуса, а не обязательное условие для полезной сборки.',
-          weapons: [
-            {name:'Весенние потоки',rank:'Сигнатура · 5★',note:'Упрощает достижение высокой силы атаки и усиливает урон Звёздного проводника активного персонажа.'},
-            {name:'Меч Фавония',rank:'Лучший вариант для энергии · 4★',note:'Выбирай, если Даника или команда не успевают заряжать взрывы стихии. Командная стабильность важнее максимальной силы атаки.'},
-            {name:'«Мега-меч высшего владыки магии»',rank:'Сильная альтернатива · 4★',note:'Даёт много силы атаки и немного восстановления энергии.'},
-            {name:'Пламенный львиный клык',rank:'Бесплатная альтернатива события · 4★',note:'Хороший вариант, если нет сигнатуры и мелюзинского меча.'},
-            {name:'Небесное величие',rank:'Альтернатива · 5★',note:'Высокая базовая атака и восстановление энергии.'}
+      key:'danica',
+      name:'Даника',
+      englishName:'Danica',
+      title:'Тень служанки Зимнего дворца',
+      titleEn:"Winter Palace's Attendant Shadow",
+      element:'Электро',
+      weaponType:'Двуручный меч',
+      rarity:'★★★★★',
+      image:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',
+      summary:'Даника версии 7.3 — гибкий Электро-персонаж для Звёздного проводника: может играть саппортом со щитом, срезом сопротивлений и командным ATK-баффом или наносить основной урон в режиме Cleaner. Её Storm Anchor работает из кармана и поддерживает реакции Крио/Электро.',
+      summaryEn:'Danica is a flexible 7.3 Electro Claymore for Stellar-Conduct teams. She can support with a shield, RES shred and team ATK buff, or deal on-field damage in Cleaner form. Her Storm Anchor continues coordinated Electro attacks off-field.',
+      roles:{
+        support:{
+          label:'Поддержка',
+          labelEn:'Support / shielder',
+          subtitle:'Royal Guard · щит, срез сопротивления и ATK-бафф',
+          subtitleEn:'Royal Guard · shield, RES shred and ATK buff',
+          intro:'Поддерживающая роль строится вокруг Storm Anchor, Will to Protect и взрыва стихии. Сначала поставь Anchor, затем попади по врагам Крио- и Электро-атаками активного бойца, чтобы набрать Will. Вернись на Данику для щита и Royal Guard, затем используй Q внутри Polestar Field.',
+          introEn:'Support Danica is built around Storm Anchor, Will to Protect and her Burst. Set up the Anchor, let your active Cryo/Electro teammate build Will, then swap back for the shield and Royal Guard before using Burst inside a Polestar Field.',
+          weapons:[
+            {key:'torrents-of-spring',name:'Весенние потоки',nameEn:'Torrents of Spring',rank:'Сигнатура · лучший вариант · 5★',rankEn:'Signature · Best in Slot · 5★',note:'Высокая базовая ATK, ATK% и бонус Stellar-Conduct активного персонажа; пассивный эффект работает из кармана.',noteEn:'High Base ATK, ATK% and a Stellar-Conduct DMG buff for the active character; the passive works off-field.'},
+            {key:'wolfs-gravestone',name:'Волчья погибель',nameEn:"Wolf's Gravestone",rank:'Сильная альтернатива · 5★',rankEn:'Strong alternative · 5★',note:'Большой ATK-бонус помогает усилению отряда и прочности щита; дополнительный бафф команды срабатывает против врагов с низким HP.',noteEn:'High ATK helps her team buff and shield; its low-HP passive also buffs the party.'},
+            {key:'skyward-pride',name:'Небесное величие',nameEn:'Skyward Pride',rank:'ATK и энергия · 5★',rankEn:'ATK and Energy · 5★',note:'Высокая базовая ATK и восстановление энергии одновременно помогают баффу и Q по откату.',noteEn:'High Base ATK and Energy Recharge help both her buff and Burst uptime.'},
+            {key:'blazing-lionfang',name:'Пламенный львиный клык',nameEn:'Blazing Lionfang',rank:'Бесплатное оружие версии 7.3 · 4★',rankEn:'Free 7.3 event weapon · 4★',note:'Даёт ВЭ и ATK после нахождения вне поля; хорошо подходит саппорту.',noteEn:'Provides ER and ATK after staying off-field; a strong support option.'},
+            {key:'favonius-greatsword',name:'Двуручный меч Фавония',nameEn:'Favonius Greatsword',rank:'Командная энергия · 4★',rankEn:'Team Energy · 4★',note:'Снижает требования к энергии всего отряда, но низкая базовая ATK уменьшает собственный бафф Даники. Нужен крит. шанс для пассивного эффекта.',noteEn:'Lowers the whole team’s Energy needs, but its low Base ATK reduces Danica’s buff. Build CRIT Rate to trigger the passive.'},
+            {key:'mailed-flower',name:'Цветок в латах',nameEn:'Mailed Flower',rank:'Урон Anchor · 4★',rankEn:'Anchor damage · 4★',note:'ATK и мастерство стихий полезны для её личного урона из кармана.',noteEn:'ATK and Elemental Mastery improve her off-field Anchor damage.'}
           ],
-          artifacts: [
-            {name:'Стойкость Миллелита · 4 предмета',rank:'Обычно лучший выбор поддержки',note:'Даёт отряду силу атаки и щитовую прочность; Даника способна поддерживать эффект из кармана.'},
-            {name:'Heart of the Furnace · 4 предмета',rank:'Альтернатива, если набор свободен',note:'Особенно полезен, если другой участник команды не носит этот набор.'},
-            {name:'Инструктор · 4 предмета',rank:'Командная альтернатива',note:'Может быть сильным вариантом в составах с Митей.'}
+          artifacts:[
+            {key:'heart-of-the-furnace',name:'Heart of the Furnace · 4 предмета',nameEn:'Heart of the Furnace · 4-piece',rank:'Лучший командный набор',rankEn:'Best team set',note:'Даёт команде +50% урона Звёздных реакций и увеличивает ATK Даники, если другой герой не носит этот набор.',noteEn:'Grants the party +50% Stellar Glimmer DMG and increases Danica’s ATK, if no teammate already carries it.'},
+            {key:'tenacity-of-the-millelith',name:'Стойкость Миллелита · 4 предмета',nameEn:'Tenacity of the Millelith · 4-piece',rank:'Альтернатива, если Heart уже занят',rankEn:'Alternative when Heart is occupied',note:'Anchor часто попадает по врагам и поддерживает +20% ATK и прочность щита для отряда.',noteEn:'Frequent Anchor hits maintain +20% party ATK and Shield Strength.'},
+            {key:'noblesse-oblige',name:'Церемония древней знати · 4 предмета',nameEn:'Noblesse Oblige · 4-piece',rank:'Альтернатива взрыва стихии',rankEn:'Burst support alternative',note:'Даёт команде +20% ATK после Q, если другие поддерживающие наборы уже заняты.',noteEn:'Provides +20% party ATK after Burst if the stronger support sets are already used.'}
           ],
-          mainStats: ['Пески: Восстановление энергии или сила атаки %','Кубок: Сила атаки %','Корона: Сила атаки %'],
-          substats: ['Восстановление энергии до потребности команды','Сила атаки %','Плоская сила атаки','Крит. шанс для Меча Фавония'],
-          targets: 'Ориентир восстановления энергии для поддержки — примерно 160–250%. Разброс зависит от второго Электро-персонажа, Меча Фавония у Даники и оружия союзников.',
-          teams: [
-            {name:'Звёздный проводник · основной отряд',members:['Анастасия','Одэтта','Даника','Яэ Мико'],note:'Даника даёт усиление и щит; Анастасия и Одэтта поддерживают Звёздную реакцию, Яэ Мико обеспечивает дополнительный Электро-урон.'},
-            {name:'Звёздный проводник · другой основной боец',members:['Сандроне','Даника','Анастасия','Яэ Мико'],note:'Сандроне занимает поле, Даника и Анастасия дают усиления и урон из кармана.'}
+          mainStats:['Пески: ATK% / восстановление энергии','Кубок: ATK%','Корона: ATK% / крит. шанс (для Фавония)'],
+          mainStatsEn:['Sands: ATK% / Energy Recharge','Goblet: ATK%','Circlet: ATK% / CRIT Rate (Favonius)'],
+          substats:['Восстановление энергии до стабильного Q','ATK%','Крит. шанс для Фавония','Крит. урон и мастерство стихий после основных требований'],
+          substatsEn:['Energy Recharge until Burst is reliable','ATK%','CRIT Rate when using Favonius','CRIT DMG and Elemental Mastery after core needs'],
+          targets:'Практичный ориентир: HP 17–20 тыс., ATK 2 200–2 400, МС 110–200, крит. шанс 60–70%, крит. урон 140–150%. ВЭ: 140–160% при двух Электро, около 180% в одиночном Электро без Фавония, 105–120% при трёх Электро. 2 000 ATK уже закрывают +14% Stellar Jubilee; для максимального бонуса Q на таланте 10 нужно 4 000 ATK в бою (предел +400 ATK команде).',
+          targetsEn:'Practical targets: 17–20k HP, 2,200–2,400 ATK, 110–200 EM, 60–70% CRIT Rate and 140–150% CRIT DMG. ER: 140–160% with double Electro, around 180% as solo Electro without Favonius, or 105–120% with triple Electro. 2,000 ATK already maxes Stellar Jubilee’s +14%; 4,000 in-combat ATK maxes the Burst’s +400 party ATK at talent level 10.',
+          teams:[
+            {name:'Stellar-Conduct · Анастасия',nameEn:'Stellar-Conduct · Anastasya',members:['Анастасия','Даника','Одэтта','Яэ Мико'],note:'Анастасия — основной боец; Даника даёт щит, -RES и ATK, Одэтта усиливает Звёздное сияние, Яэ Мико добавляет Электро из кармана.',noteEn:'Anastasya carries on-field; Danica shields, shreds RES and buffs ATK, Odette buffs Stellar Glimmer, and Yae Miko supplies off-field Electro.'},
+            {name:'Stellar-Conduct · Сандроне',nameEn:'Stellar-Conduct · Sandrone',members:['Сандроне','Даника','Одэтта','Яэ Мико'],note:'Сандроне полностью использует ATK-бонус Даники; Storm Anchor снижает сопротивление Крио и Электро.',noteEn:'Sandrone fully benefits from Danica’s ATK buff; Storm Anchor shreds Cryo and Electro RES.'},
+            {name:'Бюджетный Stellar-Conduct',nameEn:'Budget Stellar-Conduct',budget:true,members:['Путешественник (Крио)','Даника','Алюша','Ци Ци'],note:'Доступный состав: Крио-Путешественник занимает поле, Алюша добавляет Электро и усиления, Ци Ци лечит и поддерживает Крио.',noteEn:'Accessible team: Cryo Traveler drives on-field, Alyosha adds Electro and buffs, and Qiqi heals while applying Cryo.'}
           ],
-          rotation: [
-            'Поставь щит и Электро-метку элементальным навыком Даники.',
-            'Используй взрыв стихии, чтобы включить командный бонус силы атаки.',
-            'Переключись на основного бойца и поддерживай Звёздный проводник.',
-            'Возвращайся на Данику по готовности навыка и взрыва стихии; не задерживай её на поле без причины.'
+          rotation:[
+            'Даника: нажми E, чтобы призвать Storm Anchor, затем переключись на активного Крио/Электро-бойца.',
+            'Два попадания Крио- или Электро-атаками по врагам заполняют Will to Cleanse.',
+            'Вернись на Данику: Will to Protect создаёт щит и переводит её в Royal Guard, обновляя Anchor.',
+            'Используй Q внутри Polestar Field для командного ATK-бонуса и переключись на основного бойца.'
           ],
-          talent: 'В поддержке: взрыв стихии > элементальный навык. Обычные атаки можно почти не прокачивать. Навык важен для прочности щита и Электро-приложения.',
-          usage: 'Держи Данику вне поля большую часть ротации: навык для щита и Электро, взрыв стихии для командного усиления, затем передавай поле основному бойцу. Не пытайся любой ценой добрать 4000 ATK, если из-за этого не заряжается взрыв стихии.'
+          rotationEn:[
+            'Danica: use E to summon Storm Anchor, then switch to an active Cryo/Electro teammate.',
+            'Two Cryo or Electro hits against enemies fill Will to Cleanse.',
+            'Switch back to Danica: Will to Protect creates the shield and enters Royal Guard, refreshing the Anchor.',
+            'Use Q inside a Polestar Field for the party ATK buff, then switch to your main damage dealer.'
+          ],
+          talent:'В поддержке: взрыв стихии > элементальный навык >>> обычные атаки. Q даёт командный ATK-бонус, E повышает прочность щита и поддерживает Anchor; обычные атаки можно оставить на 1.',
+          talentEn:'Support priority: Burst > Skill >>> Normal Attack. Burst provides the party ATK buff; Skill improves shield strength and Anchor damage. Normal Attacks can stay at level 1.',
+          usage:'Не пытайся любой ценой добрать 4 000 ATK: это лишь предел бонуса Q (+400 ATK при таланте 10), а не минимальное условие полезности. Сначала добейся готового Q в начале каждой ротации, затем повышай ATK.',
+          usageEn:'Do not chase 4,000 ATK at all costs: it is only the cap for her Burst buff (+400 ATK at talent level 10), not the minimum for a useful support build. Secure Burst uptime first, then add ATK.'
+        },
+        dps:{
+          label:'Главный ДД',
+          labelEn:'On-field DPS · Cleaner',
+          subtitle:'Cleaner · Stellar-Conduct на поле',
+          subtitleEn:'Cleaner · on-field Stellar-Conduct',
+          intro:'В DPS-режиме Даника использует Maid: Cleaner. После E набирай Will обычными атаками, затем используй Will to Purge; Q внутри Polestar Field заполняет Will и усиливает Will to Purge. Её личный урон масштабируется от ATK, а не от Electro DMG Bonus.',
+          introEn:'DPS Danica uses Maid: Cleaner. After E, build Will with Normal Attacks, then use Will to Purge; Q inside a Polestar Field fills Will and boosts Will to Purge. Her key damage scales as ATK, not Electro DMG Bonus.',
+          weapons:[
+            {key:'torrents-of-spring',name:'Весенние потоки',nameEn:'Torrents of Spring',rank:'Сигнатура · 5★',rankEn:'Signature · 5★',note:'Сильный ATK-бонус и Stellar-Conduct DMG; Will to Purge считается Stellar-Conduct.',noteEn:'Strong ATK and Stellar-Conduct bonuses; Will to Purge counts as Stellar-Conduct DMG.'},
+            {key:'a-thousand-blazing-suns',name:'Тысяча пылающих солнц',nameEn:'A Thousand Blazing Suns',rank:'Сильная альтернатива · 5★',rankEn:'Strong alternative · 5★',note:'Крит. шанс, ATK и крит. урон после E/Q; хорошо сочетается с окном Cleaner.',noteEn:'CRIT Rate, ATK and CRIT DMG after Skill/Burst; fits her Cleaner window.'},
+            {key:'a-teaspoon-of-transcendence',name:'Чайная ложка преображения',nameEn:'A Teaspoon of Transcendence',rank:'Крит. урон · 5★',rankEn:'CRIT DMG · 5★',note:'ATK и крит. урон; Charged Attack-пассив не используется, это в основном стат-стик.',noteEn:'ATK and CRIT DMG; the Charged Attack passive is not used, so treat it mainly as a stat stick.'},
+            {key:'beacon-of-the-reed-sea',name:'Маяк тростникового моря',nameEn:'Beacon of the Reed Sea',rank:'Альтернатива · 5★',rankEn:'Alternative · 5★',note:'Крит. шанс и ATK после попадания E; второй ATK-эффект зависит от получения урона.',noteEn:'CRIT Rate and ATK after Skill hits; the second ATK effect requires taking damage.'},
+            {key:'forged-by-the-golden-melody',name:'Выкуванный золотой мелодией',nameEn:'Forged by the Golden Melody',rank:'Лучший 4★ вариант',rankEn:'Best 4★ option',note:'Крит. шанс и периодические ATK, МС и Stellar Glimmer бонусы.',noteEn:'CRIT Rate and rotating ATK, EM and Stellar Glimmer buffs.'},
+            {key:'blade-of-atonement',name:'Клинок искупления',nameEn:'Blade of Atonement',rank:'Доступная альтернатива · 4★',rankEn:'Accessible alternative · 4★',note:'ATK%, МС после реакции и дополнительная ATK после Stellar Glimmer.',noteEn:'ATK%, EM after a reaction and additional ATK after Stellar Glimmer.'}
+          ],
+          artifacts:[
+            {key:'disenchantment-in-deep-shadow',name:'Disenchantment in Deep Shadow · 4 предмета',nameEn:'Disenchantment in Deep Shadow · 4-piece',rank:'Лучший набор DPS',rankEn:'Best DPS set',note:'+40% Stellar-Conduct и +16% CRIT Rate по врагам под Superconduct/Stellar-Conduct; Will to Purge получает бонус Stellar-Conduct.',noteEn:'+40% Stellar-Conduct and +16% CRIT Rate against affected enemies; Will to Purge benefits from the Stellar-Conduct bonus.'},
+            {key:'heart-of-the-furnace',name:'Heart of the Furnace · 4 предмета',nameEn:'Heart of the Furnace · 4-piece',rank:'Командный вариант',rankEn:'Team option',note:'Если другой член отряда не носит набор, он увеличивает урон Stellar Glimmer всей команды.',noteEn:'If no teammate already carries it, this set boosts the whole party’s Stellar Glimmer damage.'},
+            {key:'disenchantment-in-deep-shadow',name:'Disenchantment in Deep Shadow · 2 предмета + Heart of the Furnace · 2 предмета',nameEn:'Disenchantment in Deep Shadow + Heart of the Furnace · 2+2',rank:'Временная сборка',rankEn:'Temporary 2+2 build',note:'Два бонуса ATK% +18% на пути к полноценному набору.',noteEn:'Two ATK% +18% bonuses while farming the full set.'}
+          ],
+          mainStats:['Пески: ATK%','Кубок: ATK% / Электро урон','Корона: крит. шанс / крит. урон'],
+          mainStatsEn:['Sands: ATK%','Goblet: ATK% / Electro DMG Bonus','Circlet: CRIT Rate / CRIT DMG'],
+          substats:['Крит. шанс','Крит. урон','ATK%','ВЭ до требования ротации','Мастерство стихий'],
+          substatsEn:['CRIT Rate','CRIT DMG','ATK%','Energy Recharge to rotation needs','Elemental Mastery'],
+          targets:'Ориентиры DPS: HP 17–20 тыс., ATK 2 300–2 400, МС 110–140, ВЭ 120–130%, крит. шанс 60–70%, крит. урон 140–165%. ATK 2 000 уже закрывает +14% Stellar Jubilee.',
+          targetsEn:'DPS targets: 17–20k HP, 2,300–2,400 ATK, 110–140 EM, 120–130% ER, 60–70% CRIT Rate and 140–165% CRIT DMG. 2,000 ATK already maxes Stellar Jubilee’s +14%.',
+          teams:[
+            {name:'Cleaner · Звёздный проводник',nameEn:'Cleaner · Stellar-Conduct',members:['Даника','Анастасия','Одэтта','Яэ Мико'],note:'Даника занимает поле; Анастасия в Love усиливает Stellar Glimmer, Одэтта даёт Крио и бафф, Яэ Мико — дополнительное Электро.',noteEn:'Danica stays on-field; Anastasya in Love buffs Stellar Glimmer, Odette supplies Cryo and buffs, and Yae Miko adds Electro.'},
+            {name:'Cleaner · бюджетный вариант',nameEn:'Cleaner · budget team',budget:true,members:['Даника','Путешественник (Крио)','Алюша','Ци Ци'],note:'Крио-Путешественник и Алюша активируют Stellar-Conduct, Ци Ци лечит и поддерживает Крио; Даника играет на поле.',noteEn:'Cryo Traveler and Alyosha enable Stellar-Conduct, Qiqi heals and applies Cryo, and Danica stays on-field.'}
+          ],
+          rotation:[
+            'Подготовь Одэтту и Электро-саппорта до выхода Даники.',
+            'Даника: E для призыва Storm Anchor.',
+            'Накапливай Will обычными атаками до 100, затем используй E для Will to Purge и входа в Cleaner.',
+            'Используй Q внутри Polestar Field; чередуй обычные атаки и Will to Purge до пятого Will to Purge, который завершает форму.'
+          ],
+          rotationEn:[
+            'Set up Odette and the Electro supports before Danica takes the field.',
+            'Danica: use E to summon Storm Anchor.',
+            'Build Will with Normal Attacks to 100, then use E for Will to Purge and enter Cleaner.',
+            'Use Q inside a Polestar Field; alternate Normal Attacks and Will to Purge until the fifth Purge ends the form.'
+          ],
+          talent:'Для DPS: элементальный навык > взрыв стихии >>> обычные атаки. Will to Purge и атаки Anchor масштабируются уровнем E; обычную атаку можно оставить на 1.',
+          talentEn:'DPS priority: Skill > Burst >>> Normal Attack. Will to Purge and Anchor attacks scale with Skill level; Normal Attack can stay at level 1.',
+          usage:'Will to Purge считается Stellar-Conduct DMG, поэтому ATK% обычно ценнее Electro DMG Bonus на кубке. Не путай её обычные атаки с талантом Normal Attack: Anchor наносит урон по уровню E.',
+          usageEn:'Will to Purge counts as Stellar-Conduct DMG, so ATK% is usually more valuable than an Electro goblet. Anchor attacks scale with Skill level, not the Normal Attack talent.'
         }
       },
-      sources: [
-        {name:'Mobalytics · сборка, требования к статам и команды',url:'https://mobalytics.gg/genshin-impact/characters/danica-build-guide',date:'обновлено 12.12.2026'},
-        {name:'Icy Veins · оружие, артефакты и таланты',url:'https://www.icy-veins.com/genshin-impact/danica-guide-best-builds',date:'обновлено 10.11.2026'}
+      sources:[
+        {name:'Icy Veins · Danica Guide, обновлён 16.12.2026',url:'https://www.icy-veins.com/genshin-impact/danica-guide-best-builds',date:'16.12.2026'},
+        {name:'HoyoBuild · Danica build 7.3',url:'https://hoyobuild.com/en/genshin/characters/danica',date:'версия 7.3'}
       ]
-    }
-  };
-
-
+    },
   const standardBuilds = {
     furina: {
       key:'furina',name:'Фурина',englishName:'Furina',title:'Гидро-урон и усиление отряда',titleEn:'Off-field Hydro damage and team buffs',
