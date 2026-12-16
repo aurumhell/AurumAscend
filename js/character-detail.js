@@ -60,9 +60,32 @@ function renderBuild(){
 }
 function renderTeams(){
  if(['anastasya','danica'].includes(key)){content.innerHTML='<div class="detail-empty-build"><h2>Отряды персонажа</h2><p>Для персонажа баннера доступны редакционные варианты отрядов в разделе билдов.</p><a class="directory-primary-link" href="builds.html?character='+encodeURIComponent(key)+'">Открыть отряды ↗</a></div>';return;}
- const localTeam=window.AURUM_TEAMS?.[key];
- content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">TEAM SYNERGY</p><h2>Отряды и синергия</h2><p>Собирай команду вокруг роли персонажа, реакции и времени действия навыков.</p></div></div>'+
- (localTeam?localTeam:'<div class="detail-empty-build"><h3>Готовые отряды для этого героя пока не проверены</h3><p>Вместо случайных четырёх имён показываем полезную схему подбора: основной дамагер/драйвер, аппликатор реакции, баффер или резист-шред и выживаемость (щит/лечение). Подбирай союзников с совместимым временем навыков.</p><div class="detail-team-slots"><span>01 · Основной слот</span><span>02 · Реакция</span><span>03 · Усиление</span><span>04 · Выживаемость</span></div><a class="directory-primary-link" href="https://keqingmains.com/?s='+encodeURIComponent(character.name)+'" target="_blank" rel="noopener">Посмотреть командные варианты в гайде ↗</a></div>');
+ const teams={
+  fischl:[
+   {name:'Аггравация',budget:false,members:['fischl','nahida','kazuha','zhongli'],note:'Нахида поддерживает Дендро-ауру, Фишль стабильно вызывает Вегетативное обострение, Кадзуха усиливает Электро-урон и группирует врагов, Чжун Ли даёт комфорт и срез сопротивления.'},
+   {name:'Тизер',budget:false,members:['fischl','beidou','xingqiu','sucrose'],note:'Двойной Электро снижает требования к энергии; Сахароза выступает драйвером, Син Цю и Бэй Доу дают постоянный урон вне поля.'},
+   {name:'Бюджетный электро-отряд',budget:true,members:['fischl','beidou','xingqiu','sucrose'],note:'Все четыре персонажа доступны как 4★. Хороший стартовый вариант без обязательных лимитированных героев.'}
+  ],
+  xingqiu:[
+   {name:'Национальная команда',budget:false,members:['xingqiu','xiangling','bennett','sucrose'],note:'Син Цю обеспечивает Гидро для Паров, Сян Лин наносит основной урон из кармана, Беннетт усиливает атаку и лечит, Сахароза раздувает элементы.'},
+   {name:'Гиперцветение',budget:false,members:['xingqiu','nahida','kuki-shinobu','dendro-traveler'],note:'Син Цю создаёт Дендро-ядра, Куки стабильно активирует их Электро и лечит, два Дендро повышают комфорт и частоту наложения элемента.'},
+   {name:'Доступная националка',budget:true,members:['xingqiu','xiangling','bennett','sucrose'],note:'Команда собрана из четырёхзвёздочных персонажей. Особенно важно накопить достаточно восстановления энергии Син Цю и Сян Лин.'}
+  ],
+  'kuki-shinobu':[
+   {name:'Гиперцветение',budget:false,members:['kuki-shinobu','nahida','xingqiu','alhaitham'],note:'Куки — единственный Электро-триггер: собирай ей МС во всех слотах и прокачивай уровень до 90. Нахида и Аль-Хайтам поддерживают Дендро, Син Цю создаёт ядра.'},
+   {name:'Двойное Гидро',budget:false,members:['kuki-shinobu','nahida','xingqiu','furina'],note:'Высокая частота Гидро помогает создавать ядра; лечение Куки поддерживает отряд, но следи за её HP и выживаемостью.'},
+   {name:'Бюджетное гиперцветение',budget:true,members:['kuki-shinobu','dendro-traveler','xingqiu','collei'],note:'Доступный состав из 4★ и бесплатного Путешественника. Куки собирает мастерство стихий, Син Цю даёт Гидро, два Дендро поддерживают реакцию.'}
+  ],
+  sucrose:[
+   {name:'Национальная команда',budget:false,members:['sucrose','xingqiu','xiangling','bennett'],note:'Сахароза играет на поле, раздувает Гидро и Пиро, передаёт мастерство стихий и помогает Сян Лин закрывать реакции Пар.'},
+   {name:'Тизер',budget:false,members:['sucrose','xingqiu','fischl','beidou'],note:'Сахароза — драйвер атак Син Цю и Электро-аппликации; двойной Электро делает ротацию Бэй Доу комфортнее.'},
+   {name:'Бюджетный тизер',budget:true,members:['sucrose','xingqiu','fischl','beidou'],note:'Все ключевые герои — 4★. Сахароза собирает противников и активирует рассеивание, остальные наносят урон навыками вне поля.'}
+  ]
+ };
+ const list=teams[key];
+ content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">TEAM SYNERGY</p><h2>Отряды и синергия</h2><p>Готовые составы, роли персонажей и зачем они сочетаются.</p></div></div>'+
+ (list?'<div class="detail-team-card-list">'+list.map((team,i)=>'<article class="detail-team-card '+(team.budget?'is-budget':'')+'"><div class="detail-team-card-head"><span>'+(team.budget?'ДОСТУПНЫЙ СОСТАВ':'ОТРЯД '+(i+1))+'</span><h3>'+esc(team.name)+'</h3></div><div class="detail-team-roster">'+team.members.map(id=>'<div class="detail-team-unit" data-team-member="'+id+'"><span class="detail-team-unit-art">✦</span><b>'+esc(titleCase(id))+'</b></div>').join('')+'</div><p>'+esc(team.note)+'</p></article>').join('')+'</div>':'<div class="detail-empty-build"><h3>Готовые отряды для этого героя пока не проверены</h3><p>Собирай команду вокруг основной роли, аппликатора реакции, усиления и выживаемости. Важно, чтобы длительность навыков союзников совпадала с окном урона персонажа.</p><div class="detail-team-slots"><span>01 · Основной слот</span><span>02 · Реакция</span><span>03 · Усиление</span><span>04 · Выживаемость</span></div><a class="directory-primary-link" href="https://keqingmains.com/?s='+encodeURIComponent(character.name)+'" target="_blank" rel="noopener">Посмотреть варианты в гайде ↗</a></div>');
+ content.querySelectorAll('[data-team-member]').forEach(async node=>{const id=node.dataset.teamMember;try{const data=await get(API+'/characters/'+id);const url=data.img?.icon||data.img?.portrait||data.img?.card;if(url)node.querySelector('.detail-team-unit-art').innerHTML='<img src="'+esc(url)+'" alt="" loading="lazy">';}catch{}});
 }
 function renderTab(){if(!character)return;if(activeTab==='overview')renderOverview();if(activeTab==='build')renderBuild();if(activeTab==='teams')renderTeams();}
 async function loadBuildIndex(){
