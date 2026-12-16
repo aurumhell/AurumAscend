@@ -153,7 +153,7 @@ async function itemImage(kind,id){
  try{
   const path=kind==='artifacts'?'artifacts':kind;
   const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
-  return data.img?.icon||data.img?.icon_big||data.img?.icon-big||data.img?.icon_url||data.img?.image||'';
+  return data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||'';
  }catch{return '';}
 }
 function renderRankedItems(groups,kind){
@@ -175,13 +175,12 @@ async function hydrateItemImages(root=content){
   if(url)node.innerHTML=imageTag(url,node.dataset.itemId);
  }));
 }
-function rankNames(items){
+function rankNames(items,kind='weapons'){
  return '<div class="detail-ranked-list">'+(items||[]).map((item,i)=>{
   const name=locale(item,'name')||item.name||item.nameEn||'';
   const note=locale(item,'note')||item.note||item.noteEn||'';
   const rank=locale(item,'rank')||item.rank||item.rankEn||'';
   const id=item.key||item.nameEn||item.name||'';
-  const kind=item.key?'weapon':'weapons';
   return '<article class="detail-editorial-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div>'+
    '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
  }).join('')+'</div>';
@@ -207,8 +206,8 @@ function renderEditorialBuild(){
   '<div class="detail-role-tabs">'+roleButtons+'</div>'+
   '<div class="detail-build-summary"><span class="detail-version-tag">'+t('buildData')+'</span><h3>'+esc(locale(role,'subtitle')||role.subtitle||'')+'</h3><p class="detail-build-note">'+esc(locale(role,'intro')||role.intro||'')+'</p></div>'+
   '<div class="detail-build-columns">'+
-   '<section class="detail-build-panel"><h3>'+t('weapon')+'</h3>'+rankNames(weapons)+'</section>'+
-   '<section class="detail-build-panel"><h3>'+t('artifacts')+'</h3>'+rankNames(artifacts)+'</section>'+
+   '<section class="detail-build-panel"><h3>'+t('weapon')+'</h3>'+rankNames(weapons,'weapons')+'</section>'+
+   '<section class="detail-build-panel"><h3>'+t('artifacts')+'</h3>'+rankNames(artifacts,'artifacts')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('mainStats')+'</h3>'+(statRows||'<p class="detail-muted">'+t('noStat')+'</p>')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subs||'<li>'+t('noStat')+'</li>')+'</ol><p class="detail-build-note">'+esc(locale(role,'targets')||role.targets||'')+'</p></section>'+
    '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><p class="detail-build-note">'+esc(locale(role,'talent')||role.talent||'')+'</p></section>'+
