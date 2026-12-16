@@ -69,6 +69,10 @@ try{
     status:200,contentType:'image/gif',
     body:Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=','base64')
   }));
+  await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/assets/character-assets/**',route=>route.fulfill({
+    status:200,contentType:'image/gif',
+    body:Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=','base64')
+  }));
   const apiKeyAliases={
     'raiden shogun':'raiden','kamisato ayaka':'ayaka','kamisato ayato':'ayato','kaedehara kazuha':'kazuha',
     'sangonomiya kokomi':'kokomi','arataki itto':'itto','shikanoin heizou':'heizou','kuki shinobu':'kuki',
@@ -81,6 +85,7 @@ try{
     .filter(name=>name!=='Aino')
     .map(name=>{
       const key=apiKeyAliases[name.toLowerCase()]||slug(name);
+      if(name==='Furina')return {key,name,vision:'Hydro',rarity:5,img:{}};
       return {key,name,img:{icon:'https://mock-icons.test/'+key+'-icon.webp','icon-big':'https://mock-icons.test/'+key+'-icon-big.webp'}};
     });
   await page.route('https://genshin-api.deve.sh/characters?details=true&sort=name&order=asc',route=>route.fulfill({
@@ -97,6 +102,8 @@ try{
   await page.goto(`http://127.0.0.1:${port}/tier-list.html`,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('.tier-role-section',{timeout:15000});
   await page.waitForSelector('.tier-character-card[data-character-key="raiden"] img',{timeout:10000});
+  await page.waitForFunction(()=>document.querySelector('.tier-character-card[data-character-key="furina"] img')?.src.includes('/src/assets/character-assets/hydro/5/furina/portrait.webp'),null,{timeout:10000});
+  const guidePortrait=await page.locator('.tier-character-card[data-character-key="furina"] img').first().getAttribute('src');
   const placeholderFallback=await page.evaluate(()=>{
     const card=document.querySelector('.tier-character-card[data-character-key="aino"]');
     const image=card?.querySelector('img');
@@ -119,6 +126,7 @@ try{
     return {
       roles,raidenPlacements:raiden.length,anastasyaPlacements:anastasya.length,danicaPlacements:danica.length,
       ayakaIcon:ayaka[0]?.querySelector('img')?.getAttribute('src')||'',raidenIcons,objectFits:styles,
+      furinaGuidePortrait:document.querySelector('.tier-character-card[data-character-key="furina"] img')?.getAttribute('src')||'',
       placeholderPresent:placeholderFallback,
       roleSources:document.querySelector('#tier-role-source')?.href
     };
@@ -130,6 +138,7 @@ try{
   if(baseline.danicaPlacements!==1)failures.push('Danica must appear in the Support section.');
   if(!baseline.raidenIcons.length||baseline.raidenIcons.some(src=>!src.includes('mock-icons.test')))failures.push('Raiden card must use the API character icon.');
   if(!baseline.ayakaIcon.includes('mock-icons.test/ayaka-icon.webp'))failures.push('Kamisato Ayaka must resolve to the canonical Supabase/API asset ID ayaka.');
+  if(!baseline.furinaGuidePortrait.includes('/src/assets/character-assets/hydro/5/furina/portrait.webp'))failures.push('Furina must fall back to the canonical guide-repository portrait when the API icon is absent.');
   if(baseline.objectFits.some(value=>value!=='contain'))failures.push('Character icons must use object-fit: contain.');
   if(!baseline.placeholderPresent)failures.push('Missing icon must render a placeholder instead of splash art.');
   if(!baseline.roleSources?.includes('icy-veins.com'))failures.push('Role source link must be visible.');
@@ -161,6 +170,8 @@ try{
 
   const noSplashRequests=imageRequests.filter(url=>/splash-art|namecard-background/i.test(url));
   if(noSplashRequests.length)failures.push('Tier-list image requests included splash-art or namecard images.');
+  const canonicalPortraitRequests=imageRequests.filter(url=>url.includes('/src/assets/character-assets/'));
+  if(!canonicalPortraitRequests.some(url=>url.includes('/hydro/5/furina/portrait.webp')))failures.push('Canonical portrait fallback was not requested.');
 
   console.log(JSON.stringify({baseline,subOnly,ssOnly,searchPlacements,englishLabels,forbiddenSplashUsed,noSplashRequests,iconRequests:iconRequests.length,failures}));
   await page.screenshot({path:'artifacts/tier-list-roles-icons.png',fullPage:true}).catch(()=>{});

@@ -350,16 +350,38 @@ function roleTitle(role){
  };
  return resolveLocalizedTokens(role.name?.[lang]||known[role.slug]?.[lang]||role.name?.en||role.name?.ru||titleCase(role.slug));
 }
+const WEAPON_ASSET_ALIASES={pjws:'primordial-jade-winged-spear',pjc:'primordial-jade-cutter',homa:'staff-of-homa',ttds:'thrilling-tales-of-dragon-slayers','lost-prayer':'lost-prayer-to-the-sacred-winds',widsith:'the-widsith',pamber:'prototype-amber'};
+const ARTIFACT_ASSET_ALIASES={vv:'viridescent-venerer',noblesse:'noblesse-oblige',scroll:'scroll-of-the-hero-of-cinder-city',shimenawa:'shimenawas-reminiscence',gladiator:'gladiators-finale',emblem:'emblem-of-severed-fate',mh:'marechaussee-hunter',sms:'silken-moons-serenade',millelith:'tenacity-of-the-millelith',deepwood:'deepwood-memories',notsu:'night-of-the-skys-unveiling','deep-shadow':'disenchantment-in-deep-shadow',aubade:'aubade-of-morningstar-and-moon','rising-winds':'a-day-carved-from-rising-winds',hotf:'heart-of-the-furnace',codex:'obsidian-codex'};
+const PSEUDO_ARTIFACTS=new Set(['anemo-set','cryo-set','dendro-set','electro-set','geo-set','hydro-dmg-set','pyro-set','physical-dmg-set','atk-set','em-set','hp-set','def-set','er-set','healing-bonus-set']);
+function itemAssetUrl(kind,id){
+ const raw=String(id||'').trim();
+ const key=normalizeAssetKey(raw);
+ if(!key||kind==='artifacts'&&PSEUDO_ARTIFACTS.has(key))return '';
+ if(kind==='artifacts'){
+  const assetKey=ARTIFACT_ASSET_ALIASES[key]||key;
+  return RAW+'src/assets/item-assets/artifacts/'+encodeURIComponent(assetKey)+'.webp';
+ }
+ if(kind==='weapons'){
+  const assetKey=WEAPON_ASSET_ALIASES[key]||key;
+  const weaponType=String(character?.weapon||baseCharacter?.weapon||'').toLowerCase();
+  const typeMap={sword:'sword',claymore:'claymore',polearm:'polearm',bow:'bow',catalyst:'catalyst'};
+  const type=typeMap[weaponType]||typeMap[weaponType.replace(/[^a-z]/g,'')];
+  return type?RAW+'src/assets/item-assets/weapons/'+type+'/'+encodeURIComponent(assetKey)+'.webp':'';
+ }
+ return '';
+}
 async function itemImage(kind,id){
- const artifactFallback=kind==='artifacts'?ALT+'/artifacts/'+encodeURIComponent(id)+'/flower':'';
- const weaponKey=String(id||'').toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const key=normalizeAssetKey(id);
+ const artifactFallback=kind==='artifacts'&&!PSEUDO_ARTIFACTS.has(key)?ALT+'/artifacts/'+encodeURIComponent(id)+'/flower':'';
+ const weaponKey=key;
  const registeredWeapon=kind==='weapons'?(detailAssetCatalog.weapons?.[id]?.icon||detailAssetCatalog.weapons?.[id]?.['ascended-icon']||detailAssetCatalog.weapons?.[id]?.artwork||detailAssetCatalog.weapons?.[weaponKey]?.icon||detailAssetCatalog.weapons?.[weaponKey]?.['ascended-icon']||detailAssetCatalog.weapons?.[weaponKey]?.artwork||''):'';
+ const guideImage=itemAssetUrl(kind,id);
  try{
   const path=kind==='artifacts'?'artifacts':kind;
   const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
   const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||data.flower||data.images?.flower||data.pieces?.flower?.img||data.pieces?.flower?.image||'');
-  return {image:registeredWeapon||image||artifactFallback,rarity:Number(data.rarity||data.stars||data.rarity_stars||data.max_rarity)||0};
- }catch{return {image:registeredWeapon||artifactFallback,rarity:0};}
+  return {images:[registeredWeapon,guideImage,image,artifactFallback].filter(Boolean),rarity:Number(data.rarity||data.stars||data.rarity_stars||data.max_rarity)||0};
+ }catch{return {images:[registeredWeapon,guideImage,artifactFallback].filter(Boolean),rarity:0};}
 }
 function weaponRarity(item,id){
  const extra=(window.AURUM_EXTRA_WEAPONS||[]).find(weapon=>[weapon.key,weapon.name,weapon.nameRu].some(value=>String(value||'').toLowerCase()===String(id||'').toLowerCase()));
@@ -408,8 +430,8 @@ async function hydrateItemImages(root=content){
  await Promise.all(nodes.map(async node=>{
   const localImage=node.dataset.localImage||'';
   const details=await itemImage(node.dataset.itemKind,node.dataset.itemId);
-  if(details.image)node.innerHTML=imageTag([localImage,details.image],node.dataset.itemId);
-  else if(localImage)node.innerHTML=imageTag(localImage,node.dataset.itemId);
+  const candidates=[localImage,...(details.images||[details.image||''])].filter(Boolean);
+  if(candidates.length)node.innerHTML=imageTag(candidates,node.dataset.itemId);
   if(node.dataset.itemKind==='weapons'){
    const rarity=details.rarity||Number(node.dataset.rarity)||0;
    if(rarity){
@@ -504,7 +526,7 @@ function renderEditorialBuild(){
 function renderRemoteBuild(){
  if(!buildRoles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>';return;}
  content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('buildEyebrow')+'</p><h2>'+t('buildTitle')+'</h2><p>'+t('buildCopy')+'</p></div></div>'+
-  '<div class="detail-role-tabs">'+buildRoles.map((r,i)=>'<button class="detail-role-tab '+(i===0?'is-active':'')+'" data-role-index="'+i+'">'+esc(roleTitle(r))+'</button>').join('')+'</div><div id="detail-build-role"></div>';
+  '<div class="detail-role-tabs">'+buildRoles.map((r,i)=>'<button class="detail-role-tab '+(i===0?'is-active':'')+'" data-role-index="'+i+'"><span>'+esc(roleTitle(r))+'</span><small>v'+esc(r.updated||'—')+'</small></button>').join('')+'</div><div id="detail-build-role"></div>';
  const renderRole=async idx=>{
   const role=buildRoles[idx],host=$('#detail-build-role');
   host.innerHTML='<p class="detail-muted">'+t('loading')+'</p>';
@@ -534,11 +556,14 @@ function renderRemoteBuild(){
   }).join('');
   const remoteSourcePath=String(role.path||'').split('/').filter(Boolean).join('/');
   const remoteSourceUrl=remoteSourcePath?'https://github.com/Genshin-Impact-Helper-Team/genshin-builds/tree/main/'+remoteSourcePath:'';
-  const remoteSourceHtml=remoteSourceUrl?'<section class="detail-build-sources detail-build-panel-wide"><h3>'+(lang==='en'?'Public build source':'Публичный источник сборки')+'</h3><div><a href="'+esc(remoteSourceUrl)+'" target="_blank" rel="noopener noreferrer"><b>Genshin Impact Helper Team · '+esc(character.buildUpdated||'Community guide')+'</b><small>'+(lang==='en'?'Open the original build data':'Открыть исходные данные сборки')+'</small></a></div></section>':'';
+  const checkedAt=character.buildSourceCheckedAt?new Intl.DateTimeFormat(lang==='ru'?'ru-RU':'en-GB').format(new Date(character.buildSourceCheckedAt+'T12:00:00Z')):'';
+  const latestSourceDate=character.buildSourceLatestChangelogDate?new Intl.DateTimeFormat(lang==='ru'?'ru-RU':'en-GB').format(new Date(character.buildSourceLatestChangelogDate+'T12:00:00Z')):'';
+  const sourceAudit=[checkedAt?(lang==='en'?'Source checked ':'Источник проверен ')+checkedAt:'',latestSourceDate?(lang==='en'?'Latest repository changelog ':'Последняя запись в журнале источника ')+latestSourceDate:''].filter(Boolean).join(' · ');
+  const remoteSourceHtml=remoteSourceUrl?'<section class="detail-build-sources detail-build-panel-wide"><h3>'+(lang==='en'?'Public build source':'Публичный источник сборки')+'</h3><div><a href="'+esc(remoteSourceUrl)+'" target="_blank" rel="noopener noreferrer"><b>Genshin Impact Helper Team · '+esc(role.updated||'Version not stated')+'</b><small>'+(lang==='en'?'Open the original build data':'Открыть исходные данные сборки')+(sourceAudit?' · '+esc(sourceAudit):'')+'</small></a></div></section>':'';
   const buildExtras=(rankingNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('buildNotes')+'</h3>'+rankingNotes+'</section>':'')+
    (tipsHtml?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('gameplayTips')+'</h3><div class="detail-tip-grid">'+tipsHtml+'</div></section>':'')+
    (talentNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('talents')+' · '+t('buildNotes')+'</h3>'+talentNotes+'</section>':'')+remoteSourceHtml;
-  host.innerHTML='<div class="detail-build-summary"><span class="detail-version-tag">'+t('updated')+': '+esc(character.buildUpdated||'Community')+'</span><h3>'+esc(roleTitle(role))+'</h3>'+(noteHtml?'<div class="detail-build-notes">'+noteHtml+'</div>':'')+'</div>'+
+  host.innerHTML='<div class="detail-build-summary"><span class="detail-version-tag">'+t('updated')+': '+esc(role.updated||character.buildUpdated||'—')+'</span><h3>'+esc(roleTitle(role))+'</h3>'+(noteHtml?'<div class="detail-build-notes">'+noteHtml+'</div>':'')+'</div>'+
    '<div class="detail-build-columns"><section class="detail-build-panel"><h3>'+t('weapon')+'</h3>'+renderRankedItems(weaponGroups,'weapons')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('artifacts')+'</h3>'+renderRankedItems(artifactGroups,'artifacts')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('mainStats')+'</h3>'+(statHtml||'<p class="detail-muted">'+t('noStat')+'</p>')+'</section>'+
@@ -554,6 +579,7 @@ function renderRemoteBuild(){
  renderRole(0);
 }
 function renderBuild(){
+ if(buildRoles.length){renderRemoteBuild();return;}
  const editorial=window.AURUM_EDITORIAL_BUILDS?.[key];
  if(editorial){renderEditorialBuild();return;}
  renderRemoteBuild();
@@ -640,6 +666,14 @@ function characterIconCandidates(data,id){
  const urls=[];
  urls.push(registered.icon,registered['character-icon'],registered.avatar,registered.head,registered['icon-big']);
  urls.push(img.icon,img.icon_big,img['icon-big'],img.icon_url);
+ const guideAliases={raiden:'shogun-raiden','raiden-shogun':'shogun-raiden',ayaka:'kamisato-ayaka','kamisato-ayaka':'kamisato-ayaka',ayato:'kamisato-ayato',kokomi:'sangonomiya-kokomi',itto:'arataki-itto',heizou:'shikanoin-heizou',kazuha:'kaedehara-kazuha',yae:'yae-miko','yae-miko':'yae-miko','kuki-shinobu':'kuki-shinobu','hu-tao':'hu-tao',traveler:'traveler','traveler-anemo':'traveler','traveler-cryo':'traveler','traveler-dendro':'traveler','traveler-electro':'traveler','traveler-geo':'traveler','traveler-hydro':'traveler','traveler-pyro':'traveler','aether-anemo':'traveler','aether-cryo':'traveler','aether-dendro':'traveler','aether-electro':'traveler','aether-geo':'traveler','aether-hydro':'traveler','aether-pyro':'traveler'};
+ const travelerElement=String(id).match(/(?:traveler|aether)[- ](anemo|cryo|dendro|electro|geo|hydro|pyro)/i)?.[1]||'';
+ const element=String(data?.vision||data?.element||travelerElement).toLowerCase();
+ const rarity=Number(data?.rarity||data?.stars||(travelerElement?5:0));
+ const guideKey=guideAliases[id]||guideAliases[aliases[1]]||id;
+ if(/^(anemo|cryo|dendro|electro|geo|hydro|pyro)$/.test(element)&&[4,5].includes(rarity)){
+  urls.push(RAW+'src/assets/character-assets/'+element+'/'+rarity+'/'+encodeURIComponent(guideKey)+'/portrait.webp');
+ }
  for(const candidate of aliases){
   urls.push(ALT+'/characters/'+encodeURIComponent(candidate)+'/icon',ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big');
  }
@@ -852,6 +886,8 @@ async function loadBuildIndex(){
  buildRoot='';buildRoles=[];
  try{
   const manifest=await get('data/character-build-index.json');
+  character.buildSourceCheckedAt=manifest.sourceCheckedAt||'';
+  character.buildSourceLatestChangelogDate=manifest.sourceLatestChangelogDate||'';
   const buildKey=isTravelerProfile()?'traveler':key;
   const entry=manifest.characters?.[buildKey];
   if(!entry)return;
@@ -867,8 +903,14 @@ async function loadBuildIndex(){
    for(const slug of variant.roles||[]){
     jobs.push((async()=>{
      const role={slug,path:variant.path+slug+'/'};
-     let name=null;
-     try{const notes=await get(RAW+role.path+'build-notes.json');name=notes.name||null;}catch{}
+     let name=null,notes={},meta={};
+     const [notesResult,metaResult]=await Promise.allSettled([
+      get(RAW+role.path+'build-notes.json'),
+      get(RAW+variant.path+'metadata.json')
+     ]);
+     if(notesResult.status==='fulfilled'){notes=notesResult.value||{};name=notes.name||null;}
+     if(metaResult.status==='fulfilled')meta=metaResult.value||{};
+     role.updated=String(notes.last_updated||meta.last_updated||manifest.version||'').trim();
      if(variant.element){
       const elementKey=variant.element[0].toUpperCase()+variant.element.slice(1);
       const elementLabel=ui[lang][elementMap[elementKey]]||titleCase(variant.element);
@@ -879,7 +921,8 @@ async function loadBuildIndex(){
     })());
    }
   }
-  buildRoles=await Promise.all(jobs);
+  const loadedRoles=await Promise.all(jobs);
+  buildRoles=loadedRoles.filter(role=>String(role.updated||'').trim().toUpperCase()!=='WIP');
   if(entry.path){
    try{const meta=await get(RAW+entry.path+'metadata.json');character.buildUpdated=meta.last_updated||character.buildUpdated;}catch{}
   }else if(entry.variants?.[0]?.path){
@@ -924,7 +967,7 @@ async function load(){
   character=await loadLocalizedGameData(baseCharacter,requestKey);
   if(isTravelerProfile())applyTravelerIdentity();
   renderHero();
-  await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex()]);
+  await loadBuildIndex();
   syncStaticLabels();
   renderTab();
  }catch(error){
