@@ -283,11 +283,32 @@
     const images = weaponData.img || {};
     const weaponSlug = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const assetKeys = [...new Set([weaponData.key, weaponSlug(weaponData.name), weaponSlug(weaponData.key)])];
-    const registeredImage = assetKeys.map(key => registeredAssetUrl(weaponAssets, key, ['artwork', 'transparent-art', 'cutout', 'full', 'splash-art', 'icon'])).find(Boolean) || '';
-    const imageUrl = safeImageUrl(registeredImage || images.full || images['icon-awaken'] || images.icon);
+    const registeredImages = assetKeys.flatMap(key => {
+      const assets = weaponAssets[key] || {};
+      return ['artwork', 'transparent-art', 'cutout', 'full', 'splash-art', 'ascended-icon', 'icon']
+        .map(kind => assets[kind] || '');
+    });
+    const imageCandidates = [...new Set([
+      ...registeredImages, images.full, images['icon-awaken'], images.icon
+    ].map(safeImageUrl).filter(Boolean))];
     el.image.parentElement.querySelector('.weapon-detail-image-fallback')?.remove();
-    if (imageUrl) {
-      el.image.src = imageUrl;
+    el.image.dataset.fallback = imageCandidates.slice(1).join('|');
+    el.image.onerror = () => {
+      if (el.image.dataset.fallback) {
+        const candidates = el.image.dataset.fallback.split('|');
+        el.image.src = candidates.shift();
+        el.image.dataset.fallback = candidates.join('|');
+        return;
+      }
+      el.image.hidden = true;
+      const fallback = document.createElement('span');
+      fallback.className = 'weapon-card-fallback weapon-detail-image-fallback';
+      fallback.setAttribute('aria-hidden', 'true');
+      fallback.textContent = '✦';
+      el.image.parentElement.append(fallback);
+    };
+    if (imageCandidates.length) {
+      el.image.src = imageCandidates[0];
       el.image.hidden = false;
     } else {
       el.image.removeAttribute('src');
@@ -300,14 +321,6 @@
     if (el.refinement.parentElement) el.refinement.parentElement.hidden = refinementLevels === 1;
     [...el.refinement.options].forEach((option, index) => { option.disabled = index >= refinementLevels; });
     el.refinement.value = '0';
-    el.image.onerror = () => {
-      el.image.hidden = true;
-      const fallback = document.createElement('span');
-      fallback.className = 'weapon-card-fallback weapon-detail-image-fallback';
-      fallback.setAttribute('aria-hidden', 'true');
-      fallback.textContent = '✦';
-      el.image.parentElement.append(fallback);
-    };
     el.name.textContent = weaponData.name || t('weaponUnknown');
     el.rarity.textContent = '★'.repeat(rarity);
     el.type.textContent = localizedType(weaponData.type);
