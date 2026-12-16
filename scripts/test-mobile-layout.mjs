@@ -599,8 +599,33 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, uploadedPortraitValid, uploadedBackgroundValid, localImagesRestoreValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
+
+    await page.route('https://genshin-api.deve.sh/characters?details=true&sort=name&order=asc', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({characters:[
+        {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,img:{}},
+        {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,img:{}}
+      ]})
+    }));
+    await page.route('https://genshin.jmp.blue/characters/all?lang=en', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify([])
+    }));
+    await page.evaluate(() => localStorage.setItem('aurumascend-character-recent', JSON.stringify([
+      {key:'nahida',viewedAt:new Date().toISOString()},
+      {key:'furina',viewedAt:new Date().toISOString()}
+    ])));
+    await page.goto(`http://127.0.0.1:${port}/characters.html`, { waitUntil:'domcontentloaded' });
+    await page.waitForFunction(() =>
+      !document.querySelector('#recently-viewed-characters')?.hidden &&
+      document.querySelectorAll('#recent-characters .directory-recent-card').length === 2
+    , null, { timeout:15000 });
+    const recentHistoryValid = await page.locator('#recent-characters .directory-recent-card').count() === 2;
+    await page.locator('#clear-recent-characters').click();
+    await page.waitForFunction(() => document.querySelector('#recently-viewed-characters')?.hidden === true);
+    const recentHistoryClearValid = await page.evaluate(() => localStorage.getItem('aurumascend-character-recent') === null);
+
+    console.log(JSON.stringify({ width, ok, recentHistoryValid, recentHistoryClearValid, registryAudit, homePageValid, uploadedPortraitValid, uploadedBackgroundValid, localImagesRestoreValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
+    if (!recentHistoryValid || !recentHistoryClearValid) failures.push(`[${width}px] recently viewed character history failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
     }
