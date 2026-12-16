@@ -195,12 +195,25 @@ async function loadLocalizedGameData(base,requestedKey=key){
   const localized={...base};
   if(meta){
    Object.assign(localized,{
-    name:meta.name||base.name,title:meta.title||base.title,description:meta.description||base.description,
-    visionLabel:meta.elementText||base.vision,weaponLabel:meta.weaponText||base.weapon,
+    name:meta.name||base.name,
+    title:meta.title||(lang==='ru'?'':base.title),
+    description:meta.description||(lang==='ru'?'Описание персонажа пока не переведено.':base.description),
+    visionLabel:meta.elementText||(lang==='ru'?(ui.ru[elementMap[base.vision]]||base.vision):base.vision),
+    weaponLabel:meta.weaponText||(lang==='ru'?(ui.ru[weaponMap[base.weapon]]||base.weapon):base.weapon),
     nation:meta.region||base.nation,birthday:meta.birthday||base.birthday,
-    affiliation:meta.affiliation||base.affiliation,constellation:meta.constellation||base.constellation,
-    substatText:meta.substatText||base.substatText,gender:meta.gender||base.gender
+    affiliation:meta.affiliation||(lang==='ru'?'':base.affiliation),
+    constellation:meta.constellation||(lang==='ru'?'':base.constellation),
+    substatText:meta.substatText||(lang==='ru'?'':base.substatText),gender:meta.gender||base.gender
    });
+  }else if(lang==='ru'){
+   const entry=dict.characters?.[requestedKey]||dict.characters?.[key];
+   const dictionaryName=typeof entry==='string'?entry:(entry?.ru||'');
+   localized.name=dictionaryName&&!/[A-Za-z]/.test(dictionaryName)?dictionaryName:(base.name||requestedKey);
+   localized.title='';
+   localized.description='Описание персонажа пока не переведено.';
+   localized.visionLabel=ui.ru[elementMap[base.vision]]||base.vision;
+   localized.weaponLabel=ui.ru[weaponMap[base.weapon]]||base.weapon;
+   localized.affiliation='';localized.constellation='';localized.substatText='';
   }
   if(talentData){
    const unlocks=lang==='ru'?['Обычная атака','Элементальный навык','Взрыв стихии']:['Normal Attack','Elemental Skill','Elemental Burst'];
@@ -215,6 +228,11 @@ async function loadLocalizedGameData(base,requestedKey=key){
    localized.constellations=['c1','c2','c3','c4','c5','c6'].map((field,index)=>{
     const row=constellationData[field];return row?{name:row.name,description:row.description||row.descriptionRaw||'',level:index+1}:null;
    }).filter(Boolean);
+  }else if(lang==='ru'){
+   localized.constellations=[];
+  }
+  if(lang==='ru'&&!talentData){
+   localized.skillTalents=[];localized.passiveTalents=[];
   }
   localized.gameTextLocale=lang;
   return localized;
@@ -832,10 +850,11 @@ async function load(){
   if(custom[key])character={...custom[key],...character,img:{...(character.img||{}),...custom[key].img}};
   character.apiName=isTravelerProfile()?requestKey:(character.apiName||character.name||requestKey);
   baseCharacter={...character};
+  await loadDictionaries();
   character=await loadLocalizedGameData(baseCharacter,requestKey);
   if(isTravelerProfile())applyTravelerIdentity();
   renderHero();
-  await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex(),loadDictionaries(),loadSupabaseAssetCatalog().catch(()=>null)]);
+  await Promise.all([window.AURUM_EDITORIAL_BUILDS?.[key]?Promise.resolve():loadBuildIndex(),loadSupabaseAssetCatalog().catch(()=>null)]);
   syncStaticLabels();
   renderTab();
  }catch(error){
