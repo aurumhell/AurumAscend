@@ -80,3 +80,36 @@ body.mobile-menu-open{overflow:hidden}
 .detail-team-unit b{font-size:10px;color:#cbd6e5;overflow-wrap:anywhere}
 .detail-team-card>p{margin:13px 0 0;color:#aebfd4;font-size:12px;line-height:1.75}
 @media(max-width:500px){.detail-team-card-list{grid-template-columns:1fr}.detail-team-unit-art{width:46px;height:46px}}
+
+
+/* Shared masthead and consistent controls */
+.topbar.aurum-topbar{position:sticky;top:0;z-index:90;box-sizing:border-box;min-height:76px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:12px clamp(14px,3vw,42px);background:rgba(6,15,34,.93);border-bottom:1px solid #d8c18a35;backdrop-filter:blur(20px)}
+.aurum-topbar .brand{display:flex;align-items:center;gap:10px;flex-shrink:0;color:#f4e7c7;text-decoration:none}
+.aurum-topbar .brand-mark-image{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;overflow:hidden;border:1px solid #c9b17d;border-radius:50%;background:radial-gradient(circle,#24476a,#09152e);box-shadow:0 0 25px #77d3e326}
+.aurum-topbar .brand-mark-image img{width:100%;height:100%;object-fit:contain}
+.aurum-topbar .brand>span:nth-child(2){font:700 19px Cinzel,serif;letter-spacing:.025em}
+.aurum-topbar .brand small{display:block;color:#90a4c1;font-size:9px;letter-spacing:.09em}
+.aurum-topbar .site-nav{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.3vw,18px);flex:1}
+.aurum-topbar .site-nav-link{padding:10px 11px;border:1px solid transparent;border-radius:10px;color:#aabbd2;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+.aurum-topbar .site-nav-link:hover,.aurum-topbar .site-nav-link.is-active{border-color:#d8c18a4a;background:linear-gradient(100deg,#dfc58b1b,#6ed3df11);color:#f3dfb2}
+.aurum-topbar .topbar-right{display:flex;align-items:center;gap:10px;margin-left:0}
+.aurum-topbar .language-picker{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #d8c18a3d;border-radius:11px;background:#ffffff08;color:#d9c18b}
+.aurum-topbar .language-select{max-width:112px;border:0;outline:0;background:transparent;color:#e5eaf2;font:700 11px Manrope,sans-serif}
+.aurum-topbar .language-select option{background:#10213b;color:#f3f5f8}
+@media(max-width:1100px){.aurum-topbar .site-nav{gap:4px}.aurum-topbar .site-nav-link{padding:9px 7px;font-size:11px}}
+@media(max-width:960px){.topbar.aurum-topbar{min-height:68px;padding:10px 14px}.aurum-topbar .site-nav{display:none!important}.aurum-topbar .mobile-menu-toggle{display:flex;order:3}.aurum-topbar .topbar-right{margin-left:auto}.aurum-topbar .brand>span:nth-child(2){font-size:17px}}
+@media(max-width:540px){.aurum-topbar .brand small{display:none}.aurum-topbar .brand-mark-image{width:38px;height:38px}.aurum-topbar .language-picker{padding:6px 8px}.aurum-topbar .language-select{max-width:88px}}
+/* Character profile imagery, editorial build cards and reliable placeholders */
+.character-detail-main-image{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.detail-editorial-item{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff07}
+.detail-editorial-copy{min-width:0}.detail-editorial-copy b{display:block;color:#f0e5ce;font-size:13px}.detail-editorial-copy small{display:block;margin-top:3px;color:#d8bd83;font-size:10px}.detail-editorial-copy p{margin:5px 0 0;color:#aebfd4;font-size:11px;line-height:1.55}
+.detail-ranked-list:has(.detail-editorial-item){display:grid;gap:8px}
+.detail-icon-fallback{display:grid;place-items:center;width:100%;height:100%;min-height:38px;color:#e7d09a;font:600 22px Cinzel,serif;background:radial-gradient(circle,#2a4b67,#10213b)}
+.detail-item-image .detail-icon-fallback{border-radius:8px}
+.weapon-compatible-copy{display:none!important}
+.weapon-character-card{align-items:center!important;gap:13px!important}
+.weapon-character-info{display:grid;gap:6px;min-width:0}
+.weapon-character-info small{color:#d7c18e!important;font-size:10px!important}
+.weapon-character-reason{display:none!important}
+.weapon-character-art.is-placeholder{display:grid;place-items:center;background:radial-gradient(circle,#2a4b67,#10213b);color:#e7d09a}
+.banner-image-fallback{display:grid;place-items:center;width:100%;height:100%;min-height:180px;background:radial-gradient(ellipse at 50% 30%,#2a4b67,#09172f);color:#e7d09a;font:600 46px Cinzel,serif}
