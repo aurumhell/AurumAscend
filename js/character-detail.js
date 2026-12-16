@@ -561,8 +561,8 @@ function renderBuild(){
 function titleForMember(member){
  if(typeof member==='object')return locale(member,'name')||member.name||member.nameEn||member.key||'';
  const names={
-  ru:{'kuki-shinobu':'Куки Синобу','xingqiu':'Син Цю','dendro-traveler':'Путешественник (Дендро)','yae-miko':'Яэ Мико'},
-  en:{'kuki-shinobu':'Kuki Shinobu','xingqiu':'Xingqiu','dendro-traveler':'Dendro Traveler','yae-miko':'Yae Miko'}
+  ru:{'kuki-shinobu':'Куки Синобу','xingqiu':'Син Цю','dendro-traveler':'Путешественник (Дендро)','yae-miko':'Яэ Мико','aether-anemo':'Путешественник (Анемо)','aether-geo':'Путешественник (Гео)','aether-electro':'Путешественник (Электро)','aether-dendro':'Путешественник (Дендро)','aether-hydro':'Путешественник (Гидро)','aether-pyro':'Путешественник (Пиро)','aether-cryo':'Путешественник (Крио)'},
+  en:{'kuki-shinobu':'Kuki Shinobu','xingqiu':'Xingqiu','dendro-traveler':'Dendro Traveler','yae-miko':'Yae Miko','aether-anemo':'Anemo Traveler','aether-geo':'Geo Traveler','aether-electro':'Electro Traveler','aether-dendro':'Dendro Traveler','aether-hydro':'Hydro Traveler','aether-pyro':'Pyro Traveler','aether-cryo':'Cryo Traveler'}
  };
  const id=memberKey(member);
  const fromDictionary=local(id,'characters');
