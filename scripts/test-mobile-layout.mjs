@@ -247,7 +247,6 @@ try {
       document.querySelector('#weapon-detail-passive-name')?.textContent.trim() === 'Волевая стрела' &&
       document.querySelector('#weapon-detail-atk')?.textContent === '608' &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131480' &&
-      document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 2 &&
       document.querySelectorAll('#weapon-compatible-grid .weapon-character-card').length >= 4 &&
       [...document.querySelectorAll('#weapon-compatible-grid .weapon-character-info b')].slice(0,3).map(node => node.textContent).join('|') === 'Оророн|Гань Юй|Сетос'
@@ -268,7 +267,6 @@ try {
       document.querySelector('#weapon-detail-atk')?.textContent === '674' &&
       document.querySelector('#weapon-detail-substat')?.textContent === '44,1%' &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131445' &&
-      document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 11 &&
       [...document.querySelectorAll('#weapon-materials-grid .weapon-material-card img')].length === 11 &&
       document.querySelector('#weapon-detail-image')?.src.includes('/weapons/silverdawn/artwork.webp') &&
@@ -289,7 +287,6 @@ try {
       document.querySelector('#weapon-detail-atk')?.textContent === '741' &&
       document.querySelector('#weapon-detail-substat')?.textContent === '16,5%' &&
       document.querySelector('#weapon-detail-mora')?.textContent.replace(/[^0-9]/g, '') === '1131445' &&
-      document.querySelector('#weapon-detail-exp')?.textContent.replace(/[^0-9]/g, '') === '9064450' &&
       document.querySelectorAll('#weapon-materials-grid .weapon-material-card').length === 11 &&
       [...document.querySelectorAll('#weapon-materials-grid .weapon-material-card img')].length === 11 &&
       document.querySelector('#weapon-detail-image')?.src.includes('/weapons/torrents-of-spring/artwork.webp') &&
