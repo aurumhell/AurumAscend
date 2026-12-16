@@ -13,6 +13,7 @@
   const guided = $('#characters-guided');
   const languageSelect = $('#language-select');
   let language = 'ru';
+  try { language = localStorage.getItem('aurumascend-language') === 'en' ? 'en' : 'ru'; } catch {}
   let characters = [];
   let dictionaries = {characters:{},elements:{},weapons:{}};
   let filter = {element:'all',weapon:'all',rarity:'all',favorites:false};
@@ -40,9 +41,14 @@
   const label=(row)=>language==='ru'?(row.nameRu||dictionaries.characters[row.key]||fallbackRu[row.key]||row.name):row.name;
   const slugKey=key=>String(key||'').toLowerCase().replace(/_/g,'-');
   function imageSources(row){
-    if(row.key==='anastasya'||row.key==='danica') return [row.img?.banner,row.img?.card,row.img?.portrait,row.img?.icon].filter(Boolean);
     const img=row.img||{};
-    return [img.card,img.portrait,img['icon-big'],img.icon,img.banner,img.full].filter(value=>typeof value==='string'&&value.startsWith('http'));
+    const remote=[img.card,img.portrait,img['icon-big'],img.icon,img.banner,img.full];
+    if(row.key==='anastasya'||row.key==='danica') remote.unshift(img.banner,img.card);
+    const fallbacks=[
+      'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon-big',
+      'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon'
+    ];
+    return [...new Set(remote.concat(fallbacks).filter(value=>typeof value==='string'&&(value.startsWith('http')||value.endsWith('.png')||value.endsWith('.webp'))))];
   }
   function cardImage(row){
     const srcs=imageSources(row);
@@ -74,6 +80,50 @@
     if(filter.favorites&&!favorites.has(row.key)) return false;
     return true;
   }
+  function translateStatic(){
+    const en=language==='en';
+    const set=(selector,value)=>{const node=$(selector);if(node)node.textContent=value;};
+    const setHtml=(selector,value)=>{const node=$(selector);if(node)node.innerHTML=value;};
+    document.documentElement.lang=language;
+    set('.character-directory-hero .eyebrow',en?'TEYVAT ARCHIVE · CHARACTER INDEX':'АРХИВ ТЕЙВАТА · КАТАЛОГ ПЕРСОНАЖЕЙ');
+    set('.character-directory-hero h1',en?'Character archive':'Галерея персонажей');
+    set('.character-directory-hero > p:not(.eyebrow)',en?'Explore Teyvat’s full roster. Search by name, element, weapon or region, then open a detailed character profile.':'Весь ростер Тейвата в одном месте. Найди героя по имени, стихии, оружию или региону и открой подробное досье.');
+    const statLabels=en?['characters in catalogue','published build profiles','latest reviewed data · v7.2']:['персонажей в каталоге','профилей с подробными сборками','актуальность открытых данных · 7.2'];
+    document.querySelectorAll('.directory-hero-stats span').forEach((node,i)=>{if(statLabels[i])node.textContent=statLabels[i];});
+    set('.directory-primary-link',en?'Browse characters':'Найти персонажа');
+    const quiet=$('.directory-quiet-link');if(quiet){quiet.textContent=en?'Open featured profile ↗':'Открыть профиль Царицы ↗';quiet.href='character.html?name=anastasya';}
+    const section=$('.directory-section-title h2');if(section)section.textContent=en?'Featured profiles':'В центре внимания';
+    const sectionCopy=$('.directory-section-title p:not(.eyebrow)');if(sectionCopy)sectionCopy.textContent=en?'Quick access to featured characters and their full profiles.':'Быстрый переход к подробным профилям и сборкам.';
+    const live=$('.directory-live-pill');if(live)live.textContent=en?'Featured':'Подборка';
+    set('.directory-browser-heading .eyebrow',en?'CHARACTER DATABASE':'БАЗА ПЕРСОНАЖЕЙ');
+    set('.directory-browser-heading h2',en?'All characters':'Все персонажи');
+    if(search)search.placeholder=en?'Search by character name…':'Поиск по имени персонажа…';
+    const sortOptions=sort?.options||[];
+    if(sortOptions[0])sortOptions[0].textContent=en?'Name':'По имени';
+    if(sortOptions[1])sortOptions[1].textContent=en?'5★ first':'Сначала 5★';
+    if(sortOptions[2])sortOptions[2].textContent=en?'Newest':'Новые персонажи';
+    set('.directory-filter-row:nth-of-type(1) .directory-filter-label',en?'Element':'Стихия');
+    set('.directory-filter-row:nth-of-type(2) .directory-filter-label',en?'Weapon type':'Тип оружия');
+    set('.directory-filter-bottom .directory-show-favorites span',en?'Favorites only':'Только избранные');
+    const chipText={
+      element:{all:en?'All':'Все',Pyro:en?'Pyro':'Пиро',Hydro:en?'Hydro':'Гидро',Electro:en?'Electro':'Электро',Cryo:en?'Cryo':'Крио',Anemo:en?'Anemo':'Анемо',Geo:en?'Geo':'Гео',Dendro:en?'Dendro':'Дендро'},
+      weapon:{all:en?'All':'Все',Sword:en?'Sword':'Одноручное',Claymore:en?'Claymore':'Двуручное',Polearm:en?'Polearm':'Копьё',Bow:en?'Bow':'Лук',Catalyst:en?'Catalyst':'Катализатор'},
+      rarity:{all:en?'Any rarity':'Любая редкость'}
+    };
+    document.querySelectorAll('[data-element]').forEach(node=>node.textContent=chipText.element[node.dataset.element]||node.textContent);
+    document.querySelectorAll('[data-weapon]').forEach(node=>node.textContent=chipText.weapon[node.dataset.weapon]||node.textContent);
+    document.querySelectorAll('[data-rarity]').forEach(node=>node.textContent=chipText.rarity[node.dataset.rarity]||node.textContent);
+    set('.directory-empty-state b',en?'No characters found':'Никого не нашли');
+    set('.directory-empty-state p',en?'Change the search or reset the filters.':'Измени запрос или сбрось фильтры.');
+    set('#characters-reset',en?'Reset filters':'Сбросить фильтры');
+    set('.directory-footnote',en?'Character data and artwork load from public community APIs. Detailed build recommendations appear where reviewed build data is available.':'Данные персонажей и изображения загружаются из открытых неофициальных API. Полные рекомендации по сборкам доступны там, где опубликованы проверенные руководства.');
+    const featured=document.querySelectorAll('.directory-featured-card');
+    const featuredData=en?[['Cryo · Bow','Anastasya','Open profile ↗'],['Electro · Claymore','Danica','Open profile ↗']]:[['Крио · Лук','Анастасия','Открыть профиль ↗'],['Электро · Двуручный меч','Даника','Открыть профиль ↗']];
+    featured.forEach((card,i)=>{const parts=card.querySelectorAll('small,b,em');if(parts.length===3){parts[0].textContent=featuredData[i][0];parts[1].textContent=featuredData[i][1];parts[2].textContent=featuredData[i][2];}card.href='character.html?name='+(i===0?'anastasya':'danica');});
+    set('.directory-loading-card b',en?'Loading Teyvat archive…':'Собираем архив Тейвата…');
+    set('.directory-loading-card small',en?'Loading character portraits and data':'Загружаем портреты и характеристики персонажей');
+  }
+
   function render(){
     let list=characters.filter(match);
     const mode=sort.value||'name';
@@ -88,8 +138,8 @@
       return '<a class="directory-character-card element-'+esc(String(row.vision||'').toLowerCase())+'" href="character.html?name='+encodeURIComponent(key)+'">'+
         cardImage(row)+
         '<div class="directory-character-copy"><div class="directory-character-tags"><span>'+esc(el)+'</span><span>'+esc(weap)+'</span></div>'+
-        '<h3>'+esc(label(row))+'</h3><span class="directory-character-title">'+esc(language==='ru'?'Путеводитель по сборке':'Build guide')+'</span></div>'+
-        '<button class="directory-favorite" type="button" data-favorite="'+esc(row.key)+'" aria-label="'+esc(favorites.has(row.key)?'Убрать из избранного':'В избранное')+'" aria-pressed="'+favorites.has(row.key)+'">'+(favorites.has(row.key)?'★':'☆')+'</button>'+
+        '<h3>'+esc(label(row))+'</h3><span class="directory-character-title">'+esc(language==='ru'?'Открыть досье':'Open profile')+'</span></div>'+
+        '<button class="directory-favorite" type="button" data-favorite="'+esc(row.key)+'" aria-label="'+esc(language==='ru'?(favorites.has(row.key)?'Убрать из избранного':'В избранное'):(favorites.has(row.key)?'Remove from favorites':'Add to favorites'))+'" aria-pressed="'+favorites.has(row.key)+'">'+(favorites.has(row.key)?'★':'☆')+'</button>'+
         '<span class="directory-card-arrow">↗</span></a>';
     }).join('');
     empty.hidden=list.length>0;
@@ -117,8 +167,8 @@
   async function loadDictionaries(){
     const files=['characters','elements','weapons'];
     await Promise.allSettled(files.map(async file=>{
-      const data=await fetchJSON(GH_RAW+'/ru/'+file+'.json');
-      dictionaries[file]=data||{};
+      try{dictionaries[file]=await fetchJSON(GH_RAW+'/'+language+'/'+file+'.json');}
+      catch{dictionaries[file]={};}
     }));
   }
   async function loadCharacters(){
@@ -141,7 +191,7 @@
     }
     total.textContent=characters.length;
     guided.textContent=characters.filter(row=>row.key==='anastasya'||row.key==='danica'||row.key==='furina'||row.key==='nahida'||row.key==='bennett'||row.key==='xiangling'||row.key==='fischl'||row.key==='xingqiu'||row.key==='kuki-shinobu'||row.key==='sucrose').length;
-    render();
+    translateStatic();render();
   }
   grid.addEventListener('click',event=>{
     const button=event.target.closest('[data-favorite]');
@@ -162,9 +212,8 @@
     document.querySelectorAll('.directory-chip').forEach(chip=>chip.classList.toggle('is-active',['all'].includes(chip.dataset.element||chip.dataset.weapon||chip.dataset.rarity)));
     $('#characters-favorites-only').checked=false;render();
   });
-  try{language=localStorage.getItem('aurumascend-language')==='en'?'en':'ru';}catch{}
-  if(languageSelect){languageSelect.value=language;languageSelect.addEventListener('change',()=>{language=languageSelect.value==='en'?'en':'ru';try{localStorage.setItem('aurumascend-language',language);}catch{}render();});}
-  document.addEventListener('aurum-language-change',event=>{language=event.detail?.language==='en'?'en':'ru';if(languageSelect)languageSelect.value=language;render();});
+  if(languageSelect){languageSelect.value=language;languageSelect.addEventListener('change',()=>{language=languageSelect.value==='en'?'en':'ru';try{localStorage.setItem('aurumascend-language',language);}catch{}translateStatic();render();});}
+  document.addEventListener('aurum-language-change',async event=>{const next=event.detail?.language==='en'?'en':'ru';if(next===language)return;language=next;if(languageSelect)languageSelect.value=language;await loadDictionaries();translateStatic();render();});
   document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();search.focus();}});
-  loadDictionaries().finally(loadCharacters);
+  translateStatic();loadDictionaries().finally(loadCharacters);
 })();
