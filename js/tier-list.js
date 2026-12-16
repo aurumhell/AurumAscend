@@ -186,7 +186,8 @@
     const selectedRoles=activeRole==='all'?ROLE_ORDER:[activeRole];
     const roleSections=selectedRoles.map(role=>{
       const eligible=new Set(roleData.roles[role].map(name=>name.toLowerCase()));
-      const tiers=data.tiers.map(group=>{
+      const visibleTiers=data.tiers.filter(group=>activeTier==='all'||group.tier===activeTier);
+      const tiers=visibleTiers.map(group=>{
         const members=group.characters.filter(name=>{
           const roleName=roleLookupName(name).toLowerCase();
           const matchesRole=eligible.has(roleName);
