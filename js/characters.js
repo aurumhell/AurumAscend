@@ -26,21 +26,42 @@
   const fallbackRu = {
     anastasya:'Анастасия',danica:'Даника',furina:'Фурина',nahida:'Нахида',fischl:'Фишль',xingqiu:'Син Цю',
     'kuki-shinobu':'Куки Синобу',sucrose:'Сахароза','shogun-raiden':'Райдэн',raiden:'Райдэн',xiangling:'Сян Лин',
-    'traveler-anemo':'Путешественник (Анемо)','traveler-geo':'Путешественник (Гео)','traveler-electro':'Путешественник (Электро)','traveler-dendro':'Путешественник (Дендро)','traveler-hydro':'Путешественник (Гидро)','traveler-pyro':'Путешественник (Пиро)','traveler-cryo':'Путешественник (Крио)','dendro-traveler':'Путешественник (Дендро)',
-    bennett:'Беннет',columbina:'Коломбина',alyosha:'Алёша',odette:'Одетта',sandrone:'Сандроне',mitya:'Митя',vesna:'Весна',valeriy:'Валерий'
+    'traveler-aether':'Путешественник (брат)','traveler-lumine':'Путешественник (сестра)','traveler-anemo':'Путешественник (Анемо)','traveler-geo':'Путешественник (Гео)','traveler-electro':'Путешественник (Электро)','traveler-dendro':'Путешественник (Дендро)','traveler-hydro':'Путешественник (Гидро)','traveler-pyro':'Путешественник (Пиро)','traveler-cryo':'Путешественник (Крио)','dendro-traveler':'Путешественник (Дендро)',
+    bennett:'Беннет',columbina:'Коломбина',alyosha:'Алёша',odette:'Одетта',sandrone:'Сандроне',mitya:'Митя',vesna:'Весна',valeriy:'Валерий',
+    qingping:'Цинпин',pingmo:'Пинмо',vodyanitsa:'Водяница',lohen:'Лохен',durin:'Дурин',linnea:'Линнея',varka:'Варка',mavuika:'Мавуика',
+    nicole:'Николь',nefer:'Нефер',flins:'Флинс',ineffa:'Инеффа',zibai:'Цзы Бай',prune:'Прун',illuga:'Иллуга',aino:'Айно',
+    'kaedehara-kazuha':'Кадзуха','kamisato-ayaka':'Аяка','kamisato-ayato':'Аято','sangonomiya-kokomi':'Кокоми','arataki-itto':'Итто',
+    'shikanoin-heizou':'Хэйдзо','yumemizuki-mizuki':'Юмэмидзуки Мидзуки','raiden-shogun':'Райдэн','shogun-raiden':'Райдэн',
+    'hu-tao':'Ху Тао','kuki-shinobu':'Куки Синобу','xianyun':'Сянь Юнь','wriothesley':'Ризли','alhaitham':'Аль-Хайтам',
+    'sangonomiya-kokomi':'Кокоми','kamisato-ayaka':'Аяка','kamisato-ayato':'Аято'
+  };
+  const extraImages = {
+    travelerBoy:'https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png',
+    travelerGirl:'https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png'
   };
   const customCharacters = [
     {key:'anastasya',name:'Anastasya',nameRu:'Анастасия',title:'Tsaritsa',vision:'Cryo',weapon:'Bow',nation:'Snezhnaya',rarity:5,
       img:{banner:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',card:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',icon:'tsaritsa-icon.png',portrait:'tsaritsa-icon.png'}},
     {key:'danica',name:'Danica',nameRu:'Даника',title:'The Maid of the Winter Palace',vision:'Electro',weapon:'Claymore',nation:'Snezhnaya',rarity:5,
-      img:{banner:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',card:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',icon:'danica-icon.webp',portrait:'danica-icon.webp'}}
+      img:{banner:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',card:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',icon:'danica-icon.webp',portrait:'danica-icon.webp'}},
+    {key:'qingping',name:'Qingping',nameRu:'Цинпин',title:'',vision:'Cryo',weapon:'Catalyst',nation:'Liyue',rarity:4,
+      gachabaseId:10000144,gachabaseUrl:'https://gi.gachabase.net/characters/10000144/qingping/beta?lang=ru',
+      img:{card:'https://i.gachabase.net/h9eG2-WpAq1aGhf_oVgaYzXzXDlAhVEBV93tKuYdQF4/q%3A50/f%3Awebp/plain/gi/assets/fea1f8188e5a5deac14720af6384df91.png',portrait:'https://i.gachabase.net/h9eG2-WpAq1aGhf_oVgaYzXzXDlAhVEBV93tKuYdQF4/q%3A50/f%3Awebp/plain/gi/assets/fea1f8188e5a5deac14720af6384df91.png'}},
+    {key:'pingmo',name:'Pingmo',nameRu:'Пинмо',title:'',vision:'Hydro',weapon:'Polearm',nation:'Liyue',rarity:5,
+      gachabaseId:10000142,gachabaseUrl:'https://gi.gachabase.net/characters/10000142/pingmo/beta?lang=ru',
+      img:{card:'https://i.gachabase.net/tpCsBmx2ne9t7A0CMLIFCCOuz0Omyd5HQy3_xSL__Qs/q%3A50/f%3Awebp/plain/gi/assets/90edd6c17ee3bd0289e76e51c64f5fcf.png',portrait:'https://i.gachabase.net/tpCsBmx2ne9t7A0CMLIFCCOuz0Omyd5HQy3_xSL__Qs/q%3A50/f%3Awebp/plain/gi/assets/90edd6c17ee3bd0289e76e51c64f5fcf.png'}},
+    {key:'traveler-aether',name:'Aether',nameRu:'Путешественник (брат)',title:'The Traveler',vision:'Anemo',weapon:'Sword',nation:'Mondstadt',rarity:5,travelerSide:'aether',
+      img:{card:extraImages.travelerBoy,icon:extraImages.travelerBoy,portrait:extraImages.travelerBoy}},
+    {key:'traveler-lumine',name:'Lumine',nameRu:'Путешественник (сестра)',title:'The Traveler',vision:'Anemo',weapon:'Sword',nation:'Mondstadt',rarity:5,travelerSide:'lumine',
+      img:{card:extraImages.travelerGirl,icon:extraImages.travelerGirl,portrait:extraImages.travelerGirl}}
   ];
   const favoritesKey='aurumascend-character-favorites';
   const readFavorites=()=>{try{return new Set(JSON.parse(localStorage.getItem(favoritesKey)||'[]'));}catch{return new Set();}};
   const saveFavorites=set=>{try{localStorage.setItem(favoritesKey,JSON.stringify([...set]));}catch{}};
   let favorites=readFavorites();
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const label=(row)=>language==='ru'?(row.nameRu||dictionaries.characters[row.key]||fallbackRu[row.key]||row.name):row.name;
+  const transliterate = value => String(value||'').replace(/([a-z])/gi, ch => ({a:'а',b:'б',c:'к',d:'д',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'дж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'к',r:'р',s:'с',t:'т',u:'у',v:'в',w:'в',x:'кс',y:'й',z:'з'}[ch.toLowerCase()]||ch)).replace(/\b([А-Яа-я])/g, ch=>ch.toUpperCase());
+  const label=(row)=>language==='ru'?(row.nameRu||dictionaries.characters[row.key]||fallbackRu[row.key]||transliterate(row.name)):row.name;
   const slugKey=key=>String(key||'').toLowerCase().replace(/_/g,'-');
   function imageSources(row){
     const img=row.img||{};
@@ -90,10 +111,11 @@
     set('.character-directory-hero .eyebrow',en?'TEYVAT ARCHIVE · CHARACTER INDEX':'АРХИВ ТЕЙВАТА · КАТАЛОГ ПЕРСОНАЖЕЙ');
     set('.character-directory-hero h1',en?'Character archive':'Галерея персонажей');
     set('.character-directory-hero > p:not(.eyebrow)',en?'Explore Teyvat’s full roster. Search by name, element, weapon or region, then open a detailed character profile.':'Весь ростер Тейвата в одном месте. Найди героя по имени, стихии, оружию или региону и открой подробное досье.');
-    const statLabels=en?['characters in catalogue','published build profiles','latest reviewed data · v7.2']:['персонажей в каталоге','профилей с подробными сборками','актуальность открытых данных · 7.2'];
+    const statLabels=en?['characters in catalogue','published build profiles','tier list · v7.3 · Dec 14, 2026']:['персонажей в каталоге','профилей с подробными сборками','тир-лист · 7.3 · 14.12.2026'];
     document.querySelectorAll('.directory-hero-stats span').forEach((node,i)=>{if(statLabels[i])node.textContent=statLabels[i];});
     set('.directory-primary-link',en?'Browse characters':'Найти персонажа');
-    const quiet=$('.directory-quiet-link');if(quiet){quiet.textContent=en?'Open featured profile ↗':'Открыть профиль Царицы ↗';quiet.href='character.html?name=anastasya';}
+    const quiet=$('.directory-quiet-link[href^="character.html"]');if(quiet){quiet.textContent=en?'Open featured profile ↗':'Открыть профиль Царицы ↗';quiet.href='character.html?name=anastasya';}
+    const tierLink=$('.directory-quiet-link[href="tier-list.html"]');if(tierLink)tierLink.textContent=en?'Character tier list ↗':'Тир-лист персонажей ↗';
     const section=$('.directory-section-title h2');if(section)section.textContent=en?'Featured profiles':'В центре внимания';
     const sectionCopy=$('.directory-section-title p:not(.eyebrow)');if(sectionCopy)sectionCopy.textContent=en?'Quick access to featured characters and their full profiles.':'Быстрый переход к подробным профилям и сборкам.';
     const live=$('.directory-live-pill');if(live)live.textContent=en?'Featured':'Подборка';
@@ -160,8 +182,35 @@
     button.parentElement.querySelectorAll('.directory-chip').forEach(chip=>chip.classList.toggle('is-active',chip===button));
     render();
   }
+  const canonicalCharacterKeys={
+    raiden:'shogun-raiden','raiden-shogun':'shogun-raiden','raidenshogun':'shogun-raiden',
+    hutao:'hu-tao','hu-tao':'hu-tao','kamisatoayaka':'kamisato-ayaka','kamisatoayato':'kamisato-ayato',
+    kaedeharakazuha:'kaedehara-kazuha','sangonomiyakokomi':'sangonomiya-kokomi',
+    kukishinobu:'kuki-shinobu','aratakiitto':'arataki-itto','shikanoinheizou':'shikanoin-heizou',
+    yaemiko:'yae-miko'
+  };
+  function normalizeApiCharacter(row){
+    const rawKey=slugKey(row?.key||row?.id||row?.name);
+    const key=canonicalCharacterKeys[rawKey]||rawKey;
+    return {...row,key,name:row?.name||row?.nameEn||key,vision:row?.vision||row?.element||null,
+      weapon:row?.weapon||row?.weapon_type||null,nation:row?.nation||row?.region||null,
+      rarity:Number(row?.rarity)||null,img:row?.img||row?.images||{}};
+  }
+  function isTravelerVariant(key){
+    return /^(traveler|aether|lumine|dendro-traveler)(-|$)/.test(key)||/^traveler(?:anemo|geo|electro|dendro|hydro|pyro|cryo)$/.test(key)||key==='traveler';
+  }
   function addCustom(rows){
-    const byKey=new Map(rows.map(row=>[slugKey(row.key),row]));
+    const byKey=new Map();
+    (Array.isArray(rows)?rows:[]).map(normalizeApiCharacter).filter(row=>row.key&&!isTravelerVariant(row.key))
+      .forEach(row=>{
+        const previous=byKey.get(row.key)||{};
+        byKey.set(row.key,{
+          ...row,...previous,key:row.key,
+          name:previous.name||row.name,vision:previous.vision||row.vision,weapon:previous.weapon||row.weapon,
+          nation:previous.nation||row.nation,rarity:previous.rarity||row.rarity,
+          img:{...(row.img||{}),...(previous.img||{})}
+        });
+      });
     customCharacters.forEach(custom=>{
       const previous=byKey.get(custom.key)||{};
       byKey.set(custom.key,{...previous,...custom,img:{...(previous.img||{}),...custom.img}});
@@ -188,22 +237,15 @@
   }
   async function loadCharacters(){
     grid.innerHTML='<div class="directory-loading-card"><span class="loader-orbit"></span><b>Собираем архив Тейвата…</b><small>Загружаем портреты и характеристики персонажей</small></div>';
-    try{
-      const payload=await fetchJSON(API+'/characters?details=true&sort=name&order=asc');
-      const rows=Array.isArray(payload.characters)?payload.characters:[];
-      if(!rows.length) throw new Error('Empty catalogue');
-      characters=addCustom(rows);
-    }catch(primary){
-      try{
-        const rows=await fetchJSON(ALT_API+'/characters/all?lang=en');
-        characters=addCustom((Array.isArray(rows)?rows:[]).map(row=>({...row,key:slugKey(row.key||row.id||row.name),vision:row.vision||row.element,weapon:row.weapon||row.weapon_type,img:row.img||{icon:row.images?.icon,card:row.images?.card,portrait:row.images?.portrait}})));
-      }catch(secondary){
-        loadError=true;
-        grid.innerHTML='<div class="directory-loading-card"><b>Не удалось подключиться к каталогу</b><small>Проверь соединение и попробуй ещё раз.</small><button type="button" id="characters-retry">Повторить</button></div>';
-        $('#characters-retry')?.addEventListener('click',loadCharacters);
-        return;
-      }
-    }
+    const sources=await Promise.allSettled([
+      fetchJSON(API+'/characters?details=true&sort=name&order=asc'),
+      fetchJSON(ALT_API+'/characters/all?lang=en')
+    ]);
+    const primary=sources[0].status==='fulfilled'?(sources[0].value.characters||[]):[];
+    const secondary=sources[1].status==='fulfilled'?(Array.isArray(sources[1].value)?sources[1].value:[]):[];
+    const rows=[...primary,...secondary];
+    characters=addCustom(rows);
+    if(!rows.length)loadError=true;
     total.textContent=characters.length;
     guided.textContent='—';
     loadGuideCoverage().then(value=>{guided.textContent=String(value);}).catch(()=>{guided.textContent='—';});

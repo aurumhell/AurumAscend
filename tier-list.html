@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08152f">
+  <meta name="description" content="Тир-лист персонажей Genshin Impact версии 7.3 с уровнями SS–D, поиском и ссылками на профили.">
+  <title>AurumAscend — Тир-лист персонажей</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/aurum-experience.css">
+</head>
+<body data-page="tier-list">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar aurum-topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">✦</span><span>AurumAscend</span><small>проект AurumHell</small></a>
+    <nav class="site-nav" aria-label="Основная навигация"></nav>
+    <div class="topbar-right">
+      <label class="language-picker" for="language-select"><span class="language-glyph">文</span><select id="language-select" class="language-select" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option></select></label>
+    </div>
+  </header>
+  <main class="tier-page-shell">
+    <section class="tier-hero">
+      <p class="eyebrow" data-tier-i18n="eyebrow">МЕТА · ВЕРСИЯ 7.3</p>
+      <h1 data-tier-i18n="title">Тир-лист персонажей</h1>
+      <p data-tier-i18n="intro">Сравнение персонажей по общей эффективности в текущей версии игры.</p>
+      <div class="tier-meta"><span id="tier-version">Genshin Impact 7.3</span><span id="tier-updated">Обновлено: 14.12.2026</span></div>
+      <a class="directory-quiet-link" href="characters.html" data-tier-i18n="back">← К каталогу персонажей</a>
+    </section>
+    <section class="tier-controls">
+      <label class="directory-search-wrap"><span aria-hidden="true">⌕</span><input id="tier-search" type="search" placeholder="Поиск персонажа…" autocomplete="off"></label>
+      <div class="tier-filter-row" id="tier-filters">
+        <button type="button" class="directory-chip is-active" data-tier="all">Все уровни</button>
+        <button type="button" class="directory-chip" data-tier="SS">SS</button>
+        <button type="button" class="directory-chip" data-tier="S">S</button>
+        <button type="button" class="directory-chip" data-tier="A">A</button>
+        <button type="button" class="directory-chip" data-tier="B">B</button>
+        <button type="button" class="directory-chip" data-tier="C">C</button>
+        <button type="button" class="directory-chip" data-tier="D">D</button>
+      </div>
+    </section>
+    <div id="tier-content" class="tier-content" aria-live="polite"><div class="directory-loading-card"><span class="loader-orbit"></span><b>Загружаем рейтинг…</b></div></div>
+    <p class="tier-disclaimer" id="tier-methodology"></p>
+    <p class="directory-footnote"><span data-tier-i18n="sourceLabel">Источник:</span> <a id="tier-source" href="https://genshinlab.com/genshin-impact-7-3-tier-list/" target="_blank" rel="noopener noreferrer">GenshinLab · Version 7.3 Tier List</a>. <span data-tier-i18n="disclaimer">Рейтинг сторонний и субъективный; положение персонажа зависит от состава отряда, инвестиций и игрового контента.</span></p>
+  </main>
+  <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><span>Не связан с HoYoverse.</span></footer>
+  <script src="js/tier-list.js"></script>
+  <script src="js/site-nav.js"></script>
+</body>
+</html>

@@ -211,7 +211,8 @@ try {
     await page.route('https://genshin-api.deve.sh/weapons/torrents-of-spring', route => route.fulfill({
       status: 404, contentType: 'application/json', body: JSON.stringify({ error: 'Not found' })
     }));
-    await page.locator('.site-nav-link[href="weapons.html"]').click();
+    await page.locator('.mobile-menu-toggle').click();
+    await page.locator('.mobile-menu-panel .site-nav-link[href="weapons.html"]').click();
     await page.waitForFunction(() => location.pathname.endsWith('/weapons.html'));
     await page.waitForSelector('#weapons-grid .weapon-card', { timeout: 10000 });
     const weaponsPageValid = await page.evaluate(() =>
@@ -297,7 +298,8 @@ try {
       document.querySelector('#weapon-compatible-grid .weapon-character-info b')?.textContent === 'Даника'
     );
 
-    await page.locator('.site-nav-link[href="card.html"]').click();
+    await page.locator('.mobile-menu-toggle').click();
+    await page.locator('.mobile-menu-panel .site-nav-link[href="card.html"]').click();
     await page.waitForFunction(() => location.pathname.endsWith('/card.html'));
     await page.waitForSelector('.settings-panel');
     if (!weaponsPageValid) failures.push(`[${width}px] Weapons page smoke test failed`);

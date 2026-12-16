@@ -2,9 +2,7 @@
 (() => {
   'use strict';
   const weaponExpMaterials = [
-    {key:'mystic-enhancement-ore',name:'Mystic Enhancement Ore',quantity:906,rarity:3,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104013.png'},
-    {key:'fine-enhancement-ore',name:'Fine Enhancement Ore',quantity:2,rarity:2,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104012.png'},
-    {key:'enhancement-ore',name:'Enhancement Ore',quantity:2,rarity:1,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104011.png'}
+    {key:'mystic-enhancement-ore',name:'Mystic Enhancement Ore',quantity:907,rarity:3,category:'weapon-exp',image:'https://enka.network/ui/UI_ItemIcon_104013.png'}
   ];
   const silverdawnMaterials = [
     {key:'ethereal-glimmershard',name:'Ethereal Glimmershard',quantity:15,rarity:2,category:'weapon-ascension'},
@@ -42,7 +40,7 @@
      descriptionRu:'Длинный лук, чистый, как зимний рассвет. Говорят, его выковали из первого кристального пламени, зажжённого в Факеле Кресника.',
      base_atk:674,sub_stat:'CRIT DMG',stats:{max_level:90,sub_stat:{percent:true},levels:[{level:90,atk:674,sub_stat:44.1}]},growth:{max_level:90},
      passive_name:'White Star Overture',passive_name_ru:'Увертюра Белой звезды',passive_desc:silverdawnEffect,passive_desc_ru:silverdawnEffectRu,
-     passive_upgrades:[silverdawnEffect],passive_upgrades_ru:[silverdawnEffectRu],refinementLevels:1,mora:1131445,materials:silverdawnMaterials,
+     passive_upgrades:[silverdawnEffect],passive_upgrades_ru:[silverdawnEffectRu],refinementLevels:1,mora:1131445,weaponExp:9064450,materials:silverdawnMaterials,
      signatureCharacter:{key:'anastasya',name:'Anastasya',nameRu:'Анастасия (Царица)',vision:'Cryo',weapon:'Bow',rarity:5,img:{icon:'tsaritsa-icon.png'}},
      usage:{
        ru:{summary:'Лучше всего использовать на Анастасии в атакующем стиле «Слава», когда она проводит основную часть времени на поле. Для поддержки отряда сравни с «Рождённой ветром мелодией» или «Элегией погибели»: они могут дать команде больше общего урона.',
@@ -56,7 +54,7 @@
      descriptionRu:'Гигантский меч, тяжёлый, словно корабельный якорь. По легенде, он когда-то принадлежал основателю порта Беловодье.',
      base_atk:741,sub_stat:'ATK%',stats:{max_level:90,sub_stat:{percent:true},levels:[{level:90,atk:741,sub_stat:16.5}]},growth:{max_level:90},
      passive_name:'Wavebreaking Thunder',passive_name_ru:'Гром, раскалывающий волны',passive_desc:torrentsEffect,passive_desc_ru:torrentsEffectRu,
-     passive_upgrades:[torrentsEffect],passive_upgrades_ru:[torrentsEffectRu],refinementLevels:1,mora:1131445,materials:torrentsMaterials,
+     passive_upgrades:[torrentsEffect],passive_upgrades_ru:[torrentsEffectRu],refinementLevels:1,mora:1131445,weaponExp:9064450,materials:torrentsMaterials,
      signatureCharacter:{key:'danica',name:'Danica',nameRu:'Даника',vision:'Electro',weapon:'Claymore',rarity:5,img:{icon:'danica-icon.webp'}},
      usage:{
        ru:{summary:'В первую очередь это оружие для Даники в поддерживающей роли. Её Электро-атаки активируют усиление урона «Звёздного проводника» для активного персонажа, поэтому после подготовки навыком и взрывом стихии передавай поле главному бойцу.',

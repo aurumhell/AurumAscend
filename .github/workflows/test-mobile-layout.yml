@@ -32,6 +32,9 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check js/app.js
+          node --check js/characters.js
+          node --check js/character-detail.js
+          node --check js/tier-list.js
           node --check js/data.js
           node --check js/i18n.js
           node --check js/weapons.js
