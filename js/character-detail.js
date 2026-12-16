@@ -32,7 +32,7 @@ const ui={
   characters:'Персонажей',weaponSword:'Одноручный меч',weaponClaymore:'Двуручный меч',weaponPolearm:'Копьё',weaponBow:'Лук',weaponCatalyst:'Катализатор',
   elementPyro:'Пиро',elementHydro:'Гидро',elementElectro:'Электро',elementCryo:'Крио',elementAnemo:'Анемо',elementGeo:'Гео',elementDendro:'Дендро',
   sands:'Часы',goblet:'Кубок',circlet:'Корона',other:'Другое',fourPiece:'4 предмета',piece:'предмета',
-  unknown:'Неизвестно',support:'Поддержка',dps:'Основной боец',offfield:'Урон вне поля',loading:'Загружаем данные…',birthday:'День рождения',affiliation:'Организация',ascension:'Характеристика возвышения',constellationName:'Созвездие',chooseOne:'Выбрать один',chooseTwo:'Выбрать два',gameplayTips:'Советы по игре',buildNotes:'Пояснения к сборке',rotationTitle:'Ротация'
+  unknown:'Неизвестно',support:'Поддержка',dps:'Основной боец',offfield:'Урон вне поля',loading:'Загружаем данные…',birthday:'День рождения',affiliation:'Организация',ascension:'Характеристика возвышения',constellationName:'Созвездие',chooseOne:'Выбрать один',chooseTwo:'Выбрать два',gameplayTips:'Советы по игре',buildNotes:'Пояснения к сборке',rotationTitle:'Ротация',roleGuideTitle:'Доступные роли персонажа',roleGuideCopy:'Для этого персонажа есть несколько вариантов сборки. Выбери подходящую роль во вкладке «Сборка», а затем подбери союзников под реакцию, усиление и выживаемость.'
  },
  en:{
   back:'All characters',database:'TEYVAT DATABASE',overview:'Abilities',build:'Build',teams:'Teams',
@@ -56,7 +56,7 @@ const ui={
   characters:'Characters',weaponSword:'Sword',weaponClaymore:'Claymore',weaponPolearm:'Polearm',weaponBow:'Bow',weaponCatalyst:'Catalyst',
   elementPyro:'Pyro',elementHydro:'Hydro',elementElectro:'Electro',elementCryo:'Cryo',elementAnemo:'Anemo',elementGeo:'Geo',elementDendro:'Dendro',
   sands:'Sands',goblet:'Goblet',circlet:'Circlet',other:'Other',fourPiece:'4-piece',piece:'pieces',
-  unknown:'Unknown',support:'Support',dps:'On-field DPS',offfield:'Off-field DPS',loading:'Loading data…',birthday:'Birthday',affiliation:'Affiliation',ascension:'Ascension stat',constellationName:'Constellation',chooseOne:'Choose one',chooseTwo:'Choose two',gameplayTips:'Gameplay tips',buildNotes:'Build notes',rotationTitle:'Rotation'
+  unknown:'Unknown',support:'Support',dps:'On-field DPS',offfield:'Off-field DPS',loading:'Loading data…',birthday:'Birthday',affiliation:'Affiliation',ascension:'Ascension stat',constellationName:'Constellation',chooseOne:'Choose one',chooseTwo:'Choose two',gameplayTips:'Gameplay tips',buildNotes:'Build notes',rotationTitle:'Rotation',roleGuideTitle:'Available character roles',roleGuideCopy:'Build data is available for the roles below. Choose a role in the Build tab, then fill the remaining team slots with reaction enablers, buffers and sustain.'
  }
 };
 let lang='ru';
@@ -478,7 +478,8 @@ function renderTeams(){
   const role=translatedEditorialRole(slug,editorial.roles?.[slug]||Object.values(editorial.roles||{})[0]);
   teams=role?.teams||[];
  }else teams=curatedTeams[key]||[];
- content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('teams')+'</p><h2>'+t('teamsTitle')+'</h2><p>'+t('noTeamsCopy')+'</p></div></div>'+renderTeamCards(teams);
+ const roleGuide=!teams.length&&buildRoles.length?'<section class="detail-team-role-guide"><h3>'+t('roleGuideTitle')+'</h3><p>'+t('roleGuideCopy')+'</p><div>'+buildRoles.map(role=>'<span>'+esc(roleTitle(role))+'</span>').join('')+'</div></section>':'';
+ content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('teams')+'</p><h2>'+t('teamsTitle')+'</h2><p>'+t('noTeamsCopy')+'</p></div></div>'+roleGuide+renderTeamCards(teams);
  hydrateTeamImages();
 }
 async function hydrateTeamImages(){
