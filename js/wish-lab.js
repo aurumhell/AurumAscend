@@ -228,6 +228,269 @@
     }
   }
 
+
+  const wishStorageKey = 'aurumascend.wish-history.v1';
+  const pageSize = 20;
+  const maxPagesPerBanner = 500;
+  const apiBannerTypes = [
+    { code: '100', label: 'Молитва новичка' },
+    { code: '200', label: 'Стандартная молитва' },
+    { code: '301', label: 'Молитва события персонажа' },
+    { code: '302', label: 'Молитва события оружия' },
+    { code: '500', label: 'Хроники' }
+  ];
+  let importController = null;
+
+  function readStoredApiHistory() {
+    try {
+      const value = JSON.parse(localStorage.getItem(wishStorageKey) || 'null');
+      if (value && Array.isArray(value.pulls)) return value;
+    } catch (error) {
+      console.warn('Could not read local wish history cache.');
+    }
+    return { version: 1, uid: '', pulls: [] };
+  }
+
+  function storedType(row) {
+    const code = String(row.gacha_type ?? row.gachaType ?? '');
+    return code === '400' ? '301' : code;
+  }
+
+  function recordKey(row, uid) {
+    const id = row.id ?? row.wish_id;
+    if (id != null && id !== '') return String(uid || row.uid || '') + ':' + String(id);
+    return [uid || row.uid || '', storedType(row), row.time || '', row.name || ''].join(':');
+  }
+
+  function parseWishTime(value) {
+    if (typeof value === 'string') {
+      const match = value.match(/^(\\d{4})-(\\d{2})-(\\d{2})[ T](\\d{2}):(\\d{2}):(\\d{2})$/);
+      if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5]), Number(match[6]));
+    }
+    return toDate(value);
+  }
+
+  function setAutoMessage(text, kind) {
+    const node = $('auto-import-message');
+    node.textContent = text;
+    node.className = 'wish-lab-message' + (kind ? ' is-' + kind : '');
+  }
+
+  function setProgress(percent, stage) {
+    $('auto-import-progress-wrap').hidden = false;
+    $('auto-import-progress').style.width = Math.max(0, Math.min(100, percent)) + '%';
+    $('auto-import-percent').textContent = Math.round(percent) + '%';
+    $('auto-import-stage').textContent = stage;
+  }
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function requestWishPage(historyUrl, server, gachaType, page, endId, signal) {
+    if (!window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey || !window.SUPABASE_CONFIG?.anonKey) {
+      throw new Error('Не найдена публичная конфигурация Supabase. Обнови страницу после публикации.');
+    }
+    const endpoint = window.SUPABASE_CONFIG.url.replace(/\\/$/, '') + '/functions/v1/wish-history-proxy';
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: window.SUPABASE_CONFIG.publishableKey,
+        Authorization: 'Bearer ' + window.SUPABASE_CONFIG.anonKey
+      },
+      body: JSON.stringify({
+        historyUrl,
+        server,
+        gachaType,
+        page,
+        endId,
+        size: pageSize,
+        lang: 'ru-ru'
+      }),
+      signal
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error || data.message || ('Ошибка прокси HoYoverse: HTTP ' + response.status));
+    }
+    if (Number(data.retcode) !== 0) {
+      throw new Error(data.message || ('HoYoverse вернул код ошибки ' + data.retcode));
+    }
+    return data;
+  }
+
+  async function runAutomaticImport() {
+    const input = $('wish-history-url');
+    const historyUrl = input.value.trim();
+    const server = $('wish-server').value;
+    if (!historyUrl) {
+      setAutoMessage('Вставь полную ссылку истории молитв из игры.', 'error');
+      input.focus();
+      return;
+    }
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(historyUrl);
+    } catch {
+      setAutoMessage('Ссылка выглядит некорректно. Нужен полный URL, а не только authkey.', 'error');
+      return;
+    }
+    if (parsedUrl.protocol !== 'https:' || !parsedUrl.searchParams.get('authkey')) {
+      setAutoMessage('В ссылке не найден параметр authkey. Проверь, что скопирован полный URL истории молитв.', 'error');
+      return;
+    }
+
+    const importButton = $('auto-import-button');
+    const cancelButton = $('cancel-auto-import-button');
+    importController = new AbortController();
+    importButton.disabled = true;
+    cancelButton.hidden = false;
+    importButton.textContent = 'Импорт выполняется…';
+    setProgress(1, 'Подготовка запроса к HoYoverse…');
+    setAutoMessage('Ссылка используется только во время текущего импорта. Она не сохраняется в localStorage или базе данных.');
+
+    try {
+      const stored = readStoredApiHistory();
+      const oldRows = stored.pulls || [];
+      let uid = stored.uid ? String(stored.uid) : '';
+      const additions = [];
+      let totalPages = 0;
+      let completedTypes = 0;
+      let detectedRegion = '';
+
+      for (const type of apiBannerTypes) {
+        if (importController.signal.aborted) throw new DOMException('Импорт остановлен.', 'AbortError');
+        setProgress(3 + completedTypes * 18, 'Проверяю: ' + type.label);
+        const previousRows = oldRows.filter(row => storedType(row) === type.code);
+        const newestOld = previousRows.reduce((max, row) => {
+          const time = parseWishTime(row.time)?.getTime() ?? 0;
+          return Math.max(max, time);
+        }, 0);
+
+        let page = 1;
+        let endId = '0';
+        let finishedBanner = false;
+
+        while (page <= maxPagesPerBanner) {
+          if (importController.signal.aborted) throw new DOMException('Импорт остановлен.', 'AbortError');
+
+          const payload = await requestWishPage(historyUrl, server, type.code, page, endId, importController.signal);
+          detectedRegion = payload.data?.region || detectedRegion;
+          const list = Array.isArray(payload.data?.list) ? payload.data.list : [];
+          if (list.length === 0) {
+            finishedBanner = true;
+            break;
+          }
+
+          let reachedPreviouslySaved = false;
+          for (const row of list) {
+            const rowUid = row.uid == null ? '' : String(row.uid);
+            if (rowUid) {
+              if (uid && uid !== rowUid) {
+                throw new Error('Ссылка принадлежит другому UID, чем сохранённая история. Очисти локальную историю или используй правильный аккаунт.');
+              }
+              uid = rowUid;
+            }
+            const rowDate = parseWishTime(row.time);
+            if (!rowDate) continue;
+            if (newestOld && rowDate.getTime() <= newestOld) {
+              reachedPreviouslySaved = true;
+              break;
+            }
+            additions.push({ ...row, gacha_type: String(row.gacha_type || type.code) });
+          }
+
+          totalPages++;
+          const progress = Math.min(94, 4 + completedTypes * 18 + Math.min(14, page * 1.4));
+          setProgress(progress, type.label + ' · страница ' + page + ' · новых записей: ' + additions.length.toLocaleString('ru-RU'));
+
+          if (reachedPreviouslySaved || list.length < pageSize) {
+            finishedBanner = true;
+            break;
+          }
+          const last = list[list.length - 1];
+          if (!last.id) {
+            throw new Error('HoYoverse не вернул идентификатор последней записи для перехода к следующей странице.');
+          }
+          endId = String(last.id);
+          page++;
+          await sleep(650);
+        }
+
+        if (!finishedBanner && page > maxPagesPerBanner) {
+          throw new Error('Достигнут защитный предел страниц для ' + type.label + '. Импорт остановлен, чтобы избежать бесконечных запросов.');
+        }
+
+        completedTypes++;
+        setProgress(4 + completedTypes * 18, 'Завершено: ' + type.label);
+        await sleep(350);
+      }
+
+      const merged = new Map();
+      for (const row of oldRows) merged.set(recordKey(row, uid), row);
+      for (const row of additions) merged.set(recordKey(row, uid), row);
+      const allRows = Array.from(merged.values()).sort((a, b) => {
+        return (parseWishTime(a.time)?.getTime() ?? 0) - (parseWishTime(b.time)?.getTime() ?? 0);
+      });
+
+      try {
+        localStorage.setItem(wishStorageKey, JSON.stringify({
+          version: 1,
+          uid,
+          region: detectedRegion,
+          updatedAt: new Date().toISOString(),
+          pulls: allRows
+        }));
+      } catch {
+        throw new Error('Недостаточно места в локальном хранилище браузера. Экспортируй старую историю и освободи место.');
+      }
+
+      const parsed = normalizeRows(allRows);
+      sourceLabel = 'HoYoverse API · ' + server + (uid ? ' · UID ' + uid : '');
+      render(parsed);
+      setProgress(100, 'Импорт завершён');
+      const addedCount = allRows.length - oldRows.length;
+      setAutoMessage(
+        addedCount > 0
+          ? 'Готово! Добавлено новых записей: ' + addedCount.toLocaleString('ru-RU') + '. Всего сохранено локально: ' + allRows.length.toLocaleString('ru-RU') + '.'
+          : 'Новых записей нет — история уже актуальна. Локально сохранено: ' + allRows.length.toLocaleString('ru-RU') + '.',
+        'success'
+      );
+      input.value = '';
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        setAutoMessage('Импорт остановлен. Уже сохранённая история не повреждена.', 'error');
+        $('auto-import-progress-wrap').hidden = true;
+      } else {
+        setAutoMessage(error.message || 'Не удалось получить историю от HoYoverse.', 'error');
+      }
+    } finally {
+      importController = null;
+      importButton.disabled = false;
+      importButton.innerHTML = 'Получить историю из HoYoverse <span>↗</span>';
+      cancelButton.hidden = true;
+    }
+  }
+
+  $('auto-import-button').addEventListener('click', runAutomaticImport);
+  $('cancel-auto-import-button').addEventListener('click', () => {
+    if (importController) importController.abort();
+  });
+  $('toggle-wish-url').addEventListener('click', () => {
+    const input = $('wish-history-url');
+    input.type = input.type === 'password' ? 'text' : 'password';
+  });
+
+  // Restore previously imported records without asking the user to paste the authkey again.
+  const cachedHistory = readStoredApiHistory();
+  if (cachedHistory.pulls.length) {
+    const cached = normalizeRows(cachedHistory.pulls);
+    sourceLabel = 'Локальная история' + (cachedHistory.uid ? ' · UID ' + cachedHistory.uid : '');
+    render(cached);
+    setAutoMessage('Восстановлена история из браузера: ' + cachedHistory.pulls.length.toLocaleString('ru-RU') + ' записей. Секретная ссылка не хранится.');
+  }
+
   function exportJson() {
     const payload = {
       app: 'AurumAscend Wish Lab',
