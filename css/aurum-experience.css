@@ -188,3 +188,38 @@ body.mobile-menu-open{overflow:hidden}
 @media(max-width:640px){.tier-page-shell{padding:18px 12px 55px}.tier-group{padding:12px}.tier-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-material-grid{grid-template-columns:1fr}}
 
 .detail-team-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.detail-team-links a{padding:9px 12px;border:1px solid #d9bd8355;border-radius:10px;color:#e7d4a9;background:#ffffff08;text-decoration:none;font-size:11px;font-weight:800}.detail-team-links a:hover{border-color:#9bdbe4;color:#bdeff0}
+
+
+/* Role-aware character tier list; artwork is intentionally icon-only. */
+.tier-role-controls{display:grid;gap:10px;padding:17px 18px;border:1px solid #d8c18a2d;border-radius:16px;background:linear-gradient(135deg,#102344c9,#09172fd9)}
+.tier-role-controls h2{margin:0;color:#f4e5c5;font:600 19px Cinzel,serif}
+.tier-role-note{margin:0;color:#9eafca;font-size:11px;line-height:1.65}
+.tier-role-section{display:grid;gap:14px;padding:18px;border:1px solid #d8c18a30;border-radius:20px;background:linear-gradient(135deg,#102344a8,#07152bd9)}
+.tier-role-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:4px 2px 8px}
+.tier-role-heading h2{margin:3px 0 7px;color:#f5e8c8;font:600 clamp(21px,3vw,28px) Cinzel,serif}
+.tier-role-heading p:not(.eyebrow){max-width:760px;margin:0;color:#aebdd3;font-size:12px;line-height:1.75}
+.tier-role-count{flex:0 0 auto;padding:7px 10px;border:1px solid #d8c18a38;border-radius:9px;color:#dbc895;background:#ffffff08;font-size:10px;font-weight:800;white-space:nowrap}
+.tier-role-tier-stack{display:grid;gap:12px}
+.tier-role-section .tier-group{padding:14px;border-radius:15px;background:#08172dc9}
+.tier-role-section .tier-group-heading{margin-bottom:11px}
+.tier-role-section .tier-group-heading>span{width:44px;height:44px;border-radius:12px;font-size:16px}
+.tier-role-section .tier-character-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tier-role-section .tier-character-art{width:62px;height:62px;border-radius:14px;background:linear-gradient(145deg,#243b5c,#101d36)}
+.tier-role-section .tier-character-art img{width:100%;height:100%;padding:3px;object-fit:contain;object-position:center}
+.tier-character-icon-placeholder{display:grid;place-items:center;width:100%;height:100%;color:#e2c98f;font-size:23px;background:radial-gradient(circle,#2a4160,#111d34)}
+.tier-role-section .tier-character-card{min-height:104px;gap:6px;padding:8px 5px}
+.tier-role-section .tier-character-name{font-size:10px;overflow-wrap:anywhere}
+.tier-role-section .tier-character-element{font-size:8px}
+.tier-character-icon{display:block}
+@media(max-width:640px){
+  .tier-role-controls{padding:14px}
+  .tier-role-section{padding:12px;gap:10px}
+  .tier-role-heading{gap:8px;align-items:flex-start}
+  .tier-role-heading h2{font-size:20px}
+  .tier-role-heading p:not(.eyebrow){font-size:10px;line-height:1.6}
+  .tier-role-count{padding:6px 7px;font-size:9px}
+  .tier-role-section .tier-group{padding:10px}
+  .tier-role-section .tier-character-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .tier-role-section .tier-character-art{width:56px;height:56px}
+  .tier-role-section .tier-character-card{min-height:96px;padding:7px 4px}
+}
