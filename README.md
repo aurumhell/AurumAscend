@@ -126,7 +126,8 @@ AurumAscend — независимый фанатский проект, не с�
 ### Установка переходного этапа
 
 1. Выполните `supabase/migrations/001_aurum_asset_manager.sql` в SQL Editor.
-2. Убедитесь, что GitHub Secret `SUPABASE_URL` задан.
+2. Затем выполните `supabase/migrations/002_add_foreign_key_indexes.sql`: миграция добавляет индексы для поиска по внешним ключам материалов.
+3. Убедитесь, что GitHub Secret `SUPABASE_URL` задан.
 3. Убедитесь, что `SUPABASE_SECRET_KEY` — именно серверный `sb_secret_...` либо legacy service-role JWT. Не используйте publishable key.
 4. Запустите workflow `Sync Genshin character catalog`: он сначала соберёт источник, затем импортирует подготовленные данные в AurumAssetManager.
 
@@ -135,3 +136,17 @@ AurumAscend — независимый фанатский проект, не с�
 **Состояние синхронизации:** после слияния изменений workflow загружает восемь изображений с GachaBase CDN, добавляет четыре персонажа и четыре полных плана в `character_catalog`, затем заполняет `aa_characters`, `aa_materials`, `aa_assets` и `aa_character_materials`. Запись блокируется при отсутствии любого портрета или фона, материала в словаре или количества в плане. Веб-интерфейс читает совместимый снимок `character_catalog`, а нормализованные таблицы наполняются тем же запуском.
 
 Workflow `Sync Genshin character catalog` автоматически запускается после изменения каталога персонажей или загрузчика в `main`; при необходимости его можно вызвать вручную из Actions. Он проверяет портреты и полные планы материалов четырёх дополнительных персонажей перед записью.
+
+### Обслуживание каталога и безопасность БД
+
+Скрипт `scripts/aurum-asset-manager/import-legacy.mjs` ведёт историю попыток в `aa_sync_runs`: начало, успешное завершение или ошибка. После успешного импорта `aa_catalog_state` обновляет `updated_at` и отражает фактическое количество строк в `aa_characters`, `aa_materials` и `aa_assets`, а не только размер последней порции импорта.
+
+**Важно для существующих баз:** проверка Supabase обнаружила отключённый RLS на `public.catalog_sync_log` и `public.catalog_versions`. Сейчас в схеме нет политик для этих таблиц, а ролям `anon` и `authenticated` не выданы права SELECT/INSERT/UPDATE/DELETE. Эти таблицы не используются текущим кодом сайта. Не включайте RLS вслепую: сначала убедитесь, что внешние интеграции не обращаются к ним. Если они предназначены только для серверной синхронизации, администратор может отдельно выполнить:
+
+```sql
+ALTER TABLE public.catalog_sync_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.catalog_versions ENABLE ROW LEVEL SECURITY;
+```
+
+После включения RLS доступ через `anon` и `authenticated` останется закрытым до добавления специально спроектированных политик; серверный `service_role` продолжит работать в обход RLS. Не создавайте публичные политики чтения или записи для журналов синхронизации.
+
