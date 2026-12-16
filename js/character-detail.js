@@ -197,18 +197,22 @@ async function loadLocalizedGameData(base,requestedKey=key){
   const meta=metaResult.status==='fulfilled'?metaResult.value:null;
   const talentData=talentResult.status==='fulfilled'?talentResult.value:null;
   const constellationData=constellationResult.status==='fulfilled'?constellationResult.value:null;
-  if(!meta&&!talentData&&!constellationData)continue;
+  let alternate=null;
+  if(lang==='ru'&&(!meta||!talentData||!constellationData)){
+   try{alternate=await get(ALT+'/characters/'+encodeURIComponent(slug)+'?lang=ru');}catch{}
+  }
+  if(!meta&&!talentData&&!constellationData&&!alternate)continue;
   const localized={...base};
   if(meta){
    Object.assign(localized,{
-    name:meta.name||base.name,
-    title:meta.title||(lang==='ru'?'':base.title),
-    description:meta.description||(lang==='ru'?'Описание персонажа пока не переведено.':base.description),
+    name:meta.name||alternate?.name||base.name,
+    title:meta.title||alternate?.title||(lang==='ru'?'':base.title),
+    description:meta.description||alternate?.description||(lang==='ru'?'Описание персонажа пока не переведено.':base.description),
     visionLabel:meta.elementText||(lang==='ru'?(ui.ru[elementMap[base.vision]]||base.vision):base.vision),
     weaponLabel:meta.weaponText||(lang==='ru'?(ui.ru[weaponMap[base.weapon]]||base.weapon):base.weapon),
-    nation:meta.region||base.nation,birthday:meta.birthday||base.birthday,
-    affiliation:meta.affiliation||(lang==='ru'?'':base.affiliation),
-    constellation:meta.constellation||(lang==='ru'?'':base.constellation),
+    nation:meta.region||alternate?.nation||base.nation,birthday:meta.birthday||alternate?.birthday||base.birthday,
+    affiliation:meta.affiliation||alternate?.affiliation||(lang==='ru'?'':base.affiliation),
+    constellation:meta.constellation||alternate?.constellation||(lang==='ru'?'':base.constellation),
     substatText:meta.substatText||(lang==='ru'?'':base.substatText),gender:meta.gender||base.gender
    });
   }
@@ -232,15 +236,20 @@ async function loadLocalizedGameData(base,requestedKey=key){
    localized.passiveTalents=['passive1','passive2','passive3'].map(field=>{
     const row=talentData[field];return row?{name:row.name,description:row.description||row.descriptionRaw||''}:null;
    }).filter(Boolean);
+  }else if(alternate?.skillTalents?.length){
+   localized.skillTalents=alternate.skillTalents;
+   localized.passiveTalents=alternate.passiveTalents||[];
   }
   if(constellationData){
    localized.constellations=['c1','c2','c3','c4','c5','c6'].map((field,index)=>{
     const row=constellationData[field];return row?{name:row.name,description:row.description||row.descriptionRaw||'',level:index+1}:null;
    }).filter(Boolean);
+  }else if(alternate?.constellations?.length){
+   localized.constellations=alternate.constellations;
   }else if(lang==='ru'){
    localized.constellations=[];
   }
-  if(lang==='ru'&&!talentData){
+  if(lang==='ru'&&!talentData&&!alternate?.skillTalents?.length){
    localized.skillTalents=[];localized.passiveTalents=[];
   }
   localized.gameTextLocale=lang;
