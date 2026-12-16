@@ -36,6 +36,7 @@
     const key=keyFor(name);
     if(key==='anastasya')return 'https://i.gachabase.net/clKrrBG_qfDv9jHuUE_GnqVlloP79lxQG9ay6m_lNAA/q%3A50/f%3Awebp/plain/gi/assets/7d45a97221f1bab0b57a641ff1a25710.png';
     if(key==='danica')return 'danica-icon.webp';
+    if(key==='traveler-aether')return 'https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png';
     const candidate=key==='traveler-aether'?'traveler-anemo':key;
     return 'https://genshin.jmp.blue/characters/'+encodeURIComponent(candidate)+'/icon-big';
   }
