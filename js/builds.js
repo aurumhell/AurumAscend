@@ -439,7 +439,7 @@
         usage:'Кольцо навыка должно задевать ядра. Куки не обязана наносить урон на поле и не нуждается в дорогом оружии с пробуждениями.',
         usageEn:'Make sure her Skill ring hits Dendro Cores. Kuki does not need field time or an expensive refined weapon.'
       }},
-      sources:[{name:'Icy Veins · Kuki Shinobu Guide',url:'https://www.icy-veins.com/genshin-impact/kuki-shinobu-guide-best-builds',date:'проверь дату актуальности на странице'},{name:'KeqingMains · Kuki Shinobu Quick Guide',url:'https://keqingmains.com/q/shinobu-quickguide/'}]
+      sources:[{name:'Icy Veins · Kuki Shinobu Guide',url:'https://www.icy-veins.com/genshin-impact/kuki-shinobu-guide-best-builds',date:'проверено 17.12.2026'},{name:'KeqingMains · Kuki Shinobu Quick Guide',url:'https://keqingmains.com/q/shinobu-quickguide/'}]
     },
     sucrose: {
       key:'sucrose',name:'Сахароза',englishName:'Sucrose',title:'Альбедо алхимии',titleEn:'Harmless Sweetie',
