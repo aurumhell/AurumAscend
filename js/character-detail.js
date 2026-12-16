@@ -556,7 +556,10 @@ function renderRemoteBuild(){
   }).join('');
   const remoteSourcePath=String(role.path||'').split('/').filter(Boolean).join('/');
   const remoteSourceUrl=remoteSourcePath?'https://github.com/Genshin-Impact-Helper-Team/genshin-builds/tree/main/'+remoteSourcePath:'';
-  const remoteSourceHtml=remoteSourceUrl?'<section class="detail-build-sources detail-build-panel-wide"><h3>'+(lang==='en'?'Public build source':'Публичный источник сборки')+'</h3><div><a href="'+esc(remoteSourceUrl)+'" target="_blank" rel="noopener noreferrer"><b>Genshin Impact Helper Team · '+esc(role.updated||'Version not stated')+'</b><small>'+(lang==='en'?'Open the original build data':'Открыть исходные данные сборки')+'</small></a></div></section>':'';
+  const checkedAt=character.buildSourceCheckedAt?new Intl.DateTimeFormat(lang==='ru'?'ru-RU':'en-GB').format(new Date(character.buildSourceCheckedAt+'T12:00:00Z')):'';
+  const latestSourceDate=character.buildSourceLatestChangelogDate?new Intl.DateTimeFormat(lang==='ru'?'ru-RU':'en-GB').format(new Date(character.buildSourceLatestChangelogDate+'T12:00:00Z')):'';
+  const sourceAudit=[checkedAt?(lang==='en'?'Source checked ':'Источник проверен ')+checkedAt:'',latestSourceDate?(lang==='en'?'Latest repository changelog ':'Последняя запись в журнале источника ')+latestSourceDate:''].filter(Boolean).join(' · ');
+  const remoteSourceHtml=remoteSourceUrl?'<section class="detail-build-sources detail-build-panel-wide"><h3>'+(lang==='en'?'Public build source':'Публичный источник сборки')+'</h3><div><a href="'+esc(remoteSourceUrl)+'" target="_blank" rel="noopener noreferrer"><b>Genshin Impact Helper Team · '+esc(role.updated||'Version not stated')+'</b><small>'+(lang==='en'?'Open the original build data':'Открыть исходные данные сборки')+(sourceAudit?' · '+esc(sourceAudit):'')+'</small></a></div></section>':'';
   const buildExtras=(rankingNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('buildNotes')+'</h3>'+rankingNotes+'</section>':'')+
    (tipsHtml?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('gameplayTips')+'</h3><div class="detail-tip-grid">'+tipsHtml+'</div></section>':'')+
    (talentNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('talents')+' · '+t('buildNotes')+'</h3>'+talentNotes+'</section>':'')+remoteSourceHtml;
@@ -883,6 +886,8 @@ async function loadBuildIndex(){
  buildRoot='';buildRoles=[];
  try{
   const manifest=await get('data/character-build-index.json');
+  character.buildSourceCheckedAt=manifest.sourceCheckedAt||'';
+  character.buildSourceLatestChangelogDate=manifest.sourceLatestChangelogDate||'';
   const buildKey=isTravelerProfile()?'traveler':key;
   const entry=manifest.characters?.[buildKey];
   if(!entry)return;
