@@ -144,7 +144,7 @@ function gameDataCandidates(){
   'kaedehara-kazuha':'kaedeharakazuha','sangonomiya-kokomi':'sangonomiyakokomi',
   'shikanoin-heizou':'shikanoinheizou','yae-miko':'yaemiko','arataki-itto':'aratakiitto',
   'kujou-sara':'kujousara','yun-jin':'yunjin','yumemizuki-mizuki':'yumemizukimizuki',
-  'traveler':'aether'
+  'traveler':'aether','dendro-traveler':'aether'
  };
  const values=[aliases[key],key.replace(/-/g,''),key];
  if(key==='traveler')values.push('lumine');
@@ -421,7 +421,14 @@ function titleForMember(member){
 }
 function memberKey(member){
  if(typeof member==='object')return member.key||member.nameEn||member.name||'';
- return String(member||'');
+ const raw=String(member||'').trim();
+ const aliases={
+  'Анастасия':'anastasya','Anastasya':'anastasya','Даника':'danica','Danica':'danica',
+  'Одетта':'odette','Одэтта':'odette','Odette':'odette','Сандроне':'sandrone','Sandrone':'sandrone',
+  'Алёша':'alyosha','Алюша C6':'alyosha','Alyosha C6':'alyosha','Яэ Мико':'yae-miko',
+  'Син Цю':'xingqiu','Куки Синобу':'kuki-shinobu','Путешественник (Дендро)':'dendro-traveler'
+ };
+ return aliases[raw]||raw;
 }
 function renderTeamCards(teams){
  if(!teams?.length)return '<div class="detail-empty-build"><h3>'+t('noTeams')+'</h3><p>'+t('noTeamsCopy')+'</p><div class="detail-team-slots"><span>01 · '+t('role')+'</span><span>02 · '+t('reactions')+'</span><span>03 · '+t('support')+'</span><span>04 · '+t('energy')+'</span></div></div>';
