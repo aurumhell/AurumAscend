@@ -244,13 +244,8 @@
     const primary=sources[0].status==='fulfilled'?(sources[0].value.characters||[]):[];
     const secondary=sources[1].status==='fulfilled'?(Array.isArray(sources[1].value)?sources[1].value:[]):[];
     const rows=[...primary,...secondary];
-    if(!rows.length){
-      loadError=true;
-      grid.innerHTML='<div class="directory-loading-card"><b>Не удалось подключиться к каталогу</b><small>Проверь соединение и попробуй ещё раз.</small><button type="button" id="characters-retry">Повторить</button></div>';
-      $('#characters-retry')?.addEventListener('click',loadCharacters);
-      return;
-    }
     characters=addCustom(rows);
+    if(!rows.length)loadError=true;
     total.textContent=characters.length;
     guided.textContent='—';
     loadGuideCoverage().then(value=>{guided.textContent=String(value);}).catch(()=>{guided.textContent='—';});
