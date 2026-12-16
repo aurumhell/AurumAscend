@@ -663,36 +663,45 @@ async function loadCharacterMaterials(){
   const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');
   if(saved&&saved.savedAt>Date.now()-6*60*60*1000&&Array.isArray(saved.materials))return saved;
  }catch{}
- const name=isTravelerProfile()?travelerDataKey():(character.apiName||character.plannerKey||baseCharacter?.name||character.name||key);
- const targets=[
+ const names=isTravelerProfile()
+  ?[travelerDataKey(),'Traveler', 'Aether']
+  :[character.plannerKey,character.apiName,baseCharacter?.name,character.name,key,key.replace(/-/g,' ')];
+ const candidates=[...new Set(names.map(value=>String(value||'').trim()).filter(Boolean))];
+ const targetsFor=name=>[
   {type:'character',name,level:{from:1,to:90}},
   {type:'character',name,talents:{normal_attack:{from:1,to:10}}},
   {type:'character',name,talents:{elemental_skill:{from:1,to:10}}},
   {type:'character',name,talents:{elemental_burst:{from:1,to:10}}}
  ];
- const responses=await Promise.allSettled(targets.map(requestMaterialPlan));
- const map=new Map();let mora=0,completed=0;
- responses.forEach((result,index)=>{
-  if(result.status!=='fulfilled')return;
-  completed++;
-  const response=result.value;
-  mora+=moraFromPlan(response);
-  (response.materials||[]).forEach(item=>{
-   const itemKey=materialSlug(item.key||item.name);
-   if(!itemKey||!item.name||itemKey==='mora'||item.category==='mora')return;
-   const previous=map.get(itemKey)||{key:itemKey,name:item.name,nameRu:item.nameRu||'',category:item.category||'other',rarity:Number(item.rarity)||null,quantity:0,image:item.image||item.icon||item.img||'',source:item.source||'',steps:{}};
-   previous.quantity+=Number(item.quantity)||0;
-   previous.nameRu=previous.nameRu||item.nameRu||'';
-   previous.image=previous.image||item.image||item.icon||item.img||'';
-   previous.steps[index]=Number(item.quantity)||0;
-   map.set(itemKey,previous);
+ let plan=null,lastError=null;
+ for(const name of candidates){
+  const responses=await Promise.allSettled(targetsFor(name).map(requestMaterialPlan));
+  const map=new Map();let mora=0,completed=0;
+  responses.forEach((result,index)=>{
+   if(result.status!=='fulfilled'){lastError=result.reason;return;}
+   completed++;
+   const response=result.value;
+   mora+=moraFromPlan(response);
+   (response.materials||[]).forEach(item=>{
+    const itemKey=materialSlug(item.key||item.name);
+    if(!itemKey||!item.name||itemKey==='mora'||item.category==='mora')return;
+    const previous=map.get(itemKey)||{key:itemKey,name:item.name,nameRu:item.nameRu||'',category:item.category||'other',rarity:Number(item.rarity)||null,quantity:0,image:item.image||item.icon||item.img||'',source:item.source||'',steps:{}};
+    previous.quantity+=Number(item.quantity)||0;
+    previous.nameRu=previous.nameRu||item.nameRu||'';
+    previous.image=previous.image||item.image||item.icon||item.img||'';
+    previous.steps[index]=Number(item.quantity)||0;
+    map.set(itemKey,previous);
+   });
   });
- });
- if(!completed||!map.size){
-  const failed=responses.find(result=>result.status==='rejected');
-  throw new Error(failed?.reason?.message||t('materialsError'));
+  if(completed&&map.size){
+   const candidate={materials:[...map.values()].filter(item=>item.quantity>0),mora,source:'Genshin API planner',partial:completed<4,savedAt:Date.now()};
+   if(!plan||candidate.materials.length>plan.materials.length||(!candidate.partial&&plan.partial))plan=candidate;
+   if(!candidate.partial)break;
+  }
  }
- const plan={materials:[...map.values()].filter(item=>item.quantity>0),mora,source:'Genshin API planner',partial:completed<targets.length,savedAt:Date.now()};
+ if(!plan){
+  throw new Error(lastError?.message||t('materialsError'));
+ }
  if(!plan.partial){try{localStorage.setItem(cacheKey,JSON.stringify(plan));}catch{}}
  return plan;
 }
