@@ -111,10 +111,11 @@
     set('.character-directory-hero .eyebrow',en?'TEYVAT ARCHIVE · CHARACTER INDEX':'АРХИВ ТЕЙВАТА · КАТАЛОГ ПЕРСОНАЖЕЙ');
     set('.character-directory-hero h1',en?'Character archive':'Галерея персонажей');
     set('.character-directory-hero > p:not(.eyebrow)',en?'Explore Teyvat’s full roster. Search by name, element, weapon or region, then open a detailed character profile.':'Весь ростер Тейвата в одном месте. Найди героя по имени, стихии, оружию или региону и открой подробное досье.');
-    const statLabels=en?['characters in catalogue','published build profiles','latest reviewed data · v7.2']:['персонажей в каталоге','профилей с подробными сборками','актуальность открытых данных · 7.2'];
+    const statLabels=en?['characters in catalogue','published build profiles','tier list · v7.3 · Dec 14, 2026']:['персонажей в каталоге','профилей с подробными сборками','тир-лист · 7.3 · 14.12.2026'];
     document.querySelectorAll('.directory-hero-stats span').forEach((node,i)=>{if(statLabels[i])node.textContent=statLabels[i];});
     set('.directory-primary-link',en?'Browse characters':'Найти персонажа');
-    const quiet=$('.directory-quiet-link');if(quiet){quiet.textContent=en?'Open featured profile ↗':'Открыть профиль Царицы ↗';quiet.href='character.html?name=anastasya';}
+    const quiet=$('.directory-quiet-link[href^="character.html"]');if(quiet){quiet.textContent=en?'Open featured profile ↗':'Открыть профиль Царицы ↗';quiet.href='character.html?name=anastasya';}
+    const tierLink=$('.directory-quiet-link[href="tier-list.html"]');if(tierLink)tierLink.textContent=en?'Character tier list ↗':'Тир-лист персонажей ↗';
     const section=$('.directory-section-title h2');if(section)section.textContent=en?'Featured profiles':'В центре внимания';
     const sectionCopy=$('.directory-section-title p:not(.eyebrow)');if(sectionCopy)sectionCopy.textContent=en?'Quick access to featured characters and their full profiles.':'Быстрый переход к подробным профилям и сборкам.';
     const live=$('.directory-live-pill');if(live)live.textContent=en?'Featured':'Подборка';
@@ -188,7 +189,7 @@
       rarity:Number(row?.rarity)||null,img:row?.img||row?.images||{}};
   }
   function isTravelerVariant(key){
-    return /^(traveler|aether|lumine|dendro-traveler)(-|$)/.test(key)||key==='traveler';
+    return /^(traveler|aether|lumine|dendro-traveler)(-|$)/.test(key)||/^traveler(?:anemo|geo|electro|dendro|hydro|pyro|cryo)$/.test(key)||key==='traveler';
   }
   function addCustom(rows){
     const byKey=new Map();
