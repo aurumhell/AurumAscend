@@ -124,7 +124,12 @@ const CHARACTER_IMAGE_ALIASES={
  kuki:'kuki-shinobu','kuki-shinobu':'kuki',
  'dendro-traveler':'traveler-dendro','traveler-dendro':'travelerdendro',
  'traveler-anemo':'traveleranemo','traveler-geo':'travelergeo','traveler-electro':'travelerelectro',
- 'traveler-hydro':'travelerhydro','traveler-pyro':'travelerpyro','traveler-cryo':'travelercryo'
+ 'traveler-hydro':'travelerhydro','traveler-pyro':'travelerpyro','traveler-cryo':'travelercryo',
+ 'yae-miko':'yaemiko','yaemiko':'yae-miko','hu-tao':'hutao','hutao':'hu-tao',
+ 'kuki-shinobu':'kukishinobu','kukishinobu':'kuki-shinobu',
+ 'kujou-sara':'kujou-sara','yun-jin':'yunjin','yunjin':'yun-jin',
+ 'xianyun':'cloud-retainer','cloud-retainer':'xianyun',
+ 'sangonomiya-kokomi':'kokomi','kamisato-ayaka':'ayaka','kamisato-ayato':'ayato'
 };
 function imageListForCharacter(data,id=key){
  const img=data?.img||{};
@@ -297,6 +302,13 @@ function renderOverview(){
    '<article><b>'+t('reactions')+'</b><p>'+t('reactionsTip')+'</p></article>'+
   '</div></div>';
 }
+function resolveLocalizedTokens(value){
+ return String(value??'').replace(/\\[\\[element:([^\\]]+)\\]\\]/gi,(_,raw)=>{
+  const element=String(raw||'').trim().toLowerCase();
+  const key=element.charAt(0).toUpperCase()+element.slice(1);
+  return ui[lang][elementMap[key]]||titleCase(element);
+ });
+}
 function roleTitle(role){
  const known={
   dps:{ru:'Основной урон',en:'On-field DPS'},
@@ -312,7 +324,7 @@ function roleTitle(role){
   'physical-dps':{ru:'Физический урон',en:'Physical DPS'},
   'plunge-dps':{ru:'Атаки в падении',en:'Plunge DPS'}
  };
- return role.name?.[lang]||known[role.slug]?.[lang]||role.name?.en||role.name?.ru||titleCase(role.slug);
+ return resolveLocalizedTokens(role.name?.[lang]||known[role.slug]?.[lang]||role.name?.en||role.name?.ru||titleCase(role.slug));
 }
 async function itemImage(kind,id){
  const artifactFallback=kind==='artifacts'?ALT+'/artifacts/'+encodeURIComponent(id)+'/flower':'';
