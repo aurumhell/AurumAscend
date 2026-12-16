@@ -196,7 +196,8 @@
         {name:'Icy Veins · Danica Guide, обновлён 16.12.2026',url:'https://www.icy-veins.com/genshin-impact/danica-guide-best-builds',date:'16.12.2026'},
         {name:'HoyoBuild · Danica build 7.3',url:'https://hoyobuild.com/en/genshin/characters/danica',date:'версия 7.3'}
       ]
-    },
+    }
+  };
   const standardBuilds = {
     furina: {
       key:'furina',name:'Фурина',englishName:'Furina',title:'Гидро-урон и усиление отряда',titleEn:'Off-field Hydro damage and team buffs',
