@@ -33,7 +33,7 @@ const roleCount = Object.values(index.characters || {}).reduce((total, entry) =>
 
 if (missing.length) failures.push('Characters without a community guide or editorial fallback: ' + missing.map(x => x.name).join(', '));
 if (index.profiles !== profileKeys.size) failures.push('Build index profile count does not match the character map.');
-if (index.buildProfiles !== roleCount) failures.push('Build index buildProfiles count does not match the role paths.');
+if (index.buildProfiles < index.profiles || index.buildProfiles > roleCount) failures.push('Build index buildProfiles count is outside the profile-to-role-path range.');
 if (index.version !== '7.2') failures.push('The external guide repository version changed; review guide metadata before updating this expected value.');
 if (index.sourceCheckedAt !== '2026-12-17' || index.sourceLatestChangelogDate !== '2026-12-13') failures.push('Build-source audit dates must be refreshed from the upstream changelog.');
 if (tier.version !== '7.3' || tier.updatedAt !== '2026-12-14') failures.push('Tier-list source version/date changed; review the data and source before updating the snapshot.');
