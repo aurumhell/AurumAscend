@@ -128,16 +128,16 @@ const CHARACTER_IMAGE_ALIASES={
 };
 function imageListForCharacter(data,id=key){
  const img=data?.img||{};
- if(isTravelerProfile()){
+ if(id===key&&isTravelerProfile()){
   const icon=travelerSide()==='lumine'?'https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png':'https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png';
   const variant=travelerDataKey();
   return [icon,img.banner,img.card,img.portrait,img.icon,ALT+'/characters/'+variant+'/icon-big',ALT+'/characters/'+variant+'/icon'];
  }
  const aliases=[id,CHARACTER_IMAGE_ALIASES[id]].filter(Boolean);
  const remote=aliases.flatMap(candidate=>[
-  ALT+'/characters/'+encodeURIComponent(candidate)+'/gacha-splash',
   ALT+'/characters/'+encodeURIComponent(candidate)+'/icon-big',
-  ALT+'/characters/'+encodeURIComponent(candidate)+'/icon'
+  ALT+'/characters/'+encodeURIComponent(candidate)+'/icon',
+  ALT+'/characters/'+encodeURIComponent(candidate)+'/gacha-splash'
  ]);
  const registered=detailAssetCatalog.characters?.[id]||detailAssetCatalog.characters?.[aliases[1]]||{};
  return [registered.banner,registered.card,registered.portrait,registered.icon,img.banner,img.card,img.portrait,img['icon-big'],img.icon,img.full,...remote];
@@ -174,7 +174,8 @@ function gameDataCandidates(requestedKey=key){
   'kujou-sara':'kujousara','yun-jin':'yunjin','yumemizuki-mizuki':'yumemizukimizuki',
   'traveler':'traveler'+selectedTravelerElement,'dendro-traveler':'travelerdendro','traveler-aether':'traveler'+selectedTravelerElement,'traveler-lumine':'traveler'+selectedTravelerElement
  };
- const values=[aliases[requestedKey],requestedKey.replace(/-/g,''),requestedKey];
+ const baseNames=[baseCharacter?.name,baseCharacter?.apiName].map(value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''));
+ const values=[aliases[requestedKey],...baseNames,requestedKey.replace(/-/g,''),requestedKey];
  if(requestedKey.startsWith('traveler-'))values.unshift('traveler'+requestedKey.slice('traveler-'.length));
  if(requestedKey==='traveler')values.unshift('traveler'+selectedTravelerElement);
  return [...new Set(values.filter(Boolean))];
@@ -293,12 +294,13 @@ function roleTitle(role){
  return role.name?.[lang]||known[role.slug]?.[lang]||role.name?.en||role.name?.ru||titleCase(role.slug);
 }
 async function itemImage(kind,id){
+ const artifactFallback=kind==='artifacts'?ALT+'/artifacts/'+encodeURIComponent(id)+'/flower':'';
  try{
   const path=kind==='artifacts'?'artifacts':kind;
   const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
-  const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||'');
-  return {image,rarity:Number(data.rarity||data.stars||data.rarity_stars)||0};
- }catch{return {image:'',rarity:0};}
+  const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||data.flower||data.images?.flower||'');
+  return {image:image||artifactFallback,rarity:Number(data.rarity||data.stars||data.rarity_stars||data.max_rarity)||0};
+ }catch{return {image:artifactFallback,rarity:0};}
 }
 function weaponRarity(item,id){
  const extra=(window.AURUM_EXTRA_WEAPONS||[]).find(weapon=>[weapon.key,weapon.name,weapon.nameRu].some(value=>String(value||'').toLowerCase()===String(id||'').toLowerCase()));
@@ -504,7 +506,7 @@ function titleForMember(member){
  return names[lang][id]||special[lang][id]||((fromDictionary!==titleCase(id))?fromDictionary:titleCase(id));
 }
 function memberKey(member){
- if(typeof member==='object')return member.key||member.nameEn||member.name||'';
+ if(typeof member==='object')member=member.key||member.nameEn||member.name||'';
  const raw=String(member||'').trim();
  const aliases={
   'Анастасия':'anastasya','Anastasya':'anastasya','Даника':'danica','Danica':'danica',
@@ -516,7 +518,7 @@ function memberKey(member){
   'Ayato':'kamisato-ayato','Аято':'kamisato-ayato','Itto':'arataki-itto','Итто':'arataki-itto',
   'Heizou':'shikanoin-heizou','Хэйдзо':'shikanoin-heizou'
  };
- return aliases[raw]||raw;
+ return aliases[raw]||raw.toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 }
 function renderTeamCards(teams){
  if(!teams?.length)return '<div class="detail-empty-build"><h3>'+t('noTeams')+'</h3><p>'+t('noTeamsCopy')+'</p><div class="detail-team-slots"><span>01 · '+t('role')+'</span><span>02 · '+t('reactions')+'</span><span>03 · '+t('support')+'</span><span>04 · '+t('energy')+'</span></div><p class="detail-material-note">'+t('teamCommunityNote')+'</p><div class="detail-team-links"><a href="https://genshinlab.com/team/" target="_blank" rel="noopener noreferrer">'+t('teamCommunityGenshinLab')+' ↗</a><a href="https://gamewith.net/genshin-impact/article/show/22362" target="_blank" rel="noopener noreferrer">'+t('teamCommunityGameWith')+' ↗</a></div></div>';
@@ -527,7 +529,7 @@ function renderTeamCards(teams){
    '<div class="detail-team-roster">'+(team.members||[]).map(member=>{
     const id=memberKey(member);
     return '<div class="detail-team-unit" data-team-member="'+esc(id)+'"><span class="detail-team-unit-art">✦</span><b>'+esc(titleForMember(member))+'</b></div>';
-   }).join('')+'</div><p>'+esc(note)+'</p></article>';
+   }).join('')+'</div><p>'+cleanNote(note)+'</p></article>';
  }).join('')+'</div>';
 }
 const curatedTeams={
