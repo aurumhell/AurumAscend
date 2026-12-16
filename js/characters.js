@@ -127,6 +127,8 @@
     featured.forEach((card,i)=>{const parts=card.querySelectorAll('small,b,em');if(parts.length===3){parts[0].textContent=featuredData[i][0];parts[1].textContent=featuredData[i][1];parts[2].textContent=featuredData[i][2];}card.href='character.html?name='+(i===0?'anastasya':'danica');});
     set('.directory-loading-card b',en?'Loading Teyvat archive…':'Собираем архив Тейвата…');
     set('.directory-loading-card small',en?'Loading character portraits and data':'Загружаем портреты и характеристики персонажей');
+    const footer=document.querySelector('.site-footer');if(footer){const spans=footer.querySelectorAll('span');if(spans[0])spans[0].textContent=en?'AurumAscend — an independent fan project.':'AurumAscend — независимый фанатский проект.';if(spans[1])spans[1].textContent=en?'Fan-made tool. Not affiliated with HoYoverse.':'Фанатский инструмент. Не связан с HoYoverse.';}
+    document.title=en?'AurumAscend — Character Archive':'AurumAscend — Персонажи';
   }
 
   function render(){
