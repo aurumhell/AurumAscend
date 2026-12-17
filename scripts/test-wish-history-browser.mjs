@@ -142,6 +142,7 @@ try {
 
   // A second import is idempotent and does not add duplicate rows.
   const callCountBeforeRepeat = proxyCalls.length;
+  await page.locator('#wish-tab-import').click();
   await page.locator('#wish-history-url').fill(testUrl);
   await page.locator('#auto-import-button').click();
   await page.waitForFunction(()=>document.querySelector('#auto-import-message')?.textContent.includes('Новых записей нет'),null,{timeout:15000});
