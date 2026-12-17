@@ -23,6 +23,21 @@
 
 **Не добавляйте Client Secret, refresh token или access token в репозиторий.** Client ID допустимо хранить в публичном JavaScript. Кнопка запрашивает только область `drive.file`: сайт создаёт и обновляет свой файл резервной копии, а не получает общий доступ ко всему содержимому вашего Диска.
 
+## Настройка страницы Branding перед публикацией OAuth
+
+После публикации страницы политики откройте [Google Auth Platform → Branding](https://console.cloud.google.com/auth/branding) и укажите:
+
+- **App name:** AurumAscend
+- **User support email:** адрес, который вы регулярно проверяете (например, `pestnik9@gmail.com`, если он доступен в списке Google).
+- **Application homepage:** `https://aurumhell.github.io/AurumAscend/`
+- **Privacy policy:** `https://aurumhell.github.io/AurumAscend/privacy-policy.html`
+
+Ссылка на эту политику должна быть добавлена и в поле Privacy policy на странице Branding, и оставаться доступной с главной страницы. Не указывайте фиктивный адрес или страницу, которая не описывает реальные практики обработки данных.
+
+**Проверка домена:** актуальные требования Google OAuth предусматривают подтверждение владения доменом через Google Search Console. Для homepage, privacy policy и JavaScript origin должен использоваться домен, который вы можете подтвердить. `github.io` — общий домен GitHub Pages; Google может не принять его как домен, принадлежащий разработчику. Если Search Console не позволяет подтвердить `aurumhell.github.io`, понадобится собственный домен, подключённый в GitHub Pages. После перехода на собственный домен нужно будет обновить Authorized JavaScript origin в OAuth Client и разрешённый Origin в функции `supabase/functions/wish-history-proxy/index.ts`.
+
+Google относит `drive.file` к несекретным разрешениям; оно уже используется приложением вместо широкого доступа ко всему Диску. Но публикация в Production, бренд-проверка и подтверждение домена — отдельные статусы Google. Наличие политики конфиденциальности само по себе не означает, что OAuth-приложение уже прошло проверку.
+
 ## Как это работает
 
 - При нажатии Google открывает окно входа и запрашивает разрешение на сохранение файла.
