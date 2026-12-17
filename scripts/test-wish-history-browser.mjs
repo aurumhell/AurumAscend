@@ -99,7 +99,7 @@ try {
     width:window.innerWidth,scrollWidth:document.documentElement.scrollWidth
   }));
   assert.ok(viewportBefore.scrollWidth <= viewportBefore.width,'Wish page overflows at 360px: '+JSON.stringify(viewportBefore));
-  assert.equal(await page.locator('.site-nav-link[href="wish-history.html"]').count(),1,'Wish history must appear in navigation');
+  assert.ok(await page.locator('.site-nav-link[href="wish-history.html"]').count() >= 1,'Wish history must appear in desktop or mobile navigation');
 
   const testUrl = 'https://public-operation-hk4e-sg.hoyoverse.com/event/gacha_info/api/getGachaLog?authkey=' +
     encodeURIComponent(authkey) + '&authkey_ver=1';
