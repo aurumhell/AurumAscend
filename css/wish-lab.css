@@ -477,3 +477,16 @@
   .wish-lab-backup-actions .wish-lab-button{width:100%}
   .site-footer{width:calc(100% - 22px)}
 }
+
+/* Shared AurumAscend primary action treatment. */
+.wish-lab-page .wish-lab-button-primary{
+  color:#07132b;
+  border-color:transparent;
+  background:linear-gradient(100deg,#7ed9ed,#d8c590);
+  box-shadow:0 9px 24px rgba(109,188,219,.14);
+}
+.wish-lab-page .wish-lab-button-primary:hover:not(:disabled){
+  background:linear-gradient(100deg,#9ce6f4,#ead8a8);
+  box-shadow:0 13px 30px rgba(109,188,219,.22);
+}
+.wish-lab-page .wish-lab-button-danger:hover:not(:disabled){transform:translateY(-1px)}
