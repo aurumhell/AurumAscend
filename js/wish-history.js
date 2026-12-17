@@ -42,9 +42,10 @@
 
   let saved = { version:2, uid:'', region:'', server:'Europe', updatedAt:'', pulls:[] };
   let archiveRecords = [];
+  let wishItemAssets = {};
+  let wishAssetsByName = new Map();
   let importController = null;
   let visibleRows = PAGE_SIZE;
-  let visibleDrops = 24;
   let currentSummary = null;
   let indexedDbAvailable = true;
 
@@ -525,80 +526,150 @@
     return 'item';
   }
 
-  function pullBannerLabel(pull) {
-    const type = TYPES.find(entry=>entry.code === String(pull.gachaType));
-    const fallback = type ? type.label : Core.bannerLabel(pull.gachaType);
+  function pullBannerInfo(pull) {
     const date = String(pull.time || '').slice(0,10);
-    const matching = archiveRecords.filter(record =>
+    const matches = archiveRecords.filter(record =>
       record.startDate <= date && record.endDate >= date &&
       (record.type === pull.poolType ||
         (pull.poolType === 'chronicled' && ['chronicled','lightrace'].includes(record.type)))
     );
-    const selected = pull.poolType === 'character'
-      ? matching[pull.gachaType === '400' ? 1 : 0]
-      : matching[0];
+    let selectedIndex = 0;
+    if (pull.poolType === 'character' && pull.gachaType === '400') selectedIndex = 1;
+    const selected = matches[selectedIndex] || null;
     const featuredNames = Array.isArray(selected?.featured)
-      ? selected.featured.map(item=>item.nameRu || item.name).filter(Boolean)
+      ? selected.featured
+        .filter(item => item.kind === pull.poolType || (pull.poolType === 'character' && item.kind === 'character') ||
+          (pull.poolType === 'weapon' && item.kind === 'weapon'))
+        .map(item => item.nameRu || item.name).filter(Boolean)
       : [];
-    if (!featuredNames.length) return fallback;
-    const prefix = pull.poolType === 'weapon' ? 'Оружейный баннер' :
-      pull.poolType === 'character' ? 'Баннер персонажа' : 'Специальный баннер';
-    return prefix + ': ' + featuredNames.join(' / ');
+    const fallback = TYPES.find(entry=>entry.code === String(pull.gachaType))?.label || Core.bannerLabel(pull.gachaType);
+    const typeLabel = pull.poolType === 'character'
+      ? 'Ивентовый баннер персонажа ' + (pull.gachaType === '400' ? 'II' : 'I')
+      : pull.poolType === 'weapon' ? 'Ивентовый баннер оружия'
+      : pull.poolType === 'standard' ? 'Стандартный баннер'
+      : pull.poolType === 'beginner' ? 'Молитва новичка'
+      : pull.poolType === 'chronicled' ? 'Хроникальный / специальный баннер'
+      : fallback;
+    if (selected) {
+      const key = 'archive:' + String(selected.id || [selected.type,selected.startDate,selected.endDate,selected.title].join(':')) +
+        ':' + String(pull.gachaType);
+      const featuredTitle = featuredNames.join(' / ');
+      const title = featuredTitle || selected.title || typeLabel;
+      const dateRange = selected.startDate && selected.endDate
+        ? formatTime(selected.startDate + ' 00:00:00').split(' · ')[0] + ' — ' +
+          formatTime(selected.endDate + ' 00:00:00').split(' · ')[0]
+        : '';
+      return {key,title,typeLabel,dateRange,latest:pull.timestamp,sortDate:selected.startDate || date};
+    }
+    const key = 'pool:' + String(pull.poolType || 'unknown');
+    return {key,title:typeLabel,typeLabel,dateRange:'',latest:pull.timestamp,sortDate:date};
   }
 
-  function renderDropCards(reset = false) {
+  function pullBannerLabel(pull) {
+    const banner = pullBannerInfo(pull);
+    return banner.title === banner.typeLabel ? banner.typeLabel : banner.typeLabel + ': ' + banner.title;
+  }
+
+  function pullItemAsset(pull) {
+    const expectedKind = pullKind(pull);
+    const byId = wishItemAssets[String(pull.itemId || '')];
+    if (byId && (!byId.kind || byId.kind === expectedKind)) return byId;
+    const matches = wishAssetsByName.get(Core.normalizeName(pull.name)) || [];
+    return matches.find(asset=>asset.kind === expectedKind) || matches[0] || null;
+  }
+
+  function createDropCard(pull) {
+    const kind = pullKind(pull);
+    const rarity = pull.rarity;
+    const rarityClass = rarity === 5 ? 'is-five' : 'is-four';
+    const pityValue = rarity === 5 ? pull.pity5 : pull.pity4;
+    const pityPartial = rarity === 5 ? pull.pity5Partial : pull.pity4Partial;
+    const pityLabel = pityValue == null ? '—' : (pityPartial ? '~' : '') + pityValue;
+    const featuredLabel = rarity === 5
+      ? pull.featuredStatus === 'featured' ? 'UP'
+        : pull.featuredStatus === 'off-banner' ? 'Не-UP' : 'Баннер не определён'
+      : '';
+    const itemLabel = kind === 'weapon' ? 'ОРУЖИЕ' : kind === 'character' ? 'ПЕРСОНАЖ' : 'ПРЕДМЕТ';
+    const symbol = kind === 'weapon' ? '⚔' : kind === 'character' ? '✦' : '✧';
+    const pullNumber = Number.isFinite(pull.pullNumber) ? pull.pullNumber.toLocaleString('ru-RU') : '—';
+    const asset = pullItemAsset(pull);
+    const card = document.createElement('article');
+    card.className = 'wish-lab-drop-card is-' + rarity + ' is-' + kind;
+    card.innerHTML =
+      '<div class="wish-lab-drop-art">' +
+        '<span class="wish-lab-drop-art-rarity">' + rarity + '★</span>' +
+        '<span class="wish-lab-drop-art-symbol" aria-hidden="true">' + symbol + '</span>' +
+        (asset?.image ? '<img class="wish-lab-drop-image" src="' + escapeHtml(asset.image) +
+          '" alt="' + escapeHtml(pull.name) + '" loading="lazy" decoding="async">' : '') +
+        '<span class="wish-lab-drop-art-type">' + itemLabel + '</span>' +
+      '</div>' +
+      '<div class="wish-lab-drop-info">' +
+        '<h4 class="wish-lab-drop-name is-' + kind + ' ' + rarityClass + '">' + escapeHtml(pull.name) + '</h4>' +
+        '<p class="wish-lab-drop-banner">' + escapeHtml(pullBannerLabel(pull)) + '</p>' +
+        '<div class="wish-lab-drop-meta">' +
+          '<span><small>Дата</small><b>' + escapeHtml(formatTime(pull.time)) + '</b></span>' +
+          '<span><small>Крутка в пуле</small><b>№ ' + pullNumber + '</b></span>' +
+          '<span><small>Pity до ' + rarity + '★</small><b>' + pityLabel + '</b></span>' +
+          (featuredLabel ? '<span><small>Статус</small><b class="wish-lab-drop-status ' +
+            (featuredLabel === 'UP' ? 'is-up' : '') + '">' + escapeHtml(featuredLabel) + '</b></span>' : '') +
+        '</div>' +
+      '</div>';
+    const image = card.querySelector('.wish-lab-drop-image');
+    if (image) image.addEventListener('error',()=>image.remove(),{once:true});
+    return card;
+  }
+
+  function renderDropCards() {
     if (!currentSummary) return;
-    if (reset) visibleDrops = 24;
-    const rarePulls = currentSummary.pulls.filter(pull=>pull.rarity === 5 || pull.rarity === 4).slice().reverse();
-    ui.dropCount.textContent = rarePulls.length.toLocaleString('ru-RU') + ' выпадений';
+    const eligiblePulls = currentSummary.pulls.filter(pull =>
+      pull.rarity === 5 ||
+      (pull.rarity === 4 && !['character','weapon','standard'].includes(pull.poolType))
+    ).slice().reverse();
+    ui.dropCount.textContent = eligiblePulls.length.toLocaleString('ru-RU') + ' легендарных / редких выпадений';
     ui.dropCards.replaceChildren();
 
-    if (!rarePulls.length) {
+    if (!eligiblePulls.length) {
       const empty = document.createElement('p');
       empty.className = 'wish-lab-chart-note';
-      empty.textContent = 'В сохранённой истории пока нет предметов 4★ или 5★.';
+      empty.textContent = 'Пока нет 5★ предметов на ивентовых, оружейном или стандартном баннере и нет редких выпадений в остальных пулах.';
       ui.dropCards.append(empty);
-    } else {
-      rarePulls.slice(0,visibleDrops).forEach(pull=>{
-        const kind = pullKind(pull);
-        const rarity = pull.rarity;
-        const rarityClass = rarity === 5 ? 'is-five' : 'is-four';
-        const pityValue = rarity === 5 ? pull.pity5 : pull.pity4;
-        const pityPartial = rarity === 5 ? pull.pity5Partial : pull.pity4Partial;
-        const pityLabel = pityValue == null ? '—' : (pityPartial ? '~' : '') + pityValue;
-        const featuredLabel = rarity === 5
-          ? pull.featuredStatus === 'featured' ? 'UP'
-            : pull.featuredStatus === 'off-banner' ? 'Не-UP' : 'Баннер не определён'
-          : '';
-        const itemLabel = kind === 'weapon' ? 'ОРУЖИЕ' : kind === 'character' ? 'ПЕРСОНАЖ' : 'ПРЕДМЕТ';
-        const symbol = kind === 'weapon' ? '⚔' : kind === 'character' ? '✦' : '✧';
-        const pullNumber = Number.isFinite(pull.pullNumber) ? pull.pullNumber.toLocaleString('ru-RU') : '—';
-        const card = document.createElement('article');
-        card.className = 'wish-lab-drop-card is-' + rarity + ' is-' + kind;
-        card.innerHTML =
-          '<div class="wish-lab-drop-art">' +
-            '<span class="wish-lab-drop-art-rarity">' + rarity + '★</span>' +
-            '<span class="wish-lab-drop-art-symbol" aria-hidden="true">' + symbol + '</span>' +
-            '<span class="wish-lab-drop-art-type">' + itemLabel + '</span>' +
-          '</div>' +
-          '<div class="wish-lab-drop-info">' +
-            '<h4 class="wish-lab-drop-name is-' + kind + ' ' + rarityClass + '">' + escapeHtml(pull.name) + '</h4>' +
-            '<p class="wish-lab-drop-banner">' + escapeHtml(pullBannerLabel(pull)) + '</p>' +
-            '<div class="wish-lab-drop-meta">' +
-              '<span><small>Дата</small><b>' + escapeHtml(formatTime(pull.time)) + '</b></span>' +
-              '<span><small>Крутка в пуле</small><b>№ ' + pullNumber + '</b></span>' +
-              '<span><small>Pity до ' + rarity + '★</small><b>' + pityLabel + '</b></span>' +
-              (featuredLabel ? '<span><small>Статус</small><b class="wish-lab-drop-status ' + (featuredLabel === 'UP' ? 'is-up' : '') + '">' + escapeHtml(featuredLabel) + '</b></span>' : '') +
-            '</div>' +
-          '</div>';
-        ui.dropCards.append(card);
-      });
+      ui.loadMoreDrops.hidden = true;
+      return;
     }
-    ui.loadMoreDrops.hidden = visibleDrops >= rarePulls.length;
-    ui.loadMoreDrops.textContent = 'Показать ещё (' + Math.max(0,rarePulls.length-visibleDrops).toLocaleString('ru-RU') + ')';
+
+    const groups = new Map();
+    eligiblePulls.forEach(pull=>{
+      const banner = pullBannerInfo(pull);
+      if (!groups.has(banner.key)) groups.set(banner.key,{banner,pulls:[],latest:0});
+      const group = groups.get(banner.key);
+      group.pulls.push(pull);
+      group.latest = Math.max(group.latest,pull.timestamp || 0);
+    });
+
+    const orderedGroups = Array.from(groups.values()).sort((a,b)=>
+      b.latest-a.latest || String(b.banner.sortDate).localeCompare(String(a.banner.sortDate))
+    );
+    orderedGroups.forEach(group=>{
+      const section = document.createElement('section');
+      section.className = 'wish-lab-banner-group is-' + (group.pulls[0].poolType || 'unknown');
+      const heading = document.createElement('div');
+      heading.className = 'wish-lab-banner-group-heading';
+      heading.innerHTML =
+        '<div><span class="wish-lab-banner-group-type">' + escapeHtml(group.banner.typeLabel) + '</span>' +
+        '<h4>' + escapeHtml(group.banner.title) + '</h4>' +
+        (group.banner.dateRange ? '<p>' + escapeHtml(group.banner.dateRange) + '</p>' : '') +
+        '</div><span class="wish-lab-banner-group-count">' +
+        group.pulls.length.toLocaleString('ru-RU') + ' выпадений</span>';
+      const cards = document.createElement('div');
+      cards.className = 'wish-lab-banner-group-cards';
+      group.pulls.sort((a,b)=>b.timestamp-a.timestamp).forEach(pull=>cards.append(createDropCard(pull)));
+      section.append(heading,cards);
+      ui.dropCards.append(section);
+    });
+    ui.loadMoreDrops.hidden = true;
   }
 
-  function renderCharts(summary) {
+    function renderCharts(summary) {
     const three = Math.max(0,summary.total-summary.five-summary.four);
     const fivePct = summary.five / summary.total * 100;
     const fourPct = summary.four / summary.total * 100;
@@ -708,7 +779,7 @@
       (indexedDbAvailable ? ' · IndexedDB' : ' · резервное хранилище браузера');
 
     renderCharts(summary);
-    renderDropCards(true);
+    renderDropCards();
     renderTable(true);
     return summary;
   }
@@ -833,10 +904,6 @@
     ui.tabImport.addEventListener('click',()=>activateMainTab('import'));
     ui.tabPulls.addEventListener('click',()=>activateMainTab('pulls'));
     $('wish-empty-import').addEventListener('click',()=>activateMainTab('import'));
-    ui.loadMoreDrops.addEventListener('click',()=>{
-      visibleDrops += 24;
-      renderDropCards(false);
-    });
     ui.bannerFilter.addEventListener('change',()=>renderTable(true));
     ui.rarityFilter.addEventListener('change',()=>renderTable(true));
     ui.search.addEventListener('input',()=>renderTable(true));
@@ -856,6 +923,23 @@
       }
     } catch (error) {
       console.warn('Banner archive unavailable for wish classification.',error);
+    }
+
+    try {
+      const response = await fetch('data/wish-item-assets.json',{cache:'force-cache'});
+      if (response.ok) {
+        const manifest = await response.json();
+        wishItemAssets = manifest && manifest.items && typeof manifest.items === 'object' ? manifest.items : {};
+        wishAssetsByName = new Map();
+        Object.values(wishItemAssets).forEach(asset=>{
+          if (!asset?.name) return;
+          const key = Core.normalizeName(asset.name);
+          if (!wishAssetsByName.has(key)) wishAssetsByName.set(key,[]);
+          wishAssetsByName.get(key).push(asset);
+        });
+      }
+    } catch (error) {
+      console.warn('Wish item artwork manifest unavailable; cards will use fallback glyphs.',error);
     }
 
     saved = await loadSavedHistory();
