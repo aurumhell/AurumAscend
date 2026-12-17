@@ -156,13 +156,16 @@ try {
        time:'2026-12-16 10:03:00',name:'Debate Club',item_type:'Weapon',rank_type:'3'}
     ]}]
   };
+  await page.locator('#wish-tab-import').click();
   await page.locator('#json-input').fill(JSON.stringify(uigf));
   await page.locator('#analyze-button').click();
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '4');
   assert.equal(await page.locator('#stat-total').textContent(),'4');
+  await page.locator('#wish-tab-import').click();
   await page.locator('#json-input').fill(JSON.stringify(uigf));
   await page.locator('#analyze-button').click();
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '4');
+  await page.locator('#wish-tab-pulls').click();
 
   // Filters act on the history table rather than deleting records.
   await page.locator('#history-banner-filter').selectOption('standard');
