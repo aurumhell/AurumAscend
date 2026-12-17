@@ -252,7 +252,7 @@
     "homeToolBannersTitle": "Event banners",
     "homeToolBannersCopy": "Featured characters and weapons in the current wish phase.",
     "homeToolWishesTitle": "Wish history",
-    "homeToolWishesCopy": "Import wishes, track pity, guarantees and your pull luck."
+    "homeToolWishesCopy": "Import wishes, track pity, and save a backup to your own Google Drive."
   },
   "elements": {
     "Anemo": "Anemo",
