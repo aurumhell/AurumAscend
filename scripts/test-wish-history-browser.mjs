@@ -133,6 +133,27 @@ try {
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image').count(),4);
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image[src*="UI_AvatarIcon_Side_Anastasya.png"]').count(),1);
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image[src*="UI_EquipIcon_Sword_Falcon.png"]').count(),1);
+  const cardLayout = await page.locator('#wish-drop-cards .wish-lab-drop-card.is-character').first().evaluate(card=>{
+    const css = selector=>getComputedStyle(card.querySelector(selector)).fontSize;
+    const art = card.querySelector('.wish-lab-drop-art').getBoundingClientRect();
+    const image = card.querySelector('.wish-lab-drop-image').getBoundingClientRect();
+    return {
+      nameFont:parseFloat(css('.wish-lab-drop-name')),
+      bannerFont:parseFloat(css('.wish-lab-drop-banner')),
+      metaLabelFont:parseFloat(css('.wish-lab-drop-meta small')),
+      metaValueFont:parseFloat(css('.wish-lab-drop-meta b')),
+      imageCenterX:image.left+image.width/2,
+      imageCenterY:image.top+image.height/2,
+      artCenterX:art.left+art.width/2,
+      artCenterY:art.top+art.height/2
+    };
+  });
+  assert.ok(cardLayout.nameFont>=16,'Wish item names must be comfortably readable: '+JSON.stringify(cardLayout));
+  assert.ok(cardLayout.bannerFont>=12,'Wish banner labels must be at least 12px: '+JSON.stringify(cardLayout));
+  assert.ok(cardLayout.metaLabelFont>=12 && cardLayout.metaValueFont>=13,'Wish card metadata must be readable: '+JSON.stringify(cardLayout));
+  assert.ok(Math.abs(cardLayout.imageCenterX-cardLayout.artCenterX)<=1.5 &&
+    Math.abs(cardLayout.imageCenterY-cardLayout.artCenterY)<=1.5,
+    'Character artwork must be centered inside its tile: '+JSON.stringify(cardLayout));
   assert.equal(await page.locator('.wish-lab-chart-grid').isVisible(),true);
   assert.equal(await page.locator('#wish-pool-chart .wish-lab-pool-chart-row').count(),3);
   assert.equal(await page.locator('#luck-featured').textContent(),'2');
