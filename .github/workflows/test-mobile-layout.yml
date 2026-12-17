@@ -51,6 +51,10 @@ jobs:
           node --check js/supabase-client.js
           node --check js/banners.js
           node --check js/banner-history.js
+          node --check js/wish-history.js
+          node --check js/wish-history-core.js
+          node --check scripts/test-wish-history.mjs
+          node --check scripts/test-wish-history-browser.mjs
           node --check scripts/test-banner-history.mjs
           node --check scripts/test-banner-history-browser.mjs
           python -m py_compile scripts/upload-asset-archive.py
@@ -66,6 +70,12 @@ jobs:
 
       - name: Test banner archive search, filters, language and mobile layout
         run: node scripts/test-banner-history-browser.mjs
+
+      - name: Verify wish history and UIGF calculations
+        run: node scripts/test-wish-history.mjs
+
+      - name: Test wish history auto-import, persistence and mobile layout
+        run: node scripts/test-wish-history-browser.mjs
 
       - name: Verify GachaBase character plans and image sources
         run: node scripts/test-gachabase-manifest.mjs
