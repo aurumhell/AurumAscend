@@ -79,7 +79,8 @@ jobs:
           node --check _site/js/banners-i18n.js
           node --check _site/js/editorial-builds-i18n.js
           node --check _site/js/custom-character-kits.js
-          node -e "JSON.parse(require('fs').readFileSync('_site/i18n/ru.json','utf8')); JSON.parse(require('fs').readFileSync('_site/i18n/en.json','utf8')); JSON.parse(require('fs').readFileSync('_site/data/character-tier-list.json','utf8'))"
+          node -e "for (const file of ['_site/i18n/ru.json','_site/i18n/en.json','_site/data/character-tier-list.json','_site/data/character-role-tiers-7.3.json','_site/data/character-constellation-tiers-7.3.json']) JSON.parse(require('fs').readFileSync(file,'utf8'))"
+          node scripts/test-tier-data.mjs
           node - <<'NODE'
           global.window = {};
           require('./_site/js/extra-weapons.js');
