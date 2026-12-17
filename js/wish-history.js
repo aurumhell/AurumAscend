@@ -529,7 +529,7 @@
     if (guarantee) {
       guarantee.textContent = lastCharacter5?.featuredStatus === 'off-banner'
         ? 'Следующее 5★ — гарантия UP'
-        : lastCharacter5?.featuredStatus === 'featured' ? 'Последнее 5★ было UP · далее 50/50'
+        : lastCharacter5?.featuredStatus === 'featured' ? 'Последнее 5★ было UP · базовый объединённый шанс UP 55% (Capturing Radiance)'
         : 'Недостаточно данных для оценки гаранта';
     }
     $('luck-featured-note').textContent = 'Сравнение с составом баннера по дате и типу молитвы. У оружейного баннера выбор пути Эпитома не содержится в API истории.';
