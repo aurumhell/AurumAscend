@@ -31,7 +31,7 @@ const [tierData,roleData,roleTierData,constellationData]=await Promise.all([
 ]);
 const normalizeName=name=>{
   const raw=String(name||'').trim();
-  const match=raw.match(/^(?:Traveler \\((Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro)\\)|(Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro) Traveler|Traveler (Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro))$/i);
+  const match=raw.match(/^(?:Traveler \((Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro)\)|(Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro) Traveler|Traveler (Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro))$/i);
   if(!match)return raw.toLowerCase();
   return 'traveler ('+(match[1]||match[2]||match[3]).toLowerCase()+')';
 };
@@ -224,5 +224,5 @@ try{
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
 }
-if(failures.length){console.error(failures.join('\\n'));process.exitCode=1;}
+if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
 else console.log('Tier-list role, overall and constellation checks passed.');
