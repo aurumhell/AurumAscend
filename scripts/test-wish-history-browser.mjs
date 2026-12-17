@@ -113,7 +113,8 @@ try {
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-card').count(),3);
   assert.equal(await page.locator('#wish-drop-cards .is-5.is-character').count(),2);
   assert.equal(await page.locator('#wish-drop-cards .is-4.is-character').count(),1);
-  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Молитва события персонажа II'));
+  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Баннер персонажа: Даника'));
+  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Баннер персонажа: Анастасия'));
   assert.equal(await page.locator('.wish-lab-chart-grid').isVisible(),true);
   assert.equal(await page.locator('#wish-pool-chart .wish-lab-pool-chart-row').count(),1);
   assert.equal(await page.locator('#luck-featured').textContent(),'2');
