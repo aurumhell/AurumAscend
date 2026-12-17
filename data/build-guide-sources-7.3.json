@@ -135,6 +135,18 @@
         "Shielder",
         "Sub DPS",
         "Main DPS"
+      ],
+      "buildModes": [
+        {
+          "id": "support",
+          "ru": "Royal Guard · поддержка и щит",
+          "en": "Royal Guard · support and shield"
+        },
+        {
+          "id": "dps",
+          "ru": "Cleaner · основной урон на поле",
+          "en": "Cleaner · on-field main DPS"
+        }
       ]
     },
     "vodyanitsa": {
