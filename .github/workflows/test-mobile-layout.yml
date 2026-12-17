@@ -53,6 +53,8 @@ jobs:
           node --check js/banner-history.js
           node --check js/wish-history.js
           node --check js/wish-history-core.js
+          node --check js/google-drive-config.js
+          node --check js/wish-history-drive.js
           node --check scripts/test-wish-history.mjs
           node --check scripts/test-wish-history-browser.mjs
           node --check scripts/test-banner-history.mjs
