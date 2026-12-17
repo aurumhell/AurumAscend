@@ -21,7 +21,7 @@
     columbina:'Коломбина',lauma:'Лаума',xilonen:'Шилонен',citlali:'Ситлали',furina:'Фурина',skirk:'Скирк',flins:'Флинс',ineffa:'Инеффа',zibai:'Цзы Бай',nefer:'Нефер',
     lohen:'Лохен',durin:'Дурин',linnea:'Линнея',varka:'Варка',mavuika:'Мавуика',varesa:'Вареса',iansan:'Иансан',chasca:'Часка',escoffier:'Эскофье',
     valeriy:'Валерий',mualani:'Муалани',alyosha:'Алёша',kinich:'Кинич',wriothesley:'Ризли',prune:'Прун',illuga:'Иллуга',aino:'Айно',
-    'yumemizuki-mizuki':'Юмэмидзуки Мидзуки'
+    'yumemizuki-mizuki':'Юмэмидзуки Мидзуки',manekin:'Манекен'
   };
   const aliases={
     'raiden shogun':'shogun-raiden','raiden':'shogun-raiden','kazuha':'kaedehara-kazuha','ayaka':'kamisato-ayaka','ayato':'kamisato-ayato',
@@ -274,13 +274,10 @@
     constellationControls.hidden=activeView!=='constellations';
   }
   function tagLabel(tag){
-    if(language==='en')return tag;
-    const labels={
-      "NEW":"НОВИНКА","comfort":"Комфорт","flexible":"Гибкий","CC":"Контроль",
-      "high app":"Частое наложение","driver":"Драйвер","reaction":"Реакция",
-      "expert -1":"Требует навыка −1"
-    };
-    if(String(tag).startsWith('partner:'))return 'Партнёр: '+String(tag).slice(8).trim();
+    const labels=language==='en'
+      ?{"NEW":"NEW","comfort":"Comfort","flexible":"Flexible","CC":"Crowd control","high app":"High application","driver":"Driver","reaction":"Reaction","expert -1":"High execution (-1)","expert -2":"High execution (-2)","overworld-only":"Overworld only"}
+      :{"NEW":"НОВИНКА","comfort":"Комфорт","flexible":"Гибкий","CC":"Контроль","high app":"Частое наложение","driver":"Драйвер","reaction":"Реакция","expert -1":"Сложная механика (−1)","expert -2":"Сложная механика (−2)","overworld-only":"Только открытый мир"};
+    if(String(tag).startsWith('partner:'))return (language==='en'?'Partner: ':'Партнёр: ')+String(tag).slice(8).trim();
     return labels[tag]||tag;
   }
   function renderCharacterCard(value){
