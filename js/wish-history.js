@@ -723,7 +723,10 @@
     const hasSavedPulls = saved.pulls.length > 0;
     ['export-button','save-google-drive-button','clear-history-button'].forEach(id => {
       const button = $(id);
-      if (button) button.disabled = !hasSavedPulls;
+      if (!button) return;
+      const driveNeedsSetup = id === 'save-google-drive-button' &&
+        !window.AurumWishHistoryDrive?.isConfigured?.();
+      button.disabled = !hasSavedPulls || driveNeedsSetup;
     });
     currentSummary = Core.summarize(saved.pulls,archiveRecords);
     const summary = currentSummary;
@@ -905,7 +908,8 @@
     } catch (error) {
       showDriveMessage(error?.message || 'Не удалось сохранить резервную копию на Google Drive.','error');
     } finally {
-      button.disabled = saved.pulls.length === 0;
+      button.disabled = saved.pulls.length === 0 ||
+        !window.AurumWishHistoryDrive?.isConfigured?.();
       button.innerHTML = 'Сохранить в Google Drive <span>↗</span>';
     }
   }
