@@ -206,7 +206,7 @@ try{
   if(!overall.ssCount||!overall.hasDanica||!overall.source?.includes('genshinlab.com'))failures.push('Overall mode must preserve the GenshinLab SS snapshot and source.');
 
   await page.locator('#language-select').selectOption('en');
-  await page.waitForFunction(()=>document.querySelector('.tier-board-column-head')?.innerText.includes('Main DPS'),null,{timeout:10000});
+  await page.waitForFunction(()=>document.querySelector('.tier-board-column-head')?.innerText.includes('Overall'),null,{timeout:10000});
   const englishLabels=await page.locator('.tier-board-column-head').allTextContents();
   if(!englishLabels[0]?.includes('Overall')&&!englishLabels.some(text=>text.includes('Main DPS')))failures.push('Role/overall headers must translate to English.');
 
