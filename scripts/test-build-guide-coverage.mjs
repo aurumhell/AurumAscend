@@ -89,6 +89,9 @@ if (sourceRegistry.upstreamBuildBaseline?.version !== '7.2') failures.push('The 
 if (!sourceRegistry.versionPolicy?.noteRu?.includes('не означает, что каждая внешняя статья обновлена под 7.3')) failures.push('The guide registry must explain per-page version checks.');
 if (incompleteDanicaRoles.length) failures.push('Danica must keep complete support and on-field DPS/Cleaner role guides: ' + incompleteDanicaRoles.join(', '));
 if (!danicaSupport.includes('3 000–4 000') || !danicaSupport.includes('140–200%')) failures.push('Danica support targets must reflect the current 7.3 guide (combat ATK and ER).');
+if (!sourceRegistry.characters?.danica?.verifiedRoles?.includes('Main DPS') || !sourceRegistry.characters?.danica?.verifiedRoles?.includes('Enabler')) failures.push('Danica guide reference must list all source role tags.');
+if (!Array.isArray(sourceRegistry.characters?.danica?.buildModes) || sourceRegistry.characters.danica.buildModes.length !== 2) failures.push('Danica must expose Royal Guard and Cleaner build paths in the source registry.');
+if (!detailSource.includes('Separate build paths: ') || !detailSource.includes('Отдельные варианты экипировки: ')) failures.push('The UI must distinguish broad role tags from separate gear builds.');
 if (!danicaDps.includes('50–60%') || !danicaDps.includes('180%+')) failures.push('Danica Cleaner targets must reflect the current 7.3 guide (CRIT Rate and CRIT DMG).');
 if (!danicaSupport.includes('beacon-of-the-reed-sea') || !danicaSupport.includes('forged-by-the-golden-melody')) failures.push('Danica support guide is missing current weapon alternatives from the 7.3 reference.');
 if (!danicaSource.includes('hoyobuild.com/en/genshin/characters/danica') || !danicaSource.includes('icy-veins.com/genshin-impact/danica-guide-best-builds')) failures.push('Danica guide sources are missing.');
