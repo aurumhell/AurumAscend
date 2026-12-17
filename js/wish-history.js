@@ -524,13 +524,13 @@
     $('luck-featured').textContent = summary.featured.toLocaleString('ru-RU');
     $('luck-off-banner').textContent = summary.offBanner.toLocaleString('ru-RU');
     $('luck-featured-rate').textContent = summary.featuredRate == null ? '—' : formatNumber(summary.featuredRate) + '%';
-    const lastCharacter5 = summary.pulls.slice().reverse().find(p => p.poolType === 'character' && p.rarity === 5 && p.featuredStatus !== 'unknown');
+    const lastCharacter5 = summary.pulls.slice().reverse().find(p => p.poolType === 'character' && p.rarity === 5);
     const guarantee = $('luck-guarantee-state');
     if (guarantee) {
       guarantee.textContent = lastCharacter5?.featuredStatus === 'off-banner'
         ? 'Следующее 5★ — гарантия UP'
         : lastCharacter5?.featuredStatus === 'featured' ? 'Последнее 5★ было UP · базовый объединённый шанс UP 55% (Capturing Radiance)'
-        : 'Недостаточно данных для оценки гаранта';
+        : 'Последний баннер не удалось сопоставить с архивом — гарант неизвестен';
     }
     $('luck-featured-note').textContent = 'Сравнение с составом баннера по дате и типу молитвы. У оружейного баннера выбор пути Эпитома не содержится в API истории.';
 
