@@ -26,6 +26,11 @@
     file:$('file-input'), drop:$('drop-zone'), json:$('json-input'),
     importMessage:$('import-message'), autoMessage:$('auto-import-message'),
     results:$('results-section'), empty:$('wish-empty-state'),
+    importView:$('wish-import-view'), pullsView:$('wish-pulls-view'),
+    tabImport:$('wish-tab-import'), tabPulls:$('wish-tab-pulls'),
+    tabPullsCount:$('wish-tab-pulls-count'),
+    dropCards:$('wish-drop-cards'), dropCount:$('wish-drop-count'),
+    loadMoreDrops:$('wish-load-more-drops'),
     autoButton:$('auto-import-button'), cancelButton:$('cancel-auto-import-button'),
     progressWrap:$('auto-import-progress-wrap'), progress:$('auto-import-progress'),
     progressPercent:$('auto-import-percent'), progressStage:$('auto-import-stage'),
@@ -39,6 +44,7 @@
   let archiveRecords = [];
   let importController = null;
   let visibleRows = PAGE_SIZE;
+  let visibleDrops = 24;
   let currentSummary = null;
   let indexedDbAvailable = true;
 
@@ -358,6 +364,7 @@
       working = await persistHistory(working);
       const count = working.pulls.length;
       const summary = updateResults();
+      activateMainTab('pulls');
       setProgress(100,'Импорт завершён');
       const detail = totalAdded
         ? 'Добавлено ' + totalAdded.toLocaleString('ru-RU') + ' новых записей.'
@@ -433,6 +440,7 @@
       pulls:merged
     });
     updateResults();
+    activateMainTab('pulls');
     showMessage(ui.importMessage,'Добавлено ' + (merged.length-current.pulls.length).toLocaleString('ru-RU') +
       ' новых записей из «' + label + '». Всего сохранено: ' + merged.length.toLocaleString('ru-RU') +
       '. Пропущено строк: ' + incoming.skipped + '.','success');
@@ -499,16 +507,159 @@
     return String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   }
 
+  function activateMainTab(tab) {
+    const showPulls = tab === 'pulls';
+    ui.importView.hidden = showPulls;
+    ui.pullsView.hidden = !showPulls;
+    ui.tabImport.classList.toggle('is-active',!showPulls);
+    ui.tabPulls.classList.toggle('is-active',showPulls);
+    ui.tabImport.setAttribute('aria-selected',String(!showPulls));
+    ui.tabPulls.setAttribute('aria-selected',String(showPulls));
+    ui.tabImport.tabIndex = showPulls ? -1 : 0;
+    ui.tabPulls.tabIndex = showPulls ? 0 : -1;
+  }
+
+  function pullKind(pull) {
+    if (pull.itemType === 'weapon' || pull.poolType === 'weapon') return 'weapon';
+    if (pull.itemType === 'character' || pull.poolType === 'character') return 'character';
+    return 'item';
+  }
+
+  function pullBannerLabel(pull) {
+    const type = TYPES.find(entry=>entry.code === String(pull.gachaType));
+    const fallback = type ? type.label : Core.bannerLabel(pull.gachaType);
+    const date = String(pull.time || '').slice(0,10);
+    const matching = archiveRecords.filter(record =>
+      record.startDate <= date && record.endDate >= date &&
+      (record.type === pull.poolType ||
+        (pull.poolType === 'chronicled' && ['chronicled','lightrace'].includes(record.type)))
+    );
+    const selected = pull.poolType === 'character'
+      ? matching[pull.gachaType === '400' ? 1 : 0]
+      : matching[0];
+    const featuredNames = Array.isArray(selected?.featured)
+      ? selected.featured.map(item=>item.nameRu || item.name).filter(Boolean)
+      : [];
+    if (!featuredNames.length) return fallback;
+    const prefix = pull.poolType === 'weapon' ? 'Оружейный баннер' :
+      pull.poolType === 'character' ? 'Баннер персонажа' : 'Специальный баннер';
+    return prefix + ': ' + featuredNames.join(' / ');
+  }
+
+  function renderDropCards(reset = false) {
+    if (!currentSummary) return;
+    if (reset) visibleDrops = 24;
+    const rarePulls = currentSummary.pulls.filter(pull=>pull.rarity === 5 || pull.rarity === 4).slice().reverse();
+    ui.dropCount.textContent = rarePulls.length.toLocaleString('ru-RU') + ' выпадений';
+    ui.dropCards.replaceChildren();
+
+    if (!rarePulls.length) {
+      const empty = document.createElement('p');
+      empty.className = 'wish-lab-chart-note';
+      empty.textContent = 'В сохранённой истории пока нет предметов 4★ или 5★.';
+      ui.dropCards.append(empty);
+    } else {
+      rarePulls.slice(0,visibleDrops).forEach(pull=>{
+        const kind = pullKind(pull);
+        const rarity = pull.rarity;
+        const rarityClass = rarity === 5 ? 'is-five' : 'is-four';
+        const pityValue = rarity === 5 ? pull.pity5 : pull.pity4;
+        const pityPartial = rarity === 5 ? pull.pity5Partial : pull.pity4Partial;
+        const pityLabel = pityValue == null ? '—' : (pityPartial ? '~' : '') + pityValue;
+        const featuredLabel = rarity === 5
+          ? pull.featuredStatus === 'featured' ? 'UP'
+            : pull.featuredStatus === 'off-banner' ? 'Не-UP' : 'Баннер не определён'
+          : '';
+        const itemLabel = kind === 'weapon' ? 'ОРУЖИЕ' : kind === 'character' ? 'ПЕРСОНАЖ' : 'ПРЕДМЕТ';
+        const symbol = kind === 'weapon' ? '⚔' : kind === 'character' ? '✦' : '✧';
+        const pullNumber = Number.isFinite(pull.pullNumber) ? pull.pullNumber.toLocaleString('ru-RU') : '—';
+        const card = document.createElement('article');
+        card.className = 'wish-lab-drop-card is-' + rarity + ' is-' + kind;
+        card.innerHTML =
+          '<div class="wish-lab-drop-art">' +
+            '<span class="wish-lab-drop-art-rarity">' + rarity + '★</span>' +
+            '<span class="wish-lab-drop-art-symbol" aria-hidden="true">' + symbol + '</span>' +
+            '<span class="wish-lab-drop-art-type">' + itemLabel + '</span>' +
+          '</div>' +
+          '<div class="wish-lab-drop-info">' +
+            '<h4 class="wish-lab-drop-name is-' + kind + ' ' + rarityClass + '">' + escapeHtml(pull.name) + '</h4>' +
+            '<p class="wish-lab-drop-banner">' + escapeHtml(pullBannerLabel(pull)) + '</p>' +
+            '<div class="wish-lab-drop-meta">' +
+              '<span><small>Дата</small><b>' + escapeHtml(formatTime(pull.time)) + '</b></span>' +
+              '<span><small>Крутка в пуле</small><b>№ ' + pullNumber + '</b></span>' +
+              '<span><small>Pity до ' + rarity + '★</small><b>' + pityLabel + '</b></span>' +
+              (featuredLabel ? '<span><small>Статус</small><b class="wish-lab-drop-status ' + (featuredLabel === 'UP' ? 'is-up' : '') + '">' + escapeHtml(featuredLabel) + '</b></span>' : '') +
+            '</div>' +
+          '</div>';
+        ui.dropCards.append(card);
+      });
+    }
+    ui.loadMoreDrops.hidden = visibleDrops >= rarePulls.length;
+    ui.loadMoreDrops.textContent = 'Показать ещё (' + Math.max(0,rarePulls.length-visibleDrops).toLocaleString('ru-RU') + ')';
+  }
+
+  function renderCharts(summary) {
+    const three = Math.max(0,summary.total-summary.five-summary.four);
+    const fivePct = summary.five / summary.total * 100;
+    const fourPct = summary.four / summary.total * 100;
+    const fourEnd = fivePct + fourPct;
+    $('wish-rarity-donut').style.background =
+      'conic-gradient(#efca78 0 ' + fivePct + '%, #b99af4 ' + fivePct + '% ' + fourEnd + '%, #68799d ' + fourEnd + '% 100%)';
+    $('wish-rarity-donut').setAttribute('aria-label',
+      '5 звёзд: ' + summary.five + ', 4 звезды: ' + summary.four + ', 3 звезды и другие: ' + three);
+    $('wish-rarity-donut-total').textContent = summary.total.toLocaleString('ru-RU');
+    $('wish-rarity-legend').innerHTML = [
+      ['5★',summary.five,fivePct,'is-five'],
+      ['4★',summary.four,fourPct,'is-four'],
+      ['3★ / прочее',three,three/summary.total*100,'is-three']
+    ].map(([label,count,percent,kind]) =>
+      '<div class="wish-lab-chart-legend-row ' + kind + '"><span>' + label + '</span><b>' +
+        count.toLocaleString('ru-RU') + '</b><small>' + formatNumber(percent) + '%</small></div>'
+    ).join('');
+
+    const pools = Object.values(summary.pools).filter(pool=>pool.pulls > 0);
+    $('wish-pool-chart').innerHTML = pools.map(pool=>{
+      const percent = pool.pulls / summary.total * 100;
+      return '<div class="wish-lab-pool-chart-row is-' + pool.key + '">' +
+        '<div class="wish-lab-pool-chart-label"><span>' + escapeHtml(pool.label) + '</span><b>' +
+          pool.pulls.toLocaleString('ru-RU') + ' · ' + formatNumber(percent) + '%</b></div>' +
+        '<div class="wish-lab-pool-chart-track"><span style="width:' + percent + '%"></span></div>' +
+      '</div>';
+    }).join('') || '<p class="wish-lab-chart-note">Нет данных для диаграммы.</p>';
+
+    const buckets = [
+      {label:'1–30',min:1,max:30},
+      {label:'31–60',min:31,max:60},
+      {label:'61–73',min:61,max:73},
+      {label:'74–80',min:74,max:80},
+      {label:'81–90',min:81,max:90}
+    ];
+    const confirmedFives = summary.pulls.filter(pull=>pull.rarity === 5 && !pull.pity5Partial && Number.isFinite(pull.pity5));
+    const bucketCounts = buckets.map(bucket=>({
+      ...bucket,count:confirmedFives.filter(pull=>pull.pity5 >= bucket.min && pull.pity5 <= bucket.max).length
+    }));
+    const maxBucket = Math.max(1,...bucketCounts.map(bucket=>bucket.count));
+    $('wish-pity-chart-count').textContent = confirmedFives.length.toLocaleString('ru-RU') + ' точных интервалов';
+    $('wish-pity-chart').innerHTML = bucketCounts.map(bucket=>{
+      const height = bucket.count ? Math.max(8,bucket.count/maxBucket*100) : 3;
+      return '<div class="wish-lab-pity-bar-wrap"><b>' + bucket.count + '</b>' +
+        '<span class="wish-lab-pity-bar" style="height:' + height + '%"></span>' +
+        '<small>' + bucket.label + '</small></div>';
+    }).join('');
+  }
+
   function updateResults() {
     currentSummary = Core.summarize(saved.pulls,archiveRecords);
     const summary = currentSummary;
     if (!summary.total) {
       ui.results.hidden = true;
       ui.empty.hidden = false;
+      ui.tabPullsCount.textContent = '0';
       return summary;
     }
     ui.empty.hidden = true;
     ui.results.hidden = false;
+    ui.tabPullsCount.textContent = (summary.five + summary.four).toLocaleString('ru-RU');
 
     $('stat-total').textContent = summary.total.toLocaleString('ru-RU');
     $('stat-five').textContent = summary.five.toLocaleString('ru-RU');
@@ -556,6 +707,8 @@
       'Обновлено: ' + (saved.updatedAt ? new Date(saved.updatedAt).toLocaleString('ru-RU') : '—') +
       (indexedDbAvailable ? ' · IndexedDB' : ' · резервное хранилище браузера');
 
+    renderCharts(summary);
+    renderDropCards(true);
     renderTable(true);
     return summary;
   }
@@ -601,6 +754,11 @@
       cells.forEach((value,i) => {
         const td = document.createElement('td');
         td.textContent = value;
+        if (i === 3) {
+          const kind = pullKind(pull);
+          const rarity = pull.rarity === 5 ? 'is-five' : pull.rarity === 4 ? 'is-four' : 'is-other';
+          td.className = 'wish-lab-item-name is-' + kind + ' ' + rarity;
+        }
         if (i === 4) td.className = rarityClass;
         if (i === 6 && up === 'UP') td.className = 'wish-lab-rarity-5';
         tr.append(td);
@@ -672,6 +830,13 @@
     });
     $('export-button').addEventListener('click',exportHistory);
     $('clear-history-button').addEventListener('click',clearHistory);
+    ui.tabImport.addEventListener('click',()=>activateMainTab('import'));
+    ui.tabPulls.addEventListener('click',()=>activateMainTab('pulls'));
+    $('wish-empty-import').addEventListener('click',()=>activateMainTab('import'));
+    ui.loadMoreDrops.addEventListener('click',()=>{
+      visibleDrops += 24;
+      renderDropCards(false);
+    });
     ui.bannerFilter.addEventListener('change',()=>renderTable(true));
     ui.rarityFilter.addEventListener('change',()=>renderTable(true));
     ui.search.addEventListener('input',()=>renderTable(true));
@@ -696,6 +861,7 @@
     saved = await loadSavedHistory();
     if (saved.pulls.length) {
       const summary = updateResults();
+      activateMainTab('pulls');
       showMessage(ui.autoMessage,'Восстановлено из локального хранилища: ' +
         summary.total.toLocaleString('ru-RU') + ' записей' +
         (saved.uid ? ' · UID ' + saved.uid : '') + '. Временная ссылка не нужна для просмотра.','success');
@@ -703,6 +869,8 @@
     } else {
       ui.results.hidden = true;
       ui.empty.hidden = false;
+      ui.tabPullsCount.textContent = '0';
+      activateMainTab('import');
       showMessage(ui.autoMessage,'Открой историю молитв в игре, получи временный URL и вставь его сюда.');
     }
   }
