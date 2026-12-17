@@ -1,16 +1,18 @@
 (() => {
   'use strict';
   const DATA_URL='data/character-tier-list.json';
-  const ROLES_URL='data/character-roles-7.3.json';
+  const ROLE_TIERS_URL='data/character-role-tiers-7.3.json';
+  const CONSTELLATION_URL='data/character-constellation-tiers-7.3.json';
   const API='https://genshin-api.deve.sh';
   const ALT_API='https://genshin.jmp.blue';
   const NAMES_URL='https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n';
   const GUIDE_ASSET_BASE='https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/assets/character-assets/';
   const $=selector=>document.querySelector(selector);
   const content=$('#tier-content'),search=$('#tier-search'),filters=$('#tier-filters');
-  const roleFilters=$('#tier-role-filters');
-  const ROLE_ORDER=['main-dps','sub-dps','support'];
-  let language='ru',data=null,roleData=null,dictionary={},activeTier='all',activeRole='all',query='';
+  const viewButtons=$('#tier-view-modes'),constellationControls=$('#tier-constellation-controls');
+  const constellationFilters=$('#tier-constellation-filters');
+  let language='ru',data=null,roleTierData=null,constellationData=null,dictionary={};
+  let activeView='roles',activeTier='all',activeConstellation='all',query='';
   let characterAssets={},apiCharacterIcons={},apiCharacterRecords={};
   try{language=localStorage.getItem('aurumascend-language')==='en'?'en':'ru';}catch{}
 
@@ -62,33 +64,39 @@
   };
   const slug=value=>String(value||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const travelerElement=name=>{const match=String(name).match(/Traveler \(([^)]+)\)/i);return match?.[1]||'';};
-  function keyFor(name){const raw=String(name||'').trim();return aliases[raw.toLowerCase()]||slug(raw);}
-  function assetKeyFor(name){
+  function canonicalName(name){
     const raw=String(name||'').trim();
+    const match=raw.match(/^(?:Traveler\s*\((Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro)\)|(Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro) Traveler|Traveler (Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro))$/i);
+    if(!match)return raw;
+    const element=(match[1]||match[2]||match[3]).toLowerCase();
+    return 'Traveler ('+element[0].toUpperCase()+element.slice(1)+')';
+  }
+  const travelerElement=name=>{const match=canonicalName(name).match(/Traveler \(([^)]+)\)/i);return match?.[1]||'';};
+  function keyFor(name){const raw=canonicalName(name).trim();return aliases[raw.toLowerCase()]||slug(raw);}
+  function assetKeyFor(name){
+    const raw=canonicalName(name).trim();
     return ASSET_ALIASES[raw.toLowerCase()]||slug(raw);
   }
   function altApiKeyFor(name){
     const key=assetKeyFor(name);
     return ALT_API_ALIASES[key]||key;
   }
-  function roleLookupName(name){
-    const element=travelerElement(name);
-    return element?element+' Traveler':String(name||'');
-  }
   function localizedName(name){
-    if(language==='en')return name;
-    const element=travelerElement(name);
+    const canonical=canonicalName(name);
+    const element=travelerElement(canonical);
     if(element){
+      if(language==='en')return element+' Traveler';
       const labels={Anemo:'Анемо',Cryo:'Крио',Dendro:'Дендро',Electro:'Электро',Geo:'Гео',Hydro:'Гидро',Pyro:'Пиро'};
       return 'Путешественник ('+(labels[element]||element)+')';
     }
-    const key=keyFor(name);
-    return dictionary[key]||extraRu[key]||name;
+    if(language==='en')return canonical;
+    const key=keyFor(canonical);
+    return dictionary[key]||extraRu[key]||canonical;
   }
   function linkFor(name){
     const element=travelerElement(name);
-    return 'character.html?name=traveler-aether'+(element?'&element='+encodeURIComponent(element.toLowerCase()):'');
+    if(element)return 'character.html?name=traveler-aether&element='+encodeURIComponent(element.toLowerCase());
+    return 'character.html?name='+encodeURIComponent(keyFor(name));
   }
   function safeImageUrl(value){
     if(typeof value!=='string'||!value.trim()||value.includes('..'))return false;
