@@ -196,7 +196,7 @@
       },
       sources:[
         {name:'Icy Veins · Danica Guide',url:'https://www.icy-veins.com/genshin-impact/danica-guide-best-builds',date:'обновлён 16.12.2026'},
-        {name:'HoyoBuild · сборка Даники версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/danica',date:'версия 7.3 · игра обновлена 16.12.2026'}
+        {name:'HoyoBuild · сборка Даники версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/danica',date:'версия 7.3 · игра обновлена 17.12.2026'}
       ]
     }
   };
