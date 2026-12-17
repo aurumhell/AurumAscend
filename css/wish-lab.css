@@ -218,3 +218,37 @@
  .wish-lab-chart-card{padding:13px}
  .wish-lab-chart-heading h4{font-size:10px}
 }
+
+
+/* Banner-separated legendary gallery with live game artwork. */
+.wish-lab-drop-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.wish-lab-banner-group{padding:14px;border:1px solid rgba(183,197,238,.12);border-radius:12px;background:rgba(7,14,34,.24)}
+.wish-lab-banner-group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:0 0 11px;border-bottom:1px solid rgba(183,197,238,.1)}
+.wish-lab-banner-group-heading>div{min-width:0}
+.wish-lab-banner-group-type{display:block;color:#9aa9c9;font-size:8px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+.wish-lab-banner-group-heading h4{margin:5px 0 0;color:#f0d99e;font:600 16px Cinzel,serif;overflow-wrap:anywhere}
+.wish-lab-banner-group-heading p{margin:4px 0 0;color:#8292b4;font-size:9px}
+.wish-lab-banner-group-count{flex:0 0 auto;padding:6px 9px;border:1px solid rgba(229,194,123,.2);border-radius:20px;color:#e5cc91;font-size:9px;font-weight:800;white-space:nowrap}
+.wish-lab-banner-group-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.wish-lab-banner-group.is-character .wish-lab-banner-group-heading h4{color:#f0d99e}
+.wish-lab-banner-group.is-weapon .wish-lab-banner-group-heading h4{color:#a7e0e6}
+.wish-lab-banner-group.is-standard .wish-lab-banner-group-heading h4{color:#c6d4ee}
+.wish-lab-banner-group.is-chronicled .wish-lab-banner-group-heading h4{color:#d9b8ed}
+.wish-lab-drop-art{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:154px;padding:10px 8px;overflow:hidden}
+.wish-lab-drop-image{position:absolute;z-index:1;inset:auto 6px 18px;width:calc(100% - 12px);height:112px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+.wish-lab-drop-card.is-weapon .wish-lab-drop-image{width:85%;height:104px;bottom:22px}
+.wish-lab-drop-art-rarity{position:absolute;z-index:2;left:11px;top:10px}
+.wish-lab-drop-art-symbol{position:absolute;z-index:0;left:50%;top:48%;transform:translate(-50%,-50%);opacity:.2}
+.wish-lab-drop-art-type{position:absolute;z-index:2;bottom:8px;left:0;right:0;text-align:center}
+.wish-lab-drop-info{position:relative;z-index:2}
+@media(max-width:700px){
+ .wish-lab-banner-group-cards{grid-template-columns:1fr}
+ .wish-lab-banner-group{padding:11px}
+ .wish-lab-banner-group-heading h4{font-size:14px}
+ .wish-lab-drop-art{min-height:146px}
+}
+@media(max-width:420px){
+ .wish-lab-banner-group-count{padding:5px 7px;font-size:8px}
+ .wish-lab-drop-art{min-height:140px}
+ .wish-lab-drop-image{height:104px}
+}
