@@ -513,7 +513,7 @@ function renderGuideReferencePanel(){
  };
  const policy=character?.buildGuideVersionPolicy;
  const policyNote=lang==='en'?(policy?.noteEn||'Check the guide page version and update date.'):(policy?.noteRu||'Сверяй версию и дату обновления на самой странице.');
- const baseline=character?.buildBuildBaselineVersion;
+ const baseline=buildRoot?character?.buildBuildBaselineVersion:'';
  const baselineNote=baseline&&baseline!=='7.3'
   ?'<p class="detail-build-note">'+(lang==='en'
     ?'Local imported build baseline: v'+esc(baseline)+'. This is a useful starting point, not a 7.3 verification.'
@@ -541,7 +541,8 @@ function renderEditorialBuild(){
  const rotation=(locale(role,'rotation')||role.rotation||[]).map((s,i)=>'<li><b>'+(i+1)+'.</b> '+esc(s)+'</li>').join('');
  const teams=role.teams||[];
  const teamHtml=teams.length?'<section class="detail-build-panel detail-build-panel-wide detail-build-team-panel"><h3>'+t('teamsTitle')+'</h3>'+renderTeamCards(teams)+'</section>':'';
- const sources=[...(person.sources||[]),...(role.sources||[])].filter(source=>/^https:\/\//i.test(String(source.url||'')));
+ const curatedUrls=new Set((character?.buildGuideReferences?.sources||[]).map(source=>String(source.url||'')));
+ const sources=[...(person.sources||[]),...(role.sources||[])].filter(source=>/^https:\/\//i.test(String(source.url||''))&&!curatedUrls.has(String(source.url||'')));
  const sourcesHtml=sources.length?'<section class="detail-build-sources"><h3>'+(lang==='en'?'Public build sources':'Публичные источники сборки')+'</h3><div>'+sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(source.name||source.url)+'</b>'+(source.date?'<small>'+esc(source.date)+'</small>':'')+'</a>').join('')+'</div></section>':'';
  content.innerHTML=
   '<div class="detail-section-heading"><div><p class="eyebrow">'+t('buildEyebrow')+'</p><h2>'+t('buildTitle')+'</h2><p>'+t('buildCopy')+'</p></div></div>'+
