@@ -31,6 +31,8 @@ jobs:
           set -euo pipefail
           node --check js/app.js
           node --check js/wish-lab.js
+          node --check js/wish-history.js
+          node --check js/wish-history-core.js
           node --check js/supabase-client.js
           node --check js/site-nav.js
           node --check js/characters.js
@@ -41,6 +43,7 @@ jobs:
           node --check js/banners.js
           node --check js/banner-history.js
           node --check scripts/test-banner-history.mjs
+          node --check scripts/test-wish-history.mjs
           node --check scripts/sync-catalog.mjs
           node --check scripts/aurum-asset-manager/import-legacy.mjs
           node --check scripts/test-build-guide-coverage.mjs
@@ -69,6 +72,9 @@ jobs:
 
       - name: Check historical banner data coverage
         run: node scripts/test-banner-history.mjs
+
+      - name: Verify wish history and UIGF calculations
+        run: node scripts/test-wish-history.mjs
 
       - name: Check character build-guide source coverage
         run: node scripts/test-build-guide-coverage.mjs
