@@ -252,3 +252,107 @@
  .wish-lab-drop-art{min-height:140px}
  .wish-lab-drop-image{height:104px}
 }
+
+/* Readability pass: larger, higher-contrast text and centered item artwork. */
+.wish-lab-page .wish-lab-eyebrow,
+.wish-lab-page .wish-lab-step{font-size:12px;letter-spacing:.14em}
+.wish-lab-page .wish-lab-status{font-size:11px;letter-spacing:.1em}
+.wish-lab-page .wish-lab-lead{font-size:16px;line-height:1.75}
+.wish-lab-page .wish-lab-auto-copy{font-size:14px;color:#c3cee8}
+.wish-lab-page .wish-lab-field,
+.wish-lab-page .wish-lab-label{font-size:14px}
+.wish-lab-page .wish-lab-control{font-size:14px}
+.wish-lab-page .wish-lab-button{font-size:13px}
+.wish-lab-page .wish-lab-message,
+.wish-lab-page .wish-lab-small-note,
+.wish-lab-page .wish-lab-account-label,
+.wish-lab-page .wish-lab-howto,
+.wish-lab-page .wish-lab-howto p,
+.wish-lab-page .wish-lab-howto-steps,
+.wish-lab-page .wish-lab-empty-panel p{font-size:13px;line-height:1.7}
+.wish-lab-page .wish-lab-howto summary{font-size:14px}
+.wish-lab-page .wish-lab-auto-warning{font-size:12px}
+.wish-lab-page .wish-lab-progress-heading{font-size:12px}
+.wish-lab-page .wish-lab-stat span,
+.wish-lab-page .wish-lab-banner-card span,
+.wish-lab-page .wish-lab-subheading>span,
+.wish-lab-page .wish-lab-footer-actions>span{font-size:12px}
+.wish-lab-page .wish-lab-table{font-size:13px}
+.wish-lab-page .wish-lab-table th{font-size:12px}
+.wish-lab-page .wish-lab-note strong{font-size:14px}
+.wish-lab-page .wish-lab-note p{font-size:13px}
+.wish-lab-page .wish-lab-footer{font-size:11px}
+.wish-lab-page .wish-lab-pool-top{font-size:13px}
+.wish-lab-page .wish-lab-pool-metrics small,
+.wish-lab-page .wish-lab-pool-foot{font-size:12px;color:#aab8d2}
+.wish-lab-page .wish-lab-pool-metrics b{font-size:14px}
+.wish-lab-page .wish-lab-luck-eyebrow{font-size:12px}
+.wish-lab-page .wish-lab-luck-metrics span{font-size:12px;line-height:1.5;color:#b1bdd8}
+.wish-lab-page .wish-lab-luck-card p{font-size:12px;line-height:1.7;color:#aab8d2}
+.wish-lab-page .wish-lab-pagination{font-size:12px}
+.wish-lab-page .wish-lab-command-wrap code{font-size:12px}
+.wish-lab-page .wish-lab-main-tab{font-size:14px}
+.wish-lab-page .wish-lab-tab-count{font-size:12px}
+.wish-lab-page .wish-lab-section-copy{font-size:13px;line-height:1.65;color:#b1bdd8}
+.wish-lab-page .wish-lab-drop-art{min-height:176px}
+.wish-lab-page .wish-lab-drop-art-rarity{font-size:18px}
+.wish-lab-page .wish-lab-drop-art-type{font-size:11px;letter-spacing:.1em}
+.wish-lab-page .wish-lab-drop-name{font-size:18px;line-height:1.35}
+.wish-lab-page .wish-lab-drop-banner{font-size:13px;line-height:1.5;color:#b5c1dc}
+.wish-lab-page .wish-lab-drop-meta small{font-size:12px;color:#aab8d2}
+.wish-lab-page .wish-lab-drop-meta b{font-size:14px;line-height:1.45}
+.wish-lab-page .wish-lab-banner-group-type{font-size:11px;color:#b1bdd8}
+.wish-lab-page .wish-lab-banner-group-heading h4{font-size:18px}
+.wish-lab-page .wish-lab-banner-group-heading p{font-size:13px;color:#aab8d2}
+.wish-lab-page .wish-lab-banner-group-count{font-size:12px}
+.wish-lab-page .wish-lab-chart-heading h4{font-size:14px}
+.wish-lab-page .wish-lab-chart-heading>span{font-size:12px;color:#aab8d2}
+.wish-lab-page .wish-lab-rarity-donut small{font-size:12px}
+.wish-lab-page .wish-lab-chart-legend-row{font-size:13px}
+.wish-lab-page .wish-lab-chart-legend-row b{font-size:14px}
+.wish-lab-page .wish-lab-chart-legend-row small{font-size:12px;color:#aab8d2}
+.wish-lab-page .wish-lab-pool-chart-label{font-size:12px;color:#c3cee8}
+.wish-lab-page .wish-lab-pool-chart-label b{font-size:13px}
+.wish-lab-page .wish-lab-pity-bar-wrap>b,
+.wish-lab-page .wish-lab-pity-bar-wrap small{font-size:12px}
+.wish-lab-page .wish-lab-chart-note{font-size:12px;line-height:1.65;color:#aab8d2}
+
+/* Center character portraits and weapon icons inside their art tile. */
+.wish-lab-page .wish-lab-drop-image{
+  left:50%;
+  right:auto;
+  top:50%;
+  bottom:auto;
+  width:calc(100% - 14px);
+  height:calc(100% - 36px);
+  max-width:100%;
+  max-height:150px;
+  transform:translate(-50%,-50%);
+  object-fit:contain;
+  object-position:center;
+}
+.wish-lab-page .wish-lab-drop-card.is-weapon .wish-lab-drop-image{
+  left:50%;
+  top:50%;
+  right:auto;
+  bottom:auto;
+  width:82%;
+  height:calc(100% - 48px);
+  max-height:132px;
+  transform:translate(-50%,-50%);
+  object-position:center;
+}
+.wish-lab-page .wish-lab-drop-art-type{bottom:8px}
+@media(max-width:700px){
+  .wish-lab-page .wish-lab-main-tab{font-size:13px}
+  .wish-lab-page .wish-lab-drop-art{min-height:168px}
+  .wish-lab-page .wish-lab-drop-name{font-size:17px}
+}
+@media(max-width:420px){
+  .wish-lab-page .wish-lab-main-tab{font-size:12px}
+  .wish-lab-page .wish-lab-drop-art{min-height:158px}
+  .wish-lab-page .wish-lab-drop-name{font-size:16px}
+  .wish-lab-page .wish-lab-drop-meta small{font-size:12px}
+  .wish-lab-page .wish-lab-drop-meta b{font-size:13px}
+  .wish-lab-page .wish-lab-banner-group-heading h4{font-size:16px}
+}
