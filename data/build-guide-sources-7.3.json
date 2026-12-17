@@ -105,7 +105,36 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Полезен для саппорт-сборки, но не раскрывает Cleaner Main DPS так полно, как HoyoBuild.",
           "noteEn": "Useful for the support build, but it does not cover Cleaner Main DPS as fully as HoyoBuild."
+        },
+        {
+          "id": "icy-veins",
+          "name": "Icy Veins",
+          "nameRu": "Icy Veins · поддержка и Cleaner DPS, оружие и статы",
+          "nameEn": "Icy Veins · support and Cleaner DPS, weapons and stats",
+          "url": "https://www.icy-veins.com/genshin-impact/danica-guide-best-builds",
+          "kind": "secondary-cross-check",
+          "versionPolicy": "updated-7.3-2026-12-16",
+          "noteRu": "Обновлён 16.12.2026; даёт отдельные варианты DPS и поддержки. Его целевые статы отличаются от HoyoBuild, поэтому сравнивай с учётом оружия, артефактов и команды.",
+          "noteEn": "Updated 16 Dec 2026; covers both DPS and support. Its stat benchmarks differ from HoyoBuild, so compare them in the context of weapon, artifacts and team."
+        },
+        {
+          "id": "gamewith",
+          "name": "GameWith",
+          "nameRu": "GameWith · команды, сборки и замены",
+          "nameEn": "GameWith · teams, builds and substitutions",
+          "url": "https://gamewith.net/genshin-impact/article/show/78431",
+          "kind": "team-composition-cross-check",
+          "versionPolicy": "updated-7.3-2026-12-16",
+          "noteRu": "Свежий справочник команд версии 7.3: варианты с Анастасией, Крио-Путешественником, Электро-персонажами и собственным DPS Даники.",
+          "noteEn": "Recent 7.3 team reference: Anastasya, Cryo Traveler, Electro line-ups and on-field Danica."
         }
+      ],
+      "verifiedRoles": [
+        "Support",
+        "Enabler",
+        "Shielder",
+        "Sub DPS",
+        "Main DPS"
       ]
     },
     "vodyanitsa": {
