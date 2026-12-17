@@ -334,3 +334,19 @@
 .developer-link{min-height:52px;padding:0 15px;font-size:13px}
 .developer-link-icon{width:26px;height:26px;font-size:13px}
 @media(max-width:600px){.developer-card{padding:26px 20px 24px;min-height:0}.developer-avatar{flex-basis:66px;width:66px;height:66px}.developer-identity h2{font-size:27px}.developer-description{font-size:13px}.developer-link{font-size:12px}}
+
+/* Home dashboard — direct paths into each public project tool. */
+.home-tools{width:min(1200px,calc(100% - 48px));margin:0 auto;padding:18px 0 82px}
+.home-tools-heading{max-width:660px;margin:0 0 24px}
+.home-tools-heading h2{margin:9px 0 0;color:#f0eadc;font-family:'Cinzel',serif;font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:.025em}
+.home-tools-heading>p:last-child{margin:10px 0 0;color:#9facc6;font-size:12px;line-height:1.75}
+.home-tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.home-tool-card{position:relative;min-height:178px;padding:19px 19px 17px;display:flex;flex-direction:column;align-items:flex-start;color:inherit;text-decoration:none;border:1px solid rgba(173,194,231,.12);border-radius:13px;background:linear-gradient(145deg,rgba(23,35,67,.77),rgba(9,17,39,.88));box-shadow:inset 0 1px rgba(255,255,255,.025);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.home-tool-card:hover{transform:translateY(-3px);border-color:rgba(216,189,131,.42);background:linear-gradient(145deg,rgba(36,48,79,.9),rgba(12,21,45,.96))}
+.home-tool-topline{width:100%;display:flex;align-items:center;justify-content:space-between;color:#a6b3cd;font-size:9px;font-weight:800;letter-spacing:.14em}
+.home-tool-icon{width:35px;height:35px;display:grid;place-items:center;color:#e2c990;border:1px solid rgba(216,189,131,.27);border-radius:10px;background:rgba(216,189,131,.08);font-size:18px}
+.home-tool-arrow{color:#cdb782;font-size:15px}
+.home-tool-card h3{margin:15px 0 0;color:#f0eadc;font-family:'Manrope',sans-serif;font-size:14px;font-weight:800}
+.home-tool-card p{max-width:360px;margin:7px 0 0;color:#9eacc6;font-size:10px;line-height:1.7}
+@media(max-width:880px){.home-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-tools{width:calc(100% - 28px);padding:0 0 52px}.home-tools-grid{grid-template-columns:minmax(0,1fr);gap:10px}.home-tool-card{min-height:145px;padding:16px}.home-tool-card h3{margin-top:11px}.home-tools-heading>p:last-child{font-size:11px}}

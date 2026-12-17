@@ -54,6 +54,9 @@ try {
       Boolean(document.querySelector('.developer-card') &&
         document.querySelector('.site-nav-link[href="card.html"]') &&
         document.querySelector('.site-nav-link[href="weapons.html"]') &&
+        document.querySelector('.site-nav-link[href="tier-list.html"]') &&
+        document.querySelector('.home-tools') &&
+        document.querySelector('.home-tool-card[href="characters.html"]') &&
         !document.querySelector('.settings-panel'))
     );
     const registryFixtures = [
@@ -109,6 +112,17 @@ try {
         body: JSON.stringify(filtered.slice(offset, offset + limit))
       });
     });
+    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/character_catalog**', route => route.fulfill({
+      status:200,
+      contentType:'application/json',
+      body:JSON.stringify([{
+        characters:[
+          {key:'mitya',name:'Mitya',vision:'Electro',weapon:'Catalyst',rarity:5,nation:'Snezhnaya',img:{}},
+          {key:'ayato',name:'Kamisato Ayato',vision:'Hydro',weapon:'Sword',rarity:5,nation:'Inazuma',img:{}}
+        ],
+        asset_catalog:{characters:{},materials:{},elements:{}},synced_at:'2026-12-17T00:00:00Z',character_count:2
+      }])
+    }));
     await page.route('https://genshin-api.deve.sh/weapons?details=true&sort=name&order=asc', route => route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -219,7 +233,9 @@ try {
       document.body.dataset.page === 'weapons' &&
       document.querySelector('.weapons-shell h1')?.textContent.trim() === 'Оружие Тейвата' &&
       document.querySelectorAll('#weapons-grid .weapon-card').length === 5 &&
-      document.querySelector('#weapon-type-filter') && !document.querySelector('.settings-panel')
+      document.querySelector('#weapon-type-filter') &&
+      document.querySelector('.weapons-intro-copy')?.textContent.includes('характеристики на 90 уровне') &&
+      !document.querySelector('.settings-panel')
     );
     await page.waitForFunction(() => [...document.querySelectorAll('#weapons-grid .weapon-card-title')].some(node => node.textContent.trim() === 'Посох Хомы'), null, { timeout: 10000 });
     await page.locator('#weapon-search').fill('Staff');
@@ -461,6 +477,59 @@ try {
     }, null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(250);
 
+    const imageFixtureBase64 = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 96; canvas.height = 96;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#d7bd85'; context.fillRect(0, 0, 96, 96);
+      context.fillStyle = '#18243c'; context.fillRect(24, 24, 48, 48);
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    const imageFixture = Buffer.from(imageFixtureBase64, 'base64');
+    await page.locator('#character-image-file').setInputFiles({
+      name: 'custom-portrait.png', mimeType: 'image/png', buffer: imageFixture
+    });
+    await page.waitForFunction(() => {
+      const image = document.querySelector('#poster-character-image');
+      return Boolean(image && !image.hidden && image.complete && image.naturalWidth > 0 &&
+        image.src.startsWith('data:image/webp;base64,'));
+    }, null, { timeout: 10000 });
+    const uploadedPortraitValid = await page.evaluate(() =>
+      document.querySelector('#poster-character-image')?.src.startsWith('data:image/webp;base64,') &&
+      document.querySelector('#character-image-file-name')?.textContent.includes('custom-portrait.png') &&
+      !document.querySelector('#character-image-remove')?.hidden
+    );
+
+    await page.locator('#background-image-file').setInputFiles({
+      name: 'custom-background.png', mimeType: 'image/png', buffer: imageFixture
+    });
+    await page.waitForFunction(() =>
+      document.querySelector('#poster')?.style.backgroundImage.includes('data:image/webp;base64,')
+    , null, { timeout: 10000 });
+    const uploadedBackgroundValid = await page.evaluate(() =>
+      document.querySelector('#poster')?.style.backgroundImage.includes('data:image/webp;base64,') &&
+      document.querySelector('#background-image-file-name')?.textContent.includes('custom-background.png')
+    );
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => Boolean(document.querySelector('#character-select option[value="nahida"]')), null, { timeout: 15000 });
+    await page.selectOption('#character-select', 'nahida');
+    await page.waitForFunction(() => {
+      const portrait = document.querySelector('#poster-character-image');
+      return Boolean(portrait && portrait.src.startsWith('data:image/webp;base64,') && !portrait.hidden);
+    }, null, { timeout: 10000 });
+    const localImagesRestoreValid = await page.evaluate(() =>
+      document.querySelector('#poster-character-image')?.src.startsWith('data:image/webp;base64,') &&
+      document.querySelector('#poster')?.style.backgroundImage.includes('data:image/webp;base64,') &&
+      document.querySelector('#character-image-file-name')?.textContent.includes('custom-portrait.png') &&
+      document.querySelector('#background-image-file-name')?.textContent.includes('custom-background.png')
+    );
+
+    await page.waitForFunction(() => {
+      const icon = document.querySelector('.element-chip-icon');
+      return Boolean(icon && icon.complete && icon.naturalWidth > 0 && icon.src.includes('/elements/'));
+    }, null, { timeout: 10000 });
+
     const registryAudit = width === 360 ? await page.evaluate(async () => {
       const rows = await window.GenshinSupabase.getRegisteredAssets();
       return {
@@ -523,6 +592,9 @@ try {
       mityaIdentityValid &&
       ayatoIdentityValid &&
       previewZoomValid &&
+      uploadedPortraitValid &&
+      uploadedBackgroundValid &&
+      localImagesRestoreValid &&
       travelerOptions.unifiedCount === 1 &&
       travelerOptions.splitCount === 0 &&
       travelerDialogOpened &&
@@ -543,8 +615,37 @@ try {
       result.elementIcon.src.includes('/elements/');
 
     await page.screenshot({ path:`artifacts/mobile-${width}.png`, fullPage:true });
-    console.log(JSON.stringify({ width, ok, registryAudit, homePageValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
+
+    const recentCharacterFixtures = [
+      {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,img:{}},
+      {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,img:{}}
+    ];
+    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/character_catalog**', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify([{characters:recentCharacterFixtures,asset_catalog:{}}])
+    }));
+    await page.route('https://genshin-api.deve.sh/characters?details=true&sort=name&order=asc', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({characters:recentCharacterFixtures})
+    }));
+    await page.route('https://genshin.jmp.blue/characters/all?lang=en', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify([])
+    }));
+    await page.evaluate(() => localStorage.setItem('aurumascend-character-recent', JSON.stringify([
+      {key:'nahida',viewedAt:new Date().toISOString()},
+      {key:'furina',viewedAt:new Date().toISOString()}
+    ])));
+    await page.goto(`http://127.0.0.1:${port}/characters.html`, { waitUntil:'domcontentloaded' });
+    await page.waitForFunction(() =>
+      !document.querySelector('#recently-viewed-characters')?.hidden &&
+      document.querySelectorAll('#recent-characters .directory-recent-card').length === 2
+    , null, { timeout:15000 });
+    const recentHistoryValid = await page.locator('#recent-characters .directory-recent-card').count() === 2;
+    await page.locator('#clear-recent-characters').click();
+    await page.waitForFunction(() => document.querySelector('#recently-viewed-characters')?.hidden === true);
+    const recentHistoryClearValid = await page.evaluate(() => localStorage.getItem('aurumascend-character-recent') === null);
+
+    console.log(JSON.stringify({ width, ok, recentHistoryValid, recentHistoryClearValid, registryAudit, homePageValid, uploadedPortraitValid, uploadedBackgroundValid, localImagesRestoreValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
+    if (!recentHistoryValid || !recentHistoryClearValid) failures.push(`[${width}px] recently viewed character history failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
     }

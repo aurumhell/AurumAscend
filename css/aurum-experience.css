@@ -345,3 +345,35 @@ body.mobile-menu-open{overflow:hidden}
 
 /* Each tier lane is a single-column stack of compact horizontal character rows. */
 .tier-role-section .tier-character-grid{grid-template-columns:minmax(0,1fr);gap:6px}
+
+/* Local image upload controls inside the character-card editor. */
+.appearance-upload-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
+.appearance-upload-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 12px;color:#e8d7ad;border:1px solid rgba(216,189,131,.34);border-radius:8px;background:rgba(216,189,131,.08);font-size:11px;font-weight:800;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.appearance-upload-button:hover{background:rgba(216,189,131,.15);border-color:rgba(216,189,131,.62);transform:translateY(-1px)}
+.appearance-upload-button>span:first-child{font-size:16px;line-height:1}
+.appearance-upload-filename{min-width:0;color:#9eb0ca;font-size:10px;overflow-wrap:anywhere}
+.appearance-upload-remove{min-height:32px;padding:0 9px;color:#d9a6a6;border:1px solid rgba(217,166,166,.24);border-radius:7px;background:rgba(217,100,100,.06);font-size:10px;font-weight:700;cursor:pointer}
+.appearance-upload-remove:hover{background:rgba(217,100,100,.13);border-color:rgba(217,166,166,.5)}
+.appearance-upload-remove[hidden]{display:none}
+.appearance-upload-hint{margin:7px 0 0;color:#7789a7;font-size:10px;line-height:1.55}
+@media(max-width:600px){.appearance-upload-button{min-height:38px;font-size:10px}.appearance-upload-filename{flex-basis:100%}}
+
+/* Recently viewed character profiles in the Teyvat archive. */
+.directory-recent{width:min(1200px,calc(100% - 48px));margin:0 auto 30px;padding:22px;border:1px solid rgba(173,194,231,.12);border-radius:16px;background:linear-gradient(145deg,rgba(18,30,58,.68),rgba(8,16,37,.82))}
+.directory-recent[hidden]{display:none}
+.directory-recent-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.directory-recent-heading h2{margin:6px 0 0;color:#f0eadc;font-family:'Cinzel',serif;font-size:clamp(19px,2.4vw,25px);font-weight:600}
+.directory-recent-heading p:not(.eyebrow){margin:6px 0 0;color:#91a1bf;font-size:11px;line-height:1.55}
+.directory-clear-recent{flex:0 0 auto;min-height:34px;padding:0 11px;color:#aab8d1;border:1px solid rgba(173,194,231,.18);border-radius:7px;background:rgba(7,15,34,.5);font-size:10px;font-weight:700;cursor:pointer}
+.directory-clear-recent:hover{color:#e8d7ad;border-color:rgba(216,189,131,.4)}
+.directory-recent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
+.directory-recent-card{min-width:0;min-height:78px;padding:8px;display:grid;grid-template-columns:50px minmax(0,1fr) 15px;align-items:center;gap:10px;color:#eef2fa;text-decoration:none;border:1px solid rgba(173,194,231,.1);border-radius:10px;background:rgba(7,14,32,.45);transition:border-color .18s ease,background .18s ease}
+.directory-recent-card:hover{border-color:rgba(216,189,131,.4);background:rgba(216,189,131,.05)}
+.directory-recent-card .directory-character-art{width:50px;height:62px;min-height:0;aspect-ratio:auto;border-radius:6px}
+.directory-recent-card .directory-character-art img{width:100%;height:100%;object-fit:cover}
+.directory-recent-card .directory-rarity{font-size:7px;letter-spacing:-.08em}
+.directory-recent-copy{min-width:0;display:grid;gap:4px}
+.directory-recent-copy b{overflow:hidden;color:#f0eadc;font-size:11px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.directory-recent-copy small{color:#91a1bf;font-size:9px;line-height:1.35}
+.directory-recent-arrow{color:#cdb782;font-size:13px;text-align:right}
+@media(max-width:600px){.directory-recent{width:calc(100% - 28px);margin-bottom:22px;padding:15px}.directory-recent-heading{align-items:flex-start;flex-direction:column;gap:10px}.directory-recent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.directory-recent-card{grid-template-columns:42px minmax(0,1fr) 11px;gap:7px;padding:6px}.directory-recent-card .directory-character-art{width:42px;height:54px}.directory-recent-copy b{font-size:10px}.directory-recent-copy small{font-size:8px}}

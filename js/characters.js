@@ -57,7 +57,9 @@
       img:{card:extraImages.travelerGirl,icon:extraImages.travelerGirl,portrait:extraImages.travelerGirl}}
   ];
   const favoritesKey='aurumascend-character-favorites';
+  const recentKey='aurumascend-character-recent';
   const readFavorites=()=>{try{return new Set(JSON.parse(localStorage.getItem(favoritesKey)||'[]'));}catch{return new Set();}};
+  const readRecent=()=>{try{const rows=JSON.parse(localStorage.getItem(recentKey)||'[]');return Array.isArray(rows)?rows.map(item=>typeof item==='string'?item:item?.key).filter(Boolean):[];}catch{return [];}};
   const saveFavorites=set=>{try{localStorage.setItem(favoritesKey,JSON.stringify([...set]));}catch{}};
   let favorites=readFavorites();
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -114,6 +116,21 @@
       (image?'<img src="'+esc(image)+'" alt="" loading="lazy" decoding="async">':'<span class="directory-art-glyph">'+glyph+'</span>')+
       '<span class="directory-art-shade"></span><span class="directory-rarity">'+('★'.repeat(Number(row.rarity)||4))+'</span></div>';
   }
+  function renderRecent(){
+    const section=$('#recently-viewed-characters'),host=$('#recent-characters');
+    if(!section||!host)return;
+    const rows=readRecent().map(key=>characters.find(row=>slugKey(row.key)===slugKey(key))).filter(Boolean);
+    const unique=[...new Map(rows.map(row=>[slugKey(row.key),row])).values()].slice(0,8);
+    section.hidden=!unique.length;
+    if(!unique.length){host.innerHTML='';return;}
+    host.innerHTML=unique.map(row=>{
+      const key=slugKey(row.key);
+      const element=elementNames[row.vision]?.[language]||row.vision||'—';
+      return '<a class="directory-recent-card" href="character.html?name='+encodeURIComponent(key)+'">'+
+        cardImage(row)+'<span class="directory-recent-copy"><b>'+esc(label(row))+'</b><small>'+esc(element)+' · '+esc(weaponNames[row.weapon]?.[language]||row.weapon||'—')+'</small></span><span class="directory-recent-arrow" aria-hidden="true">↗</span></a>';
+    }).join('');
+    bindImageFallbacks(host);
+  }
   function bindImageFallbacks(root=grid){
     root.querySelectorAll('.directory-character-art img').forEach(img=>{
       img.addEventListener('error',()=>{
@@ -151,6 +168,10 @@
     const section=$('.directory-section-title h2');if(section)section.textContent=en?'Featured profiles':'В центре внимания';
     const sectionCopy=$('.directory-section-title p:not(.eyebrow)');if(sectionCopy)sectionCopy.textContent=en?'Quick access to featured characters and their full profiles.':'Быстрый переход к подробным профилям и сборкам.';
     const live=$('.directory-live-pill');if(live)live.textContent=en?'Featured':'Подборка';
+    set('.directory-recent-heading .eyebrow',en?'YOUR TEYVAT':'ТВОЙ ТЕЙВАТ');
+    set('.directory-recent-heading h2',en?'Recently viewed':'Недавно просмотренные');
+    set('.directory-recent-heading p:not(.eyebrow)',en?'Quick access to the profiles you opened most recently.':'Быстрый доступ к последним открытым профилям.');
+    set('#clear-recent-characters',en?'Clear history':'Очистить историю');
     set('.directory-browser-heading .eyebrow',en?'CHARACTER DATABASE':'БАЗА ПЕРСОНАЖЕЙ');
     set('.directory-browser-heading h2',en?'All characters':'Все персонажи');
     if(search)search.placeholder=en?'Search by character name…':'Поиск по имени персонажа…';
@@ -208,6 +229,7 @@
     empty.hidden=list.length>0;
     grid.hidden=list.length===0;
     bindImageFallbacks();
+    renderRecent();
   }
   function setFilter(button,key,value){
     filter[key]=value;
@@ -300,6 +322,7 @@
   $('#weapon-filters').addEventListener('click',event=>{const b=event.target.closest('[data-weapon]');if(b)setFilter(b,'weapon',b.dataset.weapon);});
   $('#rarity-filters').addEventListener('click',event=>{const b=event.target.closest('[data-rarity]');if(b)setFilter(b,'rarity',b.dataset.rarity);});
   $('#characters-favorites-only').addEventListener('change',event=>{filter.favorites=event.target.checked;render();});
+  $('#clear-recent-characters')?.addEventListener('click',()=>{try{localStorage.removeItem(recentKey);}catch{}renderRecent();});
   $('#characters-reset').addEventListener('click',()=>{
     searchTerm='';search.value='';filter={element:'all',weapon:'all',rarity:'all',favorites:false};
     document.querySelectorAll('.directory-chip').forEach(chip=>chip.classList.toggle('is-active',['all'].includes(chip.dataset.element||chip.dataset.weapon||chip.dataset.rarity)));

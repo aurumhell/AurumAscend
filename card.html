@@ -142,12 +142,26 @@
           <div class="grow-field">
             <label class="field-label" for="character-image" data-i18n="ui.characterImage">Ссылка на изображение персонажа</label>
             <input id="character-image" class="text-input" type="url" data-i18n-placeholder="ui.characterImagePlaceholder" placeholder="https://…/character.webp">
+            <div class="appearance-upload-actions">
+              <label class="appearance-upload-button" for="character-image-file"><span aria-hidden="true">↥</span><span data-i18n="ui.uploadFromDevice">Загрузить с устройства</span></label>
+              <input id="character-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+              <span id="character-image-file-name" class="appearance-upload-filename" aria-live="polite"></span>
+              <button id="character-image-remove" class="appearance-upload-remove" type="button" data-i18n="ui.removeUploadedImage" hidden>Убрать файл</button>
+            </div>
+            <p class="appearance-upload-hint" data-i18n="ui.localUploadHint">Файл сохранится в этом браузере и не будет отправлен на сервер.</p>
           </div>
         </div>
         <div class="field-row">
           <div class="grow-field">
             <label class="field-label" for="background-image" data-i18n="ui.backgroundImage">Ссылка на фон карточки (необязательно)</label>
             <input id="background-image" class="text-input" type="url" data-i18n-placeholder="ui.backgroundImagePlaceholder" placeholder="https://…/background.webp">
+            <div class="appearance-upload-actions">
+              <label class="appearance-upload-button" for="background-image-file"><span aria-hidden="true">↥</span><span data-i18n="ui.uploadFromDevice">Загрузить с устройства</span></label>
+              <input id="background-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+              <span id="background-image-file-name" class="appearance-upload-filename" aria-live="polite"></span>
+              <button id="background-image-remove" class="appearance-upload-remove" type="button" data-i18n="ui.removeUploadedImage" hidden>Убрать файл</button>
+            </div>
+            <p class="appearance-upload-hint" data-i18n="ui.localUploadHint">Файл сохранится в этом браузере и не будет отправлен на сервер.</p>
           </div>
         </div>
 
