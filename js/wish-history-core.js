@@ -40,8 +40,8 @@
     if (value == null || value === '') return '';
     if (value instanceof Date && !Number.isNaN(value.getTime())) {
       const pad = n => String(n).padStart(2, '0');
-      return value.getFullYear() + '-' + pad(value.getMonth() + 1) + '-' + pad(value.getDate()) +
-        ' ' + pad(value.getHours()) + ':' + pad(value.getMinutes()) + ':' + pad(value.getSeconds());
+      return value.getUTCFullYear() + '-' + pad(value.getUTCMonth() + 1) + '-' + pad(value.getUTCDate()) +
+        ' ' + pad(value.getUTCHours()) + ':' + pad(value.getUTCMinutes()) + ':' + pad(value.getUTCSeconds());
     }
     if (typeof value === 'number' && Number.isFinite(value)) {
       // Excel serial dates: preserve the displayed calendar time rather than converting
@@ -226,7 +226,7 @@
     const counters = {};
     const stats = {};
     Object.keys(POOLS).forEach(key => {
-      counters[key] = { since5:0, since4:0, total:0 };
+      counters[key] = { since5:0, since4:0, total:0, hasFiveAnchor:false, hasFourAnchor:false };
       stats[key] = {
         key, ...POOLS[key], pulls:0, five:0, four:0,
         fivePitySamples:[], fourPitySamples:[], featured:0, offBanner:0,
@@ -248,11 +248,13 @@
       pull.pullNumber = counter.total;
       pull.pity5 = counter.since5;
       pull.pity4 = counter.since4;
+      pull.pity5Partial = !counter.hasFiveAnchor;
+      pull.pity4Partial = !counter.hasFourAnchor;
       aggregate.pulls++;
 
       if (pull.rarity === 5) {
         aggregate.five++;
-        aggregate.fivePitySamples.push(pull.pity5);
+        if (!pull.pity5Partial) aggregate.fivePitySamples.push(pull.pity5);
         aggregate.bestFivePity = aggregate.bestFivePity == null
           ? pull.pity5 : Math.min(aggregate.bestFivePity,pull.pity5);
         aggregate.worstFivePity = aggregate.worstFivePity == null
@@ -261,12 +263,15 @@
         if (pull.featuredStatus === 'featured') { aggregate.featured++; featured++; }
         if (pull.featuredStatus === 'off-banner') { aggregate.offBanner++; offBanner++; }
         counter.since5 = 0;
+        counter.hasFiveAnchor = true;
         // A 5-star is an item of 4-star rarity or higher and fulfils the 4-star guarantee.
         counter.since4 = 0;
+        counter.hasFourAnchor = true;
       } else if (pull.rarity === 4) {
         aggregate.four++;
-        aggregate.fourPitySamples.push(pull.pity4);
+        if (!pull.pity4Partial) aggregate.fourPitySamples.push(pull.pity4);
         counter.since4 = 0;
+        counter.hasFourAnchor = true;
       }
     }
 
@@ -274,6 +279,8 @@
       const s = stats[key];
       s.current5Pity = counters[key].since5;
       s.current4Pity = counters[key].since4;
+      s.current5PityPartial = !counters[key].hasFiveAnchor;
+      s.current4PityPartial = !counters[key].hasFourAnchor;
       s.avgFivePity = average(s.fivePitySamples);
       s.avgFourPity = average(s.fourPitySamples);
       s.fivePitySamples = undefined;
@@ -283,7 +290,10 @@
     });
 
     const fivePulls = normalized.filter(p => p.rarity === 5);
-    const fiveSamples = fivePulls.map(p => p.pity5).filter(Number.isFinite);
+    // The first visible record can start mid-pity because HoYoverse exposes only a
+    // limited history window. Only pity intervals anchored by a known 5-star are
+    // included in averages and best/worst comparisons.
+    const fiveSamples = fivePulls.filter(p => !p.pity5Partial).map(p => p.pity5).filter(Number.isFinite);
     const knownBanner5 = featured + offBanner;
     return {
       pulls:normalized,
@@ -344,3 +354,4 @@
     featuredStatus, normalizeName
   };
 });
+
