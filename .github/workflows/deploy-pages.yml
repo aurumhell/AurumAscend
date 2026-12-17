@@ -157,8 +157,13 @@ jobs:
           test -d _site/js
           test -d _site/i18n
           test -s _site/data/character-build-index.json
+          test -s _site/data/build-guide-sources-7.3.json
+          grep -Fq "data/build-guide-sources-7.3.json" _site/js/character-detail.js
           node - <<'NODE'
           const fs = require('fs');
+          const sourceRegistry = JSON.parse(fs.readFileSync('_site/data/build-guide-sources-7.3.json', 'utf8'));
+          if (sourceRegistry.gameVersion !== '7.3' || sourceRegistry.characterCount !== 131) throw new Error('Version 7.3 guide source registry is missing or incomplete');
+          if (!sourceRegistry.characters?.danica?.verifiedRoles?.includes('Main DPS')) throw new Error('Danica Main DPS source role is missing');
           const manifest = JSON.parse(fs.readFileSync('_site/data/character-build-index.json', 'utf8'));
           if (manifest.profiles < 120 || manifest.buildProfiles < 125) throw new Error('Character guide manifest is incomplete');
           if (Object.keys(manifest.characters || {}).length !== manifest.profiles) throw new Error('Character guide manifest count mismatch');
