@@ -89,54 +89,30 @@
       "endDate": "2027-01-05",
       "featured": [
         {
-          "name": {
-            "name": "Anastasya",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Anastasya",
-            "rarity": 5
-          },
+          "name": "Anastasya",
+          "nameRu": "Анастасия",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 13,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Alyosha",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Alyosha",
-            "rarity": 4
-          },
+          "name": "Alyosha",
+          "nameRu": "Алёша",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Layla",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Layla",
-            "rarity": 4
-          },
+          "name": "Layla",
+          "nameRu": "Лайла",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sucrose",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sucrose",
-            "rarity": 4
-          },
+          "name": "Sucrose",
+          "nameRu": "Сахароза",
           "kind": "character",
           "rarity": 4
         }
@@ -153,54 +129,30 @@
       "endDate": "2027-01-05",
       "featured": [
         {
-          "name": {
-            "name": "Danica",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Danica",
-            "rarity": 5
-          },
+          "name": "Danica",
+          "nameRu": "Даника",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 14,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Alyosha",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Alyosha",
-            "rarity": 4
-          },
+          "name": "Alyosha",
+          "nameRu": "Алёша",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Layla",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Layla",
-            "rarity": 4
-          },
+          "name": "Layla",
+          "nameRu": "Лайла",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sucrose",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sucrose",
-            "rarity": 4
-          },
+          "name": "Sucrose",
+          "nameRu": "Сахароза",
           "kind": "character",
           "rarity": 4
         }
@@ -217,93 +169,51 @@
       "endDate": "2027-01-05",
       "featured": [
         {
-          "name": {
-            "name": "Silverdawn",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Silverdawn",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Silverdawn",
+          "nameRu": "Серебряный рассвет",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 13,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         },
         {
-          "name": {
-            "name": "Torrents of Spring",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Torrents of Spring",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Torrents of Spring",
+          "nameRu": "Весенние потоки",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 14,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Breezeborne Refrain",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Breezeborne Refrain",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Breezeborne Refrain",
+          "nameRu": "Напевы нежного ветра",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Lion's Roar",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Lion's Roar",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Lion's Roar",
+          "nameRu": "Драконий рык",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Rainslasher",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Rainslasher",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Rainslasher",
+          "nameRu": "Дождерез",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Lance",
+          "nameRu": "Копьё Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sacrificial Fragments",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sacrificial Fragments",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sacrificial Fragments",
+          "nameRu": "Церемониальные мемуары",
+          "kind": "weapon",
           "rarity": 4
         }
       ],
@@ -319,54 +229,30 @@
       "endDate": "2026-12-15",
       "featured": [
         {
-          "name": {
-            "name": "Zibai",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Zibai",
-            "rarity": 5
-          },
+          "name": "Zibai",
+          "nameRu": "Цзы Бай",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 11,
+          "runNumber": 2,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Illuga",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Illuga",
-            "rarity": 4
-          },
+          "name": "Illuga",
+          "nameRu": "Иллуги",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Aino",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Aino",
-            "rarity": 4
-          },
+          "name": "Aino",
+          "nameRu": "Айно",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Ningguang",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Ningguang",
-            "rarity": 4
-          },
+          "name": "Ningguang",
+          "nameRu": "Нин Гуан",
           "kind": "character",
           "rarity": 4
         }
@@ -383,54 +269,30 @@
       "endDate": "2026-12-15",
       "featured": [
         {
-          "name": {
-            "name": "Linnea",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Linnea",
-            "rarity": 5
-          },
+          "name": "Linnea",
+          "nameRu": "Линнея",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 12,
+          "runNumber": 2,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Illuga",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Illuga",
-            "rarity": 4
-          },
+          "name": "Illuga",
+          "nameRu": "Иллуги",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Aino",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Aino",
-            "rarity": 4
-          },
+          "name": "Aino",
+          "nameRu": "Айно",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Ningguang",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Ningguang",
-            "rarity": 4
-          },
+          "name": "Ningguang",
+          "nameRu": "Нин Гуан",
           "kind": "character",
           "rarity": 4
         }
@@ -447,93 +309,51 @@
       "endDate": "2026-12-15",
       "featured": [
         {
-          "name": {
-            "name": "Lightbearing Moonshard",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Lightbearing Moonshard",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Lightbearing Moonshard",
+          "nameRu": "Светоносный осколок луны",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 11,
+          "runNumber": 2,
           "isDebut": false
         },
         {
-          "name": {
-            "name": "Golden Frostbound Oath",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Golden Frostbound Oath",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Golden Frostbound Oath",
+          "nameRu": "Золотая клятва льда",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 12,
+          "runNumber": 2,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Portable Power Saw",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Portable Power Saw",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Portable Power Saw",
+          "nameRu": "Переносная мотопила",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Range Gauge",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Range Gauge",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Range Gauge",
+          "nameRu": "Дальномер",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sacrificial Sword",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sacrificial Sword",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sacrificial Sword",
+          "nameRu": "Церемониальный меч",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Lance",
+          "nameRu": "Копьё Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Eye of Perception",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Eye of Perception",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Eye of Perception",
+          "nameRu": "Око сознания",
+          "kind": "weapon",
           "rarity": 4
         }
       ],
@@ -549,449 +369,227 @@
       "endDate": "2026-12-15",
       "featured": [
         {
-          "name": {
-            "name": "Varesa",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Varesa",
-            "rarity": 5
-          },
+          "name": "Varesa",
+          "nameRu": "Вареса",
           "kind": "character",
           "rarity": 5
         },
         {
-          "name": {
-            "name": "Chasca",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Chasca",
-            "rarity": 5
-          },
+          "name": "Chasca",
+          "nameRu": "Часка",
           "kind": "character",
           "rarity": 5
         },
         {
-          "name": {
-            "name": "Xilonen",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Xilonen",
-            "rarity": 5
-          },
+          "name": "Xilonen",
+          "nameRu": "Шилонен",
           "kind": "character",
           "rarity": 5
         },
         {
-          "name": {
-            "name": "Mualani",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Mualani",
-            "rarity": 5
-          },
+          "name": "Mualani",
+          "nameRu": "Муалани",
           "kind": "character",
           "rarity": 5
         },
         {
-          "name": {
-            "name": "Kinich",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Kinich",
-            "rarity": 5
-          },
+          "name": "Kinich",
+          "nameRu": "Кинич",
           "kind": "character",
           "rarity": 5
         },
         {
-          "name": {
-            "name": "Vivid Notions",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Vivid Notions",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Vivid Notions",
+          "nameRu": "Переливающиеся чаяния",
+          "kind": "weapon",
           "rarity": 5
         },
         {
-          "name": {
-            "name": "Astral Vulture's Crimson Plumage",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Astral Vulture's Crimson Plumage",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Astral Vulture's Crimson Plumage",
+          "nameRu": "Алое перо звёздного грифа",
+          "kind": "weapon",
           "rarity": 5
         },
         {
-          "name": {
-            "name": "Peak Patrol Song",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Peak Patrol Song",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Peak Patrol Song",
+          "nameRu": "Песнь патруля пиков",
+          "kind": "weapon",
           "rarity": 5
         },
         {
-          "name": {
-            "name": "Surf's Up",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Surf's Up",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Surf's Up",
+          "nameRu": "Лови волну",
+          "kind": "weapon",
           "rarity": 5
         },
         {
-          "name": {
-            "name": "Fang of the Mountain King",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Fang of the Mountain King",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Fang of the Mountain King",
+          "nameRu": "Клык Горного короля",
+          "kind": "weapon",
           "rarity": 5
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Ifa",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Ifa",
-            "rarity": 4
-          },
+          "name": "Ifa",
+          "nameRu": "Ифа",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Iansan",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Iansan",
-            "rarity": 4
-          },
+          "name": "Iansan",
+          "nameRu": "Иансан",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Ororon",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Ororon",
-            "rarity": 4
-          },
+          "name": "Ororon",
+          "nameRu": "Оророн",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Kachina",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Kachina",
-            "rarity": 4
-          },
+          "name": "Kachina",
+          "nameRu": "Качина",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Flower-Wreathed Feathers",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Flower-Wreathed Feathers",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Flower-Wreathed Feathers",
+          "nameRu": "Украшенные цветами перья",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Waveriding Whirl",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Waveriding Whirl",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Waveriding Whirl",
+          "nameRu": "Вихрь на волнах",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Mountain-Bracing Bolt",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Mountain-Bracing Bolt",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Mountain-Bracing Bolt",
+          "nameRu": "Крепящий горы шип",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Fruitful Hook",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Fruitful Hook",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Fruitful Hook",
+          "nameRu": "Плодотворный крюк",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sturdy Bone",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sturdy Bone",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sturdy Bone",
+          "nameRu": "Крепкая кость",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Rust",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Rust",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Rust",
+          "nameRu": "Ржавый лук",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sacrificial Bow",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sacrificial Bow",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sacrificial Bow",
+          "nameRu": "Церемониальный лук",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "The Stringless",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "The Stringless",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "The Stringless",
+          "nameRu": "Бесструнный",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Warbow",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Warbow",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Warbow",
+          "nameRu": "Боевой лук Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Eye of Perception",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Eye of Perception",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Eye of Perception",
+          "nameRu": "Око сознания",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sacrificial Fragments",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sacrificial Fragments",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sacrificial Fragments",
+          "nameRu": "Церемониальные мемуары",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "The Widsith",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "The Widsith",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "The Widsith",
+          "nameRu": "Песнь странника",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Codex",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Codex",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Codex",
+          "nameRu": "Кодекс Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Lance",
+          "nameRu": "Копьё Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Dragon's Bane",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Dragon's Bane",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Dragon's Bane",
+          "nameRu": "Гроза драконов",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Rainslasher",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Rainslasher",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Rainslasher",
+          "nameRu": "Дождерез",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sacrificial Greatsword",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sacrificial Greatsword",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sacrificial Greatsword",
+          "nameRu": "Церемониальный двуручный меч",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "The Bell",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "The Bell",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "The Bell",
+          "nameRu": "Меч-колокол",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Greatsword",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Greatsword",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Greatsword",
+          "nameRu": "Двуручный меч Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Lion's Roar",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Lion's Roar",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Lion's Roar",
+          "nameRu": "Драконий рык",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sacrificial Sword",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sacrificial Sword",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sacrificial Sword",
+          "nameRu": "Церемониальный меч",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "The Flute",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "The Flute",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "The Flute",
+          "nameRu": "Меч-флейта",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Sword",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Sword",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Sword",
+          "nameRu": "Меч Фавония",
+          "kind": "weapon",
           "rarity": 4
         }
       ],
@@ -1007,54 +605,30 @@
       "endDate": "2026-11-24",
       "featured": [
         {
-          "name": {
-            "name": "Mitya",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Mitya",
-            "rarity": 5
-          },
+          "name": "Mitya",
+          "nameRu": "Митя",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 9,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Valeriy",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Valeriy",
-            "rarity": 4
-          },
+          "name": "Valeriy",
+          "nameRu": "Валерий",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Charlotte",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Charlotte",
-            "rarity": 4
-          },
+          "name": "Charlotte",
+          "nameRu": "Шарлотта",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Rosaria",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Rosaria",
-            "rarity": 4
-          },
+          "name": "Rosaria",
+          "nameRu": "Розария",
           "kind": "character",
           "rarity": 4
         }
@@ -1071,54 +645,30 @@
       "endDate": "2026-11-24",
       "featured": [
         {
-          "name": {
-            "name": "Furina",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Furina",
-            "rarity": 5
-          },
+          "name": "Furina",
+          "nameRu": "Фурина",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 10,
+          "runNumber": 5,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Valeriy",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Valeriy",
-            "rarity": 4
-          },
+          "name": "Valeriy",
+          "nameRu": "Валерий",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Charlotte",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Charlotte",
-            "rarity": 4
-          },
+          "name": "Charlotte",
+          "nameRu": "Шарлотта",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Rosaria",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Rosaria",
-            "rarity": 4
-          },
+          "name": "Rosaria",
+          "nameRu": "Розария",
           "kind": "character",
           "rarity": 4
         }
@@ -1135,93 +685,51 @@
       "endDate": "2026-11-24",
       "featured": [
         {
-          "name": {
-            "name": "Starsealed Edict",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Starsealed Edict",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Starsealed Edict",
+          "nameRu": "Звёздный указ",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 9,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         },
         {
-          "name": {
-            "name": "Splendor of Tranquil Waters",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Splendor of Tranquil Waters",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Splendor of Tranquil Waters",
+          "nameRu": "Блеск тихих вод",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 10,
+          "runNumber": 5,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "The Dockhand's Assistant",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "The Dockhand's Assistant",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "The Dockhand's Assistant",
+          "nameRu": "Верфь",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Prospector's Drill",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Prospector's Drill",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Prospector's Drill",
+          "nameRu": "Бур рудоискателя",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Dawning Frost",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Dawning Frost",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Dawning Frost",
+          "nameRu": "Рассветный иней",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Rainslasher",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Rainslasher",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Rainslasher",
+          "nameRu": "Дождерез",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Rust",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Rust",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Rust",
+          "nameRu": "Ржавый лук",
+          "kind": "weapon",
           "rarity": 4
         }
       ],
@@ -1237,54 +745,30 @@
       "endDate": "2026-11-03",
       "featured": [
         {
-          "name": {
-            "name": "Skirk",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Skirk",
-            "rarity": 5
-          },
+          "name": "Skirk",
+          "nameRu": "Скирк",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 7,
+          "runNumber": 3,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Dahlia",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Dahlia",
-            "rarity": 4
-          },
+          "name": "Dahlia",
+          "nameRu": "Далия",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Candace",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Candace",
-            "rarity": 4
-          },
+          "name": "Candace",
+          "nameRu": "Кандакия",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Mika",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Mika",
-            "rarity": 4
-          },
+          "name": "Mika",
+          "nameRu": "Мика",
           "kind": "character",
           "rarity": 4
         }
@@ -1301,54 +785,30 @@
       "endDate": "2026-11-03",
       "featured": [
         {
-          "name": {
-            "name": "Escoffier",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Escoffier",
-            "rarity": 5
-          },
+          "name": "Escoffier",
+          "nameRu": "Эскофье",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 8,
+          "runNumber": 3,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Dahlia",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Dahlia",
-            "rarity": 4
-          },
+          "name": "Dahlia",
+          "nameRu": "Далия",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Candace",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Candace",
-            "rarity": 4
-          },
+          "name": "Candace",
+          "nameRu": "Кандакия",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Mika",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Mika",
-            "rarity": 4
-          },
+          "name": "Mika",
+          "nameRu": "Мика",
           "kind": "character",
           "rarity": 4
         }
@@ -1365,93 +825,51 @@
       "endDate": "2026-11-03",
       "featured": [
         {
-          "name": {
-            "name": "Azurelight",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Azurelight",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Azurelight",
+          "nameRu": "Лазурное сияние",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 7,
+          "runNumber": 3,
           "isDebut": false
         },
         {
-          "name": {
-            "name": "Symphonist of Scents",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Symphonist of Scents",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Symphonist of Scents",
+          "nameRu": "Симфонист ароматов",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 8,
+          "runNumber": 3,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Sturdy Bone",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sturdy Bone",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sturdy Bone",
+          "nameRu": "Крепкая кость",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sacrificial Greatsword",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sacrificial Greatsword",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sacrificial Greatsword",
+          "nameRu": "Церемониальный двуручный меч",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Lance",
+          "nameRu": "Копьё Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "The Widsith",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "The Widsith",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "The Widsith",
+          "nameRu": "Песнь странника",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sacrificial Bow",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sacrificial Bow",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sacrificial Bow",
+          "nameRu": "Церемониальный лук",
+          "kind": "weapon",
           "rarity": 4
         }
       ],
@@ -1467,54 +885,30 @@
       "endDate": "2026-10-13",
       "featured": [
         {
-          "name": {
-            "name": "Vesna",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Vesna",
-            "rarity": 5
-          },
+          "name": "Vesna",
+          "nameRu": "Весна",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 5,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Diona",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Diona",
-            "rarity": 4
-          },
+          "name": "Diona",
+          "nameRu": "Диона",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Faruzan",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Faruzan",
-            "rarity": 4
-          },
+          "name": "Faruzan",
+          "nameRu": "Фарузан",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Chongyun",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Chongyun",
-            "rarity": 4
-          },
+          "name": "Chongyun",
+          "nameRu": "Чун Юнь",
           "kind": "character",
           "rarity": 4
         }
@@ -1531,54 +925,30 @@
       "endDate": "2026-10-13",
       "featured": [
         {
-          "name": {
-            "name": "Vodyanitsa",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Vodyanitsa",
-            "rarity": 5
-          },
+          "name": "Vodyanitsa",
+          "nameRu": "Водяница",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 6,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Diona",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Diona",
-            "rarity": 4
-          },
+          "name": "Diona",
+          "nameRu": "Диона",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Faruzan",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Faruzan",
-            "rarity": 4
-          },
+          "name": "Faruzan",
+          "nameRu": "Фарузан",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Chongyun",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Chongyun",
-            "rarity": 4
-          },
+          "name": "Chongyun",
+          "nameRu": "Чун Юнь",
           "kind": "character",
           "rarity": 4
         }
@@ -1595,93 +965,51 @@
       "endDate": "2026-10-13",
       "featured": [
         {
-          "name": {
-            "name": "Beyond the Chrysalis",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Beyond the Chrysalis",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Beyond the Chrysalis",
+          "nameRu": "За пределами кокона",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 5,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         },
         {
-          "name": {
-            "name": "Hymn of the Maelstrom",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Hymn of the Maelstrom",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Hymn of the Maelstrom",
+          "nameRu": "Ода водоворота",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 6,
-          "isDebut": false
+          "runNumber": 1,
+          "isDebut": true
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "New Bough",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "New Bough",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "New Bough",
+          "nameRu": "Новая ветвь",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Winter's Heavy Heart",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Winter's Heavy Heart",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Winter's Heavy Heart",
+          "nameRu": "Застывшее сердце зимы",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Breezeborne Refrain",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Breezeborne Refrain",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Breezeborne Refrain",
+          "nameRu": "Напевы нежного ветра",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Greatsword",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Greatsword",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Greatsword",
+          "nameRu": "Двуручный меч Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Dragon's Bane",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Dragon's Bane",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Dragon's Bane",
+          "nameRu": "Гроза драконов",
+          "kind": "weapon",
           "rarity": 4
         }
       ],
@@ -1697,14 +1025,8 @@
       "endDate": "2026-09-22",
       "featured": [
         {
-          "name": {
-            "name": "Flins",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Flins",
-            "rarity": 5
-          },
+          "name": "Flins",
+          "nameRu": "Флинс",
           "kind": "character",
           "rarity": 5,
           "runNumber": 3,
@@ -1713,38 +1035,20 @@
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Aino",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Aino",
-            "rarity": 4
-          },
+          "name": "Aino",
+          "nameRu": "Айно",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Iansan",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Iansan",
-            "rarity": 4
-          },
+          "name": "Iansan",
+          "nameRu": "Иансан",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Lan Yan",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Lan Yan",
-            "rarity": 4
-          },
+          "name": "Lan Yan",
+          "nameRu": "Лань Янь",
           "kind": "character",
           "rarity": 4
         }
@@ -1761,54 +1065,30 @@
       "endDate": "2026-09-22",
       "featured": [
         {
-          "name": {
-            "name": "Ineffa",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Ineffa",
-            "rarity": 5
-          },
+          "name": "Ineffa",
+          "nameRu": "Инеффа",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 4,
+          "runNumber": 3,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Aino",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Aino",
-            "rarity": 4
-          },
+          "name": "Aino",
+          "nameRu": "Айно",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Iansan",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Iansan",
-            "rarity": 4
-          },
+          "name": "Iansan",
+          "nameRu": "Иансан",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Lan Yan",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Lan Yan",
-            "rarity": 4
-          },
+          "name": "Lan Yan",
+          "nameRu": "Лань Янь",
           "kind": "character",
           "rarity": 4
         }
@@ -1825,93 +1105,51 @@
       "endDate": "2026-09-22",
       "featured": [
         {
-          "name": {
-            "name": "Bloodsoaked Ruins",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Bloodsoaked Ruins",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Bloodsoaked Ruins",
+          "nameRu": "Окровавленные руины",
+          "kind": "weapon",
           "rarity": 5,
           "runNumber": 3,
           "isDebut": false
         },
         {
-          "name": {
-            "name": "Fractured Halo",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Fractured Halo",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Fractured Halo",
+          "nameRu": "Расколотый ореол",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 4,
+          "runNumber": 3,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "The Flute",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "The Flute",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "The Flute",
+          "nameRu": "Меч-флейта",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Greatsword",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Greatsword",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Greatsword",
+          "nameRu": "Двуручный меч Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Lance",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Lance",
+          "nameRu": "Копьё Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Eye of Perception",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Eye of Perception",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Eye of Perception",
+          "nameRu": "Око сознания",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "The Stringless",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "The Stringless",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "The Stringless",
+          "nameRu": "Бесструнный",
+          "kind": "weapon",
           "rarity": 4
         }
       ],
@@ -1927,14 +1165,8 @@
       "endDate": "2026-09-01",
       "featured": [
         {
-          "name": {
-            "name": "Odette",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Odette",
-            "rarity": 5
-          },
+          "name": "Odette",
+          "nameRu": "Одетта",
           "kind": "character",
           "rarity": 5,
           "runNumber": 1,
@@ -1943,38 +1175,20 @@
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Alyosha",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Alyosha",
-            "rarity": 4
-          },
+          "name": "Alyosha",
+          "nameRu": "Алёша",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sucrose",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sucrose",
-            "rarity": 4
-          },
+          "name": "Sucrose",
+          "nameRu": "Сахароза",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Lynette",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Lynette",
-            "rarity": 4
-          },
+          "name": "Lynette",
+          "nameRu": "Линетт",
           "kind": "character",
           "rarity": 4
         }
@@ -1991,54 +1205,30 @@
       "endDate": "2026-09-01",
       "featured": [
         {
-          "name": {
-            "name": "Arlecchino",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Arlecchino",
-            "rarity": 5
-          },
+          "name": "Arlecchino",
+          "nameRu": "Арлекино",
           "kind": "character",
           "rarity": 5,
-          "runNumber": 2,
+          "runNumber": 4,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Alyosha",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Alyosha",
-            "rarity": 4
-          },
+          "name": "Alyosha",
+          "nameRu": "Алёша",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sucrose",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sucrose",
-            "rarity": 4
-          },
+          "name": "Sucrose",
+          "nameRu": "Сахароза",
           "kind": "character",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Lynette",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Lynette",
-            "rarity": 4
-          },
+          "name": "Lynette",
+          "nameRu": "Линетт",
           "kind": "character",
           "rarity": 4
         }
@@ -2055,93 +1245,51 @@
       "endDate": "2026-09-01",
       "featured": [
         {
-          "name": {
-            "name": "Whitelake Frostfeather",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Whitelake Frostfeather",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Whitelake Frostfeather",
+          "nameRu": "Морозное перо белого озера",
+          "kind": "weapon",
           "rarity": 5,
           "runNumber": 1,
           "isDebut": true
         },
         {
-          "name": {
-            "name": "Crimson Moon's Semblance",
-            "rarity": 5
-          },
-          "nameRu": {
-            "name": "Crimson Moon's Semblance",
-            "rarity": 5
-          },
-          "kind": "character",
+          "name": "Crimson Moon's Semblance",
+          "nameRu": "Очертания алой луны",
+          "kind": "weapon",
           "rarity": 5,
-          "runNumber": 2,
+          "runNumber": 4,
           "isDebut": false
         }
       ],
       "fourStar": [
         {
-          "name": {
-            "name": "Favonius Sword",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Favonius Sword",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Favonius Sword",
+          "nameRu": "Меч Фавония",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "The Bell",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "The Bell",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "The Bell",
+          "nameRu": "Меч-колокол",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Dragon's Bane",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Dragon's Bane",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Dragon's Bane",
+          "nameRu": "Гроза драконов",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Sacrificial Fragments",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Sacrificial Fragments",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Sacrificial Fragments",
+          "nameRu": "Церемониальные мемуары",
+          "kind": "weapon",
           "rarity": 4
         },
         {
-          "name": {
-            "name": "Rust",
-            "rarity": 4
-          },
-          "nameRu": {
-            "name": "Rust",
-            "rarity": 4
-          },
-          "kind": "character",
+          "name": "Rust",
+          "nameRu": "Ржавый лук",
+          "kind": "weapon",
           "rarity": 4
         }
       ],
@@ -2168,7 +1316,7 @@
       "fourStar": [
         {
           "name": "Jahoda",
-          "nameRu": "Ягода",
+          "nameRu": "Яхода",
           "kind": "character",
           "rarity": 4
         },
@@ -2198,7 +1346,7 @@
       "featured": [
         {
           "name": "Raiden Shogun",
-          "nameRu": "Raiden Shogun",
+          "nameRu": "Райдэн",
           "kind": "character",
           "rarity": 5,
           "runNumber": 7,
@@ -2208,7 +1356,7 @@
       "fourStar": [
         {
           "name": "Jahoda",
-          "nameRu": "Ягода",
+          "nameRu": "Яхода",
           "kind": "character",
           "rarity": 4
         },
@@ -2512,7 +1660,7 @@
         },
         {
           "name": "Jahoda",
-          "nameRu": "Ягода",
+          "nameRu": "Яхода",
           "kind": "character",
           "rarity": 4
         },
@@ -2644,7 +1792,7 @@
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -2662,13 +1810,13 @@
         },
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         },
@@ -3222,7 +2370,7 @@
         },
         {
           "name": "Jahoda",
-          "nameRu": "Ягода",
+          "nameRu": "Яхода",
           "kind": "character",
           "rarity": 4
         }
@@ -3262,7 +2410,7 @@
         },
         {
           "name": "Jahoda",
-          "nameRu": "Ягода",
+          "nameRu": "Яхода",
           "kind": "character",
           "rarity": 4
         }
@@ -4740,7 +3888,7 @@
       "fourStar": [
         {
           "name": "Jahoda",
-          "nameRu": "Ягода",
+          "nameRu": "Яхода",
           "kind": "character",
           "rarity": 4
         },
@@ -4780,7 +3928,7 @@
       "fourStar": [
         {
           "name": "Jahoda",
-          "nameRu": "Ягода",
+          "nameRu": "Яхода",
           "kind": "character",
           "rarity": 4
         },
@@ -5306,7 +4454,7 @@
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -5346,7 +4494,7 @@
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -6260,7 +5408,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         },
@@ -6284,7 +5432,7 @@
       "featured": [
         {
           "name": "Raiden Shogun",
-          "nameRu": "Raiden Shogun",
+          "nameRu": "Райдэн",
           "kind": "character",
           "rarity": 5,
           "runNumber": 6,
@@ -6300,7 +5448,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         },
@@ -6384,13 +5532,13 @@
       "featured": [
         {
           "name": "Kamisato Ayaka",
-          "nameRu": "Аяка",
+          "nameRu": "Камисато Аяка",
           "kind": "character",
           "rarity": 5
         },
         {
           "name": "Kamisato Ayato",
-          "nameRu": "Аято",
+          "nameRu": "Камисато Аято",
           "kind": "character",
           "rarity": 5
         },
@@ -6414,19 +5562,19 @@
         },
         {
           "name": "Arataki Itto",
-          "nameRu": "Итто",
+          "nameRu": "Аратаки Итто",
           "kind": "character",
           "rarity": 5
         },
         {
           "name": "Sangonomiya Kokomi",
-          "nameRu": "Кокоми",
+          "nameRu": "Сангономия Кокоми",
           "kind": "character",
           "rarity": 5
         },
         {
           "name": "Kaedehara Kazuha",
-          "nameRu": "Кадзуха",
+          "nameRu": "Каэдэхара Кадзуха",
           "kind": "character",
           "rarity": 5
         },
@@ -6494,13 +5642,13 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -6512,7 +5660,7 @@
         },
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         },
@@ -7942,7 +7090,7 @@
       "fourStar": [
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         },
@@ -7982,7 +7130,7 @@
       "fourStar": [
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         },
@@ -8234,7 +7382,7 @@
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         }
@@ -8274,7 +7422,7 @@
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         }
@@ -8508,7 +7656,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         },
@@ -8532,7 +7680,7 @@
       "featured": [
         {
           "name": "Raiden Shogun",
-          "nameRu": "Raiden Shogun",
+          "nameRu": "Райдэн",
           "kind": "character",
           "rarity": 5,
           "runNumber": 5,
@@ -8548,7 +7696,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         },
@@ -8672,7 +7820,7 @@
       "featured": [
         {
           "name": "Kaedehara Kazuha",
-          "nameRu": "Кадзуха",
+          "nameRu": "Каэдэхара Кадзуха",
           "kind": "character",
           "rarity": 5,
           "runNumber": 5,
@@ -9652,7 +8800,7 @@
       "featured": [
         {
           "name": "Kaedehara Kazuha",
-          "nameRu": "Кадзуха",
+          "nameRu": "Каэдэхара Кадзуха",
           "kind": "character",
           "rarity": 5,
           "runNumber": 4,
@@ -9792,7 +8940,7 @@
       "featured": [
         {
           "name": "Arataki Itto",
-          "nameRu": "Итто",
+          "nameRu": "Аратаки Итто",
           "kind": "character",
           "rarity": 5,
           "runNumber": 4,
@@ -10492,7 +9640,7 @@
       "featured": [
         {
           "name": "Raiden Shogun",
-          "nameRu": "Raiden Shogun",
+          "nameRu": "Райдэн",
           "kind": "character",
           "rarity": 5,
           "runNumber": 4,
@@ -10508,7 +9656,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         },
@@ -10548,7 +9696,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         },
@@ -10672,7 +9820,7 @@
       "featured": [
         {
           "name": "Kamisato Ayaka",
-          "nameRu": "Аяка",
+          "nameRu": "Камисато Аяка",
           "kind": "character",
           "rarity": 5,
           "runNumber": 4,
@@ -10788,7 +9936,7 @@
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -10812,7 +9960,7 @@
       "featured": [
         {
           "name": "Kamisato Ayato",
-          "nameRu": "Аято",
+          "nameRu": "Камисато Аято",
           "kind": "character",
           "rarity": 5,
           "runNumber": 3,
@@ -10828,7 +9976,7 @@
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -11612,7 +10760,7 @@
       "featured": [
         {
           "name": "Sangonomiya Kokomi",
-          "nameRu": "Кокоми",
+          "nameRu": "Сангономия Кокоми",
           "kind": "character",
           "rarity": 5,
           "runNumber": 4,
@@ -11902,7 +11050,7 @@
       "fourStar": [
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         },
@@ -11932,7 +11080,7 @@
       "featured": [
         {
           "name": "Kaedehara Kazuha",
-          "nameRu": "Кадзуха",
+          "nameRu": "Каэдэхара Кадзуха",
           "kind": "character",
           "rarity": 5,
           "runNumber": 3,
@@ -11942,7 +11090,7 @@
       "fourStar": [
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         },
@@ -12322,7 +11470,7 @@
       "fourStar": [
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -12362,7 +11510,7 @@
       "fourStar": [
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -12492,7 +11640,7 @@
       "featured": [
         {
           "name": "Kamisato Ayaka",
-          "nameRu": "Аяка",
+          "nameRu": "Камисато Аяка",
           "kind": "character",
           "rarity": 5,
           "runNumber": 3,
@@ -13012,7 +12160,7 @@
       "featured": [
         {
           "name": "Raiden Shogun",
-          "nameRu": "Raiden Shogun",
+          "nameRu": "Райдэн",
           "kind": "character",
           "rarity": 5,
           "runNumber": 3,
@@ -13034,7 +12182,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         }
@@ -13052,7 +12200,7 @@
       "featured": [
         {
           "name": "Kamisato Ayato",
-          "nameRu": "Аято",
+          "nameRu": "Камисато Аято",
           "kind": "character",
           "rarity": 5,
           "runNumber": 2,
@@ -13074,7 +12222,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         }
@@ -13192,7 +12340,7 @@
       "featured": [
         {
           "name": "Arataki Itto",
-          "nameRu": "Итто",
+          "nameRu": "Аратаки Итто",
           "kind": "character",
           "rarity": 5,
           "runNumber": 3,
@@ -13314,7 +12462,7 @@
         },
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         }
@@ -13354,7 +12502,7 @@
         },
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         }
@@ -13728,7 +12876,7 @@
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -13768,7 +12916,7 @@
         },
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -13892,7 +13040,7 @@
       "featured": [
         {
           "name": "Sangonomiya Kokomi",
-          "nameRu": "Кокоми",
+          "nameRu": "Сангономия Кокоми",
           "kind": "character",
           "rarity": 5,
           "runNumber": 3,
@@ -14232,7 +13380,7 @@
       "featured": [
         {
           "name": "Kaedehara Kazuha",
-          "nameRu": "Кадзуха",
+          "nameRu": "Каэдэхара Кадзуха",
           "kind": "character",
           "rarity": 5,
           "runNumber": 2,
@@ -14242,7 +13390,7 @@
       "fourStar": [
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         },
@@ -14282,7 +13430,7 @@
       "fourStar": [
         {
           "name": "Shikanoin Heizou",
-          "nameRu": "Хэйдзо",
+          "nameRu": "Сиканоин Хэйдзо",
           "kind": "character",
           "rarity": 4
         },
@@ -14372,7 +13520,7 @@
       "featured": [
         {
           "name": "Arataki Itto",
-          "nameRu": "Итто",
+          "nameRu": "Аратаки Итто",
           "kind": "character",
           "rarity": 5,
           "runNumber": 2,
@@ -14382,7 +13530,7 @@
       "fourStar": [
         {
           "name": "Kuki Shinobu",
-          "nameRu": "Синобу",
+          "nameRu": "Куки Синобу",
           "kind": "character",
           "rarity": 4
         },
@@ -14612,7 +13760,7 @@
       "featured": [
         {
           "name": "Kamisato Ayaka",
-          "nameRu": "Аяка",
+          "nameRu": "Камисато Аяка",
           "kind": "character",
           "rarity": 5,
           "runNumber": 2,
@@ -14712,7 +13860,7 @@
       "featured": [
         {
           "name": "Kamisato Ayato",
-          "nameRu": "Аято",
+          "nameRu": "Камисато Аято",
           "kind": "character",
           "rarity": 5,
           "runNumber": 1,
@@ -14852,7 +14000,7 @@
       "featured": [
         {
           "name": "Raiden Shogun",
-          "nameRu": "Raiden Shogun",
+          "nameRu": "Райдэн",
           "kind": "character",
           "rarity": 5,
           "runNumber": 2,
@@ -14874,7 +14022,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         }
@@ -14892,7 +14040,7 @@
       "featured": [
         {
           "name": "Sangonomiya Kokomi",
-          "nameRu": "Кокоми",
+          "nameRu": "Сангономия Кокоми",
           "kind": "character",
           "rarity": 5,
           "runNumber": 2,
@@ -14914,7 +14062,7 @@
         },
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         }
@@ -15372,7 +14520,7 @@
       "featured": [
         {
           "name": "Arataki Itto",
-          "nameRu": "Итто",
+          "nameRu": "Аратаки Итто",
           "kind": "character",
           "rarity": 5,
           "runNumber": 1,
@@ -15812,7 +14960,7 @@
       "featured": [
         {
           "name": "Sangonomiya Kokomi",
-          "nameRu": "Кокоми",
+          "nameRu": "Сангономия Кокоми",
           "kind": "character",
           "rarity": 5,
           "runNumber": 1,
@@ -15912,7 +15060,7 @@
       "featured": [
         {
           "name": "Raiden Shogun",
-          "nameRu": "Raiden Shogun",
+          "nameRu": "Райдэн",
           "kind": "character",
           "rarity": 5,
           "runNumber": 1,
@@ -15922,7 +15070,7 @@
       "fourStar": [
         {
           "name": "Kujou Sara",
-          "nameRu": "Сара",
+          "nameRu": "Кудзё Сара",
           "kind": "character",
           "rarity": 4
         },
@@ -16112,7 +15260,7 @@
       "featured": [
         {
           "name": "Kamisato Ayaka",
-          "nameRu": "Аяка",
+          "nameRu": "Камисато Аяка",
           "kind": "character",
           "rarity": 5,
           "runNumber": 1,
@@ -16212,7 +15360,7 @@
       "featured": [
         {
           "name": "Kaedehara Kazuha",
-          "nameRu": "Кадзуха",
+          "nameRu": "Каэдэхара Кадзуха",
           "kind": "character",
           "rarity": 5,
           "runNumber": 1,
