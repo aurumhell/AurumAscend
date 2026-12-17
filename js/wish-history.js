@@ -720,6 +720,14 @@
   }
 
   function updateResults() {
+    const hasSavedPulls = saved.pulls.length > 0;
+    ['export-button','save-google-drive-button','clear-history-button'].forEach(id => {
+      const button = $(id);
+      if (!button) return;
+      const driveNeedsSetup = id === 'save-google-drive-button' &&
+        !window.AurumWishHistoryDrive?.isConfigured?.();
+      button.disabled = !hasSavedPulls || driveNeedsSetup;
+    });
     currentSummary = Core.summarize(saved.pulls,archiveRecords);
     const summary = currentSummary;
     if (!summary.total) {
@@ -842,10 +850,14 @@
     ui.loadMore.hidden = visibleRows >= filtered.length;
   }
 
+  function createUigfBackupPayload() {
+    const zone = SERVER_TIMEZONES[saved.server] ?? 1;
+    return Core.exportUigf(saved.pulls,saved.uid,zone,'ru-ru');
+  }
+
   async function exportHistory() {
     if (!saved.pulls.length) return;
-    const zone = SERVER_TIMEZONES[saved.server] ?? 1;
-    const payload = Core.exportUigf(saved.pulls,saved.uid,zone,'ru-ru');
+    const payload = createUigfBackupPayload();
     const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -853,6 +865,53 @@
     link.download = 'aurumascend-wish-history-uigf-v4.2.json';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  function showDriveMessage(message,kind,fileUrl = '') {
+    const node = $('google-drive-message');
+    if (!node) return;
+    node.textContent = message;
+    node.className = 'wish-lab-message' + (kind ? ' is-' + kind : '');
+    if (fileUrl) {
+      node.append(document.createTextNode(' '));
+      const link = document.createElement('a');
+      link.href = fileUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Открыть файл на Google Drive';
+      node.append(link);
+    }
+  }
+
+  async function saveToGoogleDrive() {
+    if (!saved.pulls.length) {
+      showDriveMessage('Сначала импортируй или загрузи историю круток.','error');
+      return;
+    }
+    const button = $('save-google-drive-button');
+    button.disabled = true;
+    button.textContent = 'Сохранение на Google Drive…';
+    showDriveMessage('Подключение к Google и создание резервной копии…');
+
+    try {
+      if (!window.AurumWishHistoryDrive?.saveBackup) {
+        throw new Error('Модуль Google Drive не загружен. Обнови страницу и повтори попытку.');
+      }
+      const result = await window.AurumWishHistoryDrive.saveBackup(createUigfBackupPayload());
+      showDriveMessage(
+        result.updated
+          ? 'Резервная копия UIGF 4.2 обновлена на Google Drive.'
+          : 'Резервная копия UIGF 4.2 сохранена на Google Drive.',
+        'success',
+        result.webViewLink
+      );
+    } catch (error) {
+      showDriveMessage(error?.message || 'Не удалось сохранить резервную копию на Google Drive.','error');
+    } finally {
+      button.disabled = saved.pulls.length === 0 ||
+        !window.AurumWishHistoryDrive?.isConfigured?.();
+      button.innerHTML = 'Сохранить в Google Drive <span>↗</span>';
+    }
   }
 
   async function clearHistory() {
@@ -900,6 +959,7 @@
       showMessage(ui.importMessage,'Поле ввода очищено.');
     });
     $('export-button').addEventListener('click',exportHistory);
+    $('save-google-drive-button').addEventListener('click',saveToGoogleDrive);
     $('clear-history-button').addEventListener('click',clearHistory);
     ui.tabImport.addEventListener('click',()=>activateMainTab('import'));
     ui.tabPulls.addEventListener('click',()=>activateMainTab('pulls'));

@@ -40,12 +40,16 @@ jobs:
           test -s _site/wish-history.html
           test -s _site/js/wish-history.js
           test -s _site/js/wish-history-core.js
+          test -s _site/js/google-drive-config.js
+          test -s _site/js/wish-history-drive.js
           test -s _site/wish-lab-7d4c9f2b8a61e3f0c5d9.html
           test -s _site/js/wish-lab.js
           test -s _site/css/wish-lab.css
           node --check _site/js/wish-lab.js
           node --check _site/js/wish-history.js
           node --check _site/js/wish-history-core.js
+          node --check _site/js/google-drive-config.js
+          node --check _site/js/wish-history-drive.js
           node --check _site/js/supabase-config.js
           test -s _site/index.html
           test -s _site/card.html

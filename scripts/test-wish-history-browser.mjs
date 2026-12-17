@@ -55,6 +55,8 @@ const apiRows = {
 };
 const proxyCalls = [];
 const failures = [];
+let driveFile = null;
+const driveCalls = [];
 const browser = await chromium.launch({headless:true});
 
 try {
@@ -66,9 +68,46 @@ try {
   const context = await browser.newContext({viewport:{width:360,height:900}});
   const page = await context.newPage();
   page.on('pageerror',error=>failures.push(error.message));
+  await page.addInitScript(()=>{
+    window.AURUM_GOOGLE_DRIVE_CONFIG = {clientId:'test-google-client.apps.googleusercontent.com'};
+  });
   await page.route('**/*',async route=>{
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue();
+    if (url.hostname === 'accounts.google.com' && url.pathname === '/gsi/client') {
+      return route.fulfill({
+        status:200,
+        contentType:'text/javascript',
+        body:`window.google={accounts:{oauth2:{initTokenClient(options){return{requestAccessToken(){options.callback({access_token:'test-drive-access-token',expires_in:3600})}}}}}};`
+      });
+    }
+    if (url.hostname === 'www.googleapis.com' && url.pathname === '/drive/v3/files' &&
+        route.request().method() === 'GET') {
+      driveCalls.push({method:'GET',authorization:route.request().headers().authorization || ''});
+      return route.fulfill({
+        status:200,
+        contentType:'application/json',
+        body:JSON.stringify({files:driveFile?[driveFile]:[]})
+      });
+    }
+    if (url.hostname === 'www.googleapis.com' && url.pathname === '/upload/drive/v3/files' &&
+        route.request().method() === 'POST') {
+      const body = route.request().postData() || '';
+      driveCalls.push({method:'POST',authorization:route.request().headers().authorization || '',body});
+      driveFile = {
+        id:'drive-backup-001',
+        name:'AurumAscend-Wish-History-UIGF-v4.2.json',
+        modifiedTime:'2026-12-17T16:30:00Z',
+        webViewLink:'https://drive.google.com/file/d/drive-backup-001/view'
+      };
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(driveFile)});
+    }
+    if (url.hostname === 'www.googleapis.com' && url.pathname === '/upload/drive/v3/files/drive-backup-001' &&
+        route.request().method() === 'PATCH') {
+      const body = route.request().postData() || '';
+      driveCalls.push({method:'PATCH',authorization:route.request().headers().authorization || '',body});
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(driveFile)});
+    }
     if (url.hostname === 'enka.network' && url.pathname.startsWith('/ui/')) {
       return route.fulfill({
         status:200,contentType:'image/png',
@@ -106,6 +145,10 @@ try {
 
   await page.goto('http://127.0.0.1:' + port + '/wish-history.html',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#auto-import-button');
+  await page.waitForFunction(()=>Boolean(window.google?.accounts?.oauth2),null,{timeout:10000});
+  assert.equal(await page.locator('header.topbar.aurum-topbar').count(),1,'Wish history must use the shared site header');
+  assert.equal(await page.locator('footer.site-footer').count(),1,'Wish history must use the shared site footer');
+  assert.equal(await page.locator('footer.site-footer button').count(),0,'The shared footer must not contain extra buttons');
   const viewportBefore = await page.evaluate(()=>({
     width:window.innerWidth,scrollWidth:document.documentElement.scrollWidth
   }));
@@ -164,6 +207,23 @@ try {
   assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-character.is-five').count(),3);
   assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-character.is-four').count(),2);
   assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-weapon.is-five').count(),1);
+  assert.equal(await page.locator('.wish-lab-results-heading button').count(),0,'Backup and delete actions must not sit in the results heading');
+  await page.locator('#wish-tab-import').click();
+  assert.equal(await page.locator('#wish-import-view').isVisible(),true);
+  assert.equal(await page.locator('#save-google-drive-button').isEnabled(),true);
+  await page.locator('#save-google-drive-button').click();
+  await page.waitForFunction(()=>document.querySelector('#google-drive-message')?.textContent.includes('сохранена'),null,{timeout:10000});
+  assert.equal(driveCalls.filter(call=>call.method==='POST').length,1,'First Google Drive save must create one backup file');
+  assert.ok(driveCalls.some(call=>call.method==='POST' && call.authorization==='Bearer test-drive-access-token'),'Google Drive upload must use the in-memory OAuth token');
+  assert.ok(driveCalls.find(call=>call.method==='POST').body.includes('Anastasya'),'Google Drive upload must contain the exported wish history');
+  await page.locator('#save-google-drive-button').click();
+  await page.waitForFunction(()=>document.querySelector('#google-drive-message')?.textContent.includes('обновлена'),null,{timeout:10000});
+  assert.equal(driveCalls.filter(call=>call.method==='POST').length,1,'Subsequent Google Drive saves must not create duplicate files');
+  assert.equal(driveCalls.filter(call=>call.method==='PATCH').length,1,'Subsequent Google Drive saves must update the existing file');
+  const oauthTokenStored = await page.evaluate(()=>JSON.stringify(Object.fromEntries(
+    Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)])
+  )).includes('test-drive-access-token'));
+  assert.equal(oauthTokenStored,false,'Google OAuth access token must never be persisted in localStorage');
   await page.locator('#wish-tab-import').click();
   assert.equal(await page.locator('#wish-import-view').isVisible(),true);
   assert.equal(await page.locator('#wish-pulls-view').isVisible(),false);
