@@ -250,7 +250,9 @@
     "homeToolWeaponsTitle": "Оружие",
     "homeToolWeaponsCopy": "Характеристики, пассивки, материалы и совместимость.",
     "homeToolBannersTitle": "Баннеры",
-    "homeToolBannersCopy": "Персонажи и оружие текущей фазы молитв."
+    "homeToolBannersCopy": "Персонажи и оружие текущей фазы молитв.",
+    "homeToolWishesTitle": "История круток",
+    "homeToolWishesCopy": "Импортируй молитвы, следи за pity, 50/50 и своей удачей."
   },
   "elements": {
     "Anemo": "Анемо",
