@@ -48,6 +48,13 @@ try {
   for (const width of [360, 390, 414]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
     page.on('pageerror', error => failures.push(`[${width}px] ${error.message}`));
+    // The local fixtures include deterministic character artwork; real repository
+    // assets are not required for this browser regression test.
+    await page.route(`http://127.0.0.1:${port}/assets/characters/**`, route => route.fulfill({
+      status:200,
+      contentType:'image/gif',
+      body:Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'base64')
+    }));
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.developer-card');
     const homePageValid = await page.evaluate(() =>
@@ -120,7 +127,10 @@ try {
           {key:'mitya',name:'Mitya',vision:'Electro',weapon:'Catalyst',rarity:5,nation:'Snezhnaya',img:{}},
           {key:'ayato',name:'Kamisato Ayato',vision:'Hydro',weapon:'Sword',rarity:5,nation:'Inazuma',img:{}}
         ],
-        asset_catalog:{characters:{},materials:{},elements:{}},synced_at:'2026-12-17T00:00:00Z',character_count:2
+        asset_catalog:{characters:{
+          mitya:{splashArt:'assets/characters/mitya/splash-art.webp'},
+          ayato:{splashArt:'assets/characters/ayato/splash-art.webp'}
+        },materials:{},elements:{}},synced_at:'2026-12-17T00:00:00Z',character_count:2
       }])
     }));
     await page.route('https://genshin-api.deve.sh/weapons?details=true&sort=name&order=asc', route => route.fulfill({
