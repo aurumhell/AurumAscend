@@ -66,6 +66,8 @@ try {
         document.querySelector('.home-tool-card[href="characters.html"]') &&
         document.querySelector('.home-tool-card[href="wish-history.html"]') &&
         document.querySelector('.site-nav-link[href="wish-history.html"]') &&
+        document.querySelector('.home-drive-info') &&
+        document.querySelector('.home-footer a[href="privacy-policy.html"]') &&
         !document.querySelector('.settings-panel'))
     );
     const registryFixtures = [
