@@ -107,3 +107,5 @@
  .wish-lab-results-heading>.wish-lab-export-actions{width:100%}
  .wish-lab-command-wrap .wish-lab-button{width:100%}
 }
+
+.wish-lab-guarantee-state{padding:9px 10px;border-left:2px solid rgba(229,194,123,.55);border-radius:0 6px 6px 0;background:rgba(229,194,123,.055);color:#e5cc91!important}
