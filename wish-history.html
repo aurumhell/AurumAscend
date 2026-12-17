@@ -31,6 +31,16 @@
       <div class="wish-lab-status"><span></span> ИСТОРИЯ ХРАНИТСЯ ЛОКАЛЬНО · БЕЗ АККАУНТА</div>
     </section>
 
+    <nav class="wish-lab-main-tabs" role="tablist" aria-label="Разделы истории молитв">
+      <button id="wish-tab-import" class="wish-lab-main-tab is-active" type="button" role="tab"
+        aria-selected="true" aria-controls="wish-import-view">Импорт и резервная копия</button>
+      <button id="wish-tab-pulls" class="wish-lab-main-tab" type="button" role="tab"
+        aria-selected="false" aria-controls="wish-pulls-view">
+        Крутки <span id="wish-tab-pulls-count" class="wish-lab-tab-count">0</span>
+      </button>
+    </nav>
+
+    <div id="wish-import-view" class="wish-lab-tab-panel">
     <section class="wish-lab-panel wish-lab-auto-panel">
       <div class="wish-lab-panel-title">
         <div><span class="wish-lab-step">LIVE IMPORT / HOYOVERSE</span><h2>Автоматический импорт</h2></div>
@@ -104,7 +114,9 @@
       </div>
       <p id="import-message" class="wish-lab-message" role="status" aria-live="polite">Файл обрабатывается локально. Импорт объединяется с сохранённой историей, а дубликаты удаляются.</p>
     </section>
+    </div>
 
+    <div id="wish-pulls-view" class="wish-lab-tab-panel" hidden>
     <section id="results-section" class="wish-lab-results" hidden>
       <div class="wish-lab-panel-title wish-lab-results-heading">
         <div><span class="wish-lab-step">YOUR WISHES / ANALYTICS</span><h2>Моя история молитв</h2><p id="history-account-label" class="wish-lab-account-label"></p></div>
@@ -126,6 +138,17 @@
         <div id="banner-summary" class="wish-lab-pool-grid"></div>
         <p class="wish-lab-small-note">«Текущий pity» — количество круток после последнего выпадения 5★ в этом типе молитвы. Счётчик 4★ сбрасывается при выпадении любого предмета 4★ или выше. Значение с «~» приблизительное: доступная история могла начаться после предыдущего гаранта. Среднее и лучший/худший pity учитывают только интервалы, где начало подтверждено известным выпадением.</p>
       </div>
+
+      <section class="wish-lab-panel wish-lab-drop-panel">
+        <div class="wish-lab-subheading">
+          <div><h3>Последние редкие выпадения</h3><p class="wish-lab-section-copy">Все персонажи и оружие 4★/5★ — от новых к старым, с баннером и pity.</p></div>
+          <span id="wish-drop-count">0 выпадений</span>
+        </div>
+        <div id="wish-drop-cards" class="wish-lab-drop-grid"></div>
+        <div class="wish-lab-drop-more-wrap">
+          <button id="wish-load-more-drops" class="wish-lab-button wish-lab-button-small" type="button" hidden>Показать ещё выпадения</button>
+        </div>
+      </section>
 
       <div class="wish-lab-luck-grid">
         <article class="wish-lab-panel wish-lab-luck-card">
@@ -150,6 +173,30 @@
           <p id="luck-featured-note">Результат определяется по архиву баннеров, если период и баннер удалось сопоставить.</p>
         </article>
       </div>
+
+      <section class="wish-lab-panel wish-lab-charts-panel">
+        <div class="wish-lab-subheading"><div><h3>Статистика и диаграммы</h3><p class="wish-lab-section-copy">Распределение редкости, типы молитв и pity по подтверждённым интервалам.</p></div></div>
+        <div class="wish-lab-chart-grid">
+          <article class="wish-lab-chart-card">
+            <div class="wish-lab-chart-heading"><h4>Редкость выпадений</h4><span>Все записи</span></div>
+            <div class="wish-lab-rarity-chart-layout">
+              <div id="wish-rarity-donut" class="wish-lab-rarity-donut" role="img" aria-label="Распределение предметов по редкости">
+                <div><strong id="wish-rarity-donut-total">0</strong><small>круток</small></div>
+              </div>
+              <div id="wish-rarity-legend" class="wish-lab-chart-legend"></div>
+            </div>
+          </article>
+          <article class="wish-lab-chart-card">
+            <div class="wish-lab-chart-heading"><h4>Крутки по типам молитв</h4><span>Доля от истории</span></div>
+            <div id="wish-pool-chart" class="wish-lab-pool-chart"></div>
+          </article>
+          <article class="wish-lab-chart-card wish-lab-chart-card-wide">
+            <div class="wish-lab-chart-heading"><h4>На какой крутке выпадало 5★</h4><span id="wish-pity-chart-count">0 точных интервалов</span></div>
+            <div id="wish-pity-chart" class="wish-lab-pity-chart" role="img" aria-label="Распределение количества круток до выпадения 5 звёзд"></div>
+            <p class="wish-lab-chart-note">Первое 5★ в неполной истории не учитывается: неизвестно, сколько круток было до начала сохранённых записей.</p>
+          </article>
+        </div>
+      </section>
 
       <div class="wish-lab-panel wish-lab-table-panel">
         <div class="wish-lab-subheading"><h3>История выпадений</h3><span id="rows-count">0 записей</span></div>
@@ -191,6 +238,13 @@
       <h2>Твоя история появится здесь</h2>
       <p>Сначала получи временную ссылку из игры и запусти автоматический импорт. Можно также загрузить резервную копию UIGF или JSON.</p>
     </section>
+    <section id="wish-empty-state" class="wish-lab-empty-panel">
+      <span class="wish-lab-empty-mark">✧</span>
+      <h2>Пока нет сохранённых круток</h2>
+      <p>Импортируй историю молитв или загрузи файл UIGF — здесь появятся карточки выпадений, статистика и полный журнал.</p>
+      <button id="wish-empty-import" class="wish-lab-button wish-lab-button-primary" type="button">Перейти к импорту</button>
+    </section>
+    </div>
 
     <section class="wish-lab-note">
       <span class="wish-lab-note-mark">✦</span>
