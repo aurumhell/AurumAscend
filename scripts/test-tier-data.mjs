@@ -11,9 +11,9 @@ const [overall, broadRoles, roleTiers, constellationTiers] = await Promise.all([
 const failures = [];
 const normalize = name => {
   const raw = String(name || '').trim();
-  const match = raw.match(/^(?:Traveler \\((Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro)\\)|(Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro) Traveler|Traveler (Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro))$/i);
-  if (!match) return raw.toLowerCase();
-  return 'traveler (' + (match[1] || match[2] || match[3]).toLowerCase() + ')';
+  const element = raw.match(/Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro/i)?.[0];
+  if (!element || !/traveler/i.test(raw)) return raw.toLowerCase();
+  return 'traveler (' + element.toLowerCase() + ')';
 };
 const roster = [...new Set((overall.tiers || []).flatMap(group => group.characters || []))];
 const roleColumns = ['main-dps', 'sub-dps', 'support'];
