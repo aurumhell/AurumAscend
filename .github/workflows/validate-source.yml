@@ -62,7 +62,8 @@ jobs:
             'data/build-guide-sources-7.3.json',
             'data/character-role-tiers-7.3.json',
             'data/character-constellation-tiers-7.3.json',
-            'data/banner-history.json'
+            'data/banner-history.json',
+            'data/wish-item-assets.json'
           ];
           for (const file of files) {
             JSON.parse(readFileSync(file, 'utf8'));

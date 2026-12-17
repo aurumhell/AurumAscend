@@ -37,14 +37,19 @@ const uid = '700000001';
 const authkey = 'test-secret-authkey-never-persist';
 const apiRows = {
   '301':[
-    {id:'100001',uid,gacha_type:'301',time:'2026-12-16 10:00:00',name:'Anastasya',item_type:'Character',rank_type:'5',item_id:'10001'},
-    {id:'100002',uid,gacha_type:'301',time:'2026-12-16 10:01:00',name:'Layla',item_type:'Character',rank_type:'4',item_id:'10002'}
+    {id:'100001',uid,gacha_type:'301',time:'2026-12-16 10:00:00',name:'Anastasya',item_type:'Character',rank_type:'5',item_id:'10000149'},
+    {id:'100002',uid,gacha_type:'301',time:'2026-12-16 10:01:00',name:'Layla',item_type:'Character',rank_type:'4',item_id:'10000074'}
   ],
   '400':[
-    {id:'100003',uid,gacha_type:'400',time:'2026-12-16 10:02:00',name:'Danica',item_type:'Character',rank_type:'5',item_id:'10003'}
+    {id:'100003',uid,gacha_type:'400',time:'2026-12-16 10:02:00',name:'Danica',item_type:'Character',rank_type:'5',item_id:'10000147'}
   ],
-  '302':[],
-  '200':[],
+  '302':[
+    {id:'100005',uid,gacha_type:'302',time:'2026-12-16 10:03:00',name:'Меч Сокола',item_type:'Weapon',rank_type:'5',item_id:'11501'}
+  ],
+  '200':[
+    {id:'100006',uid,gacha_type:'200',time:'2026-12-16 10:04:00',name:'Дилюк',item_type:'Character',rank_type:'5',item_id:'10000016'},
+    {id:'100007',uid,gacha_type:'200',time:'2026-12-16 10:05:00',name:'Лайла',item_type:'Character',rank_type:'4',item_id:'10000074'}
+  ],
   '100':[],
   '500':[]
 };
@@ -64,6 +69,12 @@ try {
   await page.route('**/*',async route=>{
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue();
+    if (url.hostname === 'enka.network' && url.pathname.startsWith('/ui/')) {
+      return route.fulfill({
+        status:200,contentType:'image/png',
+        body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0y8AAAAASUVORK5CYII=','base64')
+      });
+    }
     if (url.hostname === 'wbovmojglwjwfabejpxg.supabase.co' &&
         url.pathname === '/functions/v1/wish-history-proxy') {
       if (route.request().method() === 'OPTIONS') {
@@ -105,25 +116,33 @@ try {
     encodeURIComponent(authkey) + '&authkey_ver=1';
   await page.locator('#wish-history-url').fill(testUrl);
   await page.locator('#auto-import-button').click();
-  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '3',null,{timeout:15000});
-  assert.equal(await page.locator('#stat-five').textContent(),'2');
-  assert.equal(await page.locator('#stat-four').textContent(),'1');
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '6',null,{timeout:15000});
+  assert.equal(await page.locator('#stat-five').textContent(),'4');
+  assert.equal(await page.locator('#stat-four').textContent(),'2');
   assert.equal(await page.locator('#wish-tab-pulls').getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('#wish-pulls-view').isVisible(),true);
-  assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-card').count(),3);
-  assert.equal(await page.locator('#wish-drop-cards .is-5.is-character').count(),2);
-  assert.equal(await page.locator('#wish-drop-cards .is-4.is-character').count(),1);
-  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Баннер персонажа: Даника'));
-  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Баннер персонажа: Анастасия'));
+  assert.equal(await page.locator('#wish-drop-cards .wish-lab-banner-group').count(),4,'Each banner must have its own section');
+  assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-card').count(),4);
+  assert.equal(await page.locator('#wish-drop-cards .is-5.is-character').count(),3);
+  assert.equal(await page.locator('#wish-drop-cards .is-5.is-weapon').count(),1);
+  assert.equal(await page.locator('#wish-drop-cards .is-4').count(),0,'4-star items on the three selected pools remain in the journal only');
+  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Ивентовый баннер персонажа I: Анастасия'));
+  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Ивентовый баннер персонажа II: Даника'));
+  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Меч Сокола'));
+  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Дилюк'));
+  assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image').count(),4);
+  assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image[src*="UI_AvatarIcon_Side_Anastasya.png"]').count(),1);
+  assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image[src*="UI_EquipIcon_Sword_Falcon.png"]').count(),1);
   assert.equal(await page.locator('.wish-lab-chart-grid').isVisible(),true);
-  assert.equal(await page.locator('#wish-pool-chart .wish-lab-pool-chart-row').count(),1);
+  assert.equal(await page.locator('#wish-pool-chart .wish-lab-pool-chart-row').count(),3);
   assert.equal(await page.locator('#luck-featured').textContent(),'2');
   assert.ok(proxyCalls.some(call=>String(call.gachaType)==='400'),'Auto-import must request the second character banner (400)');
   assert.ok(proxyCalls.some(call=>String(call.gachaType)==='301'),'Auto-import must request the first character banner (301)');
   assert.equal(await page.locator('#history-account-label').textContent().then(s=>s.includes(uid)),true);
-  assert.equal(await page.locator('#wish-rows tr').count(),3);
-  assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-character.is-five').count(),2);
-  assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-character.is-four').count(),1);
+  assert.equal(await page.locator('#wish-rows tr').count(),6);
+  assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-character.is-five').count(),3);
+  assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-character.is-four').count(),2);
+  assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-weapon.is-five').count(),1);
   await page.locator('#wish-tab-import').click();
   assert.equal(await page.locator('#wish-import-view').isVisible(),true);
   assert.equal(await page.locator('#wish-pulls-view').isVisible(),false);
@@ -147,34 +166,34 @@ try {
   await page.locator('#wish-history-url').fill(testUrl);
   await page.locator('#auto-import-button').click();
   await page.waitForFunction(()=>document.querySelector('#auto-import-message')?.textContent.includes('Новых записей нет'),null,{timeout:15000});
-  assert.equal(await page.locator('#stat-total').textContent(),'3');
+  assert.equal(await page.locator('#stat-total').textContent(),'6');
   assert.ok(proxyCalls.length > callCountBeforeRepeat);
 
   // UIGF-shaped JSON can add records to the current local history without replacing it.
   const uigf = {
     info:{uid,timezone:1,version:'v4.2'},
     hk4e:[{uid,timezone:1,lang:'ru-ru',list:[
-      {id:'100004',gacha_type:'200',uigf_gacha_type:'200',item_id:'30003',count:'1',
-       time:'2026-12-16 10:03:00',name:'Debate Club',item_type:'Weapon',rank_type:'3'}
+      {id:'100004',gacha_type:'200',uigf_gacha_type:'200',item_id:'11303',count:'1',
+       time:'2026-12-16 10:06:00',name:'Меч путешественника',item_type:'Weapon',rank_type:'3'}
     ]}]
   };
   await page.locator('#wish-tab-import').click();
   await page.locator('#json-input').fill(JSON.stringify(uigf));
   await page.locator('#analyze-button').click();
-  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '4');
-  assert.equal(await page.locator('#stat-total').textContent(),'4');
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7');
+  assert.equal(await page.locator('#stat-total').textContent(),'7');
   await page.locator('#wish-tab-import').click();
   await page.locator('#json-input').fill(JSON.stringify(uigf));
   await page.locator('#analyze-button').click();
-  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '4');
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7');
   await page.locator('#wish-tab-pulls').click();
 
   // Filters act on the history table rather than deleting records.
   await page.locator('#history-banner-filter').selectOption('standard');
-  assert.equal(await page.locator('#wish-rows tr').count(),1);
+  assert.equal(await page.locator('#wish-rows tr').count(),3);
   await page.locator('#history-banner-filter').selectOption('all');
   await page.locator('#history-rarity-filter').selectOption('5');
-  assert.equal(await page.locator('#wish-rows tr').count(),2);
+  assert.equal(await page.locator('#wish-rows tr').count(),4);
   await page.locator('#history-rarity-filter').selectOption('all');
   await page.locator('#history-search').fill('Danica');
   assert.equal(await page.locator('#wish-rows tr').count(),1);
@@ -182,8 +201,8 @@ try {
 
   // Reload proves history is restored from IndexedDB without the authkey.
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '4',null,{timeout:10000});
-  assert.equal(await page.locator('#stat-total').textContent(),'4');
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7',null,{timeout:10000});
+  assert.equal(await page.locator('#stat-total').textContent(),'7');
   const idbSecretStored = await page.evaluate(async secret=>{
     const db = await new Promise((resolve,reject)=>{
       const request=indexedDB.open('aurumascend-wish-history',1);
