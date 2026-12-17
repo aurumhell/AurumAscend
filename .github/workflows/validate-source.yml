@@ -41,6 +41,7 @@ jobs:
           node --check js/banners.js
           node --check scripts/sync-catalog.mjs
           node --check scripts/aurum-asset-manager/import-legacy.mjs
+          node --check scripts/test-build-guide-coverage.mjs
 
       - name: Validate application JSON data
         run: |
@@ -50,10 +51,14 @@ jobs:
             'i18n/ru.json',
             'i18n/en.json',
             'data/character-build-index.json',
-            'data/character-tier-list.json'
+            'data/character-tier-list.json',
+            'data/build-guide-sources-7.3.json'
           ];
           for (const file of files) {
             JSON.parse(readFileSync(file, 'utf8'));
             console.log('Valid JSON:', file);
           }
           NODE
+
+      - name: Check character build-guide source coverage
+        run: node scripts/test-build-guide-coverage.mjs

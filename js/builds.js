@@ -81,7 +81,7 @@
         }
       },
       sources: [
-        {name:'HoyoBuild · сборка Анастасии версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/anastasya',date:'версия 7.3 · игра обновлена 16.12.2026'},
+        {name:'HoyoBuild · сборка Анастасии версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/anastasya',date:'версия 7.3 · игра обновлена 17.12.2026'},
         {name:'Icy Veins · Anastasya Guide',url:'https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds',date:'обновлён 28.11.2026 · предрелизный справочник'}
       ]
     },
@@ -111,6 +111,8 @@
             {key:'skyward-pride',name:'Небесное величие',nameEn:'Skyward Pride',rank:'ATK и энергия · 5★',rankEn:'ATK and Energy · 5★',note:'Высокая базовая ATK и восстановление энергии одновременно помогают баффу и Q по откату.',noteEn:'High Base ATK and Energy Recharge help both her buff and Burst uptime.'},
             {key:'blazing-lionfang',name:'Пламенный львиный клык',nameEn:'Blazing Lionfang',rank:'Бесплатное оружие версии 7.3 · 4★',rankEn:'Free 7.3 event weapon · 4★',note:'Даёт ВЭ и ATK после нахождения вне поля; хорошо подходит саппорту.',noteEn:'Provides ER and ATK after staying off-field; a strong support option.'},
             {key:'favonius-greatsword',name:'Двуручный меч Фавония',nameEn:'Favonius Greatsword',rank:'Командная энергия · 4★',rankEn:'Team Energy · 4★',note:'Снижает требования к энергии всего отряда, но низкая базовая ATK уменьшает собственный бафф Даники. Нужен крит. шанс для пассивного эффекта.',noteEn:'Lowers the whole team’s Energy needs, but its low Base ATK reduces Danica’s buff. Build CRIT Rate to trigger the passive.'},
+            {key:'beacon-of-the-reed-sea',name:'Маяк тростникового моря',nameEn:'Beacon of the Reed Sea',rank:'Сильная ATK-альтернатива · 5★',rankEn:'Strong ATK alternative · 5★',note:'Крит. шанс и ATK после попадания E. Хороший стат-стик, если энергии хватает.',noteEn:'CRIT Rate and ATK after Skill hits. A strong stat stick when Energy is covered.'},
+            {key:'forged-by-the-golden-melody',name:'Выкуванный золотой мелодией',nameEn:'Forged by the Golden Melody',rank:'Сильный универсальный вариант · 4★',rankEn:'Strong all-round 4★ option',note:'Крит. шанс и циклические бонусы ATK, МС и Stellar Glimmer; реакции Stellar Glimmer дают дополнительную копию текущего бонуса.',noteEn:'CRIT Rate and rotating ATK, EM and Stellar Glimmer buffs; Stellar Glimmer reactions grant an extra copy of the current buff.'},
             {key:'mailed-flower',name:'Цветок в латах',nameEn:'Mailed Flower',rank:'Урон Anchor · 4★',rankEn:'Anchor damage · 4★',note:'ATK и мастерство стихий полезны для её личного урона из кармана.',noteEn:'ATK and Elemental Mastery improve her off-field Anchor damage.'}
           ],
           artifacts:[
@@ -120,10 +122,10 @@
           ],
           mainStats:['Пески: ATK% / восстановление энергии','Кубок: ATK%','Корона: ATK% / крит. шанс (для Фавония)'],
           mainStatsEn:['Sands: ATK% / Energy Recharge','Goblet: ATK%','Circlet: ATK% / CRIT Rate (Favonius)'],
-          substats:['Восстановление энергии до стабильного Q','ATK%','Крит. шанс для Фавония','Крит. урон и мастерство стихий после основных требований'],
-          substatsEn:['Energy Recharge until Burst is reliable','ATK%','CRIT Rate when using Favonius','CRIT DMG and Elemental Mastery after core needs'],
-          targets:'Практичный ориентир: HP 17–20 тыс., ATK 2 200–2 400, МС 110–200, крит. шанс 60–70%, крит. урон 140–150%. ВЭ: 140–160% при двух Электро, около 180% в одиночном Электро без Фавония, 105–120% при трёх Электро. 2 000 ATK уже закрывают +14% Stellar Jubilee; для максимального бонуса Q на таланте 10 нужно 4 000 ATK в бою (предел +400 ATK команде).',
-          targetsEn:'Practical targets: 17–20k HP, 2,200–2,400 ATK, 110–200 EM, 60–70% CRIT Rate and 140–150% CRIT DMG. ER: 140–160% with double Electro, around 180% as solo Electro without Favonius, or 105–120% with triple Electro. 2,000 ATK already maxes Stellar Jubilee’s +14%; 4,000 in-combat ATK maxes the Burst’s +400 party ATK at talent level 10.',
+          substats:['Восстановление энергии до стабильного Q','ATK%','Крит. шанс (особенно для Фавония)','Крит. урон; МС — вторично, если команда не использует реакции, зависящие от неё'],
+          substatsEn:['Energy Recharge until Burst is reliable','ATK%','CRIT Rate (especially for Favonius)','CRIT DMG; EM is secondary unless the team needs it for its reaction setup'],
+          targets:'Ориентиры зависят от источника и экипировки. HoyoBuild рекомендует 3 000–4 000 ATK в бою (4 000 закрывают предел бонуса Q: +400 ATK команде на таланте 10); Icy Veins приводит более умеренный ориентир 2 200–2 400 ATK. 2 000 ATK уже закрывают +14% Stellar Jubilee, а 4 000 — цель для максимума баффа Q, не обязательный минимум. ВЭ обычно 140–200% при C0 по HoyoBuild; ориентир Icy Veins — 140–160% при двух Электро, около 180% в одиночном Электро и 105–120% при трёх Электро. Сначала обеспечь Q в каждой ротации. Для Фавония нужен достаточный крит. шанс.',
+          targetsEn:'Targets vary by source and equipment. HoyoBuild recommends 3,000–4,000 in-combat ATK (4,000 caps the Burst party buff at +400 ATK at talent level 10), while Icy Veins uses a more moderate 2,200–2,400 ATK benchmark. 2,000 ATK already maxes Stellar Jubilee’s +14%; 4,000 is a Burst-buff ceiling, not a minimum. HoyoBuild gives roughly 140–200% ER at C0; Icy Veins suggests 140–160% with double Electro, around 180% as solo Electro, and 105–120% with triple Electro. Secure Burst uptime every rotation first. Favonius requires enough CRIT Rate to trigger.',
           teams:[
             {name:'Stellar-Conduct · Анастасия',nameEn:'Stellar-Conduct · Anastasya',members:['Анастасия','Даника','Одэтта','Яэ Мико'],note:'Анастасия — основной боец; Даника даёт щит, -RES и ATK, Одэтта усиливает Звёздное сияние, Яэ Мико добавляет Электро из кармана.',noteEn:'Anastasya carries on-field; Danica shields, shreds RES and buffs ATK, Odette buffs Stellar Glimmer, and Yae Miko supplies off-field Electro.'},
             {name:'Stellar-Conduct · Сандроне',nameEn:'Stellar-Conduct · Sandrone',members:['Сандроне','Даника','Одэтта','Яэ Мико'],note:'Сандроне полностью использует ATK-бонус Даники; Storm Anchor снижает сопротивление Крио и Электро.',noteEn:'Sandrone fully benefits from Danica’s ATK buff; Storm Anchor shreds Cryo and Electro RES.'},
@@ -170,8 +172,8 @@
           mainStatsEn:['Sands: ATK%','Goblet: ATK% / Electro DMG Bonus','Circlet: CRIT Rate / CRIT DMG'],
           substats:['Крит. шанс','Крит. урон','ATK%','ВЭ до требования ротации','Мастерство стихий'],
           substatsEn:['CRIT Rate','CRIT DMG','ATK%','Energy Recharge to rotation needs','Elemental Mastery'],
-          targets:'Ориентиры DPS: HP 17–20 тыс., ATK 2 300–2 400, МС 110–140, ВЭ 120–130%, крит. шанс 60–70%, крит. урон 140–165%. ATK 2 000 уже закрывает +14% Stellar Jubilee.',
-          targetsEn:'DPS targets: 17–20k HP, 2,300–2,400 ATK, 110–140 EM, 120–130% ER, 60–70% CRIT Rate and 140–165% CRIT DMG. 2,000 ATK already maxes Stellar Jubilee’s +14%.',
+          targets:'Ориентиры Cleaner DPS тоже зависят от источника. HoyoBuild приводит ATK 2 300+, крит. шанс 50–60%, крит. урон 180%+ и ВЭ 110–140%; Icy Veins — ATK 2 300–2 400, крит. шанс 60–70%, крит. урон 140–165% и ВЭ 120–130%. Набор Disenchantment in Deep Shadow дополнительно даёт 16% крит. шанса по врагам под Superconduct/Stellar-Conduct, поэтому учитывай условный бонус и своё оружие, а не гонись за одним числом.',
+          targetsEn:'Cleaner targets also vary by source. HoyoBuild gives 2,300+ ATK, 50–60% CRIT Rate, 180%+ CRIT DMG and 110–140% ER; Icy Veins gives 2,300–2,400 ATK, 60–70% CRIT Rate, 140–165% CRIT DMG and 120–130% ER. Disenchantment in Deep Shadow also grants 16% conditional CRIT Rate against enemies affected by Superconduct/Stellar-Conduct, so account for the set and weapon rather than chasing one rigid number.',
           teams:[
             {name:'Cleaner · Звёздный проводник',nameEn:'Cleaner · Stellar-Conduct',members:['Даника','Анастасия','Одэтта','Яэ Мико'],note:'Даника занимает поле; Анастасия в Love усиливает Stellar Glimmer, Одэтта даёт Крио и бафф, Яэ Мико — дополнительное Электро.',noteEn:'Danica stays on-field; Anastasya in Love buffs Stellar Glimmer, Odette supplies Cryo and buffs, and Yae Miko adds Electro.'},
             {name:'Cleaner · бюджетный вариант',nameEn:'Cleaner · budget team',budget:true,members:['Даника','Путешественник (Крио)','Алюша','Ци Ци'],note:'Крио-Путешественник и Алюша активируют Stellar-Conduct, Ци Ци лечит и поддерживает Крио; Даника играет на поле.',noteEn:'Cryo Traveler and Alyosha enable Stellar-Conduct, Qiqi heals and applies Cryo, and Danica stays on-field.'}
@@ -196,7 +198,7 @@
       },
       sources:[
         {name:'Icy Veins · Danica Guide',url:'https://www.icy-veins.com/genshin-impact/danica-guide-best-builds',date:'обновлён 16.12.2026'},
-        {name:'HoyoBuild · сборка Даники версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/danica',date:'версия 7.3 · игра обновлена 16.12.2026'}
+        {name:'HoyoBuild · сборка Даники версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/danica',date:'версия 7.3 · игра обновлена 17.12.2026'}
       ]
     }
   };
