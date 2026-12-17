@@ -39,7 +39,7 @@
       <h2>2. Какие данные обрабатываются</h2>
       <h3>История молитв и данные профиля игры</h3>
       <p>При импорте истории приложение обрабатывает записи о молитвах: UID аккаунта, тип баннера, название и тип предмета, редкость, дату и время, идентификаторы записи и предмета, а также количество. Эти данные сохраняются локально в IndexedDB браузера на устройстве пользователя. Если IndexedDB недоступна, приложение использует localStorage как резервный вариант. Импортированные файлы UIGF/JSON и CSV/XLSX обрабатываются в браузере.</p>
-      <p>Локальная история не отправляется на сервер AurumAscend для построения статистики или отображения графиков. Она остаётся в браузере, пока пользователь сам не очистит её или данные сайта.</p>
+      <p>Локальная история не отправляется на сервер AurumAscend для построения статистики или отображения графиков. Она остаётся в браузере, пока пользователь сам не очистит её или данные сайта. Некоторые другие функции могут сохранять на устройстве язык интерфейса, недавно открытые записи и загруженные пользователем изображения карточек — в localStorage или IndexedDB.</p>
 
       <h3>Импорт из HoYoverse</h3>
       <p>При выборе автоматического импорта пользователь вставляет временную HTTPS-ссылку истории молитв. Браузер передаёт эту ссылку в серверную функцию Supabase, размещённую для проекта. Функция извлекает из неё временный параметр authkey и использует его для запроса соответствующей страницы официального API HoYoverse. Произвольный адрес, переданный в ссылке, не открывается.</p>
@@ -61,6 +61,7 @@
         <li><strong>HoYoverse</strong> — получает запросы к официальному API истории молитв при автоматическом импорте.</li>
         <li><strong>Google</strong> — предоставляет OAuth и Google Drive API, когда пользователь подключает диск и сохраняет резервную копию.</li>
         <li><strong>Google Fonts и jsDelivr</strong> — могут предоставлять шрифты и клиентские библиотеки сайта.</li>
+        <li><strong>Публичные API игровых данных и CDN изображений</strong> — предоставляют сведения каталога и изображения на отдельных страницах. Эти запросы каталога отделены от локально сохранённой истории молитв.</li>
       </ul>
       <p>Эти поставщики обрабатывают технические данные запросов в соответствии со своими правилами и политиками конфиденциальности. AurumAscend не управляет их независимыми системами и сроками хранения технических журналов.</p>
 
@@ -84,7 +85,7 @@
       <h2>2. Data processed by the website</h2>
       <h3>Wish history and game profile data</h3>
       <p>When a user imports wish history, the app processes wish records, including the game account UID, banner type, item name and type, rarity, date and time, record and item identifiers, and item count. The history is stored locally in the user's browser using IndexedDB. If IndexedDB is unavailable, the app uses localStorage as a fallback. UIGF/JSON and CSV/XLSX imports are processed in the browser.</p>
-      <p>Imported history is not sent to AurumAscend's application server for statistics or charts. It remains in the browser until the user clears it or removes the website's browser data.</p>
+      <p>Imported history is not sent to AurumAscend's application server for statistics or charts. It remains in the browser until the user clears it or removes the website's browser data. Other features may also store the interface language, recently viewed entries, and user-uploaded card images locally in localStorage or IndexedDB.</p>
 
       <h3>HoYoverse automatic import</h3>
       <p>For automatic import, the user pastes a temporary HTTPS wish-history URL. The browser sends that URL to the project's Supabase Edge Function. The function extracts the temporary authkey parameter and uses it to request the relevant page from the official HoYoverse wish-history API. The function does not fetch an arbitrary URL supplied by the user.</p>
@@ -106,6 +107,7 @@
         <li><strong>HoYoverse</strong> — receives requests to its official wish-history API during automatic import.</li>
         <li><strong>Google</strong> — provides OAuth and the Google Drive API when a user connects Drive and saves a backup.</li>
         <li><strong>Google Fonts and jsDelivr</strong> — may provide fonts and client-side website libraries.</li>
+        <li><strong>Public game-data APIs and asset CDNs</strong> — provide catalogue information and images used on individual pages. These catalogue requests are separate from locally stored wish history.</li>
       </ul>
       <p>These providers process request-related technical data under their own privacy policies and terms. AurumAscend does not control their independent systems or technical-log retention.</p>
 
