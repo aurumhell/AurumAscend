@@ -40,12 +40,23 @@ try {
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue();
+    if (url.hostname === 'genshin.jmp.blue') {
+      return route.fulfill({
+        status:200,
+        contentType:'image/svg+xml',
+        body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#263e61"/><circle cx="32" cy="24" r="13" fill="#d8bd83"/><path d="M8 62c2-17 13-25 24-25s22 8 24 25" fill="#82d8e6"/></svg>'
+      });
+    }
     return route.abort();
   });
   await page.goto('http://127.0.0.1:' + port + '/banners.html', { waitUntil:'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#banner-history-results')?.dataset.resultCount === '311');
   assert.equal(await page.locator('.banner-history-card').count(), 36, 'First page should render 36 banner records');
   assert.match(await page.locator('#banner-history-total').textContent(), /311/);
+  assert.equal(await page.locator('.banner-featured-icon').count(), 2, 'Current character wishes should show 5-star portraits');
+  assert.ok(await page.locator('.banner-four-star-icons img').count() >= 6, 'Current wishes should show 4-star character icons');
+  assert.ok(await page.locator('.banner-history-item-art img').count() > 0, 'Historical featured characters should render portrait images');
+  assert.ok(await page.locator('.banner-history-chip.is-character img').count() > 0, 'Historical 4-star characters should render portrait images');
 
   await page.locator('#banner-history-search').fill('Анастасия');
   await page.waitForFunction(() => document.querySelector('#banner-history-results')?.dataset.resultCount === '1');
