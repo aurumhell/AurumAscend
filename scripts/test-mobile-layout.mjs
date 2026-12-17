@@ -64,6 +64,8 @@ try {
         document.querySelector('.site-nav-link[href="tier-list.html"]') &&
         document.querySelector('.home-tools') &&
         document.querySelector('.home-tool-card[href="characters.html"]') &&
+        document.querySelector('.home-tool-card[href="wish-history.html"]') &&
+        document.querySelector('.site-nav-link[href="wish-history.html"]') &&
         !document.querySelector('.settings-panel'))
     );
     const registryFixtures = [
