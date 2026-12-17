@@ -513,6 +513,14 @@ function renderGuideReferencePanel(){
  };
  const policy=character?.buildGuideVersionPolicy;
  const policyNote=lang==='en'?(policy?.noteEn||'Check the guide page version and update date.'):(policy?.noteRu||'Сверяй версию и дату обновления на самой странице.');
+ const roles=entry?.verifiedRoles||[];
+ const modes=entry?.buildModes||[];
+ const roleLabels=roles.length
+  ?'<p class="detail-build-note"><b>'+(lang==='en'?'Roles listed by the source: ':'Роли по источнику: ')+'</b>'+roles.map(esc).join(' · ')+'</p>'
+  :'';
+ const modeLabels=modes.length
+  ?'<p class="detail-build-note"><b>'+(lang==='en'?'Separate build paths: ':'Отдельные варианты экипировки: ')+'</b>'+modes.map(mode=>esc(lang==='en'?(mode.en||mode.id):(mode.ru||mode.id))).join(' · ')+'</p>'
+  :'';
  const baseline=buildRoot?character?.buildBuildBaselineVersion:'';
  const baselineNote=baseline&&baseline!=='7.3'
   ?'<p class="detail-build-note">'+(lang==='en'
@@ -522,6 +530,7 @@ function renderGuideReferencePanel(){
  return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel">'+
   '<h3>'+(lang==='en'?'Version 7.3 guide references':'Источники гайдов для версии 7.3')+'</h3>'+
   '<p class="detail-build-note">'+esc(policyNote)+'</p>'+
+  roleLabels+modeLabels+
   '<div>'+sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(nameFor(source))+'</b>'+
    '<small>'+esc(statusFor(source))+'</small><small>'+esc(noteFor(source))+'</small></a>').join('')+'</div>'+
   baselineNote+
