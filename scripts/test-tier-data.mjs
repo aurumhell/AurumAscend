@@ -38,7 +38,7 @@ if (!Array.isArray(broadRoles.roles?.['main-dps']) || !Array.isArray(broadRoles.
 if (missingRole.length) failures.push('Characters missing role-tier placements: ' + missingRole.join(', '));
 if (missingConstellation.length) failures.push('Characters missing constellation-aware placements: ' + missingConstellation.join(', '));
 if (!roleTiers.tiers.find(group => group.tier === 'D')?.roles?.['main-dps']?.some(entry =>
-  (typeof entry === 'string' ? entry : entry.name) === 'Manekin' && entry.tags?.includes('overworld-only'))) {
+  (typeof entry === 'string' ? entry : entry.name) === 'Manekin' && entry.tags?.includes('restricted-endgame'))) {
   failures.push('Manekin must retain the source D-tier placement and overworld-only restriction tag.');
 }
 if (uniqueConstellationNames.length !== roster.length) failures.push('Prydwen snapshot character coverage must match the 7.3 overall roster.');
