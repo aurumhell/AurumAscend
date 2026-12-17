@@ -527,7 +527,23 @@
 
   function pullBannerLabel(pull) {
     const type = TYPES.find(entry=>entry.code === String(pull.gachaType));
-    return type ? type.label : Core.bannerLabel(pull.gachaType);
+    const fallback = type ? type.label : Core.bannerLabel(pull.gachaType);
+    const date = String(pull.time || '').slice(0,10);
+    const matching = archiveRecords.filter(record =>
+      record.startDate <= date && record.endDate >= date &&
+      (record.type === pull.poolType ||
+        (pull.poolType === 'chronicled' && ['chronicled','lightrace'].includes(record.type)))
+    );
+    const selected = pull.poolType === 'character'
+      ? matching[pull.gachaType === '400' ? 1 : 0]
+      : matching[0];
+    const featuredNames = Array.isArray(selected?.featured)
+      ? selected.featured.map(item=>item.nameRu || item.name).filter(Boolean)
+      : [];
+    if (!featuredNames.length) return fallback;
+    const prefix = pull.poolType === 'weapon' ? 'Оружейный баннер' :
+      pull.poolType === 'character' ? 'Баннер персонажа' : 'Специальный баннер';
+    return prefix + ': ' + featuredNames.join(' / ');
   }
 
   function renderDropCards(reset = false) {
