@@ -356,3 +356,124 @@
   .wish-lab-page .wish-lab-drop-meta b{font-size:13px}
   .wish-lab-page .wish-lab-banner-group-heading h4{font-size:16px}
 }
+
+/* Bring the wish tracker in line with the shared AurumAscend page chrome. */
+:root{
+  --wl-panel:rgba(15,25,59,.82);
+  --wl-border:rgba(170,197,255,.16);
+  --wl-muted:#9daecc;
+  --wl-gold:#d7c18e;
+  --wl-text:#edf4ff;
+}
+.wish-lab-page{
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse at 14% 10%,rgba(52,94,172,.25),transparent 34%),
+    radial-gradient(ellipse at 90% 30%,rgba(66,104,170,.16),transparent 32%),
+    linear-gradient(135deg,#080c22 0%,#111b40 48%,#080d25 100%);
+  font-family:'Manrope',sans-serif;
+}
+.wish-lab-shell{
+  width:min(1480px,calc(100% - 48px));
+  max-width:1480px;
+  margin:0 auto;
+  padding:42px 0 28px;
+}
+.wish-lab-heading{
+  max-width:760px;
+  margin:0 0 28px;
+  text-align:left;
+}
+.wish-lab-heading h1{
+  margin:0;
+  color:#edf4ff;
+  font:700 clamp(36px,5vw,66px)/.98 'Oswald',sans-serif;
+  letter-spacing:.015em;
+}
+.wish-lab-heading h1 em{color:#9edcf0;font-style:normal}
+.wish-lab-lead{margin:13px 0 0;color:#aebbd7;font-size:14px;line-height:1.75}
+.wish-lab-status{
+  margin-top:17px;
+  border-color:rgba(130,216,237,.25);
+  color:#b9dbe8;
+  font-size:10px;
+}
+.wish-lab-panel{
+  border-color:var(--panel-line);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(20,33,75,.91),rgba(11,19,47,.92));
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(18px);
+}
+.wish-lab-panel-title h2,
+.wish-lab-subheading h3,
+.wish-lab-empty-panel h2{
+  font-family:'Oswald',sans-serif;
+  letter-spacing:.015em;
+}
+.wish-lab-backup-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+  margin-top:16px;
+}
+.wish-lab-backup-actions .wish-lab-button{min-height:40px}
+.wish-lab-button-danger{
+  color:#ffb6b2;
+  border-color:rgba(255,154,154,.25);
+  background:rgba(255,110,110,.055);
+}
+.wish-lab-button-danger:hover{
+  color:#ffd0cd;
+  border-color:rgba(255,154,154,.6);
+  background:rgba(255,110,110,.1);
+}
+.wish-lab-button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+  transform:none;
+}
+.wish-lab-google-drive-note{
+  margin:11px 0 0;
+  color:#91a5c5;
+  font-size:11px;
+  line-height:1.65;
+}
+.wish-lab-google-drive-note a,
+#google-drive-message a{
+  color:#9cdaeb;
+  text-decoration:none;
+}
+.wish-lab-google-drive-note a:hover,
+#google-drive-message a:hover{text-decoration:underline}
+#google-drive-message:empty{display:none}
+.wish-lab-results-heading{
+  align-items:flex-start;
+  justify-content:flex-start;
+}
+.wish-lab-note{
+  border-color:rgba(171,196,243,.14);
+  background:rgba(11,20,48,.62);
+}
+.wish-lab-note strong{color:#d7e8f7}
+.wish-lab-note p{color:#9eaccb}
+.site-footer{
+  width:min(1480px,calc(100% - 48px));
+  margin:19px auto 0;
+  padding:0 0 22px;
+}
+@media(max-width:760px){
+  .wish-lab-shell{width:calc(100% - 28px);padding:28px 0 24px}
+  .wish-lab-heading{margin-bottom:22px}
+  .wish-lab-heading h1{font-size:clamp(34px,9vw,48px)}
+  .wish-lab-backup-actions{align-items:stretch}
+  .wish-lab-backup-actions .wish-lab-button{flex:1 1 190px}
+  .site-footer{width:calc(100% - 28px)}
+}
+@media(max-width:480px){
+  .wish-lab-shell{width:calc(100% - 22px)}
+  .wish-lab-backup-actions{display:grid;grid-template-columns:1fr}
+  .wish-lab-backup-actions .wish-lab-button{width:100%}
+  .site-footer{width:calc(100% - 22px)}
+}
