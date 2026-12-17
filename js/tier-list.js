@@ -275,8 +275,8 @@
   }
   function tagLabel(tag){
     const labels=language==='en'
-      ?{"NEW":"NEW","comfort":"Comfort","flexible":"Flexible","CC":"Crowd control","high app":"High application","driver":"Driver","reaction":"Reaction","expert -1":"High execution (-1)","expert -2":"High execution (-2)","overworld-only":"Overworld only"}
-      :{"NEW":"НОВИНКА","comfort":"Комфорт","flexible":"Гибкий","CC":"Контроль","high app":"Частое наложение","driver":"Драйвер","reaction":"Реакция","expert -1":"Сложная механика (−1)","expert -2":"Сложная механика (−2)","overworld-only":"Только открытый мир"};
+      ?{"NEW":"NEW","comfort":"Comfort","flexible":"Flexible","CC":"Crowd control","high app":"High application","driver":"Driver","reaction":"Reaction","expert -1":"High execution (-1)","expert -2":"High execution (-2)","restricted-endgame":"Not eligible for some endgame modes"}
+      :{"NEW":"НОВИНКА","comfort":"Комфорт","flexible":"Гибкий","CC":"Контроль","high app":"Частое наложение","driver":"Драйвер","reaction":"Реакция","expert -1":"Сложная механика (−1)","expert -2":"Сложная механика (−2)","restricted-endgame":"Не участвует в некоторых эндгейм-режимах"};
     if(String(tag).startsWith('partner:'))return (language==='en'?'Partner: ':'Партнёр: ')+String(tag).slice(8).trim();
     return labels[tag]||tag;
   }
