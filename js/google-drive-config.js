@@ -3,5 +3,5 @@
  * Инструкция: GOOGLE_DRIVE_SETUP.md
  */
 window.AURUM_GOOGLE_DRIVE_CONFIG = window.AURUM_GOOGLE_DRIVE_CONFIG || {
-  clientId: ''
+  clientId: '1052513151791-f0hsaee82eugca8c77o6uiskuolbgh47.apps.googleusercontent.com'
 };
