@@ -41,6 +41,7 @@ jobs:
           node --check scripts/test-tier-list.mjs
           node --check scripts/test-build-guide-coverage.mjs
           node --check scripts/test-build-guide-assets.mjs
+          node --check scripts/test-tier-data.mjs
           node --check js/data.js
           node --check js/i18n.js
           node --check js/weapons.js
@@ -72,7 +73,10 @@ jobs:
       - name: Audit every registered character artwork
         run: node scripts/audit-character-artwork.mjs
 
-      - name: Test tier-list icon sources and role filters
+      - name: Verify Version 7.3 tier data and constellation coverage
+        run: node scripts/test-tier-data.mjs
+
+      - name: Test tier-list role, overall and constellation views
         run: node scripts/test-tier-list.mjs
 
       - name: Verify build-guide coverage and source versions
