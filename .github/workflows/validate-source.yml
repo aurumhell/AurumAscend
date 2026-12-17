@@ -39,6 +39,8 @@ jobs:
           node --check js/weapon.js
           node --check js/weapons.js
           node --check js/banners.js
+          node --check js/banner-history.js
+          node --check scripts/test-banner-history.mjs
           node --check scripts/sync-catalog.mjs
           node --check scripts/aurum-asset-manager/import-legacy.mjs
           node --check scripts/test-build-guide-coverage.mjs
@@ -56,13 +58,17 @@ jobs:
             'data/character-tier-list.json',
             'data/build-guide-sources-7.3.json',
             'data/character-role-tiers-7.3.json',
-            'data/character-constellation-tiers-7.3.json'
+            'data/character-constellation-tiers-7.3.json',
+            'data/banner-history.json'
           ];
           for (const file of files) {
             JSON.parse(readFileSync(file, 'utf8'));
             console.log('Valid JSON:', file);
           }
           NODE
+
+      - name: Check historical banner data coverage
+        run: node scripts/test-banner-history.mjs
 
       - name: Check character build-guide source coverage
         run: node scripts/test-build-guide-coverage.mjs

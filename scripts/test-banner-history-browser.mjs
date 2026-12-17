@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = resolve(process.cwd());
+const port = Number(process.env.BANNER_TEST_PORT || 4178);
+const mime = {
+  '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8',
+  '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8',
+  '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp'
+};
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || '/', 'http://127.0.0.1:' + port);
+    const requested = decodeURIComponent(url.pathname === '/' ? '/banners.html' : url.pathname);
+    const file = resolve(root, '.' + requested);
+    if (file !== root && !file.startsWith(root + sep)) {
+      res.writeHead(403).end('Forbidden');
+      return;
+    }
+    const body = await readFile(file);
+    res.writeHead(200, { 'Content-Type':mime[extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control':'no-store' });
+    res.end(body);
+  } catch {
+    res.writeHead(404).end('Not found');
+  }
+});
+
+const failures = [];
+const browser = await chromium.launch({ headless:true });
+try {
+  await new Promise((resolveListen, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', resolveListen);
+  });
+  const page = await browser.newPage({ viewport:{ width:390, height:900 } });
+  page.on('pageerror', error => failures.push(error.message));
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.hostname === '127.0.0.1') return route.continue();
+    return route.abort();
+  });
+  await page.goto('http://127.0.0.1:' + port + '/banners.html', { waitUntil:'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('#banner-history-results')?.dataset.resultCount === '311');
+  assert.equal(await page.locator('.banner-history-card').count(), 36, 'First page should render 36 banner records');
+  assert.match(await page.locator('#banner-history-total').textContent(), /311/);
+
+  await page.locator('#banner-history-search').fill('Анастасия');
+  await page.waitForFunction(() => document.querySelector('#banner-history-results')?.dataset.resultCount === '1');
+  assert.equal(await page.locator('.banner-history-card').count(), 1);
+  assert.match(await page.locator('.banner-history-item-name').first().textContent(), /Анастасия/);
+
+  await page.locator('#banner-history-search').fill('');
+  await page.locator('[data-history-type="weapon"]').click();
+  await page.waitForFunction(() => document.querySelector('#banner-history-results')?.dataset.resultCount === '109');
+  assert.equal(await page.locator('[data-history-type="weapon"]').getAttribute('aria-pressed'), 'true');
+
+  await page.locator('[data-history-type="all"]').click();
+  await page.locator('#banner-history-version').selectOption('7.2');
+  await page.waitForFunction(() => Number(document.querySelector('#banner-history-results')?.dataset.resultCount) > 0);
+  assert.ok(await page.locator('.banner-history-card').count() > 0);
+  assert.equal(await page.locator('.banner-history-card.type-chronicled').count(), 1);
+
+  await page.locator('#banner-history-version').selectOption('all');
+  await page.locator('[data-history-type="all"]').click();
+  await page.locator('#banner-history-more').click();
+  assert.ok(await page.locator('.banner-history-card').count() > 36, 'Show more should append records');
+
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('aurum-language-change', { detail:{ language:'en' } })));
+  assert.equal(await page.locator('#banner-history-title').textContent(), 'Banner History');
+  assert.equal(await page.locator('[data-history-type="weapon"]').textContent(), 'Weapons');
+  assert.match(await page.locator('#banner-history-total').textContent(), /311/);
+
+  await page.setViewportSize({ width:360, height:850 });
+  const overflow = await page.evaluate(() => ({
+    pageWidth:document.documentElement.scrollWidth,
+    viewportWidth:window.innerWidth,
+    historyWidth:document.querySelector('#banner-history').getBoundingClientRect().width
+  }));
+  assert.ok(overflow.pageWidth <= overflow.viewportWidth, 'Unexpected horizontal page overflow: ' + JSON.stringify(overflow));
+  assert.ok(overflow.historyWidth <= overflow.viewportWidth);
+  assert.deepEqual(failures, [], 'Unexpected browser errors: ' + failures.join('; '));
+  console.log('Banner archive browser test passed: search, type/version filters, pagination, English localization, and 360px viewport.');
+} finally {
+  await browser.close();
+  await new Promise(resolveClose => server.close(resolveClose));
+}
