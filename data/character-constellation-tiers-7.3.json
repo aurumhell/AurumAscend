@@ -1,0 +1,1027 @@
+{
+  "schemaVersion": 1,
+  "gameVersion": "7.3",
+  "updatedAt": "2026-12-16",
+  "checkedAt": "2026-12-17",
+  "source": {
+    "name": "Prydwen",
+    "url": "https://www.prydwen.gg/genshin-impact/tier-list",
+    "updatedAt": "2026-12-16",
+    "view": "Overall",
+    "noteRu": "Срез Overall версии 7.3. Источник группирует персонажей по On-Field DPS, Damage Support и Pure Support / Sustain и указывает созвездие C0–C6, на котором основана конкретная позиция.",
+    "noteEn": "Version 7.3 Overall snapshot. The source groups characters into On-Field DPS, Damage Support and Pure Support / Sustain and lists the C0–C6 constellation baseline used for each placement."
+  },
+  "tierDefinitions": {
+    "T0": {
+      "ru": "Apex · вершина",
+      "en": "Apex"
+    },
+    "T0.5": {
+      "ru": "Apex · альтернатива",
+      "en": "Apex alternative"
+    },
+    "T1": {
+      "ru": "Мета",
+      "en": "Meta"
+    },
+    "T1.5": {
+      "ru": "Мета · альтернатива",
+      "en": "Meta alternative"
+    },
+    "T2": {
+      "ru": "Ситуативные",
+      "en": "Situational"
+    },
+    "T3": {
+      "ru": "Вне меты",
+      "en": "Off-meta"
+    },
+    "T4": {
+      "ru": "Ограниченно применимые",
+      "en": "Limited"
+    },
+    "T5": {
+      "ru": "Наименее востребованные",
+      "en": "The Forgotten Ones"
+    }
+  },
+  "roleDefinitions": {
+    "on-field-dps": {
+      "ru": "Основной ДД · занимает поле и наносит основной урон.",
+      "en": "On-Field DPS · occupies field time and deals primary damage."
+    },
+    "damage-support": {
+      "ru": "Саб-ДД · дополнительный урон и полезные эффекты из кармана.",
+      "en": "Damage Support · off-field damage and utility."
+    },
+    "pure-support-sustain": {
+      "ru": "Поддержка / выживаемость · баффы, дебаффы, лечение и щиты.",
+      "en": "Pure Support / Sustain · buffs, debuffs, healing and shields."
+    }
+  },
+  "constellationMeaning": {
+    "ru": "C на карточке — созвездие, при котором источник оценил персонажа именно в этой роли. Это не рекомендация обязательно получать такое созвездие и не означает, что персонаж бесполезен на C0. Оценки могут различаться между ролями.",
+    "en": "The C badge is the constellation at which the source evaluated that character in that role. It is not a recommendation to obtain that constellation and does not mean the character is useless at C0. A character can have different baselines across roles."
+  },
+  "tiers": [
+    {
+      "tier": "T0",
+      "label": "Apex",
+      "roles": {
+        "on-field-dps": [
+          {
+            "name": "Anastasya",
+            "constellation": 0,
+            "tags": [
+              "NEW"
+            ]
+          },
+          {
+            "name": "Mitya",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Sandrone",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Traveler Cryo",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Vesna",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Wriothesley",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Yumemizuki Mizuki",
+            "constellation": 2,
+            "tags": [
+              "comfort"
+            ]
+          }
+        ],
+        "damage-support": [
+          {
+            "name": "Anastasya",
+            "constellation": 0,
+            "tags": [
+              "NEW"
+            ]
+          },
+          {
+            "name": "Odette",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Yae Miko",
+            "constellation": 1,
+            "tags": []
+          }
+        ],
+        "pure-support-sustain": [
+          {
+            "name": "Danica",
+            "constellation": 0,
+            "tags": [
+              "NEW",
+              "comfort"
+            ]
+          },
+          {
+            "name": "Sucrose",
+            "constellation": 6,
+            "tags": [
+              "flexible",
+              "CC"
+            ]
+          },
+          {
+            "name": "Vodyanitsa",
+            "constellation": 0,
+            "tags": [
+              "comfort"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tier": "T0.5",
+      "label": "Apex alternatives",
+      "roles": {
+        "on-field-dps": [
+          {
+            "name": "Cyno",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Flins",
+            "constellation": 0,
+            "tags": [
+              "comfort"
+            ]
+          },
+          {
+            "name": "Mavuika",
+            "constellation": 0,
+            "tags": [
+              "expert -1"
+            ]
+          },
+          {
+            "name": "Nefer",
+            "constellation": 0,
+            "tags": [
+              "partner: Lauma"
+            ]
+          },
+          {
+            "name": "Skirk",
+            "constellation": 0,
+            "tags": [
+              "partner: Escoffier"
+            ]
+          },
+          {
+            "name": "Varka",
+            "constellation": 0,
+            "tags": [
+              "flexible"
+            ]
+          },
+          {
+            "name": "Zibai",
+            "constellation": 0,
+            "tags": []
+          }
+        ],
+        "damage-support": [
+          {
+            "name": "Columbina",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Escoffier",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Ineffa",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Linnea",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Mitya",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Traveler Cryo",
+            "constellation": 6,
+            "tags": []
+          }
+        ],
+        "pure-support-sustain": [
+          {
+            "name": "Alyosha",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Chevreuse",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Faruzan",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Iansan",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Lauma",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Mona",
+            "constellation": 2,
+            "tags": [
+              "expert -1"
+            ]
+          },
+          {
+            "name": "Nicole",
+            "constellation": 0,
+            "tags": [
+              "flexible",
+              "comfort"
+            ]
+          },
+          {
+            "name": "Prune",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Valeriy",
+            "constellation": 6,
+            "tags": []
+          }
+        ]
+      }
+    },
+    {
+      "tier": "T1",
+      "label": "Meta",
+      "roles": {
+        "on-field-dps": [
+          {
+            "name": "Arlecchino",
+            "constellation": 0,
+            "tags": [
+              "expert -1"
+            ]
+          },
+          {
+            "name": "Danica",
+            "constellation": 0,
+            "tags": [
+              "NEW"
+            ]
+          },
+          {
+            "name": "Kinich",
+            "constellation": 0,
+            "tags": [
+              "expert -1"
+            ]
+          },
+          {
+            "name": "Klee",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Lohen",
+            "constellation": 0,
+            "tags": [
+              "high app",
+              "flexible"
+            ]
+          },
+          {
+            "name": "Mualani",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Varesa",
+            "constellation": 0,
+            "tags": []
+          }
+        ],
+        "damage-support": [
+          {
+            "name": "Durin",
+            "constellation": 0,
+            "tags": [
+              "flexible"
+            ]
+          },
+          {
+            "name": "Fischl",
+            "constellation": 6,
+            "tags": [
+              "high app"
+            ]
+          },
+          {
+            "name": "Furina",
+            "constellation": 0,
+            "tags": []
+          }
+        ],
+        "pure-support-sustain": [
+          {
+            "name": "Bennett",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Citlali",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Diona",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Illuga",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Qiqi",
+            "constellation": 2,
+            "tags": [
+              "comfort"
+            ]
+          },
+          {
+            "name": "Xilonen",
+            "constellation": 0,
+            "tags": [
+              "flexible"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tier": "T1.5",
+      "label": "Meta alternatives",
+      "roles": {
+        "on-field-dps": [
+          {
+            "name": "Chasca",
+            "constellation": 0,
+            "tags": [
+              "flexible"
+            ]
+          },
+          {
+            "name": "Clorinde",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Columbina",
+            "constellation": 0,
+            "tags": [
+              "partner: Lauma"
+            ]
+          },
+          {
+            "name": "Gaming",
+            "constellation": 6,
+            "tags": [
+              "expert -2"
+            ]
+          },
+          {
+            "name": "Hu Tao",
+            "constellation": 1,
+            "tags": [
+              "expert -1"
+            ]
+          },
+          {
+            "name": "Lyney",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Navia",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Neuvillette",
+            "constellation": 0,
+            "tags": [
+              "flexible",
+              "comfort"
+            ]
+          },
+          {
+            "name": "Venti",
+            "constellation": 0,
+            "tags": [
+              "CC"
+            ]
+          }
+        ],
+        "damage-support": [
+          {
+            "name": "Emilie",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Mavuika",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Ororon",
+            "constellation": 6,
+            "tags": []
+          }
+        ],
+        "pure-support-sustain": [
+          {
+            "name": "Aino",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Alyosha",
+            "constellation": 2,
+            "tags": []
+          },
+          {
+            "name": "Beidou",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Gorou",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Jahoda",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Kaedehara Kazuha",
+            "constellation": 0,
+            "tags": [
+              "flexible",
+              "CC"
+            ]
+          },
+          {
+            "name": "Nahida",
+            "constellation": 0,
+            "tags": [
+              "high app"
+            ]
+          },
+          {
+            "name": "Nilou",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Prune",
+            "constellation": 2,
+            "tags": []
+          },
+          {
+            "name": "Shenhe",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Traveler Pyro",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Valeriy",
+            "constellation": 2,
+            "tags": []
+          },
+          {
+            "name": "Zhongli",
+            "constellation": 0,
+            "tags": [
+              "flexible",
+              "comfort"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tier": "T2",
+      "label": "Situational",
+      "roles": {
+        "on-field-dps": [
+          {
+            "name": "Arataki Itto",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Ifa",
+            "constellation": 6,
+            "tags": [
+              "driver"
+            ]
+          },
+          {
+            "name": "Kamisato Ayaka",
+            "constellation": 1,
+            "tags": [
+              "partner: Escoffier"
+            ]
+          },
+          {
+            "name": "Noelle",
+            "constellation": 6,
+            "tags": [
+              "driver"
+            ]
+          },
+          {
+            "name": "Raiden Shogun",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Razor",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Traveler Pyro",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Wanderer",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Xiao",
+            "constellation": 1,
+            "tags": [
+              "expert -1"
+            ]
+          }
+        ],
+        "damage-support": [
+          {
+            "name": "Albedo",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Chiori",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Venti",
+            "constellation": 0,
+            "tags": [
+              "CC"
+            ]
+          },
+          {
+            "name": "Xiangling",
+            "constellation": 6,
+            "tags": [
+              "high app"
+            ]
+          },
+          {
+            "name": "Xingqiu",
+            "constellation": 6,
+            "tags": [
+              "high app"
+            ]
+          },
+          {
+            "name": "Yelan",
+            "constellation": 0,
+            "tags": []
+          }
+        ],
+        "pure-support-sustain": [
+          {
+            "name": "Charlotte",
+            "constellation": 6,
+            "tags": [
+              "high app"
+            ]
+          },
+          {
+            "name": "Kujou Sara",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Kuki Shinobu",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Lan Yan",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Lynette",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Xianyun",
+            "constellation": 1,
+            "tags": []
+          }
+        ]
+      }
+    },
+    {
+      "tier": "T3",
+      "label": "Off-meta",
+      "roles": {
+        "on-field-dps": [
+          {
+            "name": "Alhaitham",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Diluc",
+            "constellation": 2,
+            "tags": []
+          },
+          {
+            "name": "Ganyu",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Ningguang",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Sethos",
+            "constellation": 6,
+            "tags": [
+              "expert -1"
+            ]
+          },
+          {
+            "name": "Yanfei",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Yoimiya",
+            "constellation": 1,
+            "tags": []
+          }
+        ],
+        "damage-support": [
+          {
+            "name": "Kaeya",
+            "constellation": 6,
+            "tags": [
+              "high app"
+            ]
+          },
+          {
+            "name": "Kuki Shinobu",
+            "constellation": 6,
+            "tags": [
+              "reaction"
+            ]
+          },
+          {
+            "name": "Raiden Shogun",
+            "constellation": 0,
+            "tags": [
+              "reaction"
+            ]
+          },
+          {
+            "name": "Rosaria",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Sangonomiya Kokomi",
+            "constellation": 1,
+            "tags": [
+              "reaction"
+            ]
+          }
+        ],
+        "pure-support-sustain": [
+          {
+            "name": "Baizhu",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Candace",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Collei",
+            "constellation": 6,
+            "tags": [
+              "high app"
+            ]
+          },
+          {
+            "name": "Dahlia",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Dehya",
+            "constellation": 2,
+            "tags": []
+          },
+          {
+            "name": "Jean",
+            "constellation": 2,
+            "tags": []
+          },
+          {
+            "name": "Kachina",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Layla",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Sangonomiya Kokomi",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Sigewinne",
+            "constellation": 1,
+            "tags": [
+              "comfort"
+            ]
+          },
+          {
+            "name": "Traveler Anemo",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Traveler Dendro",
+            "constellation": 6,
+            "tags": []
+          }
+        ]
+      }
+    },
+    {
+      "tier": "T4",
+      "label": "Limited",
+      "roles": {
+        "on-field-dps": [
+          {
+            "name": "Dehya",
+            "constellation": 2,
+            "tags": []
+          },
+          {
+            "name": "Dori",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Eula",
+            "constellation": 1,
+            "tags": []
+          },
+          {
+            "name": "Freminet",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Kamisato Ayato",
+            "constellation": 1,
+            "tags": [
+              "driver"
+            ]
+          },
+          {
+            "name": "Kaveh",
+            "constellation": 6,
+            "tags": [
+              "driver"
+            ]
+          },
+          {
+            "name": "Keqing",
+            "constellation": 2,
+            "tags": []
+          },
+          {
+            "name": "Lisa",
+            "constellation": 6,
+            "tags": [
+              "expert -1"
+            ]
+          },
+          {
+            "name": "Shikanoin Heizou",
+            "constellation": 6,
+            "tags": [
+              "driver"
+            ]
+          },
+          {
+            "name": "Tartaglia",
+            "constellation": 1,
+            "tags": [
+              "driver",
+              "high app"
+            ]
+          },
+          {
+            "name": "Tighnari",
+            "constellation": 2,
+            "tags": []
+          },
+          {
+            "name": "Traveler Hydro",
+            "constellation": 6,
+            "tags": []
+          }
+        ],
+        "damage-support": [
+          {
+            "name": "Barbara",
+            "constellation": 6,
+            "tags": [
+              "reaction"
+            ]
+          },
+          {
+            "name": "Thoma",
+            "constellation": 6,
+            "tags": [
+              "reaction"
+            ]
+          }
+        ],
+        "pure-support-sustain": [
+          {
+            "name": "Amber",
+            "constellation": 6,
+            "tags": [
+              "high app"
+            ]
+          },
+          {
+            "name": "Barbara",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Chongyun",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Kirara",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Lisa",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Mika",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Sayu",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Thoma",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Traveler Geo",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Yaoyao",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Yun Jin",
+            "constellation": 6,
+            "tags": []
+          }
+        ]
+      }
+    },
+    {
+      "tier": "T5",
+      "label": "The Forgotten Ones",
+      "roles": {
+        "on-field-dps": [
+          {
+            "name": "Aloy",
+            "constellation": 0,
+            "tags": []
+          },
+          {
+            "name": "Amber",
+            "constellation": 6,
+            "tags": []
+          },
+          {
+            "name": "Xinyan",
+            "constellation": 6,
+            "tags": []
+          }
+        ],
+        "damage-support": [],
+        "pure-support-sustain": [
+          {
+            "name": "Traveler Electro",
+            "constellation": 6,
+            "tags": []
+          }
+        ]
+      }
+    }
+  ]
+}

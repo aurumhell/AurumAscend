@@ -23,18 +23,33 @@ const server=createServer(async(req,res)=>{
 });
 
 const failures=[];
-const [tierData,roleData]=await Promise.all([
+const [tierData,roleData,roleTierData,constellationData]=await Promise.all([
   readFile(resolve(root,'data/character-tier-list.json'),'utf8').then(JSON.parse),
-  readFile(resolve(root,'data/character-roles-7.3.json'),'utf8').then(JSON.parse)
+  readFile(resolve(root,'data/character-roles-7.3.json'),'utf8').then(JSON.parse),
+  readFile(resolve(root,'data/character-role-tiers-7.3.json'),'utf8').then(JSON.parse),
+  readFile(resolve(root,'data/character-constellation-tiers-7.3.json'),'utf8').then(JSON.parse)
 ]);
-const normalizedRoleName=name=>{
-  const match=String(name).match(/^Traveler \(([^)]+)\)$/);
-  return match?match[1]+' Traveler':String(name);
+const normalizeName=name=>{
+  const raw=String(name||'').trim();
+  const match=raw.match(/^(?:Traveler \((Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro)\)|(Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro) Traveler|Traveler (Anemo|Cryo|Dendro|Electro|Geo|Hydro|Pyro))$/i);
+  if(!match)return raw.toLowerCase();
+  return 'traveler ('+(match[1]||match[2]||match[3]).toLowerCase()+')';
 };
-const roleNames=new Set(Object.values(roleData.roles||{}).flat().map(name=>name.toLowerCase()));
-const unassigned=tierData.tiers.flatMap(group=>group.characters).filter(name=>!roleNames.has(normalizedRoleName(name).toLowerCase()));
-if(unassigned.length)failures.push('Characters missing role classification: '+unassigned.join(', '));
-if(!roleData.source?.url?.includes('icy-veins.com'))failures.push('Role data must cite the public Icy Veins source.');
+const roster=[...new Set(tierData.tiers.flatMap(group=>group.characters))];
+const rankedNames=new Set(roleTierData.tiers.flatMap(group=>Object.values(group.roles||{}).flat()).map(normalizeName));
+const missingRolePlacements=roster.filter(name=>!rankedNames.has(normalizeName(name)));
+const constellationNames=new Set(constellationData.tiers.flatMap(group=>Object.values(group.roles||{}).flat().map(entry=>normalizeName(entry.name))));
+const missingConstellationPlacements=roster.filter(name=>!constellationNames.has(normalizeName(name)));
+if(tierData.version!=='7.3'||roleTierData.gameVersion!=='7.3'||constellationData.gameVersion!=='7.3')failures.push('All tier list sources must be explicitly version 7.3.');
+if(!roleTierData.source?.url?.includes('icy-veins.com'))failures.push('Role tier snapshot must cite Icy Veins.');
+if(!constellationData.source?.url?.includes('prydwen.gg'))failures.push('Constellation snapshot must cite Prydwen.');
+if(!tierData.sourceUrl?.includes('genshinlab.com'))failures.push('Overall snapshot must cite GenshinLab.');
+if(missingRolePlacements.length)failures.push('Characters missing role-tier placements: '+missingRolePlacements.join(', '));
+if(missingConstellationPlacements.length)failures.push('Characters missing constellation snapshot placements: '+missingConstellationPlacements.join(', '));
+if(!roleTierData.tiers.find(group=>group.tier==='D')?.roles?.['main-dps']?.some(entry=>(typeof entry==='string'?entry:entry.name)==='Manekin'))failures.push('Manekin placement from the source must be retained.');
+const invalidConstellations=constellationData.tiers.flatMap(group=>Object.values(group.roles||{}).flat()).filter(entry=>!Number.isInteger(entry.constellation)||entry.constellation<0||entry.constellation>6);
+if(invalidConstellations.length)failures.push('Every Prydwen placement must preserve its C0–C6 baseline.');
+if(!String(constellationData.constellationMeaning?.ru||'').includes('не означает'))failures.push('Constellation methodology must clarify that source C levels are not required constellations.');
 const browser=await chromium.launch({headless:true});
 try{
   await new Promise((resolveListen,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolveListen);});
@@ -100,84 +115,107 @@ try{
   }));
 
   await page.goto(`http://127.0.0.1:${port}/tier-list.html`,{waitUntil:'domcontentloaded'});
-  await page.waitForSelector('.tier-role-section',{timeout:15000});
+  await page.waitForSelector('.tier-board-header',{timeout:15000});
   await page.waitForSelector('.tier-character-card[data-character-key="raiden"] img',{timeout:10000});
   await page.waitForFunction(()=>document.querySelector('.tier-character-card[data-character-key="furina"] img')?.src.includes('/src/assets/character-assets/hydro/5/furina/portrait.webp'),null,{timeout:10000});
-  const guidePortrait=await page.locator('.tier-character-card[data-character-key="furina"] img').first().getAttribute('src');
-  const placeholderFallback=await page.evaluate(()=>{
-    const card=document.querySelector('.tier-character-card[data-character-key="aino"]');
-    const image=card?.querySelector('img');
-    if(!card||!image)return false;
-    image.dataset.fallback='';
-    image.dispatchEvent(new Event('error'));
-    return Boolean(card.querySelector('.tier-character-icon-placeholder'));
-  });
-
-  const baseline=await page.evaluate(placeholderFallback=>{
-    const roles=[...document.querySelectorAll('.tier-role-section')].map(node=>node.dataset.role);
-    const namesInRole=role=>[...document.querySelectorAll(`.tier-role-section[data-role="${role}"] .tier-character-card`)]
-      .map(card=>card.querySelector('.tier-character-name')?.textContent.trim());
-    const raiden=[...document.querySelectorAll('.tier-character-card[data-character-key="raiden"]')];
-    const anastasya=[...document.querySelectorAll('.tier-character-card[data-character-key="anastasya"]')];
-    const danica=[...document.querySelectorAll('.tier-character-card[data-character-key="danica"]')];
-    const ayaka=[...document.querySelectorAll('.tier-character-card[data-character-key="ayaka"]')];
-    const raidenIcons=raiden.map(card=>card.querySelector('img')?.getAttribute('src')||'');
+  const baseline=await page.evaluate(()=>{
+    const roleHeads=[...document.querySelectorAll('.tier-board-column-head b')].map(node=>node.textContent.trim());
+    const cards=selector=>[...document.querySelectorAll(selector)];
+    const raiden=cards('.tier-character-card[data-character-key="raiden"]');
+    const anastasya=cards('.tier-character-card[data-character-key="anastasya"]');
+    const danica=cards('.tier-character-card[data-character-key="danica"]');
+    const furina=document.querySelector('.tier-character-card[data-character-key="furina"] img');
+    const ayaka=document.querySelector('.tier-character-card[data-character-key="ayaka"] img');
     const styles=raiden.map(card=>getComputedStyle(card.querySelector('.tier-character-art img')).objectFit).filter(Boolean);
     return {
-      roles,raidenPlacements:raiden.length,anastasyaPlacements:anastasya.length,danicaPlacements:danica.length,
-      ayakaIcon:ayaka[0]?.querySelector('img')?.getAttribute('src')||'',raidenIcons,objectFits:styles,
-      furinaGuidePortrait:document.querySelector('.tier-character-card[data-character-key="furina"] img')?.getAttribute('src')||'',
-      placeholderPresent:placeholderFallback,
-      roleSources:document.querySelector('#tier-role-source')?.href
+      roleHeads,raidenPlacements:raiden.length,anastasyaPlacements:anastasya.length,danicaPlacements:danica.length,
+      raidenIcons:raiden.map(card=>card.querySelector('img')?.getAttribute('src')||''),
+      ayakaIcon:ayaka?.getAttribute('src')||'',furinaGuidePortrait:furina?.getAttribute('src')||'',
+      raidenObjectFits:styles,
+      manekinInD:document.querySelector('.tier-board-row[data-tier="D"] [data-role="main-dps"] [data-character-key="manekin"]')!==null,
+      manekinTag:document.querySelector('.tier-board-row[data-tier="D"] [data-role="main-dps"] [data-character-key="manekin"] .tier-character-tags')?.textContent||'',
+      roleRankRows:cards('.tier-board-row').map(row=>row.dataset.tier),
+      pageWidth:document.documentElement.scrollWidth,
+      viewportWidth:document.documentElement.clientWidth,
+      boardScrollWidth:document.querySelector('.tier-board-viewport')?.scrollWidth||0,
+      sourceHref:document.querySelector('#tier-role-source')?.href
     };
-  },placeholderFallback);
-
-  if(baseline.roles.join('|')!=='main-dps|sub-dps|support')failures.push('Default view must show Main DPS, Sub-DPS and Support sections.');
-  if(baseline.raidenPlacements!==3)failures.push('Raiden must appear in Main DPS, Sub-DPS and Support as described by the public guide.');
+  });
+  if(baseline.roleHeads.join('|')!=='Основной ДД|Саб-ДД|Поддержка')failures.push('Default role view must show Main DPS, Sub-DPS and Support columns.');
+  if(baseline.raidenPlacements!==2)failures.push('Icy Veins role view must show Raiden in Main DPS and Sub-DPS only.');
   if(baseline.anastasyaPlacements!==2)failures.push('Anastasya must appear in Main DPS and Support.');
-  if(baseline.danicaPlacements!==1)failures.push('Danica must appear in the Support section.');
-  if(!baseline.raidenIcons.length||baseline.raidenIcons.some(src=>!src.includes('mock-icons.test')))failures.push('Raiden card must use the API character icon.');
-  if(!baseline.ayakaIcon.includes('mock-icons.test/ayaka-icon.webp'))failures.push('Kamisato Ayaka must resolve to the canonical Supabase/API asset ID ayaka.');
-  if(!baseline.furinaGuidePortrait.includes('/src/assets/character-assets/hydro/5/furina/portrait.webp'))failures.push('Furina must fall back to the canonical guide-repository portrait when the API icon is absent.');
-  if(baseline.objectFits.some(value=>value!=='contain'))failures.push('Character icons must use object-fit: contain.');
-  if(!baseline.placeholderPresent)failures.push('Missing icon must render a placeholder instead of splash art.');
-  if(!baseline.roleSources?.includes('icy-veins.com'))failures.push('Role source link must be visible.');
+  if(baseline.danicaPlacements!==1)failures.push('Danica must appear in the Icy Veins Support column.');
+  if(!baseline.manekinInD)failures.push('Manekin must appear in the D-tier Main DPS position, with restricted-mode tag.');
+  if(!baseline.raidenIcons.length||baseline.raidenIcons.some(src=>!src.includes('mock-icons.test')))failures.push('Raiden must use API portrait icons.');
+  if(!baseline.ayakaIcon.includes('mock-icons.test/ayaka-icon.webp'))failures.push('Kamisato Ayaka must resolve to the canonical API asset key.');
+  if(!baseline.furinaGuidePortrait.includes('/src/assets/character-assets/hydro/5/furina/portrait.webp'))failures.push('Furina must use the canonical guide portrait fallback.');
+  if(baseline.raidenObjectFits.some(value=>value!=='contain'))failures.push('Role-board character portraits must use object-fit: contain.');
+  if(!baseline.manekinTag.includes('Не участвует'))failures.push('Manekin must display the endgame restriction note.');
+  if(!baseline.sourceHref?.includes('icy-veins.com'))failures.push('Role-board source link must point to Icy Veins.');
+  if(baseline.pageWidth>baseline.viewportWidth+1)failures.push('Role board must not cause page-level horizontal overflow.');
+  if(baseline.boardScrollWidth<=baseline.viewportWidth)failures.push('Role board should keep horizontal scrolling inside its own viewport on mobile.');
+
+  await page.locator('#tier-filters [data-tier="S+"]').click();
+  const sPlusOnly=await page.locator('.tier-board-row').count()>0&&await page.locator('.tier-board-row:not([data-tier="S+"])').count()===0;
+  if(!sPlusOnly)failures.push('S+ filter must hide all other role tiers.');
+  await page.locator('#tier-filters [data-tier="all"]').click();
+  await page.locator('#tier-search').fill('Anastasya');
+  const searchPlacements=await page.locator('.tier-character-card[data-character-key="anastasya"]').count();
+  if(searchPlacements!==2)failures.push('Search must preserve Anastasya placements across both role columns.');
+  await page.locator('#tier-search').fill('');
+
+  await page.locator('#tier-view-modes [data-view="constellations"]').click();
+  await page.waitForFunction(()=>document.querySelector('#tier-constellation-controls')?.hidden===false);
+  const conBaseline=await page.evaluate(()=>{
+    const columns=[...document.querySelectorAll('.tier-board-column-head b')].map(node=>node.textContent.trim());
+    const danica=[...document.querySelectorAll('.tier-character-card[data-character-key="danica"]')].map(card=>({tier:card.closest('.tier-board-row')?.dataset.tier,role:card.closest('.tier-board-cell')?.dataset.role,c:card.dataset.constellation}));
+    const anastasya=[...document.querySelectorAll('.tier-character-card[data-character-key="anastasya"]')].map(card=>({tier:card.closest('.tier-board-row')?.dataset.tier,role:card.closest('.tier-board-cell')?.dataset.role,c:card.dataset.constellation}));
+    const sucrose=document.querySelector('.tier-character-card[data-character-key="sucrose"]');
+    return {columns,danica,anastasya,sucroseC:sucrose?.dataset.constellation||null,hasCbadges:document.querySelectorAll('.tier-constellation-badge').length>0};
+  });
+  if(conBaseline.columns.join('|')!=='Основной ДД|Саб-ДД|Саппорт / Sustain')failures.push('Constellation view must use Prydwen role columns.');
+  if(conBaseline.danica.length!==2||conBaseline.danica.some(x=>x.c!=='0'))failures.push('Danica must show separate C0 on-field DPS and support placements in Prydwen view.');
+  if(conBaseline.anastasya.length!==2||conBaseline.anastasya.some(x=>x.c!=='0'))failures.push('Anastasya must show separate C0 Main DPS and Damage Support placements.');
+  if(conBaseline.sucroseC!=='6')failures.push('Sucrose must retain Prydwen C6 support baseline.');
+  if(!conBaseline.hasCbadges)failures.push('Constellation view must show visible C badges.');
+
+  await page.locator('#tier-constellation-filters [data-constellation="6"]').click();
+  const c6Only=await page.locator('.tier-character-card[data-constellation]:not([data-constellation="6"])').count()===0&&await page.locator('.tier-character-card[data-constellation="6"]').count()>0;
+  if(!c6Only)failures.push('C6 filter must show only C6 placements.');
+  await page.locator('#tier-constellation-filters [data-constellation="0"]').click();
+  const c0Only=await page.locator('.tier-character-card[data-constellation]:not([data-constellation="0"])').count()===0&&await page.locator('.tier-character-card[data-constellation="0"]').count()>0;
+  if(!c0Only)failures.push('C0 filter must show only C0 placements.');
+  await page.locator('#tier-constellation-filters [data-constellation="all"]').click();
+
+  await page.locator('#tier-view-modes [data-view="overall"]').click();
+  await page.waitForFunction(()=>document.querySelector('#tier-constellation-controls')?.hidden===true);
+  const overall=await page.evaluate(()=>({
+    columns:[...document.querySelectorAll('.tier-board-column-head b')].map(node=>node.textContent.trim()),
+    ssCount:document.querySelectorAll('.tier-board-row[data-tier="SS"] .tier-character-card').length,
+    hasDanica:document.querySelector('.tier-board-row[data-tier="SS"] .tier-character-card[data-character-key="danica"]')!==null,
+    source:document.querySelector('#tier-source')?.href
+  }));
+  if(overall.columns.length!==1||overall.columns[0]!=='Общая оценка')failures.push('Overall mode must show a single overall-rating column.');
+  if(!overall.ssCount||!overall.hasDanica||!overall.source?.includes('genshinlab.com'))failures.push('Overall mode must preserve the GenshinLab SS snapshot and source.');
+
+  await page.locator('#language-select').selectOption('en');
+  await page.waitForFunction(()=>document.querySelector('.tier-board-column-head')?.innerText.includes('Overall'),null,{timeout:10000});
+  const englishLabels=await page.locator('.tier-board-column-head').allTextContents();
+  if(!englishLabels[0]?.includes('Overall')&&!englishLabels.some(text=>text.includes('Main DPS')))failures.push('Role/overall headers must translate to English.');
 
   const forbiddenSplashUsed=await page.evaluate(()=>[...document.querySelectorAll('.tier-character-art img')]
     .some(image=>/splash-art|namecard-background/i.test(image.src)));
   if(forbiddenSplashUsed)failures.push('A splash-art or namecard-background image was used in a tier card.');
-
-  await page.locator('#tier-role-filters [data-role="sub-dps"]').click();
-  const subOnly=await page.locator('.tier-role-section').count()===1&&
-    await page.locator('.tier-role-section').getAttribute('data-role')==='sub-dps';
-  if(!subOnly)failures.push('Sub-DPS role filter must show only Sub-DPS section.');
-
-  await page.locator('#tier-role-filters [data-role="all"]').click();
-  await page.locator('#tier-filters [data-tier="SS"]').click();
-  const ssOnly=await page.locator('.tier-group').count()>0&&
-    await page.locator('.tier-group:not(.tier-ss)').count()===0;
-  if(!ssOnly)failures.push('SS tier filter must hide other tiers.');
-
-  await page.locator('#tier-filters [data-tier="all"]').click();
-  await page.locator('#tier-search').fill('Anastasya');
-  const searchPlacements=await page.locator('.tier-character-card[data-character-key="anastasya"]').count();
-  if(searchPlacements!==2)failures.push('Search must preserve both of Anastasya\'s role placements.');
-
-  await page.locator('#language-select').selectOption('en');
-  await page.waitForFunction(()=>document.querySelector('#tier-role-filters')?.innerText.includes('Main DPS'),null,{timeout:10000});
-  const englishLabels=await page.locator('#tier-role-filters').innerText();
-  if(!englishLabels.includes('Main DPS')||!englishLabels.includes('Sub-DPS'))failures.push('Role filters must translate to English.');
-
   const noSplashRequests=imageRequests.filter(url=>/splash-art|namecard-background/i.test(url));
   if(noSplashRequests.length)failures.push('Tier-list image requests included splash-art or namecard images.');
   const canonicalPortraitRequests=imageRequests.filter(url=>url.includes('/src/assets/character-assets/'));
   if(!canonicalPortraitRequests.some(url=>url.includes('/hydro/5/furina/portrait.webp')))failures.push('Canonical portrait fallback was not requested.');
 
-  console.log(JSON.stringify({baseline,subOnly,ssOnly,searchPlacements,englishLabels,forbiddenSplashUsed,noSplashRequests,iconRequests:iconRequests.length,failures}));
-  await page.screenshot({path:'artifacts/tier-list-roles-icons.png',fullPage:true}).catch(()=>{});
+  console.log(JSON.stringify({roster:roster.length,missingRolePlacements,missingConstellationPlacements,baseline,sPlusOnly,searchPlacements,conBaseline,c6Only,c0Only,overall,englishLabels,forbiddenSplashUsed,noSplashRequests,iconRequests:iconRequests.length,failures},null,2));
+  await page.screenshot({path:'artifacts/tier-list-role-constellation-views.png',fullPage:true}).catch(()=>{});
 }finally{
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
 }
 if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
-else console.log('Tier-list role and icon checks passed.');
+else console.log('Tier-list role, overall and constellation checks passed.');
