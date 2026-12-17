@@ -886,7 +886,6 @@
       return;
     }
     const button = $('save-google-drive-button');
-    const originalLabel = button.textContent.trim();
     button.disabled = true;
     button.textContent = 'Сохранение на Google Drive…';
     showDriveMessage('Подключение к Google и создание резервной копии…');
@@ -908,7 +907,6 @@
     } finally {
       button.disabled = saved.pulls.length === 0;
       button.innerHTML = 'Сохранить в Google Drive <span>↗</span>';
-      if (!button.disabled && !button.textContent.includes('Google Drive')) button.textContent = originalLabel;
     }
   }
 
