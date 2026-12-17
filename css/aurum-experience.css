@@ -555,3 +555,15 @@ body.mobile-menu-open{overflow:hidden}
  .banner-history-items{grid-template-columns:1fr}
  .banner-history-card{padding:10px}
 }
+
+
+/* Character icons on current and historical banner cards. */
+.banner-card-body .banner-featured{display:flex;align-items:center;gap:10px;min-height:44px}
+.banner-featured-name{min-width:0}
+.banner-featured-icon{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:cover;border:1px solid rgba(216,189,131,.42);border-radius:9px;background:rgba(5,12,29,.7);box-shadow:0 5px 16px rgba(0,0,0,.24)}
+.banner-featured-icon.is-unavailable{display:none}
+.banner-four-star-icons{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:27px}
+.banner-four-star-icons img{display:block;width:27px;height:27px;flex:0 0 27px;object-fit:cover;border:1px solid rgba(216,189,131,.28);border-radius:7px;background:rgba(5,12,29,.7)}
+.banner-four-star-icons img.is-unavailable{display:none}
+.banner-history-chip.is-character{gap:6px;padding-left:4px}
+.banner-history-chip-icon{display:block;width:19px;height:19px;flex:0 0 19px;object-fit:cover;border:1px solid rgba(130,216,230,.2);border-radius:4px;background:rgba(5,12,29,.7)}
