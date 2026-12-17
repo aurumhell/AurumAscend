@@ -1,17 +1,123 @@
 (() => {
   'use strict';
   const client = window.GenshinSupabase;
-  const emptyAssets = { characters: {}, weapons: {} };
+  const emptyAssets = { characters: {}, weapons: {}, characterAliases: {} };
 
-  const groupByOwner = rows => {
+  const normalizeId = value => String(value || '').toLowerCase().normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/_/g, '-')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  function groupByOwner(rows, initial = {}, expectedType = '') {
     const grouped = {};
+    Object.entries(initial || {}).forEach(([id, assets]) => {
+      if (assets && typeof assets === 'object') grouped[normalizeId(id)] = { ...assets };
+    });
     (Array.isArray(rows) ? rows : []).forEach(asset => {
-      if (!asset?.owner_id || !asset?.public_url) return;
-      const owner = String(asset.owner_id).toLowerCase();
-      (grouped[owner] ||= {})[String(asset.asset_type || '').toLowerCase()] = asset.public_url;
+      if (!asset?.owner_id || !asset?.public_url || !asset?.asset_type) return;
+      if (expectedType && asset.owner_type && asset.owner_type !== expectedType) return;
+      const owner = normalizeId(asset.owner_id);
+      if (!owner) return;
+      const type = String(asset.asset_type).toLowerCase();
+      const record = grouped[owner] || (grouped[owner] = {});
+      record[type] = asset.public_url;
+      if (type === 'splash-art') record.splashArt = asset.public_url;
     });
     return grouped;
+  }
+
+  function buildCharacterAliases(snapshot) {
+    const aliases = {};
+    (Array.isArray(snapshot?.characters) ? snapshot.characters : []).forEach(character => {
+      const key = normalizeId(character?.key || character?.apiName || character?.name);
+      if (!key) return;
+      [
+        character.key, character.name, character.nameRu, character.apiName,
+        character.displayName, character.slug, character.id
+      ].forEach(value => {
+        const alias = normalizeId(value);
+        if (alias) aliases[alias] = key;
+      });
+      aliases[key] = key;
+    });
+    return aliases;
+  }
+
+  const CHARACTER_ALIASES = {
+    'raiden-shogun':'shogun-raiden',
+    'kamisato-ayaka':'ayaka',
+    'kamisato-ayato':'ayato',
+    'sangonomiya-kokomi':'kokomi',
+    'kaedehara-kazuha':'kazuha',
+    'arataki-itto':'itto',
+    'hu-tao':'hutao',
+    'yae-miko':'yaemiko'
   };
+
+  function safeHttpUrl(value) {
+    try {
+      const url = new URL(String(value || ''), window.location.href);
+      return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+    } catch { return ''; }
+  }
+
+  function characterImageCandidates(key, assets) {
+    const normalized = normalizeId(key);
+    const canonical = assets.characterAliases?.[normalized] || CHARACTER_ALIASES[normalized] || normalized;
+    const ids = [...new Set([canonical, normalized, CHARACTER_ALIASES[canonical]].filter(Boolean))];
+    const candidates = [];
+    ids.forEach(id => {
+      const found = assets.characters?.[id] || {};
+      [
+        found.icon, found['icon-big'], found.avatar, found.portrait, found.card,
+        found.image, found['splash-art'], found.splashArt
+      ].forEach(value => {
+        const url = safeHttpUrl(value);
+        if (url) candidates.push(url);
+      });
+    });
+    ids.forEach(id => {
+      candidates.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(id) + '/icon-big');
+      candidates.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(id) + '/icon');
+    });
+    return [...new Set(candidates)];
+  }
+
+  function loadImageCandidates(image, candidates) {
+    let index = 0;
+    const next = () => {
+      if (index >= candidates.length) {
+        image.hidden = true;
+        image.classList.add('is-unavailable');
+        return;
+      }
+      image.hidden = false;
+      image.src = candidates[index++];
+    };
+    image.addEventListener('error', next);
+    if (candidates.length) next();
+    else image.hidden = true;
+  }
+
+  function renderCurrentCharacterIcons(assets) {
+    document.querySelectorAll('[data-banner-character-icon]').forEach(image => {
+      loadImageCandidates(image, characterImageCandidates(image.dataset.bannerCharacterIcon, assets));
+    });
+
+    document.querySelectorAll('.banner-four-star-icons[data-banner-character-icons]').forEach(host => {
+      const ids = host.dataset.bannerCharacterIcons.split(',').map(value => value.trim()).filter(Boolean);
+      host.replaceChildren();
+      ids.forEach(id => {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.setAttribute('aria-hidden', 'true');
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.dataset.characterKey = id;
+        host.append(image);
+        loadImageCandidates(image, characterImageCandidates(id, assets));
+      });
+    });
+  }
 
   function setFallback(image, url) {
     if (!url) return;
@@ -40,7 +146,7 @@
   }
 
   function renderWeaponFallback(host, weaponAssets) {
-    const ids = (host.dataset.weaponBanner || '').split(',').map(value => value.trim()).filter(Boolean);
+    const ids = (host.dataset.weaponBanner || '').split(',').map(value => normalizeId(value)).filter(Boolean);
     const images = ids.map(id => {
       const assets = weaponAssets[id] || {};
       return { id, url: assets.artwork || assets['ascended-icon'] || assets.icon || '' };
@@ -74,20 +180,32 @@
         client.getRegisteredAssets('weapon').catch(error => {
           console.warn('Weapon artwork registry unavailable:', error);
           return [];
-        })
-      ]).then(([characterRows, weaponRows]) => ({
-        characters: groupByOwner(characterRows),
-        weapons: groupByOwner(weaponRows)
+        }),
+        client.getCharacterCatalog
+          ? client.getCharacterCatalog().catch(error => {
+              console.warn('Character catalogue unavailable for banner icons:', error);
+              return null;
+            })
+          : Promise.resolve(null)
+      ]).then(([characterRows, weaponRows, snapshot]) => ({
+        characters: groupByOwner(characterRows, snapshot?.asset_catalog?.characters, 'character'),
+        weapons: groupByOwner(weaponRows, {}, 'weapon'),
+        characterAliases: buildCharacterAliases(snapshot)
       }))
     : Promise.resolve(emptyAssets);
 
   window.AurumBannerAssetsReady = assetsReady;
 
-  assetsReady.then(({ characters, weapons }) => {
+  assetsReady.then(assets => {
+    const characters = assets.characters || {};
+    const weapons = assets.weapons || {};
+    renderCurrentCharacterIcons(assets);
+
     document.querySelectorAll('img[data-character-asset]').forEach(image => {
       bindCharacterFallback(image);
-      const assets = characters[image.dataset.characterAsset.toLowerCase()] || {};
-      setFallback(image, assets['splash-art'] || assets.portrait || assets.card || assets.icon || '');
+      const characterAssets = characters[normalizeId(image.dataset.characterAsset)] || {};
+      setFallback(image, characterAssets['splash-art'] || characterAssets.splashArt ||
+        characterAssets.portrait || characterAssets.card || characterAssets.icon || '');
     });
 
     document.querySelectorAll('[data-weapon-banner]').forEach(host => {
@@ -98,8 +216,8 @@
     });
 
     document.querySelectorAll('img[data-weapon-asset]').forEach(image => {
-      const assets = weapons[image.dataset.weaponAsset.toLowerCase()] || {};
-      const url = assets.artwork || assets['ascended-icon'] || assets.icon || '';
+      const weaponAssets = weapons[normalizeId(image.dataset.weaponAsset)] || {};
+      const url = weaponAssets.artwork || weaponAssets['ascended-icon'] || weaponAssets.icon || '';
       if (url) image.src = url;
     });
   }).catch(error => console.warn('Banner asset registry unavailable:', error));

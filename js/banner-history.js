@@ -101,21 +101,44 @@
     } catch { return ''; }
   }
 
-  function findArtwork(item) {
+  function findArtworkCandidates(item) {
     const kind = item.kind === 'weapon' ? 'weapons' : 'characters';
     const registry = assets[kind] || {};
-    const id = slug(item.name);
-    const ids = [id].concat(kind === 'characters' ? (CHARACTER_ALIASES[id] || []) : []);
-    for (const ownerId of ids) {
-      const found = registry[ownerId];
-      if (!found) continue;
-      const candidates = kind === 'characters'
-        ? [found.portrait, found.card, found.icon, found['splash-art'], found['icon-big'], found.avatar]
-        : [found.artwork, found['ascended-icon'], found.icon, found['transparent-art'], found.cutout];
-      const url = candidates.map(safeHttpUrl).find(Boolean);
-      if (url) return url;
+    const id = slug(item.key || item.apiName || item.name);
+    const catalogId = kind === 'characters' ? assets.characterAliases?.[id] : '';
+    const ids = [...new Set([catalogId, id].concat(
+      kind === 'characters' ? (CHARACTER_ALIASES[id] || []) : []
+    ).filter(Boolean))];
+    const candidates = [];
+    ids.forEach(ownerId => {
+      const found = registry[ownerId] || {};
+      const values = kind === 'characters'
+        ? [found.icon, found['icon-big'], found.avatar, found.portrait, found.card,
+          found.image, found['splash-art'], found.splashArt]
+        : [found.icon, found.artwork, found['ascended-icon'], found['transparent-art'], found.cutout];
+      values.map(safeHttpUrl).filter(Boolean).forEach(url => candidates.push(url));
+    });
+    if (kind === 'characters') {
+      ids.forEach(ownerId => {
+        candidates.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(ownerId) + '/icon-big');
+        candidates.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(ownerId) + '/icon');
+      });
     }
-    return '';
+    return [...new Set(candidates)];
+  }
+
+  function loadImageCandidates(image, candidates, onExhausted) {
+    let index = 0;
+    const next = () => {
+      if (index >= candidates.length) {
+        if (onExhausted) onExhausted();
+        return;
+      }
+      image.src = candidates[index++];
+    };
+    image.addEventListener('error', next);
+    if (candidates.length) next();
+    else if (onExhausted) onExhausted();
   }
 
   function dateLabel(start, end) {
@@ -139,22 +162,23 @@
   function itemNode(item) {
     const card = make('div', 'banner-history-item');
     const art = make('div', 'banner-history-item-art');
-    const src = findArtwork(item);
-    if (src) {
+    const candidates = findArtworkCandidates(item);
+    const addPlaceholder = () => {
+      if (art.querySelector('img')) art.querySelector('img').remove();
+      if (!art.querySelector('.banner-history-item-glyph')) {
+        art.append(make('span', 'banner-history-item-glyph', itemInitial(item)));
+      }
+      art.classList.add('is-placeholder');
+    };
+    if (candidates.length) {
       const image = document.createElement('img');
-      image.src = src;
       image.alt = '';
       image.loading = 'lazy';
       image.decoding = 'async';
-      image.addEventListener('error', () => {
-        image.remove();
-        art.append(make('span', 'banner-history-item-glyph', '✦'));
-        art.classList.add('is-placeholder');
-      }, { once:true });
       art.append(image);
+      loadImageCandidates(image, candidates, addPlaceholder);
     } else {
-      art.classList.add('is-placeholder');
-      art.append(make('span', 'banner-history-item-glyph', itemInitial(item)));
+      addPlaceholder();
     }
     const copy = make('div', 'banner-history-item-copy');
     copy.append(make('b', 'banner-history-item-name', displayName(item)));
@@ -193,7 +217,22 @@
     section.append(heading);
     const chips = make('div', 'banner-history-four-list');
     record.fourStar.forEach(item => {
-      chips.append(make('span', 'banner-history-chip' + (item.kind === 'weapon' ? ' is-weapon' : ''), displayName(item)));
+      const chip = make('span', 'banner-history-chip' +
+        (item.kind === 'weapon' ? ' is-weapon' : ' is-character'));
+      if (item.kind === 'character') {
+        const candidates = findArtworkCandidates(item);
+        if (candidates.length) {
+          const image = document.createElement('img');
+          image.className = 'banner-history-chip-icon';
+          image.alt = '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          chip.append(image);
+          loadImageCandidates(image, candidates, () => image.remove());
+        }
+      }
+      chip.append(make('span', '', displayName(item)));
+      chips.append(chip);
     });
     if (special && record.fourStar.length > 12) {
       const details = document.createElement('details');
