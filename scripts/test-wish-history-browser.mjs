@@ -108,11 +108,27 @@ try {
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '3',null,{timeout:15000});
   assert.equal(await page.locator('#stat-five').textContent(),'2');
   assert.equal(await page.locator('#stat-four').textContent(),'1');
+  assert.equal(await page.locator('#wish-tab-pulls').getAttribute('aria-selected'),'true');
+  assert.equal(await page.locator('#wish-pulls-view').isVisible(),true);
+  assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-card').count(),3);
+  assert.equal(await page.locator('#wish-drop-cards .is-5.is-character').count(),2);
+  assert.equal(await page.locator('#wish-drop-cards .is-4.is-character').count(),1);
+  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Молитва события персонажа II'));
+  assert.equal(await page.locator('.wish-lab-chart-grid').isVisible(),true);
+  assert.equal(await page.locator('#wish-pool-chart .wish-lab-pool-chart-row').count(),1);
   assert.equal(await page.locator('#luck-featured').textContent(),'2');
   assert.ok(proxyCalls.some(call=>String(call.gachaType)==='400'),'Auto-import must request the second character banner (400)');
   assert.ok(proxyCalls.some(call=>String(call.gachaType)==='301'),'Auto-import must request the first character banner (301)');
   assert.equal(await page.locator('#history-account-label').textContent().then(s=>s.includes(uid)),true);
   assert.equal(await page.locator('#wish-rows tr').count(),3);
+  assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-character.is-five').count(),2);
+  assert.equal(await page.locator('#wish-rows .wish-lab-item-name.is-character.is-four').count(),1);
+  await page.locator('#wish-tab-import').click();
+  assert.equal(await page.locator('#wish-import-view').isVisible(),true);
+  assert.equal(await page.locator('#wish-pulls-view').isVisible(),false);
+  await page.locator('#wish-tab-pulls').click();
+  assert.equal(await page.locator('#wish-pulls-view').isVisible(),true);
+  assert.equal(await page.locator('#wish-pulls-view #wish-empty-state').count(),1);
 
   // The URL is cleared after use and the authkey must never be written to browser storage.
   assert.equal(await page.locator('#wish-history-url').inputValue(),'');
