@@ -530,7 +530,7 @@ function renderGuideReferencePanel(){
 function renderEditorialBuild(){
  const person=window.AURUM_EDITORIAL_BUILDS[key];
  const roles=editorialRoles();
- if(!roles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>';return;}
+ if(!roles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>'+renderGuideReferencePanel();return;}
  if(!roles.some(x=>x.slug===editorialRole))editorialRole=roles[0].slug;
  const selected=roles.find(x=>x.slug===editorialRole);
  const role=translatedEditorialRole(selected.slug,selected.role);
@@ -563,7 +563,7 @@ function renderEditorialBuild(){
  if(teams.length)hydrateTeamImages();
 }
 function renderRemoteBuild(){
- if(!buildRoles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>';return;}
+ if(!buildRoles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>'+renderGuideReferencePanel();return;}
  content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('buildEyebrow')+'</p><h2>'+t('buildTitle')+'</h2><p>'+t('buildCopy')+'</p></div></div>'+
   '<div class="detail-role-tabs">'+buildRoles.map((r,i)=>'<button class="detail-role-tab '+(i===0?'is-active':'')+'" data-role-index="'+i+'"><span>'+esc(roleTitle(r))+'</span><small>v'+esc(r.updated||'—')+'</small></button>').join('')+'</div><div id="detail-build-role"></div>';
  const renderRole=async idx=>{
