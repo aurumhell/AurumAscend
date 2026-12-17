@@ -7,8 +7,8 @@
     "name": "Icy Veins",
     "url": "https://www.icy-veins.com/genshin-impact/tier-list",
     "updatedAt": "2026-12-15",
-    "noteRu": "Ролевые оценки редакции Icy Veins версии 7.3. Один персонаж может занимать разные тиры в разных ролях. Внутри одного тира персонажи не отсортированы по точному численному превосходству.",
-    "noteEn": "Icy Veins' Version 7.3 role ratings. A character can occupy different tiers in different roles. Characters within one tier are not ranked by precise numerical superiority."
+    "noteRu": "Ролевые оценки редакции Icy Veins версии 7.3. Один персонаж может занимать разные тиры в разных ролях. Внутри одного тира персонажи не отсортированы по точному численному превосходству. Manekin указан в D как в источнике, но не может участвовать в некоторых эндгейм-режимах; это не обычный полноценный слот команды для Abyss/Onslaught.",
+    "noteEn": "Icy Veins' Version 7.3 role ratings. A character can occupy different tiers in different roles. Characters within one tier are not ranked by precise numerical superiority. Manekin is listed in D as in the source, but cannot participate in certain endgame modes; this is not a normal full endgame team slot for Abyss/Onslaught."
   },
   "roleDefinitions": {
     "main-dps": {
@@ -218,6 +218,12 @@
         "main-dps": [
           "Aloy",
           "Freminet",
+          {
+            "name": "Manekin",
+            "tags": [
+              "overworld-only"
+            ]
+          },
           "Shikanoin Heizou",
           "Xinyan"
         ],
