@@ -126,8 +126,8 @@ try {
   assert.equal(await page.locator('#wish-drop-cards .is-5.is-character').count(),3);
   assert.equal(await page.locator('#wish-drop-cards .is-5.is-weapon').count(),1);
   assert.equal(await page.locator('#wish-drop-cards .is-4').count(),0,'4-star items on the three selected pools remain in the journal only');
-  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Баннер персонажа I: Анастасия'));
-  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Баннер персонажа II: Даника'));
+  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Ивентовый баннер персонажа I: Анастасия'));
+  assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Ивентовый баннер персонажа II: Даника'));
   assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Меч Сокола'));
   assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Дилюк'));
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image').count(),4);
