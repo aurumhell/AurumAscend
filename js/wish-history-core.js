@@ -207,8 +207,9 @@
     if (!records.length) return 'unknown';
     // HoYoverse exposes the two simultaneous character wishes as 301 and 400.
     // 301 maps to the first wish in the archive and 400 to the second; the pity pool is shared.
+    if (type === 'character' && pull.gachaType === '400' && records.length < 2) return 'unknown';
     const selected = type === 'character'
-      ? (records[pull.gachaType === '400' ? 1 : 0] || records[0])
+      ? records[pull.gachaType === '400' ? 1 : 0]
       : records[0];
     const featured = (selected.featured || []).filter(item =>
       item.kind === type || (type === 'character' && item.kind === 'character') ||
