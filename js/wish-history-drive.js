@@ -141,7 +141,7 @@
       content,
       '--' + boundary + '--',
       ''
-    ].join('\\r\\n');
+    ].join('\r\n');
 
     const response = await fetch(
       UPLOAD_BASE + '/files?uploadType=multipart&fields=' + encodeURIComponent(fields),
