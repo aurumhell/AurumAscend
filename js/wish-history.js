@@ -521,9 +521,13 @@
     $('luck-best-pity').textContent = summary.bestFivePity == null ? '—' : summary.bestFivePity;
     $('luck-worst-pity').textContent = summary.worstFivePity == null ? '—' : summary.worstFivePity;
     $('luck-five-per-hundred').textContent = formatNumber(summary.fiveRate);
-    $('luck-featured').textContent = summary.featured.toLocaleString('ru-RU');
-    $('luck-off-banner').textContent = summary.offBanner.toLocaleString('ru-RU');
-    $('luck-featured-rate').textContent = summary.featuredRate == null ? '—' : formatNumber(summary.featuredRate) + '%';
+    const characterEvent = summary.pools.character;
+    const knownCharacterFives = characterEvent.featured + characterEvent.offBanner;
+    $('luck-featured').textContent = characterEvent.featured.toLocaleString('ru-RU');
+    $('luck-off-banner').textContent = characterEvent.offBanner.toLocaleString('ru-RU');
+    $('luck-featured-rate').textContent = knownCharacterFives
+      ? formatNumber(characterEvent.featured / knownCharacterFives * 100) + '%'
+      : '—';
     const lastCharacter5 = summary.pulls.slice().reverse().find(p => p.poolType === 'character' && p.rarity === 5);
     const guarantee = $('luck-guarantee-state');
     if (guarantee) {
@@ -532,7 +536,7 @@
         : lastCharacter5?.featuredStatus === 'featured' ? 'Последнее 5★ было UP · базовый объединённый шанс UP 55% (Capturing Radiance)'
         : 'Последний баннер не удалось сопоставить с архивом — гарант неизвестен';
     }
-    $('luck-featured-note').textContent = 'Сравнение с составом баннера по дате и типу молитвы. У оружейного баннера выбор пути Эпитома не содержится в API истории.';
+    $('luck-featured-note').textContent = 'Только персонажные баннеры: UP определяется по дате и архивному составу. Оружейные UP не смешиваются с этой статистикой; выбранный путь Эпитома API не раскрывает.';
 
     const activePools = Object.values(summary.pools).filter(pool=>pool.pulls>0);
     $('banner-summary').innerHTML = activePools.map(pool => {
