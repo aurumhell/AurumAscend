@@ -566,7 +566,7 @@
             '<span class="wish-lab-drop-art-type">' + itemLabel + '</span>' +
           '</div>' +
           '<div class="wish-lab-drop-info">' +
-            '<h4 class="wish-lab-drop-name ' + kind + ' ' + rarityClass + '">' + escapeHtml(pull.name) + '</h4>' +
+            '<h4 class="wish-lab-drop-name is-' + kind + ' ' + rarityClass + '">' + escapeHtml(pull.name) + '</h4>' +
             '<p class="wish-lab-drop-banner">' + escapeHtml(pullBannerLabel(pull)) + '</p>' +
             '<div class="wish-lab-drop-meta">' +
               '<span><small>Дата</small><b>' + escapeHtml(formatTime(pull.time)) + '</b></span>' +
