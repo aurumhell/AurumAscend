@@ -71,6 +71,7 @@ jobs:
           node --check _site/js/weapon-recommendations.js
           node --check _site/js/extra-weapons.js
           node --check _site/js/banners.js
+          node --check _site/js/banner-history.js
           node --check _site/js/builds.js
           node --check _site/js/characters.js
           node --check _site/js/tier-list.js
@@ -79,7 +80,8 @@ jobs:
           node --check _site/js/banners-i18n.js
           node --check _site/js/editorial-builds-i18n.js
           node --check _site/js/custom-character-kits.js
-          node -e "for (const file of ['_site/i18n/ru.json','_site/i18n/en.json','_site/data/character-tier-list.json','_site/data/character-role-tiers-7.3.json','_site/data/character-constellation-tiers-7.3.json']) JSON.parse(require('fs').readFileSync(file,'utf8'))"
+          node -e "for (const file of ['_site/i18n/ru.json','_site/i18n/en.json','_site/data/character-tier-list.json','_site/data/character-role-tiers-7.3.json','_site/data/character-constellation-tiers-7.3.json','_site/data/banner-history.json']) JSON.parse(require('fs').readFileSync(file,'utf8'))"
+          node scripts/test-banner-history.mjs
           node scripts/test-tier-data.mjs
           node - <<'NODE'
           global.window = {};
@@ -133,6 +135,9 @@ jobs:
           grep -Fq 'src="js/weapon-recommendations.js"' _site/weapon.html
           grep -Fq 'UI_ItemIcon_202.png' _site/weapon.html
           grep -Fq 'Breezeborne Refrain' _site/banners.html
+          grep -Fq 'id="banner-history"' _site/banners.html
+          test -s _site/js/banner-history.js
+          test -s _site/data/banner-history.json
           grep -Fq 'd86b1cd1411e80477d9d.webp' _site/banners.html
           grep -Fq 'd105138b3a5d34e0bd2a.webp' _site/banners.html
           grep -Fq '023fbf7a5c72c2c709f6.webp' _site/banners.html
