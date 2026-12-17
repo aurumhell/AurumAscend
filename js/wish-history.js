@@ -1,0 +1,697 @@
+(() => {
+  'use strict';
+
+  const Core = window.AurumWishHistoryCore;
+  if (!Core) throw new Error('Wish history core is not loaded.');
+
+  const $ = id => document.getElementById(id);
+  const STORE_KEY = 'active';
+  const DB_NAME = 'aurumascend-wish-history';
+  const DB_VERSION = 1;
+  const LEGACY_KEY = 'aurumascend.wish-history.v1';
+  const PAGE_SIZE = 50;
+  const API_PAGE_SIZE = 20;
+  const MAX_PAGES_PER_TYPE = 500;
+  const TYPES = [
+    { code:'100', label:'Молитва новичка' },
+    { code:'200', label:'Стандартная молитва' },
+    { code:'301', label:'Молитва события персонажа I' },
+    { code:'400', label:'Молитва события персонажа II' },
+    { code:'302', label:'Молитва события оружия' },
+    { code:'500', label:'Хроникальное / специальное желание' }
+  ];
+  const SERVER_TIMEZONES = { Europe:1, America:-5, Asia:8, China:8 };
+
+  const ui = {
+    file:$('file-input'), drop:$('drop-zone'), json:$('json-input'),
+    importMessage:$('import-message'), autoMessage:$('auto-import-message'),
+    results:$('results-section'), empty:$('wish-empty-state'),
+    autoButton:$('auto-import-button'), cancelButton:$('cancel-auto-import-button'),
+    progressWrap:$('auto-import-progress-wrap'), progress:$('auto-import-progress'),
+    progressPercent:$('auto-import-percent'), progressStage:$('auto-import-stage'),
+    url:$('wish-history-url'), server:$('wish-server'),
+    bannerFilter:$('history-banner-filter'), rarityFilter:$('history-rarity-filter'),
+    search:$('history-search'), rows:$('wish-rows'), loadMore:$('history-load-more'),
+    pageLabel:$('history-page-label')
+  };
+
+  let saved = { version:2, uid:'', region:'', server:'Europe', updatedAt:'', pulls:[] };
+  let archiveRecords = [];
+  let importController = null;
+  let visibleRows = PAGE_SIZE;
+  let currentSummary = null;
+  let indexedDbAvailable = true;
+
+  function openDatabase() {
+    return new Promise((resolve,reject) => {
+      if (!window.indexedDB) { reject(new Error('IndexedDB недоступна')); return; }
+      const request = indexedDB.open(DB_NAME,DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains('histories')) db.createObjectStore('histories',{keyPath:'profileId'});
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Не удалось открыть локальную базу.'));
+      request.onblocked = () => reject(new Error('Локальная база занята другой вкладкой.'));
+    });
+  }
+
+  async function idbGet() {
+    const db = await openDatabase();
+    try {
+      return await new Promise((resolve,reject) => {
+        const tx = db.transaction('histories','readonly');
+        const request = tx.objectStore('histories').get(STORE_KEY);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error || new Error('Ошибка чтения IndexedDB.'));
+      });
+    } finally { db.close(); }
+  }
+
+  async function idbPut(value) {
+    const db = await openDatabase();
+    try {
+      return await new Promise((resolve,reject) => {
+        const tx = db.transaction('histories','readwrite');
+        tx.objectStore('histories').put({ ...value, profileId:STORE_KEY });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Ошибка записи IndexedDB.'));
+        tx.onabort = () => reject(tx.error || new Error('Запись IndexedDB отменена.'));
+      });
+    } finally { db.close(); }
+  }
+
+  async function idbDelete() {
+    const db = await openDatabase();
+    try {
+      return await new Promise((resolve,reject) => {
+        const tx = db.transaction('histories','readwrite');
+        tx.objectStore('histories').delete(STORE_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Ошибка очистки IndexedDB.'));
+      });
+    } finally { db.close(); }
+  }
+
+  function readLegacyHistory() {
+    try {
+      const value = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+      if (value && Array.isArray(value.pulls)) return value;
+    } catch (error) {
+      console.warn('Legacy wish history could not be read.');
+    }
+    return null;
+  }
+
+  async function loadSavedHistory() {
+    try {
+      const current = await idbGet();
+      if (current && Array.isArray(current.pulls)) {
+        indexedDbAvailable = true;
+        return { version:2, uid:String(current.uid || ''), region:String(current.region || ''),
+          server:String(current.server || 'Europe'), updatedAt:String(current.updatedAt || ''),
+          pulls:current.pulls };
+      }
+    } catch (error) {
+      indexedDbAvailable = false;
+      console.warn('IndexedDB unavailable; using localStorage fallback.',error);
+    }
+
+    const legacy = readLegacyHistory();
+    if (legacy) {
+      const migrated = {
+        version:2, uid:String(legacy.uid || ''), region:String(legacy.region || ''),
+        server:String(legacy.server || 'Europe'), updatedAt:String(legacy.updatedAt || ''),
+        pulls:Array.isArray(legacy.pulls) ? legacy.pulls : []
+      };
+      try { await idbPut(migrated); indexedDbAvailable = true; }
+      catch { indexedDbAvailable = false; }
+      return migrated;
+    }
+    return { version:2, uid:'', region:'', server:'Europe', updatedAt:'', pulls:[] };
+  }
+
+  async function persistHistory(value) {
+    const next = {
+      version:2, uid:String(value.uid || ''), region:String(value.region || ''),
+      server:String(value.server || 'Europe'), updatedAt:new Date().toISOString(),
+      pulls:Array.isArray(value.pulls) ? value.pulls : []
+    };
+    try {
+      await idbPut(next);
+      indexedDbAvailable = true;
+    } catch (error) {
+      indexedDbAvailable = false;
+      try {
+        localStorage.setItem(LEGACY_KEY,JSON.stringify(next));
+      } catch {
+        throw new Error('Браузер не смог сохранить историю. Скачай резервную копию и освободи место.');
+      }
+    }
+    saved = next;
+    try {
+      if (navigator.storage?.persist) await navigator.storage.persist();
+    } catch {}
+    return next;
+  }
+
+  function showMessage(node,text,kind) {
+    if (!node) return;
+    node.textContent = text;
+    node.className = 'wish-lab-message' + (kind ? ' is-' + kind : '');
+  }
+
+  function setProgress(percent,stage) {
+    ui.progressWrap.hidden = false;
+    ui.progress.style.width = Math.max(0,Math.min(100,percent)) + '%';
+    ui.progressPercent.textContent = Math.round(percent) + '%';
+    ui.progressStage.textContent = stage;
+  }
+
+  function clearProgress() {
+    ui.progressWrap.hidden = true;
+    ui.progress.style.width = '0%';
+    ui.progressPercent.textContent = '0%';
+  }
+
+  function getSupabaseConfig() {
+    try {
+      return typeof SUPABASE_CONFIG !== 'undefined' ? SUPABASE_CONFIG : null;
+    } catch { return null; }
+  }
+
+  function parseHistoryUrl(value) {
+    let url;
+    try { url = new URL(value); }
+    catch { throw new Error('Ссылка выглядит некорректно. Вставь полный URL истории, а не только authkey.'); }
+    if (url.protocol !== 'https:' || url.username || url.password) {
+      throw new Error('Принимается только полная HTTPS-ссылка истории молитв.');
+    }
+    const key = url.searchParams.get('authkey');
+    if (!key || key.length < 20) throw new Error('В ссылке не найден параметр authkey. Скопируй полный URL из истории игры.');
+    return url;
+  }
+
+  async function requestWishPage(historyUrl,server,gachaType,page,endId,signal) {
+    const config = getSupabaseConfig();
+    if (!config?.url || !config?.publishableKey || !config?.anonKey) {
+      throw new Error('Не найдена публичная конфигурация Supabase. Обнови страницу после публикации.');
+    }
+    const endpoint = config.url.replace(/\/$/,'') + '/functions/v1/wish-history-proxy';
+    const response = await fetch(endpoint,{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        apikey:config.publishableKey,
+        Authorization:'Bearer ' + config.anonKey
+      },
+      body:JSON.stringify({
+        historyUrl,server,gachaType,page,endId,size:API_PAGE_SIZE,lang:'ru-ru'
+      }),
+      cache:'no-store',
+      signal
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = data.message || data.error || '';
+      if (response.status === 401 || response.status === 403) {
+        throw new Error('Прокси импорта отклонил запрос. Проверь авторизацию и адрес сайта.');
+      }
+      throw new Error(detail || ('Не удалось получить страницу истории (HTTP ' + response.status + ').'));
+    }
+    if (Number(data.retcode) !== 0) {
+      const detail = String(data.message || '');
+      if (/authkey|token|expired|invalid|失效/i.test(detail)) {
+        throw new Error('Временная ссылка истекла или больше не действует. Получи новую ссылку из игры.');
+      }
+      throw new Error(detail || ('HoYoverse вернул код ошибки ' + data.retcode + '.'));
+    }
+    return data;
+  }
+
+  function addUidToRows(rows,uid,typeCode) {
+    return rows.map(row => ({
+      ...row,
+      uid:String(row.uid || uid || ''),
+      gacha_type:String(row.gacha_type || row.gachaType || typeCode)
+    }));
+  }
+
+  function knownKeys(rows,uid) {
+    return new Set(rows.map(row => Core.recordKey(row,uid)));
+  }
+
+  function sleep(ms,signal) {
+    return new Promise((resolve,reject) => {
+      if (signal?.aborted) { reject(new DOMException('Импорт остановлен.','AbortError')); return; }
+      const timer = setTimeout(done,ms);
+      function done() { signal?.removeEventListener('abort',cancel); resolve(); }
+      function cancel() { clearTimeout(timer); signal?.removeEventListener('abort',cancel); reject(new DOMException('Импорт остановлен.','AbortError')); }
+      signal?.addEventListener('abort',cancel,{once:true});
+    });
+  }
+
+  async function runAutomaticImport() {
+    const historyUrl = ui.url.value.trim();
+    const server = ui.server.value;
+    if (!historyUrl) {
+      showMessage(ui.autoMessage,'Вставь полную ссылку истории молитв из игры.','error');
+      ui.url.focus();
+      return;
+    }
+    try { parseHistoryUrl(historyUrl); }
+    catch (error) { showMessage(ui.autoMessage,error.message,'error'); return; }
+
+    const button = ui.autoButton;
+    importController = new AbortController();
+    const signal = importController.signal;
+    let working = await loadSavedHistory();
+    if (working.uid === '') working.uid = '';
+    ui.server.disabled = true;
+    ui.url.disabled = true;
+    button.disabled = true;
+    ui.cancelButton.hidden = false;
+    button.textContent = 'Импорт выполняется…';
+    setProgress(1,'Подключение к HoYoverse…');
+    showMessage(ui.autoMessage,'Временная ссылка используется только для чтения истории и не сохраняется. Можно остановить импорт — уже сохранённые страницы останутся на месте.');
+
+    let requestCount = 0;
+    let totalAdded = 0;
+    let detectedUid = working.uid;
+    let detectedRegion = working.region;
+    try {
+      for (let typeIndex=0; typeIndex<TYPES.length; typeIndex++) {
+        const type = TYPES[typeIndex];
+        if (signal.aborted) throw new DOMException('Импорт остановлен.','AbortError');
+        let page = 1;
+        let endId = '0';
+        let finished = false;
+        let pagesForType = 0;
+        const keys = knownKeys(working.pulls,detectedUid);
+
+        while (page <= MAX_PAGES_PER_TYPE) {
+          if (signal.aborted) throw new DOMException('Импорт остановлен.','AbortError');
+          setProgress(2 + (typeIndex / TYPES.length) * 90,
+            'Проверяю ' + type.label + ' · страница ' + page + '…');
+
+          const payload = await requestWishPage(historyUrl,server,type.code,page,endId,signal);
+          detectedRegion = payload.data?.region || detectedRegion;
+          const apiRows = Array.isArray(payload.data?.list) ? payload.data.list : [];
+          if (!apiRows.length) { finished = true; break; }
+
+          const pageRows = addUidToRows(apiRows,detectedUid,type.code);
+          const pageUid = pageRows.map(row => String(row.uid || '')).find(Boolean) || '';
+          if (pageUid) {
+            if (detectedUid && detectedUid !== pageUid) {
+              throw new Error('Ссылка принадлежит UID ' + pageUid + ', а в локальной базе сохранён другой аккаунт (' + detectedUid + '). Сначала экспортируй и очисти историю или используй ссылку нужного аккаунта.');
+            }
+            detectedUid = pageUid;
+          }
+
+          const pageAlreadyKnown = pageRows.every(row => keys.has(Core.recordKey(row,detectedUid)));
+          if (pageAlreadyKnown) { finished = true; break; }
+
+          let pageAdded = 0;
+          for (const row of pageRows) {
+            const key = Core.recordKey(row,detectedUid);
+            if (keys.has(key)) continue;
+            keys.add(key);
+            working.pulls.push(row);
+            pageAdded++;
+          }
+          totalAdded += pageAdded;
+          pagesForType++;
+          requestCount++;
+          working.uid = detectedUid;
+          working.region = detectedRegion;
+          working.server = server;
+          working.pulls = Core.mergeRows([],working.pulls,detectedUid);
+
+          // Checkpoint every few pages so a long first import can be resumed safely.
+          if (pageAdded && (pagesForType % 5 === 0 || apiRows.length < API_PAGE_SIZE)) {
+            working = await persistHistory(working);
+          }
+
+          const percent = Math.min(95,4 + ((typeIndex + Math.min(1,pagesForType / 18)) / TYPES.length) * 90);
+          setProgress(percent,type.label + ' · ' + working.pulls.length.toLocaleString('ru-RU') + ' записей сохранено');
+          if (apiRows.length < API_PAGE_SIZE) { finished = true; break; }
+
+          const last = apiRows[apiRows.length - 1];
+          if (!last.id) throw new Error('HoYoverse не вернул ID последней записи для перехода к следующей странице.');
+          endId = String(last.id);
+          page++;
+          await sleep(220,signal);
+        }
+
+        if (!finished && page > MAX_PAGES_PER_TYPE) {
+          throw new Error('Достигнут защитный предел страниц для «' + type.label + '». Импорт остановлен; уже полученная история сохранена.');
+        }
+        working = await persistHistory(working);
+        const donePct = 4 + ((typeIndex + 1) / TYPES.length) * 90;
+        setProgress(donePct,'Проверено: ' + type.label);
+      }
+
+      working.pulls = Core.mergeRows([],working.pulls,detectedUid);
+      working.uid = detectedUid;
+      working.region = detectedRegion;
+      working.server = server;
+      working = await persistHistory(working);
+      const count = working.pulls.length;
+      const summary = updateResults();
+      setProgress(100,'Импорт завершён');
+      const detail = totalAdded
+        ? 'Добавлено ' + totalAdded.toLocaleString('ru-RU') + ' новых записей.'
+        : 'Новых записей нет — история уже актуальна.';
+      showMessage(ui.autoMessage,detail + ' Всего в архиве: ' + count.toLocaleString('ru-RU') +
+        (detectedUid ? ' · UID ' + detectedUid : '') + '. Запрошено страниц: ' + requestCount + '.','success');
+      ui.url.value = '';
+      if (!summary.total) showMessage(ui.autoMessage,'Импорт завершён, но API не вернул записей для выбранного аккаунта.','error');
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        showMessage(ui.autoMessage,'Импорт остановлен. Уже сохранено: ' + working.pulls.length.toLocaleString('ru-RU') + ' записей. Можно продолжить новым импортом.','error');
+      } else {
+        try {
+          if (working.pulls.length) await persistHistory(working);
+        } catch {}
+        updateResults();
+        showMessage(ui.autoMessage,(error.message || 'Не удалось получить историю от HoYoverse.') +
+          (working.pulls.length ? ' Уже сохранённые записи не потеряны.' : ''),'error');
+      }
+    } finally {
+      importController = null;
+      ui.server.disabled = false;
+      ui.url.disabled = false;
+      button.disabled = false;
+      button.innerHTML = 'Импортировать историю из HoYoverse <span>↗</span>';
+      ui.cancelButton.hidden = true;
+    }
+  }
+
+  function parseCsv(value) {
+    const lines = String(value).replace(/^\uFEFF/,'').split(/\r?\n/).filter(line => line.trim());
+    if (!lines.length) return [];
+    const delimiter = (lines[0].match(/;/g)||[]).length > (lines[0].match(/,/g)||[]).length ? ';' : ',';
+    const parseLine = line => {
+      const cells = [];
+      let current = '', quoted = false;
+      for (let i=0;i<line.length;i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (quoted && line[i+1] === '"') { current += '"'; i++; }
+          else quoted = !quoted;
+        } else if (ch === delimiter && !quoted) { cells.push(current); current=''; }
+        else current += ch;
+      }
+      cells.push(current);
+      return cells;
+    };
+    const headers = parseLine(lines[0]).map(value=>value.trim());
+    return lines.slice(1).map(line => {
+      const cells = parseLine(line);
+      return Object.fromEntries(headers.map((header,index)=>[header,cells[index] ?? '']));
+    });
+  }
+
+  async function importRawRows(rows,uid,label) {
+    const incoming = Core.normalizeRows(rows,uid);
+    if (!incoming.pulls.length) throw new Error('Не найдено записей с распознаваемыми датой и названием предмета.');
+    const current = await loadSavedHistory();
+    const nextUid = uid || current.uid || incoming.pulls.map(p=>p.uid).find(Boolean) || '';
+    if (current.uid && nextUid && current.uid !== nextUid) {
+      throw new Error('В файле другой UID аккаунта. Скачай резервную копию текущей истории перед переключением аккаунта.');
+    }
+    const merged = Core.mergeRows(current.pulls,rows,nextUid);
+    if (!merged.length) throw new Error('После объединения не осталось корректных записей.');
+    saved = await persistHistory({
+      ...current, uid:nextUid, server:current.server || ui.server.value,
+      pulls:merged
+    });
+    updateResults();
+    showMessage(ui.importMessage,'Добавлено ' + (merged.length-current.pulls.length).toLocaleString('ru-RU') +
+      ' новых записей из «' + label + '». Всего сохранено: ' + merged.length.toLocaleString('ru-RU') +
+      '. Пропущено строк: ' + incoming.skipped + '.','success');
+    ui.json.value = '';
+    ui.file.value = '';
+  }
+
+  async function loadFile(file) {
+    if (!file) return;
+    const extension = file.name.split('.').pop().toLowerCase();
+    try {
+      let raw;
+      let uid = '';
+      if (extension === 'json') {
+        const source = JSON.parse(await file.text());
+        const extracted = Core.extractRows(source);
+        raw = extracted.rows;
+        uid = extracted.uid;
+      } else if (extension === 'csv') {
+        raw = parseCsv(await file.text());
+      } else if (extension === 'xlsx' || extension === 'xls') {
+        if (!window.XLSX) throw new Error('Библиотека Excel не загрузилась. Используй JSON / CSV или проверь подключение.');
+        const bytes = await file.arrayBuffer();
+        const workbook = window.XLSX.read(bytes,{type:'array',cellDates:true});
+        let best = [];
+        for (const sheet of workbook.SheetNames) {
+          const values = window.XLSX.utils.sheet_to_json(workbook.Sheets[sheet],{defval:'',raw:true});
+          if (values.length > best.length) best = values;
+        }
+        raw = best;
+      } else {
+        throw new Error('Этот формат файла не поддерживается.');
+      }
+      await importRawRows(raw,uid,file.name);
+    } catch (error) {
+      showMessage(ui.importMessage,error.message || 'Не удалось прочитать файл.','error');
+    }
+  }
+
+  async function analyzeText() {
+    const value = ui.json.value.trim();
+    if (!value) { showMessage(ui.importMessage,'Сначала выбери файл или вставь JSON.','error'); return; }
+    try {
+      const extracted = Core.extractRows(JSON.parse(value));
+      await importRawRows(extracted.rows,extracted.uid,'вставленного JSON');
+    } catch (error) {
+      showMessage(ui.importMessage,error.message || 'Не удалось разобрать JSON.','error');
+    }
+  }
+
+  function formatNumber(value,maximumFractionDigits = 1) {
+    if (value == null || !Number.isFinite(value)) return '—';
+    return value.toLocaleString('ru-RU',{maximumFractionDigits});
+  }
+
+  function formatTime(value) {
+    const s = String(value || '');
+    const match = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})(?::\d{2})?/);
+    if (match) return match[3] + '.' + match[2] + '.' + match[1] + ' · ' + match[4];
+    return s || '—';
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function updateResults() {
+    currentSummary = Core.summarize(saved.pulls,archiveRecords);
+    const summary = currentSummary;
+    if (!summary.total) {
+      ui.results.hidden = true;
+      ui.empty.hidden = false;
+      return summary;
+    }
+    ui.empty.hidden = true;
+    ui.results.hidden = false;
+
+    $('stat-total').textContent = summary.total.toLocaleString('ru-RU');
+    $('stat-five').textContent = summary.five.toLocaleString('ru-RU');
+    $('stat-four').textContent = summary.four.toLocaleString('ru-RU');
+    $('stat-five-rate').textContent = formatNumber(summary.fiveRate) + '% от всех круток';
+    $('stat-four-rate').textContent = formatNumber(summary.four / summary.total * 100) + '% от всех круток';
+    $('stat-average-pity').textContent = summary.avgFivePity == null ? '—' : formatNumber(summary.avgFivePity);
+    $('stat-average-pity-note').textContent = summary.five ? 'среднее число круток до 5★' : '5★ ещё не было в архиве';
+
+    $('luck-best-pity').textContent = summary.bestFivePity == null ? '—' : summary.bestFivePity;
+    $('luck-worst-pity').textContent = summary.worstFivePity == null ? '—' : summary.worstFivePity;
+    $('luck-five-per-hundred').textContent = formatNumber(summary.fiveRate);
+    $('luck-featured').textContent = summary.featured.toLocaleString('ru-RU');
+    $('luck-off-banner').textContent = summary.offBanner.toLocaleString('ru-RU');
+    $('luck-featured-rate').textContent = summary.featuredRate == null ? '—' : formatNumber(summary.featuredRate) + '%';
+    const charFive = summary.pools.character;
+    const lastCharacter5 = summary.pulls.slice().reverse().find(p => p.poolType === 'character' && p.rarity === 5 && p.featuredStatus !== 'unknown');
+    $('luck-guarantee-state').textContent = lastCharacter5?.featuredStatus === 'off-banner'
+      ? 'Следующее 5★ — гарантия UP'
+      : lastCharacter5?.featuredStatus === 'featured' ? 'Гарант UP использован' : 'Недостаточно данных';
+    $('luck-featured-note').textContent = 'Сравнение с составом баннера по дате и типу молитвы. У оружейного баннера выбор пути Эпитома не содержится в API истории.';
+
+    const activePools = Object.values(summary.pools).filter(pool=>pool.pulls>0);
+    $('banner-summary').innerHTML = activePools.map(pool => {
+      const pity = pool.hardPity ? Math.min(100,pool.current5Pity / pool.hardPity * 100) : 0;
+      const hard = pool.hardPity ? pool.current5Pity + ' / ' + pool.hardPity : pool.current5Pity + ' круток';
+      return '<article class="wish-lab-pool-card">' +
+        '<div class="wish-lab-pool-top"><span>' + escapeHtml(pool.label) + '</span><strong>' + pool.pulls.toLocaleString('ru-RU') + '</strong></div>' +
+        '<div class="wish-lab-pool-metrics"><div><small>5★ pity</small><b>' + hard + '</b></div><div><small>4★ pity</small><b>' + pool.current4Pity + ' / 10</b></div><div><small>Выпало 5★</small><b>' + pool.five + '</b></div></div>' +
+        (pool.hardPity ? '<div class="wish-lab-pool-track"><span style="width:' + pity + '%"></span></div>' : '') +
+        '<small class="wish-lab-pool-foot">Средний pity 5★: ' + (pool.avgFivePity == null ? '—' : formatNumber(pool.avgFivePity)) + '</small>' +
+      '</article>';
+    }).join('');
+
+    $('history-account-label').textContent = (saved.uid ? 'UID ' + saved.uid + ' · ' : '') +
+      'Обновлено: ' + (saved.updatedAt ? new Date(saved.updatedAt).toLocaleString('ru-RU') : '—') +
+      (indexedDbAvailable ? ' · IndexedDB' : ' · резервное хранилище браузера');
+
+    renderTable(true);
+    return summary;
+  }
+
+  function filteredPulls() {
+    const banner = ui.bannerFilter.value;
+    const rarity = ui.rarityFilter.value;
+    const query = ui.search.value.trim().toLocaleLowerCase('ru-RU');
+    return currentSummary.pulls.filter(pull => {
+      if (banner !== 'all' && pull.poolType !== banner) return false;
+      if (rarity !== 'all' && String(pull.rarity || '') !== rarity) return false;
+      if (query && !pull.name.toLocaleLowerCase('ru-RU').includes(query)) return false;
+      return true;
+    });
+  }
+
+  function renderTable(reset = false) {
+    if (!currentSummary) return;
+    if (reset) visibleRows = PAGE_SIZE;
+    const filtered = filteredPulls();
+    const visible = filtered.slice(0,visibleRows).reverse();
+    ui.rows.replaceChildren();
+    visible.forEach((pull,index) => {
+      const tr = document.createElement('tr');
+      const rarityClass = pull.rarity === 5 ? 'wish-lab-rarity-5'
+        : pull.rarity === 4 ? 'wish-lab-rarity-4' : 'wish-lab-unknown';
+      const pity = pull.rarity === 5 ? pull.pity5 : pull.rarity === 4 ? pull.pity4 : '—';
+      let up = '—';
+      if (pull.rarity === 5 && (pull.featuredStatus === 'featured' || pull.featuredStatus === 'off-banner')) {
+        up = pull.featuredStatus === 'featured' ? 'UP' : 'Не-UP';
+      }
+      const cells = [
+        String(filtered.length - index),
+        formatTime(pull.time),
+        Core.bannerLabel(pull.gachaType),
+        pull.name,
+        pull.rarity ? pull.rarity + '★' : '—',
+        pity == null ? '—' : pity,
+        up
+      ];
+      cells.forEach((value,i) => {
+        const td = document.createElement('td');
+        td.textContent = value;
+        if (i === 4) td.className = rarityClass;
+        if (i === 6 && up === 'UP') td.className = 'wish-lab-rarity-5';
+        tr.append(td);
+      });
+      ui.rows.append(tr);
+    });
+    $('rows-count').textContent = filtered.length.toLocaleString('ru-RU') + ' записей';
+    ui.pageLabel.textContent = 'Показано ' + Math.min(visibleRows,filtered.length).toLocaleString('ru-RU') +
+      ' из ' + filtered.length.toLocaleString('ru-RU');
+    ui.loadMore.hidden = visibleRows >= filtered.length;
+  }
+
+  async function exportHistory() {
+    if (!saved.pulls.length) return;
+    const zone = SERVER_TIMEZONES[saved.server] ?? 1;
+    const payload = Core.exportUigf(saved.pulls,saved.uid,zone,'ru-ru');
+    const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'aurumascend-wish-history-uigf-v4.2.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  async function clearHistory() {
+    if (!saved.pulls.length) return;
+    if (!window.confirm('Удалить всю сохранённую историю круток из этого браузера? Сначала скачай резервную копию, если хочешь сохранить записи.')) return;
+    try { await idbDelete(); }
+    catch (error) { console.warn('IndexedDB clear failed.',error); }
+    try { localStorage.removeItem(LEGACY_KEY); } catch {}
+    saved = {version:2,uid:'',region:'',server:'Europe',updatedAt:'',pulls:[]};
+    updateResults();
+    showMessage(ui.autoMessage,'История удалена из локального хранилища этого браузера.','success');
+  }
+
+  function setupEvents() {
+    ui.autoButton.addEventListener('click',runAutomaticImport);
+    ui.cancelButton.addEventListener('click',()=>importController?.abort());
+    $('toggle-wish-url').addEventListener('click',()=>{
+      ui.url.type = ui.url.type === 'password' ? 'text' : 'password';
+    });
+    $('copy-import-command').addEventListener('click',async()=>{
+      const command = $('wish-import-command').textContent;
+      try {
+        await navigator.clipboard.writeText(command);
+        showMessage(ui.autoMessage,'Команда скопирована. Перед запуском ознакомься с исходником скрипта.','success');
+      } catch {
+        showMessage(ui.autoMessage,'Не удалось скопировать автоматически. Выдели команду вручную.','error');
+      }
+    });
+
+    ui.drop.addEventListener('click',()=>ui.file.click());
+    ui.drop.addEventListener('keydown',event=>{
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); ui.file.click(); }
+    });
+    ui.file.addEventListener('change',()=>loadFile(ui.file.files?.[0]));
+    ['dragenter','dragover'].forEach(type=>ui.drop.addEventListener(type,event=>{
+      event.preventDefault(); ui.drop.classList.add('is-dragging');
+    }));
+    ['dragleave','drop'].forEach(type=>ui.drop.addEventListener(type,event=>{
+      event.preventDefault(); ui.drop.classList.remove('is-dragging');
+    }));
+    ui.drop.addEventListener('drop',event=>loadFile(event.dataTransfer?.files?.[0]));
+    $('analyze-button').addEventListener('click',analyzeText);
+    $('clear-input-button').addEventListener('click',()=>{
+      ui.json.value=''; ui.file.value='';
+      showMessage(ui.importMessage,'Поле ввода очищено.');
+    });
+    $('export-button').addEventListener('click',exportHistory);
+    $('clear-history-button').addEventListener('click',clearHistory);
+    ui.bannerFilter.addEventListener('change',()=>renderTable(true));
+    ui.rarityFilter.addEventListener('change',()=>renderTable(true));
+    ui.search.addEventListener('input',()=>renderTable(true));
+    ui.loadMore.addEventListener('click',()=>{
+      visibleRows += PAGE_SIZE;
+      renderTable(false);
+    });
+  }
+
+  async function init() {
+    setupEvents();
+    try {
+      const response = await fetch('data/banner-history.json',{cache:'no-store'});
+      if (response.ok) {
+        const archive = await response.json();
+        archiveRecords = Array.isArray(archive.records) ? archive.records : [];
+      }
+    } catch (error) {
+      console.warn('Banner archive unavailable for wish classification.',error);
+    }
+
+    saved = await loadSavedHistory();
+    if (saved.pulls.length) {
+      const summary = updateResults();
+      showMessage(ui.autoMessage,'Восстановлено из локального хранилища: ' +
+        summary.total.toLocaleString('ru-RU') + ' записей' +
+        (saved.uid ? ' · UID ' + saved.uid : '') + '. Временная ссылка не нужна для просмотра.','success');
+      showMessage(ui.importMessage,'Сохранённая история восстановлена. Новые записи можно добавить автоимпортом или файлом.');
+    } else {
+      ui.results.hidden = true;
+      ui.empty.hidden = false;
+      showMessage(ui.autoMessage,'Открой историю молитв в игре, получи временный URL и вставь его сюда.');
+    }
+  }
+
+  void init().catch(error=>{
+    console.error('Wish history initialization failed:',error);
+    showMessage(ui.autoMessage,'Не удалось загрузить локальную историю: ' + error.message,'error');
+  });
+})();
