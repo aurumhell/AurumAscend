@@ -16,8 +16,8 @@
   "versionPolicy": {
     "titleRu": "Как проверять актуальность",
     "titleEn": "How to verify freshness",
-    "noteRu": "Версия каталога — 7.3, но это не означает, что каждая внешняя статья обновлена под 7.3. Версия и дата проверяются на самой странице. HoyoBuild используется как основной справочник вариантов ролей; GenshinGuide — как дополнительная сверка. Новый патч проверяй по его оружию, наборам артефактов, механикам и реакциям, а не только по метке версии.",
-    "noteEn": "The catalogue version is 7.3, but this does not mean every external article has been updated for 7.3. Verify the version and date on each page. HoyoBuild is the primary multi-role reference; GenshinGuide is a secondary cross-check. Check new-patch weapons, artifact sets, mechanics and reactions, not just the version badge."
+    "noteRu": "Версия каталога — 7.3, но это не означает, что каждая внешняя статья обновлена под 7.3. Версия и дата проверяются на самой странице. HoyoBuild используется как основной справочник вариантов ролей; GenshinGuide — как дополнительная сверка. Новый патч проверяй по его оружию, наборам артефактов, механикам и реакциям, а не только по метке версии. Для Путешественника даны страницы HoyoBuild по выбранной стихии; общий профиль Путешественника не заменяет профиль конкретной стихии.",
+    "noteEn": "The catalogue version is 7.3, but this does not mean every external article has been updated for 7.3. Verify the version and date on each page. HoyoBuild is the primary multi-role reference; GenshinGuide is a secondary cross-check. Check new-patch weapons, artifact sets, mechanics and reactions, not just the version badge. Traveler links are element-specific HoyoBuild pages; the generic Traveler profile is not a substitute for the selected element."
   },
   "patchReferences": [
     {
@@ -2016,7 +2016,7 @@
           "name": "HoyoBuild",
           "nameRu": "HoyoBuild · роли, оружие, артефакты и команды",
           "nameEn": "HoyoBuild · roles, weapons, artifacts and teams",
-          "url": "https://hoyobuild.com/en/genshin/characters/shogun-raiden",
+          "url": "https://hoyobuild.com/en/genshin/characters/raiden-shogun",
           "kind": "primary-multi-role",
           "versionPolicy": "check-page-version",
           "noteRu": "Сверяй версию и дату обновления в самой статье: у старых персонажей страница может относиться к предыдущему патчу.",
