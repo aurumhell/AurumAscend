@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-history.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
+          cp index.html privacy-policy.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-history.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
           cp avatar.png tsaritsa-icon.png danica-icon.webp Silverdawn-splash-art.webp _site/
           cp -R css js assets i18n data _site/
           echo "Files prepared for GitHub Pages:"
@@ -52,6 +52,8 @@ jobs:
           node --check _site/js/wish-history-drive.js
           node --check _site/js/supabase-config.js
           test -s _site/index.html
+          test -s _site/privacy-policy.html
+          node scripts/test-privacy-policy.mjs
           test -s _site/card.html
           test -s _site/weapons.html
           test -s _site/weapon.html
