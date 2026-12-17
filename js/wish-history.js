@@ -368,7 +368,13 @@
       if (!summary.total) showMessage(ui.autoMessage,'Импорт завершён, но API не вернул записей для выбранного аккаунта.','error');
     } catch (error) {
       if (error.name === 'AbortError') {
-        showMessage(ui.autoMessage,'Импорт остановлен. Уже сохранено: ' + working.pulls.length.toLocaleString('ru-RU') + ' записей. Можно продолжить новым импортом.','error');
+        try {
+          if (working.pulls.length) await persistHistory(working);
+        } catch (saveError) {
+          console.warn('Could not checkpoint interrupted wish import.',saveError);
+        }
+        updateResults();
+        showMessage(ui.autoMessage,'Импорт остановлен. Сохранено: ' + working.pulls.length.toLocaleString('ru-RU') + ' записей. Можно продолжить новым импортом.','error');
       } else {
         try {
           if (working.pulls.length) await persistHistory(working);
@@ -518,17 +524,22 @@
     $('luck-featured').textContent = summary.featured.toLocaleString('ru-RU');
     $('luck-off-banner').textContent = summary.offBanner.toLocaleString('ru-RU');
     $('luck-featured-rate').textContent = summary.featuredRate == null ? '—' : formatNumber(summary.featuredRate) + '%';
-    const charFive = summary.pools.character;
     const lastCharacter5 = summary.pulls.slice().reverse().find(p => p.poolType === 'character' && p.rarity === 5 && p.featuredStatus !== 'unknown');
-    $('luck-guarantee-state').textContent = lastCharacter5?.featuredStatus === 'off-banner'
-      ? 'Следующее 5★ — гарантия UP'
-      : lastCharacter5?.featuredStatus === 'featured' ? 'Гарант UP использован' : 'Недостаточно данных';
+    const guarantee = $('luck-guarantee-state');
+    if (guarantee) {
+      guarantee.textContent = lastCharacter5?.featuredStatus === 'off-banner'
+        ? 'Следующее 5★ — гарантия UP'
+        : lastCharacter5?.featuredStatus === 'featured' ? 'Последнее 5★ было UP · далее 50/50'
+        : 'Недостаточно данных для оценки гаранта';
+    }
     $('luck-featured-note').textContent = 'Сравнение с составом баннера по дате и типу молитвы. У оружейного баннера выбор пути Эпитома не содержится в API истории.';
 
     const activePools = Object.values(summary.pools).filter(pool=>pool.pulls>0);
     $('banner-summary').innerHTML = activePools.map(pool => {
       const pity = pool.hardPity ? Math.min(100,pool.current5Pity / pool.hardPity * 100) : 0;
-      const hard = pool.hardPity ? pool.current5Pity + ' / ' + pool.hardPity : pool.current5Pity + ' круток';
+      const shown5 = (pool.current5PityPartial ? '~' : '') + pool.current5Pity;
+      const shown4 = (pool.current4PityPartial ? '~' : '') + pool.current4Pity;
+      const hard = pool.hardPity ? shown5 + ' / ' + pool.hardPity : shown5 + ' круток';
       return '<article class="wish-lab-pool-card">' +
         '<div class="wish-lab-pool-top"><span>' + escapeHtml(pool.label) + '</span><strong>' + pool.pulls.toLocaleString('ru-RU') + '</strong></div>' +
         '<div class="wish-lab-pool-metrics"><div><small>5★ pity</small><b>' + hard + '</b></div><div><small>4★ pity</small><b>' + pool.current4Pity + ' / 10</b></div><div><small>Выпало 5★</small><b>' + pool.five + '</b></div></div>' +
@@ -567,7 +578,9 @@
       const tr = document.createElement('tr');
       const rarityClass = pull.rarity === 5 ? 'wish-lab-rarity-5'
         : pull.rarity === 4 ? 'wish-lab-rarity-4' : 'wish-lab-unknown';
-      const pity = pull.rarity === 5 ? pull.pity5 : pull.rarity === 4 ? pull.pity4 : '—';
+      const pityValue = pull.rarity === 5 ? pull.pity5 : pull.rarity === 4 ? pull.pity4 : null;
+      const pityPartial = pull.rarity === 5 ? pull.pity5Partial : pull.rarity === 4 ? pull.pity4Partial : false;
+      const pity = pityValue == null ? '—' : (pityPartial ? '~' : '') + pityValue;
       let up = '—';
       if (pull.rarity === 5 && (pull.featuredStatus === 'featured' || pull.featuredStatus === 'off-banner')) {
         up = pull.featuredStatus === 'featured' ? 'UP' : 'Не-UP';
