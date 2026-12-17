@@ -250,7 +250,9 @@
     "homeToolWeaponsTitle": "Weapons",
     "homeToolWeaponsCopy": "Stats, passive effects, ascension materials and compatibility.",
     "homeToolBannersTitle": "Event banners",
-    "homeToolBannersCopy": "Featured characters and weapons in the current wish phase."
+    "homeToolBannersCopy": "Featured characters and weapons in the current wish phase.",
+    "homeToolWishesTitle": "Wish history",
+    "homeToolWishesCopy": "Import wishes, track pity, guarantees and your pull luck."
   },
   "elements": {
     "Anemo": "Anemo",

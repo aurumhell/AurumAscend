@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import Core from '../js/wish-history-core.js';
+
+const archive = [
+  {
+    type:'character', version:'7.3', phase:1,
+    startDate:'2026-12-16', endDate:'2027-01-05',
+    featured:[{kind:'character',name:'Anastasya',nameRu:'Анастасия'}]
+  },
+  {
+    type:'character', version:'7.3', phase:1,
+    startDate:'2026-12-16', endDate:'2027-01-05',
+    featured:[{kind:'character',name:'Danica',nameRu:'Даника'}]
+  },
+  {
+    type:'weapon', version:'7.3', phase:1,
+    startDate:'2026-12-16', endDate:'2027-01-05',
+    featured:[{kind:'weapon',name:'Silverdawn',nameRu:'Серебряный рассвет'}]
+  }
+];
+
+const rows = [
+  {id:'100',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:00:00',name:'Anastasya',item_type:'Character',rank_type:'5',item_id:'10001'},
+  {id:'101',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:01:00',name:'Layla',item_type:'Character',rank_type:'4',item_id:'10002'},
+  {id:'102',uid:'700000001',gacha_type:'400',time:'2026-12-16 10:02:00',name:'Danica',item_type:'Character',rank_type:'5',item_id:'10003'},
+  {id:'103',uid:'700000001',gacha_type:'302',time:'2026-12-16 10:03:00',name:'Silverdawn',item_type:'Weapon',rank_type:'5',item_id:'20001'},
+  {id:'104',uid:'700000001',gacha_type:'200',time:'2026-12-16 10:04:00',name:'Debate Club',item_type:'Weapon',rank_type:'3',item_id:'30001'},
+  {id:'105',uid:'700000001',gacha_type:'100',time:'2026-12-16 10:05:00',name:'Cool Steel',item_type:'Weapon',rank_type:'3',item_id:'30002'}
+];
+
+const extracted = Core.extractRows({
+  info:{uid:'700000001',timezone:1},
+  hk4e:[{uid:'700000001',timezone:1,lang:'ru-ru',list:rows}]
+});
+assert.equal(extracted.uid,'700000001');
+assert.equal(extracted.rows.length,6);
+
+const normalized = Core.normalizeRows(extracted.rows,extracted.uid);
+assert.equal(normalized.pulls.length,6);
+assert.equal(normalized.pulls[0].time,'2026-12-16 10:00:00','Wish timestamp must be preserved verbatim');
+assert.equal(Core.poolType('400'),'character','The second character event code shares the character pity pool');
+assert.equal(Core.poolType('302'),'weapon');
+
+const summary = Core.summarize(rows,archive);
+assert.equal(summary.total,6);
+assert.equal(summary.five,3);
+assert.equal(summary.four,1);
+assert.equal(summary.pools.character.pulls,3,'Codes 301 and 400 must be one combined pity pool');
+assert.equal(summary.pools.character.five,2);
+assert.equal(summary.pools.character.current5Pity,0);
+assert.equal(summary.pools.character.current4Pity,0,'A 5-star also resets the 4-star pity counter');
+assert.equal(summary.pools.character.current5PityPartial,false);
+assert.equal(summary.pools.character.featured,2);
+assert.equal(summary.featured,3);
+assert.equal(summary.pools.weapon.five,1);
+assert.equal(summary.pools.standard.pulls,1);
+assert.equal(summary.pools.beginner.pulls,1);
+
+const normalizedSummary = summary.pulls;
+const firstCharacterFive = normalizedSummary.find(p=>p.id==='100');
+const secondCharacterFive = normalizedSummary.find(p=>p.id==='102');
+assert.equal(firstCharacterFive.pity5,1);
+assert.equal(firstCharacterFive.pity5Partial,true,'The first 5-star in a truncated history must be marked approximate');
+assert.equal(secondCharacterFive.pity5,2,'Pity carries between gacha_type 301 and 400');
+assert.equal(secondCharacterFive.pity5Partial,false,'Pity after a known 5-star anchor is exact');
+assert.equal(secondCharacterFive.featuredStatus,'featured');
+
+const deduped = Core.mergeRows(rows,rows,'700000001');
+assert.equal(deduped.length,rows.length,'Merging the same API page twice must not duplicate wishes');
+assert.equal(Core.recordKey(rows[0],'700000001'),Core.recordKey(rows[0],'700000001'));
+
+const exportData = Core.exportUigf(rows,'700000001',1,'ru-ru');
+assert.equal(exportData.info.version,'v4.2');
+assert.equal(exportData.hk4e[0].uid,'700000001');
+assert.equal(exportData.hk4e[0].list[2].gacha_type,'400');
+assert.equal(exportData.hk4e[0].list[2].uigf_gacha_type,'301','400 must map to the shared character-pool UIGF type');
+assert.equal(exportData.hk4e[0].list[2].time,'2026-12-16 10:02:00');
+
+const importedChineseOrLegacy = Core.normalizeRows([
+  {id:'1',gacha_type:'301',time:'2026-12-16 10:00:00',name:'Furina',rank_type:'5'},
+  {id:'2',gacha_type:'400',time:'2026-12-16 10:01:00',name:'Danica',rank_type:'5'}
+]);
+const charSummary = Core.summarize(importedChineseOrLegacy.pulls,archive);
+assert.equal(charSummary.pools.character.five,2);
+assert.equal(charSummary.pools.character.pulls,2);
+
+const malformed = Core.normalizeRows([
+  {id:'x',gacha_type:'301',time:'not a date',name:'Invalid'},
+  {id:'y',gacha_type:'301',time:'2026-12-16 10:00:00',name:''}
+]);
+assert.equal(malformed.pulls.length,0);
+assert.equal(malformed.skipped,2);
+
+console.log('Wish history core tests passed: UIGF import/export, shared character pity, reset rules, deduplication, featured matching and partial-window accuracy.');
+

@@ -48,3 +48,64 @@
 .wish-lab-howto a:hover{text-decoration:underline}
 .wish-lab-auto-warning{font-size:10px;line-height:1.7;color:#8392b4;margin:13px 0 0}
 @media(max-width:640px){.wish-lab-auto-panel{padding:19px}.wish-lab-form-grid{grid-template-columns:1fr}.wish-lab-auto-actions{align-items:stretch;flex-direction:column}.wish-lab-auto-actions .wish-lab-button{width:100%}}
+
+
+/* Wish history analytics, pity pools and responsive filters. */
+.wish-lab-account-label{margin:8px 0 0;color:#8f9dbd;font-size:10px;line-height:1.55}
+.wish-lab-export-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.wish-lab-small-note{margin:14px 0 0;color:#8392b4;font-size:10px;line-height:1.7}
+.wish-lab-pool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wish-lab-pool-card{min-width:0;padding:14px;border:1px solid rgba(183,197,238,.12);border-radius:11px;background:rgba(7,14,34,.4)}
+.wish-lab-pool-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;color:#cbd5ed;font-size:11px;line-height:1.4}
+.wish-lab-pool-top strong{color:#f1d89c;font:600 21px Cinzel,serif}
+.wish-lab-pool-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.wish-lab-pool-metrics>div{display:grid;gap:4px;min-width:0}
+.wish-lab-pool-metrics small{color:#8797ba;font-size:9px}
+.wish-lab-pool-metrics b{color:#e6edf9;font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.wish-lab-pool-track{height:5px;margin-top:12px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.08)}
+.wish-lab-pool-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7ecbd6,#e4c27e)}
+.wish-lab-pool-foot{display:block;margin-top:8px;color:#8f9dbd;font-size:9px}
+.wish-lab-luck-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:13px}
+.wish-lab-luck-card{padding:21px}
+.wish-lab-luck-eyebrow{color:var(--wl-gold);font-size:9px;font-weight:900;letter-spacing:.17em}
+.wish-lab-luck-card h3{margin:7px 0 16px;font:600 18px Cinzel,serif}
+.wish-lab-luck-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wish-lab-luck-metrics>div{min-width:0}
+.wish-lab-luck-metrics span{display:block;min-height:28px;color:#91a0c2;font-size:9px;line-height:1.4}
+.wish-lab-luck-metrics strong{display:block;margin-top:5px;color:#f0d99e;font:600 20px Cinzel,serif;overflow-wrap:anywhere}
+.wish-lab-luck-card p{margin:14px 0 0;color:#8191b2;font-size:10px;line-height:1.7}
+.wish-lab-history-toolbar{display:grid;grid-template-columns:180px 150px minmax(180px,1fr);gap:10px;margin-bottom:14px}
+.wish-lab-history-toolbar .wish-lab-field{gap:6px}
+.wish-lab-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;color:#8d9cbd;font-size:10px}
+.wish-lab-empty-panel{margin:26px 0;padding:35px 20px;border:1px dashed rgba(216,189,131,.22);border-radius:14px;background:rgba(8,15,37,.22);text-align:center}
+.wish-lab-empty-panel[hidden]{display:none}
+.wish-lab-empty-mark{color:var(--wl-gold);font-size:30px}
+.wish-lab-empty-panel h2{margin:9px 0;color:#e8dfc9;font:600 21px Cinzel,serif}
+.wish-lab-empty-panel p{max-width:520px;margin:0 auto;color:#91a0c2;font-size:11px;line-height:1.7}
+.wish-lab-note a{color:#e3c27e;text-decoration:none}
+.wish-lab-note a:hover{text-decoration:underline}
+.wish-lab-howto-steps{margin:12px 0 13px;padding-left:19px;color:#aab8d2;line-height:1.8}
+.wish-lab-command-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;border:1px solid rgba(183,197,238,.12);border-radius:9px;background:rgba(7,14,34,.5)}
+.wish-lab-command-wrap code{min-width:0;max-height:92px;overflow:auto;color:#c9d7ed;font:10px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+.wish-lab-howto p{font-size:10px}
+@media(max-width:700px){
+ .wish-lab-pool-grid,.wish-lab-luck-grid{grid-template-columns:1fr}
+ .wish-lab-export-actions{width:100%;justify-content:flex-start}
+ .wish-lab-history-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wish-lab-history-search{grid-column:1/-1}
+ .wish-lab-pool-metrics{gap:5px}
+ .wish-lab-command-wrap{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ .wish-lab-luck-card{padding:16px}
+ .wish-lab-luck-metrics{gap:5px}
+ .wish-lab-luck-metrics strong{font-size:17px}
+ .wish-lab-pool-card{padding:11px}
+ .wish-lab-history-toolbar{grid-template-columns:1fr}
+ .wish-lab-history-search{grid-column:auto}
+ .wish-lab-results-heading{align-items:flex-start;flex-direction:column}
+ .wish-lab-results-heading>.wish-lab-export-actions{width:100%}
+ .wish-lab-command-wrap .wish-lab-button{width:100%}
+}
+
+.wish-lab-guarantee-state{padding:9px 10px;border-left:2px solid rgba(229,194,123,.55);border-radius:0 6px 6px 0;background:rgba(229,194,123,.055);color:#e5cc91!important}

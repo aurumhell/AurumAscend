@@ -32,15 +32,20 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
+          cp index.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-history.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
           cp avatar.png tsaritsa-icon.png danica-icon.webp Silverdawn-splash-art.webp _site/
           cp -R css js assets i18n data _site/
           echo "Files prepared for GitHub Pages:"
           find _site -maxdepth 2 -type f | sort
+          test -s _site/wish-history.html
+          test -s _site/js/wish-history.js
+          test -s _site/js/wish-history-core.js
           test -s _site/wish-lab-7d4c9f2b8a61e3f0c5d9.html
           test -s _site/js/wish-lab.js
           test -s _site/css/wish-lab.css
           node --check _site/js/wish-lab.js
+          node --check _site/js/wish-history.js
+          node --check _site/js/wish-history-core.js
           node --check _site/js/supabase-config.js
           test -s _site/index.html
           test -s _site/card.html
@@ -82,6 +87,7 @@ jobs:
           node --check _site/js/custom-character-kits.js
           node -e "for (const file of ['_site/i18n/ru.json','_site/i18n/en.json','_site/data/character-tier-list.json','_site/data/character-role-tiers-7.3.json','_site/data/character-constellation-tiers-7.3.json','_site/data/banner-history.json']) JSON.parse(require('fs').readFileSync(file,'utf8'))"
           node scripts/test-banner-history.mjs
+          node scripts/test-wish-history.mjs
           node scripts/test-tier-data.mjs
           node - <<'NODE'
           global.window = {};
