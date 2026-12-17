@@ -148,7 +148,7 @@ try{
     image.dispatchEvent(new Event('error'));
     return Boolean(card.querySelector('.tier-character-icon-placeholder'));
   });
-  if(baseline.roleHeads.join('|')!=='Main DPS|Sub-DPS|Support')failures.push('Default role view must show Main DPS, Sub-DPS and Support columns.');
+  if(baseline.roleHeads.join('|')!=='Основной ДД|Саб-ДД|Поддержка')failures.push('Default role view must show Main DPS, Sub-DPS and Support columns.');
   if(baseline.raidenPlacements!==2)failures.push('Icy Veins role view must show Raiden in Main DPS and Sub-DPS only.');
   if(baseline.anastasyaPlacements!==2)failures.push('Anastasya must appear in Main DPS and Support.');
   if(baseline.danicaPlacements!==1)failures.push('Danica must appear in the Icy Veins Support column.');
@@ -180,7 +180,7 @@ try{
     const sucrose=document.querySelector('.tier-character-card[data-character-key="sucrose"]');
     return {columns,danica,anastasya,sucroseC:sucrose?.dataset.constellation||null,hasCbadges:document.querySelectorAll('.tier-constellation-badge').length>0};
   });
-  if(conBaseline.columns.join('|')!=='On-Field DPS|Damage Support|Pure Support / Sustain')failures.push('Constellation view must use Prydwen role columns.');
+  if(conBaseline.columns.join('|')!=='Основной ДД|Саб-ДД|Саппорт / Sustain')failures.push('Constellation view must use Prydwen role columns.');
   if(conBaseline.danica.length!==2||conBaseline.danica.some(x=>x.c!=='0'))failures.push('Danica must show separate C0 on-field DPS and support placements in Prydwen view.');
   if(conBaseline.anastasya.length!==2||conBaseline.anastasya.some(x=>x.c!=='0'))failures.push('Anastasya must show separate C0 Main DPS and Damage Support placements.');
   if(conBaseline.sucroseC!=='6')failures.push('Sucrose must retain Prydwen C6 support baseline.');
