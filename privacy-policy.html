@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a3c">
+  <meta name="description" content="Политика конфиденциальности AurumAscend: локальное хранение истории молитв и резервные копии в Google Drive.">
+  <title>Политика конфиденциальности — AurumAscend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/aurum-experience.css">
+  <link rel="stylesheet" href="css/privacy-policy.css">
+</head>
+<body class="privacy-policy-page" data-page="privacy-policy">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar"></header>
+
+  <main class="policy-shell">
+    <section class="policy-hero">
+      <p class="eyebrow">AURUMASCEND · PRIVACY</p>
+      <h1>Политика конфиденциальности</h1>
+      <p class="policy-meta">Последнее обновление: 18 декабря 2026 года</p>
+      <p class="policy-lead">Здесь описано, какие данные обрабатывает AurumAscend, где они хранятся и что происходит при подключении Google Drive.</p>
+      <nav class="policy-language-links" aria-label="Выбор языка раздела">
+        <a href="#russian">Русский</a>
+        <a href="#english">English</a>
+      </nav>
+    </section>
+
+    <article class="policy-card" id="russian" lang="ru">
+      <p class="policy-kicker">РУССКАЯ ВЕРСИЯ</p>
+      <h2>1. Кто отвечает за проект</h2>
+      <p>AurumAscend — независимый фанатский веб-проект, который разрабатывается под именем AurumHell. По вопросам конфиденциальности можно написать на <a href="mailto:pestnik9@gmail.com">pestnik9@gmail.com</a>.</p>
+
+      <h2>2. Какие данные обрабатываются</h2>
+      <h3>История молитв и данные профиля игры</h3>
+      <p>При импорте истории приложение обрабатывает записи о молитвах: UID аккаунта, тип баннера, название и тип предмета, редкость, дату и время, идентификаторы записи и предмета, а также количество. Эти данные сохраняются локально в IndexedDB браузера на устройстве пользователя. Если IndexedDB недоступна, приложение использует localStorage как резервный вариант. Импортированные файлы UIGF/JSON и CSV/XLSX обрабатываются в браузере.</p>
+      <p>Локальная история не отправляется на сервер AurumAscend для построения статистики или отображения графиков. Она остаётся в браузере, пока пользователь сам не очистит её или данные сайта.</p>
+
+      <h3>Импорт из HoYoverse</h3>
+      <p>При выборе автоматического импорта пользователь вставляет временную HTTPS-ссылку истории молитв. Браузер передаёт эту ссылку в серверную функцию Supabase, размещённую для проекта. Функция извлекает из неё временный параметр authkey и использует его для запроса соответствующей страницы официального API HoYoverse. Произвольный адрес, переданный в ссылке, не открывается.</p>
+      <p>Код функции не записывает ссылку, authkey, UID или полученные записи в базу данных и не выводит их в журналы приложения. Однако временная ссылка и authkey обрабатываются инфраструктурой Supabase при выполнении функции, а сам запрос с authkey направляется к API HoYoverse. Используйте только свою временную ссылку и не публикуйте её. После истечения срока действия получите новую ссылку в игре.</p>
+
+      <h3>Резервная копия Google Drive</h3>
+      <p>Подключение Google Drive необязательно. Только после нажатия пользователем кнопки «Сохранить в Google Drive» приложение запускает авторизацию Google и просит разрешение <code>https://www.googleapis.com/auth/drive.file</code>. Это разрешение используется для создания резервного файла AurumAscend и последующего обновления этого же файла. Приложение не запрашивает общий доступ ко всему содержимому Google Диска и не предназначено для просмотра посторонних файлов.</p>
+      <p>В Google Drive отправляется файл UIGF 4.2 с UID и записями истории молитв, в том числе типом баннера, названием предмета, датой и временем, редкостью и идентификаторами. Приложение ищет свой резервный файл по имени <code>AurumAscend-Wish-History-UIGF-v4.2.json</code>, читает его метаданные и обновляет его при следующих сохранениях. Файл создаётся и хранится в Google Диске самого пользователя.</p>
+      <p>OAuth access token используется в памяти текущей вкладки браузера для запросов к Google Drive API. Код AurumAscend не сохраняет этот токен в localStorage или IndexedDB и не отправляет его на сервер AurumAscend или Supabase. Пароль Google приложение не получает. Авторизация и хранение файла регулируются также политиками Google.</p>
+
+      <h2>3. Для чего используются данные</h2>
+      <p>Данные истории используются только для показа журнала молитв, расчёта pity и статистики, объединения импортированных записей и формирования резервного файла по стандарту UIGF. Google Drive используется только для функции резервного копирования, которую пользователь запускает сам.</p>
+
+      <h2>4. Передача третьим сторонам</h2>
+      <p>AurumAscend не продаёт персональные данные и не использует данные Google Drive для рекламы. В зависимости от выбранных функций запросы обрабатывают следующие поставщики:</p>
+      <ul>
+        <li><strong>GitHub Pages</strong> — размещает статические файлы сайта.</li>
+        <li><strong>Supabase</strong> — предоставляет каталог и изображения проекта, а также выполняет функцию-посредник для автоматического импорта истории.</li>
+        <li><strong>HoYoverse</strong> — получает запросы к официальному API истории молитв при автоматическом импорте.</li>
+        <li><strong>Google</strong> — предоставляет OAuth и Google Drive API, когда пользователь подключает диск и сохраняет резервную копию.</li>
+        <li><strong>Google Fonts и jsDelivr</strong> — могут предоставлять шрифты и клиентские библиотеки сайта.</li>
+      </ul>
+      <p>Эти поставщики обрабатывают технические данные запросов в соответствии со своими правилами и политиками конфиденциальности. AurumAscend не управляет их независимыми системами и сроками хранения технических журналов.</p>
+
+      <h2>5. Хранение и удаление</h2>
+      <p>Локальную историю можно удалить кнопкой «Очистить локальную историю» на странице истории круток или очистив данные сайта в браузере. Резервный файл в Google Drive пользователь может удалить непосредственно в своём Диске. Доступ приложения можно отозвать в <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">настройках доступа Google-аккаунта</a>.</p>
+      <p>Разработчик не имеет доступа к Google Drive пользователя и не может удалить файл из его аккаунта от имени пользователя.</p>
+
+      <h2>6. Безопасность</h2>
+      <p>Сайт работает по HTTPS. Доступ к Google Drive ограничен разрешением <code>drive.file</code>; токен авторизации не сохраняется в постоянном хранилище сайта. Пользователь сам решает, импортировать ли историю и создавать ли резервную копию.</p>
+
+      <h2>7. Изменения политики и связь</h2>
+      <p>Текст может обновляться при изменении функций или способов обработки данных. Актуальная версия всегда доступна на этой странице. Вопросы и запросы по конфиденциальности: <a href="mailto:pestnik9@gmail.com">pestnik9@gmail.com</a>.</p>
+      <p class="policy-footnote">AurumAscend — независимый фанатский проект. Он не связан с HoYoverse.</p>
+    </article>
+
+    <article class="policy-card" id="english" lang="en">
+      <p class="policy-kicker">ENGLISH VERSION</p>
+      <h2>1. Project and contact</h2>
+      <p>AurumAscend is an independent fan-made website developed under the name AurumHell. For privacy questions, contact <a href="mailto:pestnik9@gmail.com">pestnik9@gmail.com</a>.</p>
+
+      <h2>2. Data processed by the website</h2>
+      <h3>Wish history and game profile data</h3>
+      <p>When a user imports wish history, the app processes wish records, including the game account UID, banner type, item name and type, rarity, date and time, record and item identifiers, and item count. The history is stored locally in the user's browser using IndexedDB. If IndexedDB is unavailable, the app uses localStorage as a fallback. UIGF/JSON and CSV/XLSX imports are processed in the browser.</p>
+      <p>Imported history is not sent to AurumAscend's application server for statistics or charts. It remains in the browser until the user clears it or removes the website's browser data.</p>
+
+      <h3>HoYoverse automatic import</h3>
+      <p>For automatic import, the user pastes a temporary HTTPS wish-history URL. The browser sends that URL to the project's Supabase Edge Function. The function extracts the temporary authkey parameter and uses it to request the relevant page from the official HoYoverse wish-history API. The function does not fetch an arbitrary URL supplied by the user.</p>
+      <p>The function's application code does not write the URL, authkey, UID, or returned wish records to a database or application logs. However, the temporary URL and authkey are processed by Supabase infrastructure while the function runs, and the authkey is included in the request sent to HoYoverse. Use only your own temporary URL and do not publish it. Obtain a new URL from the game after the old one expires.</p>
+
+      <h3>Google Drive backup</h3>
+      <p>Google Drive is optional. Only after the user clicks “Save to Google Drive” does the app start Google authorization and request the <code>https://www.googleapis.com/auth/drive.file</code> permission. This permission is used to create the AurumAscend backup file and update that same file later. The app does not request general access to all Google Drive content and is not designed to browse unrelated files.</p>
+      <p>The uploaded UIGF 4.2 backup contains the game account UID and wish records, including banner type, item name, date and time, rarity, and identifiers. The app looks for its backup by the name <code>AurumAscend-Wish-History-UIGF-v4.2.json</code>, reads that file's metadata, and updates it on subsequent saves. The file is created and stored in the user's own Google Drive.</p>
+      <p>The OAuth access token is used in the current browser tab's memory for requests to the Google Drive API. AurumAscend code does not store the token in localStorage or IndexedDB and does not send it to the AurumAscend or Supabase server. The app does not receive the user's Google password. Google authorization and file storage are also subject to Google's policies.</p>
+
+      <h2>3. Purposes of use</h2>
+      <p>Wish-history data is used only to display the wish log, calculate pity and statistics, merge imported records, and generate a backup in the UIGF format. Google Drive is used only for the backup feature initiated by the user.</p>
+
+      <h2>4. Third-party services</h2>
+      <p>AurumAscend does not sell personal data or use Google Drive data for advertising. Depending on the features used, requests may be processed by:</p>
+      <ul>
+        <li><strong>GitHub Pages</strong> — hosts the website's static files.</li>
+        <li><strong>Supabase</strong> — provides the project's catalog and images and runs the proxy function for automatic wish-history import.</li>
+        <li><strong>HoYoverse</strong> — receives requests to its official wish-history API during automatic import.</li>
+        <li><strong>Google</strong> — provides OAuth and the Google Drive API when a user connects Drive and saves a backup.</li>
+        <li><strong>Google Fonts and jsDelivr</strong> — may provide fonts and client-side website libraries.</li>
+      </ul>
+      <p>These providers process request-related technical data under their own privacy policies and terms. AurumAscend does not control their independent systems or technical-log retention.</p>
+
+      <h2>5. Storage and deletion</h2>
+      <p>Users can remove local wish history with the “Clear local history” button on the Wish History page or by clearing this website's browser data. Users can delete the backup file directly from their Google Drive. App access can be revoked in <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account permissions</a>.</p>
+      <p>The developer does not have access to a user's Google Drive and cannot delete files from that account on the user's behalf.</p>
+
+      <h2>6. Security</h2>
+      <p>The website uses HTTPS. Google Drive access is limited to the <code>drive.file</code> permission, and the authorization token is not stored in the website's persistent browser storage. Users choose whether to import history and whether to create a backup.</p>
+
+      <h2>7. Changes and contact</h2>
+      <p>This policy may be updated when website features or data practices change. The current version is always available on this page. Privacy contact: <a href="mailto:pestnik9@gmail.com">pestnik9@gmail.com</a>.</p>
+      <p class="policy-footnote">AurumAscend is an independent fan-made project and is not affiliated with HoYoverse.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span>AurumAscend — независимый фанатский проект.</span>
+    <a href="index.html">На главную / Home</a>
+    <span>Не связан с HoYoverse.</span>
+  </footer>
+  <script src="js/site-nav.js"></script>
+</body>
+</html>
