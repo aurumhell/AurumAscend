@@ -42,6 +42,8 @@ jobs:
           node --check scripts/sync-catalog.mjs
           node --check scripts/aurum-asset-manager/import-legacy.mjs
           node --check scripts/test-build-guide-coverage.mjs
+          node --check scripts/test-tier-data.mjs
+          node --check scripts/test-tier-list.mjs
 
       - name: Validate application JSON data
         run: |
@@ -52,7 +54,9 @@ jobs:
             'i18n/en.json',
             'data/character-build-index.json',
             'data/character-tier-list.json',
-            'data/build-guide-sources-7.3.json'
+            'data/build-guide-sources-7.3.json',
+            'data/character-role-tiers-7.3.json',
+            'data/character-constellation-tiers-7.3.json'
           ];
           for (const file of files) {
             JSON.parse(readFileSync(file, 'utf8'));
@@ -62,3 +66,6 @@ jobs:
 
       - name: Check character build-guide source coverage
         run: node scripts/test-build-guide-coverage.mjs
+
+      - name: Check Version 7.3 tier data and constellation coverage
+        run: node scripts/test-tier-data.mjs
