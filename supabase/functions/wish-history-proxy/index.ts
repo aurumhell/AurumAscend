@@ -1,6 +1,6 @@
 const ALLOWED_ORIGIN = "https://aurumhell.github.io";
 const PAGE_SIZE_MAX = 20;
-const GACHA_TYPES = new Set(["100", "200", "301", "302", "500"]);
+const GACHA_TYPES = new Set(["100", "200", "301", "302", "400", "500"]);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
