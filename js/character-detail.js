@@ -500,6 +500,33 @@ function translatedEditorialRole(slug,role){
  }
  return result;
 }
+function renderGuideReferencePanel(){
+ const entry=character?.buildGuideReferences;
+ const sources=(entry?.sources||[]).filter(source=>/^https:\/\//i.test(String(source.url||'')));
+ if(!sources.length)return '';
+ const nameFor=source=>lang==='en'?(source.nameEn||source.name||source.id):(source.nameRu||source.name||source.id);
+ const noteFor=source=>lang==='en'?(source.noteEn||'Check the page version and update date.'):(source.noteRu||'Проверь версию и дату обновления на странице.');
+ const statusFor=source=>{
+  if(source.versionPolicy==='verified-7.3')return lang==='en'?'7.3 page verified':'Страница версии 7.3';
+  if(source.versionPolicy==='site-marked-7.3-game-data-caveat')return lang==='en'?'7.3 label · cross-check game data':'Метка 7.3 · нужна сверка игровых данных';
+  return lang==='en'?'Check page version':'Версию проверить на странице';
+ };
+ const policy=character?.buildGuideVersionPolicy;
+ const policyNote=lang==='en'?(policy?.noteEn||'Check the guide page version and update date.'):(policy?.noteRu||'Сверяй версию и дату обновления на самой странице.');
+ const baseline=character?.buildBuildBaselineVersion;
+ const baselineNote=baseline&&baseline!=='7.3'
+  ?'<p class="detail-build-note">'+(lang==='en'
+    ?'Local imported build baseline: v'+esc(baseline)+'. This is a useful starting point, not a 7.3 verification.'
+    :'Локальная импортированная база сборок: v'+esc(baseline)+'. Это исходная точка, а не подтверждение актуальности для 7.3.')+'</p>'
+  :'';
+ return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel">'+
+  '<h3>'+(lang==='en'?'Version 7.3 guide references':'Источники гайдов для версии 7.3')+'</h3>'+
+  '<p class="detail-build-note">'+esc(policyNote)+'</p>'+
+  '<div>'+sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(nameFor(source))+'</b>'+
+   '<small>'+esc(statusFor(source))+'</small><small>'+esc(noteFor(source))+'</small></a>').join('')+'</div>'+
+  baselineNote+
+ '</section>';
+}
 function renderEditorialBuild(){
  const person=window.AURUM_EDITORIAL_BUILDS[key];
  const roles=editorialRoles();
@@ -527,7 +554,7 @@ function renderEditorialBuild(){
    '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subs||'<li>'+t('noStat')+'</li>')+'</ol><p class="detail-build-note detail-build-targets">'+esc(locale(role,'targets')||role.targets||'')+'</p></section>'+
    '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><p class="detail-build-note">'+esc(locale(role,'talent')||role.talent||'')+'</p></section>'+
    '<section class="detail-build-panel"><h3>'+t('rotation')+'</h3><p class="detail-build-note">'+esc(locale(role,'usage')||role.usage||'')+'</p><ol class="detail-substat-list">'+rotation+'</ol></section>'+
-  '</div>'+teamHtml+sourcesHtml;
+  '</div>'+teamHtml+sourcesHtml+renderGuideReferencePanel();
  content.querySelectorAll('[data-editorial-role]').forEach(button=>button.addEventListener('click',()=>{
   editorialRole=button.dataset.editorialRole;renderEditorialBuild();
  }));
@@ -580,7 +607,7 @@ function renderRemoteBuild(){
    '<section class="detail-build-panel"><h3>'+t('mainStats')+'</h3>'+(statHtml||'<p class="detail-muted">'+t('noStat')+'</p>')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subHtml||'<li>'+t('noStat')+'</li>')+'</ol></section>'+
    '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><div class="detail-talent-list">'+(talentHtml||'<span class="detail-muted">'+t('noStat')+'</span>')+'</div>'+talentNotes+'</section>'+
-   buildExtras+'</div>';
+   buildExtras+'</div>'+renderGuideReferencePanel();
   hydrateItemImages(host);
  };
  content.querySelectorAll('[data-role-index]').forEach(button=>button.addEventListener('click',()=>{
@@ -896,10 +923,22 @@ async function changeTravelerElement(value){
 async function loadBuildIndex(){
  buildRoot='';buildRoles=[];
  try{
-  const manifest=await get('data/character-build-index.json');
+  const [manifest,guideRegistry]=await Promise.all([
+   get('data/character-build-index.json'),
+   get('data/build-guide-sources-7.3.json').catch(()=>null)
+  ]);
   character.buildSourceCheckedAt=manifest.sourceCheckedAt||'';
   character.buildSourceLatestChangelogDate=manifest.sourceLatestChangelogDate||'';
+  character.buildBuildBaselineVersion=manifest.version||'';
   const buildKey=isTravelerProfile()?'traveler':key;
+  const guideAliases={
+   'raiden-shogun':'shogun-raiden',raiden:'shogun-raiden',
+   ayaka:'kamisato-ayaka',ayato:'kamisato-ayato',kokomi:'sangonomiya-kokomi',
+   itto:'arataki-itto',heizou:'shikanoin-heizou',kuki:'kuki-shinobu','yae-miko':'yae-miko'
+  };
+  const guideKey=isTravelerProfile()?'traveler-'+selectedTravelerElement:(guideAliases[key]||key);
+  character.buildGuideReferences=guideRegistry?.characters?.[guideKey]||null;
+  character.buildGuideVersionPolicy=guideRegistry?.versionPolicy||null;
   const entry=manifest.characters?.[buildKey];
   if(!entry)return;
   buildRoot=entry.path||'';
