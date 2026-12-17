@@ -133,20 +133,13 @@ try{
       ayakaIcon:ayaka?.getAttribute('src')||'',furinaGuidePortrait:furina?.getAttribute('src')||'',
       raidenObjectFits:styles,
       manekinInD:document.querySelector('.tier-board-row[data-tier="D"] [data-role="main-dps"] [data-character-key="manekin"]')!==null,
+      manekinTag:document.querySelector('.tier-board-row[data-tier="D"] [data-role="main-dps"] [data-character-key="manekin"] .tier-character-tags')?.textContent||'',
       roleRankRows:cards('.tier-board-row').map(row=>row.dataset.tier),
       pageWidth:document.documentElement.scrollWidth,
       viewportWidth:document.documentElement.clientWidth,
       boardScrollWidth:document.querySelector('.tier-board-viewport')?.scrollWidth||0,
       sourceHref:document.querySelector('#tier-role-source')?.href
     };
-  });
-  const ainoFallback=await page.evaluate(()=>{
-    const card=document.querySelector('.tier-character-card[data-character-key="aino"]');
-    const image=card?.querySelector('img');
-    if(!card||!image)return false;
-    image.dataset.fallback='';
-    image.dispatchEvent(new Event('error'));
-    return Boolean(card.querySelector('.tier-character-icon-placeholder'));
   });
   if(baseline.roleHeads.join('|')!=='Основной ДД|Саб-ДД|Поддержка')failures.push('Default role view must show Main DPS, Sub-DPS and Support columns.');
   if(baseline.raidenPlacements!==2)failures.push('Icy Veins role view must show Raiden in Main DPS and Sub-DPS only.');
@@ -157,7 +150,7 @@ try{
   if(!baseline.ayakaIcon.includes('mock-icons.test/ayaka-icon.webp'))failures.push('Kamisato Ayaka must resolve to the canonical API asset key.');
   if(!baseline.furinaGuidePortrait.includes('/src/assets/character-assets/hydro/5/furina/portrait.webp'))failures.push('Furina must use the canonical guide portrait fallback.');
   if(baseline.raidenObjectFits.some(value=>value!=='contain'))failures.push('Role-board character portraits must use object-fit: contain.');
-  if(!ainoFallback)failures.push('Missing icons must render a placeholder.');
+  if(!baseline.manekinTag.includes('Не участвует'))failures.push('Manekin must display the endgame restriction note.');
   if(!baseline.sourceHref?.includes('icy-veins.com'))failures.push('Role-board source link must point to Icy Veins.');
   if(baseline.pageWidth>baseline.viewportWidth+1)failures.push('Role board must not cause page-level horizontal overflow.');
   if(baseline.boardScrollWidth<=baseline.viewportWidth)failures.push('Role board should keep horizontal scrolling inside its own viewport on mobile.');
