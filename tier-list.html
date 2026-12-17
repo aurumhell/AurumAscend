@@ -26,37 +26,68 @@
     <section class="tier-hero">
       <p class="eyebrow" data-tier-i18n="eyebrow">МЕТА · ВЕРСИЯ 7.3</p>
       <h1 data-tier-i18n="title">Тир-лист персонажей</h1>
-      <p data-tier-i18n="intro">Сравнение персонажей по общей эффективности в текущей версии игры.</p>
-      <div class="tier-meta"><span id="tier-version">Genshin Impact 7.3</span><span id="tier-updated">Обновлено: 14.12.2026</span></div>
+      <p data-tier-i18n="intro">Оценка того, насколько эффективно персонажи помогают закрывать актуальный сложный контент. Это ориентир, а не абсолютная мера силы.</p>
+      <div class="tier-meta"><span id="tier-version">Genshin Impact 7.3</span><span id="tier-updated">Сверено: 17.12.2026</span></div>
       <a class="directory-quiet-link" href="characters.html" data-tier-i18n="back">← К каталогу персонажей</a>
     </section>
-    <section class="tier-controls">
-      <label class="directory-search-wrap"><span aria-hidden="true">⌕</span><input id="tier-search" type="search" placeholder="Поиск персонажа…" autocomplete="off"></label>
-      <div class="tier-filter-row" id="tier-filters">
-        <button type="button" class="directory-chip is-active" data-tier="all">Все уровни</button>
-        <button type="button" class="directory-chip" data-tier="SS">SS</button>
-        <button type="button" class="directory-chip" data-tier="S">S</button>
-        <button type="button" class="directory-chip" data-tier="A">A</button>
-        <button type="button" class="directory-chip" data-tier="B">B</button>
-        <button type="button" class="directory-chip" data-tier="C">C</button>
-        <button type="button" class="directory-chip" data-tier="D">D</button>
-      </div>
-      <div class="tier-role-controls">
-        <h2 id="tier-role-title">Роли персонажей</h2>
-        <div class="tier-filter-row" id="tier-role-filters">
-          <button type="button" class="directory-chip is-active" data-role="all">Все роли</button>
-          <button type="button" class="directory-chip" data-role="main-dps">Основной ДД</button>
-          <button type="button" class="directory-chip" data-role="sub-dps">Саб-ДД</button>
-          <button type="button" class="directory-chip" data-role="support">Поддержка</button>
-        </div>
-        <p id="tier-role-note" class="tier-role-note">Роли могут пересекаться: один персонаж подходит сразу под несколько задач в команде.</p>
+
+    <section class="tier-method-callout" aria-labelledby="tier-method-title">
+      <div class="tier-method-callout-mark">i</div>
+      <div>
+        <h2 id="tier-method-title" data-tier-i18n="methodTitle">Как читать этот тир-лист</h2>
+        <p data-tier-i18n="methodIntro">Это не официальный и не математически точный рейтинг. Он показывает, насколько удобно и эффективно персонаж закрывает актуальный сложный контент в своей роли.</p>
+        <p data-tier-i18n="methodFactors">Оценка зависит от состава команды, врагов и их сопротивлений, ротации, оружия, артефактов и созвездий. Один персонаж может занимать разные места в разных ролях. Низкий тир не означает, что персонаж не способен пройти контент.</p>
       </div>
     </section>
-    <div id="tier-content" class="tier-content" aria-live="polite"><div class="directory-loading-card"><span class="loader-orbit"></span><b>Загружаем рейтинг…</b></div></div>
+
+    <section class="tier-controls">
+      <label class="directory-search-wrap"><span aria-hidden="true">⌕</span><input id="tier-search" type="search" placeholder="Поиск персонажа…" autocomplete="off"></label>
+
+      <div class="tier-view-switcher" id="tier-view-modes" role="group" aria-label="Вид тир-листа">
+        <button type="button" class="tier-view-tab is-active" data-view="roles" aria-pressed="true">
+          <b data-tier-i18n="rolesMode">По позициям</b><small>7.3 · Icy Veins</small>
+        </button>
+        <button type="button" class="tier-view-tab" data-view="constellations" aria-pressed="false">
+          <b data-tier-i18n="constellationMode">С учётом созвездий</b><small>7.3 · Prydwen</small>
+        </button>
+        <button type="button" class="tier-view-tab" data-view="overall" aria-pressed="false">
+          <b data-tier-i18n="overallMode">Общий рейтинг</b><small>7.3 · GenshinLab</small>
+        </button>
+      </div>
+
+      <div class="tier-view-explainer">
+        <p id="tier-view-note">Персонажи распределены по отдельным ролям. Один герой может встречаться сразу в нескольких колонках.</p>
+        <div class="tier-filter-row" id="tier-filters" aria-label="Фильтр по тиру"></div>
+      </div>
+
+      <div class="tier-constellation-controls" id="tier-constellation-controls" hidden>
+        <div>
+          <b data-tier-i18n="constellationFilterTitle">Базовое созвездие в источнике</b>
+          <small id="tier-constellation-note">C на карточке — созвездие, на котором источник оценивал позицию персонажа в конкретной роли.</small>
+        </div>
+        <div class="tier-filter-row" id="tier-constellation-filters">
+          <button type="button" class="directory-chip is-active" data-constellation="all">Все</button>
+          <button type="button" class="directory-chip" data-constellation="0">C0</button>
+          <button type="button" class="directory-chip" data-constellation="1">C1</button>
+          <button type="button" class="directory-chip" data-constellation="2">C2</button>
+          <button type="button" class="directory-chip" data-constellation="6">C6</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="tier-content" class="tier-content" aria-live="polite">
+      <div class="directory-loading-card"><span class="loader-orbit"></span><b>Загружаем рейтинг…</b></div>
+    </div>
+
     <p class="tier-disclaimer" id="tier-methodology"></p>
-    <p class="directory-footnote"><span data-tier-i18n="sourceLabel">Источник:</span> <a id="tier-source" href="https://genshinlab.com/genshin-impact-7-3-tier-list/" target="_blank" rel="noopener noreferrer">GenshinLab · Version 7.3 Tier List</a>. <span data-tier-i18n="disclaimer">Рейтинг сторонний и субъективный; положение персонажа зависит от состава отряда, инвестиций и игрового контента.</span></p>
-    <p class="directory-footnote"><span data-tier-i18n="roleSourceLabel">Роли:</span> <a id="tier-role-source" href="https://www.icy-veins.com/genshin-impact/tier-list" target="_blank" rel="noopener noreferrer">Icy Veins · роли персонажей версии 7.3</a>. <span id="tier-role-verified">Проверено: 17.12.2026.</span> <span data-tier-i18n="roleOverlap">Один герой может встречаться в нескольких ролях.</span></p>
-    <p class="directory-footnote"><span data-tier-i18n="freshnessLabel">Сверка свежести:</span> <a href="https://www.prydwen.gg/genshin-impact/tier-list" target="_blank" rel="noopener noreferrer">Prydwen · Genshin Impact 7.3 (16.12.2026)</a>. <span data-tier-i18n="freshnessNote">Это более свежий независимый срез; рейтинги разных редакций не объединяются.</span></p>
+
+    <section class="tier-source-list" aria-labelledby="tier-sources-title">
+      <h2 id="tier-sources-title" data-tier-i18n="sourcesTitle">Источники и рамки оценки</h2>
+      <p class="directory-footnote"><b>Icy Veins · Version 7.3</b> — <a id="tier-role-source" href="https://www.icy-veins.com/genshin-impact/tier-list" target="_blank" rel="noopener noreferrer">рейтинг по Main DPS, Sub DPS и Support</a>. <span data-tier-i18n="roleSourceNote">Измеряет эффективность внутри роли; один персонаж может иметь разные тиры на разных позициях.</span> <span id="tier-role-verified">Обновлено: 15.12.2026.</span></p>
+      <p class="directory-footnote"><b>Prydwen · Overall 7.3</b> — <a id="tier-constellation-source" href="https://www.prydwen.gg/genshin-impact/tier-list" target="_blank" rel="noopener noreferrer">рейтинг по ролям с указанными созвездиями</a>. <span data-tier-i18n="constellationSourceNote">Режим Stygian Onslaught у источника всё ещё относится к 7.2, поэтому здесь используется только срез Overall 7.3.</span> <span id="tier-constellation-verified">Обновлено: 16.12.2026.</span></p>
+      <p class="directory-footnote"><b>GenshinLab · Version 7.3</b> — <a id="tier-source" href="https://genshinlab.com/genshin-impact-7-3-tier-list/" target="_blank" rel="noopener noreferrer">общий тир-лист</a>. <span data-tier-i18n="overallSourceNote">Это общий рейтинг персонажа, а не отдельная оценка его Main DPS / Sub DPS / Support роли.</span></p>
+      <p class="directory-footnote" data-tier-i18n="noPlacementNote">Если персонаж отсутствует в конкретной колонке, это означает отсутствие оценки у выбранного источника в этом срезе, а не доказательство его непригодности.</p>
+    </section>
   </main>
   <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><span>Не связан с HoYoverse.</span></footer>
   <script src="js/supabase-config.js"></script>
