@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a3c">
+  <meta name="description" content="AurumAscend — локальный импорт истории молитв Genshin Impact, pity, статистика 5★ и сохранение выпадений.">
+  <title>История круток — AurumAscend</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/wish-lab.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="js/supabase-config.js"></script>
+  <script defer src="js/wish-history-core.js"></script>
+  <script defer src="js/wish-history.js"></script>
+</head>
+<body class="wish-lab-page" data-page="wish-history">
+  <div class="wish-lab-ambient wish-lab-ambient-a"></div>
+  <div class="wish-lab-ambient wish-lab-ambient-b"></div>
+
+  <header class="topbar"></header>
+
+  <main class="wish-lab-shell">
+    <section class="wish-lab-heading">
+      <p class="wish-lab-eyebrow">AURUMASCEND · WISH TRACKER</p>
+      <h1>Wish <em>History</em></h1>
+      <p class="wish-lab-lead">Сохраняй историю молитв, считай pity, отслеживай выпадения 5★ и смотри, насколько удачными были твои крутки.</p>
+      <div class="wish-lab-status"><span></span> ИСТОРИЯ ХРАНИТСЯ ЛОКАЛЬНО · БЕЗ АККАУНТА</div>
+    </section>
+
+    <section class="wish-lab-panel wish-lab-auto-panel">
+      <div class="wish-lab-panel-title">
+        <div><span class="wish-lab-step">LIVE IMPORT / HOYOVERSE</span><h2>Автоматический импорт</h2></div>
+        <span class="wish-lab-panel-icon">↻</span>
+      </div>
+      <p class="wish-lab-auto-copy">Вставь временную ссылку истории молитв из игры. AurumAscend запросит доступные страницы по всем типам баннеров, объединит новые записи со старой историей и пересчитает статистику. Повторный импорт добавляет только отсутствующие крутки.</p>
+      <div class="wish-lab-form-grid">
+        <label class="wish-lab-field">
+          <span>Игровой сервер</span>
+          <select id="wish-server" class="wish-lab-control">
+            <option value="Europe" selected>Европа</option>
+            <option value="America">Америка</option>
+            <option value="Asia">Азия</option>
+            <option value="China">Китай</option>
+          </select>
+        </label>
+        <label class="wish-lab-field wish-lab-url-field">
+          <span>Временная ссылка истории молитв</span>
+          <div class="wish-lab-url-wrap">
+            <input id="wish-history-url" class="wish-lab-control" type="password" autocomplete="off" spellcheck="false" placeholder="Вставь полный URL, содержащий authkey…">
+            <button id="toggle-wish-url" class="wish-lab-reveal" type="button" aria-label="Показать или скрыть ссылку">◉</button>
+          </div>
+        </label>
+      </div>
+      <div class="wish-lab-auto-actions">
+        <button id="auto-import-button" class="wish-lab-button wish-lab-button-primary" type="button">Импортировать историю из HoYoverse <span>↗</span></button>
+        <button id="cancel-auto-import-button" class="wish-lab-button wish-lab-button-ghost" type="button" hidden>Остановить</button>
+      </div>
+      <div id="auto-import-progress-wrap" class="wish-lab-progress-wrap" hidden>
+        <div class="wish-lab-progress-heading"><span id="auto-import-stage">Подготовка запроса…</span><strong id="auto-import-percent">0%</strong></div>
+        <div class="wish-lab-progress-track"><div id="auto-import-progress" class="wish-lab-progress-bar"></div></div>
+      </div>
+      <p id="auto-import-message" class="wish-lab-message" role="status" aria-live="polite">Временный ключ используется только для обращения к HoYoverse во время импорта и нигде не сохраняется. Сама история остаётся в этом браузере.</p>
+
+      <details class="wish-lab-howto" open>
+        <summary>Как получить ссылку истории на Windows (PC)?</summary>
+        <ol class="wish-lab-howto-steps">
+          <li>Запусти Genshin Impact под нужным аккаунтом. Если аккаунтов несколько — перезапусти игру и войди в нужный.</li>
+          <li>Открой меню молитв → «История» и дождись, пока список полностью загрузится.</li>
+          <li>Открой PowerShell и выполни команду ниже. Она запускает скрипт извлечения временной ссылки из кеша игры.</li>
+          <li>Скопируй полученную ссылку, вернись сюда и вставь её в поле выше.</li>
+        </ol>
+        <div class="wish-lab-command-wrap">
+          <code id="wish-import-command">Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex "&amp;{$((New-Object System.Net.WebClient).DownloadString('https://gist.github.com/MadeBaruna/1d75c1d37d19eca71591ec8a31178235/raw/getlink.ps1'))} global"</code>
+          <button id="copy-import-command" class="wish-lab-button wish-lab-button-small" type="button">Скопировать команду</button>
+        </div>
+        <p>Перед запуском можно <a href="https://gist.github.com/MadeBaruna/1d75c1d37d19eca71591ec8a31178235" target="_blank" rel="noopener noreferrer">прочитать исходник PowerShell-скрипта</a>. Не запускай команды, если не доверяешь их содержимому.</p>
+        <p>Для Android и iOS способы получения URL отличаются. Смотри <a href="https://paimon.moe/wish/import" target="_blank" rel="noopener noreferrer">инструкцию Paimon.moe</a>; сама ссылка истории одинакова для одного аккаунта на разных устройствах.</p>
+      </details>
+      <p class="wish-lab-auto-warning">Важно: ссылка содержит временный read-only ключ доступа и обычно действует около суток. HoYoverse API отдаёт только тот период, который ещё доступен в игре (обычно около 6 месяцев). AurumAscend сохраняет уже полученные крутки, чтобы они не исчезали после удаления старых страниц на стороне игры. История не обновляется сама в фоне — для новых круток повтори импорт.</p>
+    </section>
+
+    <section class="wish-lab-panel wish-lab-import-panel">
+      <div class="wish-lab-panel-title">
+        <div><span class="wish-lab-step">BACKUP / RESTORE</span><h2>Импорт файла или резервной копии</h2></div>
+        <span class="wish-lab-panel-icon">⇧</span>
+      </div>
+      <div id="drop-zone" class="wish-lab-dropzone" tabindex="0" role="button" aria-label="Выбрать файл истории молитв">
+        <div class="wish-lab-upload-icon">↑</div>
+        <strong>Перетащи файл сюда</strong>
+        <span>или нажми, чтобы выбрать на устройстве</span>
+        <small>Поддерживаются UIGF JSON v3/v4, JSON API/AurumAscend, XLSX, XLS и CSV · обработка в браузере</small>
+        <input id="file-input" type="file" accept=".xlsx,.xls,.csv,.json,application/json,text/csv" hidden>
+      </div>
+      <div class="wish-lab-or"><span>ИЛИ ВСТАВЬ JSON</span></div>
+      <label class="wish-lab-label" for="json-input">Данные истории</label>
+      <textarea id="json-input" class="wish-lab-textarea" rows="5" spellcheck="false" placeholder='Вставь UIGF JSON или объект истории с полем "list" / "pulls"...'></textarea>
+      <div class="wish-lab-actions">
+        <button id="analyze-button" class="wish-lab-button wish-lab-button-primary" type="button">Добавить записи <span>↗</span></button>
+        <button id="clear-input-button" class="wish-lab-button wish-lab-button-ghost" type="button">Очистить</button>
+      </div>
+      <p id="import-message" class="wish-lab-message" role="status" aria-live="polite">Файл обрабатывается локально. Импорт объединяется с сохранённой историей, а дубликаты удаляются.</p>
+    </section>
+
+    <section id="results-section" class="wish-lab-results" hidden>
+      <div class="wish-lab-panel-title wish-lab-results-heading">
+        <div><span class="wish-lab-step">YOUR WISHES / ANALYTICS</span><h2>Моя история молитв</h2><p id="history-account-label" class="wish-lab-account-label"></p></div>
+        <div class="wish-lab-export-actions">
+          <button id="export-button" class="wish-lab-button wish-lab-button-small" type="button">Экспорт UIGF 4.2 ↓</button>
+          <button id="clear-history-button" class="wish-lab-button wish-lab-button-small wish-lab-button-ghost" type="button">Удалить историю</button>
+        </div>
+      </div>
+
+      <div class="wish-lab-stats">
+        <article class="wish-lab-stat"><span>Всего круток</span><strong id="stat-total">0</strong><small>в сохранённой истории</small></article>
+        <article class="wish-lab-stat wish-lab-stat-gold"><span>Выпадения 5★</span><strong id="stat-five">0</strong><small id="stat-five-rate">—</small></article>
+        <article class="wish-lab-stat wish-lab-stat-purple"><span>Выпадения 4★</span><strong id="stat-four">0</strong><small id="stat-four-rate">—</small></article>
+        <article class="wish-lab-stat"><span>Средний pity до 5★</span><strong id="stat-average-pity">—</strong><small id="stat-average-pity-note">по всей сохранённой истории</small></article>
+      </div>
+
+      <div class="wish-lab-panel wish-lab-banner-panel">
+        <div class="wish-lab-subheading"><h3>Текущий pity и гаранты</h3><span>301 + 400 имеют общий счётчик</span></div>
+        <div id="banner-summary" class="wish-lab-pool-grid"></div>
+        <p class="wish-lab-small-note">«Текущий pity» — количество круток после последнего выпадения 5★ в этом типе молитвы. Счётчик 4★ сбрасывается при выпадении любого предмета 4★ или выше.</p>
+      </div>
+
+      <div class="wish-lab-luck-grid">
+        <article class="wish-lab-panel wish-lab-luck-card">
+          <span class="wish-lab-luck-eyebrow">5★ · УДАЧА</span>
+          <h3>Твои выпадения</h3>
+          <div class="wish-lab-luck-metrics">
+            <div><span>Самое раннее 5★</span><strong id="luck-best-pity">—</strong></div>
+            <div><span>Самое позднее 5★</span><strong id="luck-worst-pity">—</strong></div>
+            <div><span>5★ на 100 круток</span><strong id="luck-five-per-hundred">—</strong></div>
+          </div>
+          <p>Это фактическая статистика твоих записей, а не глобальный рейтинг игроков.</p>
+        </article>
+        <article class="wish-lab-panel wish-lab-luck-card">
+          <span class="wish-lab-luck-eyebrow">EVENT · FEATURED</span>
+          <h3>Попадания в UP</h3>
+          <div class="wish-lab-luck-metrics">
+            <div><span>UP 5★</span><strong id="luck-featured">—</strong></div>
+            <div><span>Не-UP 5★</span><strong id="luck-off-banner">—</strong></div>
+            <div><span>Доля попаданий</span><strong id="luck-featured-rate">—</strong></div>
+          </div>
+          <p id="luck-featured-note">Результат определяется по архиву баннеров, если период и баннер удалось сопоставить.</p>
+        </article>
+      </div>
+
+      <div class="wish-lab-panel wish-lab-table-panel">
+        <div class="wish-lab-subheading"><h3>История выпадений</h3><span id="rows-count">0 записей</span></div>
+        <div class="wish-lab-history-toolbar">
+          <label class="wish-lab-field"><span>Тип молитвы</span>
+            <select id="history-banner-filter" class="wish-lab-control">
+              <option value="all">Все баннеры</option>
+              <option value="character">Персонажи</option>
+              <option value="weapon">Оружие</option>
+              <option value="standard">Стандарт</option>
+              <option value="beginner">Новичок</option>
+              <option value="chronicled">Хроникальное / специальное</option>
+            </select>
+          </label>
+          <label class="wish-lab-field"><span>Редкость</span>
+            <select id="history-rarity-filter" class="wish-lab-control">
+              <option value="all">Любая редкость</option>
+              <option value="5">Только 5★</option>
+              <option value="4">Только 4★</option>
+              <option value="3">Только 3★</option>
+            </select>
+          </label>
+          <label class="wish-lab-field wish-lab-history-search"><span>Поиск предмета</span>
+            <input id="history-search" class="wish-lab-control" type="search" placeholder="Имя персонажа или оружия…">
+          </label>
+        </div>
+        <div class="wish-lab-table-wrap">
+          <table class="wish-lab-table">
+            <thead><tr><th>№</th><th>Дата и время</th><th>Баннер</th><th>Предмет</th><th>★</th><th>Pity</th><th>UP</th></tr></thead>
+            <tbody id="wish-rows"></tbody>
+          </table>
+        </div>
+        <div class="wish-lab-pagination"><span id="history-page-label">Страница 1</span><button id="history-load-more" class="wish-lab-button wish-lab-button-small" type="button" hidden>Показать ещё</button></div>
+      </div>
+    </section>
+
+    <section id="wish-empty-state" class="wish-lab-empty-panel">
+      <span class="wish-lab-empty-mark">✧</span>
+      <h2>Твоя история появится здесь</h2>
+      <p>Сначала получи временную ссылку из игры и запусти автоматический импорт. Можно также загрузить резервную копию UIGF или JSON.</p>
+    </section>
+
+    <section class="wish-lab-note">
+      <span class="wish-lab-note-mark">✦</span>
+      <div><strong>Твои данные под твоим контролем</strong><p>История хранится в IndexedDB этого браузера на твоём устройстве. Сервер получает только запрос на чтение истории HoYoverse и не сохраняет UID, выпадения или временную ссылку. Очистка данных браузера может удалить локальную базу — регулярно скачивай резервный файл UIGF 4.2. <a href="https://uigf.org/en/standards/uigf.html" target="_blank" rel="noopener noreferrer">Стандарт UIGF 4.2 ↗</a></p></div>
+    </section>
+  </main>
+  <footer class="wish-lab-footer">AURUMASCEND · MADE BY AURUMHELL · NOT AFFILIATED WITH HOYOVERSE</footer>
+  <script src="js/site-nav.js"></script>
+</body>
+</html>
