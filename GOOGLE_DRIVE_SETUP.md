@@ -23,6 +23,17 @@
 
 **Не добавляйте Client Secret, refresh token или access token в репозиторий.** Client ID допустимо хранить в публичном JavaScript. Кнопка запрашивает только область `drive.file`: сайт создаёт и обновляет свой файл резервной копии, а не получает общий доступ ко всему содержимому вашего Диска.
 
+## Подтверждение сайта в Google Search Console
+
+HTML-файл подтверждения Google уже находится в корне репозитория и включён в сборку GitHub Pages:
+
+- Файл: `google8bf8b021d55e0a6a.html`
+- Публичный адрес: `https://aurumhell.github.io/AurumAscend/google8bf8b021d55e0a6a.html`
+
+В Google Search Console выберите тот же ресурс типа **URL prefix** — `https://aurumhell.github.io/AurumAscend/` — и метод подтверждения **HTML file**. После публикации откройте указанный выше адрес в браузере: страница должна содержать только строку подтверждения, которую выдал Google. Затем вернитесь в Search Console и нажмите **Verify / Подтвердить**.
+
+Не удаляйте HTML-файл из корня сайта и не переименовывайте его после подтверждения: Google может периодически перепроверять наличие файла.
+
 ## Настройка страницы Branding перед публикацией OAuth
 
 После публикации страницы политики откройте [Google Auth Platform → Branding](https://console.cloud.google.com/auth/branding) и укажите:
