@@ -11,8 +11,40 @@
 <article class="banner-card"><div class="banner-card-art"><img data-character-asset="danica" src="https://hoyobuild.com/uploads/posts/2026/12/d105138b3a5d34e0bd2a.webp" alt="Изображение молитвы «На службе бледной звезды» с Даникой" loading="eager" decoding="async"></div><div class="banner-card-body"><span class="banner-kind">Молитва события персонажа 2</span><h2>«На службе бледной звезды»</h2><p class="banner-featured">Даника <b>★★★★★</b></p><p>Электро · Двуручный меч · Новый легендарный персонаж</p><div class="banner-four-stars"><span>Повышенный шанс:</span><b>Алёша · Лайла · Сахароза</b></div></div></article>
 <article class="banner-card banner-weapon-card"><div class="banner-card-art banner-weapon-art" data-weapon-banner="silverdawn,torrents-of-spring"><img src="https://hoyobuild.com/uploads/posts/2026/12/023fbf7a5c72c2c709f6.webp" alt="Официальный баннер молитвы «Эпитома призыва» с Серебряным рассветом и Весенними потоками" loading="lazy" decoding="async"></div><div class="banner-card-body"><span class="banner-kind">Молитва события оружия</span><h2>«Эпитома призыва»</h2><p class="banner-featured">Серебряный рассвет <b>★★★★★</b></p><p class="banner-featured">Весенние потоки <b>★★★★★</b></p><div class="banner-four-stars"><span>Также повышенный шанс:</span><b>Breezeborne Refrain, Lion’s Roar («Драконий рык»), Rainslasher («Дождерез»), Favonius Lance, Sacrificial Fragments</b></div></div></article>
 </section>
+
+<section class="banner-history" id="banner-history" aria-labelledby="banner-history-title">
+  <div class="banner-history-heading">
+    <div>
+      <p class="eyebrow" data-history-i18n="eyebrow">ПУТЕВОДИТЕЛЬ ПО МОЛИТВАМ · 1.0–7.3</p>
+      <h2 id="banner-history-title" data-history-i18n="title">История баннеров</h2>
+      <p data-history-i18n="intro">Архив ограниченных молитв: персонажи, оружие и специальные желания с самой первой версии.</p>
+    </div>
+    <div class="banner-history-total" id="banner-history-total" aria-live="polite">Загружаем архив…</div>
+  </div>
+  <div class="banner-history-toolbar">
+    <label class="banner-history-search"><span aria-hidden="true">⌕</span>
+      <input id="banner-history-search" type="search" autocomplete="off" placeholder="Найти персонажа, оружие или версию…" aria-label="Поиск по истории баннеров">
+    </label>
+    <label class="banner-history-version-wrap"><span data-history-i18n="versionLabel">Версия</span>
+      <select id="banner-history-version" aria-label="Фильтр по версии"><option value="all">Все версии</option></select>
+    </label>
+  </div>
+  <div class="banner-history-type-filters" role="group" aria-label="Тип молитвы">
+    <button class="banner-history-filter is-active" type="button" data-history-type="all" aria-pressed="true">Все</button>
+    <button class="banner-history-filter" type="button" data-history-type="character" aria-pressed="false">Персонажи</button>
+    <button class="banner-history-filter" type="button" data-history-type="weapon" aria-pressed="false">Оружие</button>
+    <button class="banner-history-filter" type="button" data-history-type="chronicled" aria-pressed="false">Хроникальное желание</button>
+    <button class="banner-history-filter" type="button" data-history-type="lightrace" aria-pressed="false">Lightrace</button>
+  </div>
+  <p class="banner-history-results-note" id="banner-history-results-note" data-history-i18n="resultsNote">Каждая молитва персонажа и оружия показана отдельной карточкой, даже если баннеры шли одновременно.</p>
+  <div class="banner-history-results" id="banner-history-results" aria-live="polite" aria-busy="true"><div class="banner-history-state">Загружаем историю молитв…</div></div>
+  <div class="banner-history-more-wrap"><button class="banner-history-more" id="banner-history-more" type="button" hidden>Показать ещё</button></div>
+  <p class="banner-history-pool-note" id="banner-history-pool-note" data-history-i18n="poolNote">Для Хроникальных и Lightrace-желаний список 4★ показывает доступный пул периода, а не одновременное повышение шанса для каждого предмета.</p>
+  <div class="banner-history-sources"><h3 data-history-i18n="sourcesTitle">Источники и сверка</h3><div id="banner-history-sources-list"></div></div>
+</section>
+
 <p class="banner-source">Сведения сверены с <a href="https://genshin.hoyoverse.com/en/news/detail/168308" target="_blank" rel="noopener noreferrer">официальным объявлением HoYoverse о молитвах версии 7.3</a>. Время завершения указано по времени сервера.</p></main>
 <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><span>Фанатский инструмент. Не связан с HoYoverse.</span></footer>
   <script src="js/supabase-config.js"></script><script src="js/supabase-client.js"></script>
-  <script src="js/banners-i18n.js"></script><script src="js/banners.js"></script><script src="js/site-nav.js"></script>
+  <script src="js/banners-i18n.js"></script><script src="js/banners.js"></script><script src="js/banner-history.js"></script><script src="js/site-nav.js"></script>
 </body></html>

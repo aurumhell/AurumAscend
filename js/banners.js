@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const client = window.GenshinSupabase;
-  if (!client?.getRegisteredAssets) return;
+  const emptyAssets = { characters: {}, weapons: {} };
 
   const groupByOwner = rows => {
     const grouped = {};
@@ -16,9 +16,7 @@
   function setFallback(image, url) {
     if (!url) return;
     image.dataset.registryFallback = url;
-    if (image.dataset.primaryFailed === 'true' || (image.complete && image.naturalWidth === 0)) {
-      applyFallback(image);
-    }
+    if (image.dataset.primaryFailed === 'true' || (image.complete && image.naturalWidth === 0)) applyFallback(image);
   }
 
   function applyFallback(image) {
@@ -67,19 +65,25 @@
     host.replaceChildren(fallback);
   }
 
-  Promise.all([
-    client.getRegisteredAssets('character').catch(error => {
-      console.warn('Character artwork registry unavailable:', error);
-      return [];
-    }),
-    client.getRegisteredAssets('weapon').catch(error => {
-      console.warn('Weapon artwork registry unavailable:', error);
-      return [];
-    })
-  ]).then(([characterRows, weaponRows]) => {
-    const characters = groupByOwner(characterRows);
-    const weapons = groupByOwner(weaponRows);
+  const assetsReady = client?.getRegisteredAssets
+    ? Promise.all([
+        client.getRegisteredAssets('character').catch(error => {
+          console.warn('Character artwork registry unavailable:', error);
+          return [];
+        }),
+        client.getRegisteredAssets('weapon').catch(error => {
+          console.warn('Weapon artwork registry unavailable:', error);
+          return [];
+        })
+      ]).then(([characterRows, weaponRows]) => ({
+        characters: groupByOwner(characterRows),
+        weapons: groupByOwner(weaponRows)
+      }))
+    : Promise.resolve(emptyAssets);
 
+  window.AurumBannerAssetsReady = assetsReady;
+
+  assetsReady.then(({ characters, weapons }) => {
     document.querySelectorAll('img[data-character-asset]').forEach(image => {
       bindCharacterFallback(image);
       const assets = characters[image.dataset.characterAsset.toLowerCase()] || {};
