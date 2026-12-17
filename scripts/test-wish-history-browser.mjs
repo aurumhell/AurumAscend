@@ -66,13 +66,27 @@ try {
     if (url.hostname === '127.0.0.1') return route.continue();
     if (url.hostname === 'wbovmojglwjwfabejpxg.supabase.co' &&
         url.pathname === '/functions/v1/wish-history-proxy') {
+      if (route.request().method() === 'OPTIONS') {
+        return route.fulfill({
+          status:204,
+          headers:{
+            'Access-Control-Allow-Origin':'http://127.0.0.1:' + port,
+            'Access-Control-Allow-Headers':'authorization, apikey, content-type',
+            'Access-Control-Allow-Methods':'POST, OPTIONS'
+          }
+        });
+      }
       const body = route.request().postDataJSON();
       proxyCalls.push(body);
       const list = apiRows[String(body.gachaType)] || [];
       return route.fulfill({
         status:200,
         contentType:'application/json',
-        headers:{'Access-Control-Allow-Origin':'*'},
+        headers:{
+          'Access-Control-Allow-Origin':'http://127.0.0.1:' + port,
+          'Access-Control-Allow-Headers':'authorization, apikey, content-type',
+          'Access-Control-Allow-Methods':'POST, OPTIONS'
+        },
         body:JSON.stringify({retcode:0,message:'OK',data:{region:'Europe',list}})
       });
     }
