@@ -14,7 +14,7 @@ assert.ok(
 );
 const helperSource = helperBytes.toString('utf8');
 assert.ok(helperSource.includes('Copy-Item -LiteralPath $cacheFile.FullName'), 'The helper should snapshot the cache before scanning it.');
-assert.ok(helperSource.includes('[System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete'), 'The fallback reader should allow the game cache sharing modes.');
+assert.ok(helperSource.includes('[System.IO.FileShare]([int][System.IO.FileShare]::ReadWrite -bor [int][System.IO.FileShare]::Delete)'), 'The fallback reader should allow the game cache sharing modes.');
 assert.ok(helperSource.includes('Кеш игры сейчас занят Genshin Impact.'), 'The helper should explain how to recover from an exclusive cache lock.');
 
 const source = await readFile(new URL('../js/my-teyvat-core.js', import.meta.url), 'utf8');
