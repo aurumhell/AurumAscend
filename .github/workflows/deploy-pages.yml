@@ -74,6 +74,7 @@ jobs:
           grep -Fxq 'google-site-verification: google8bf8b021d55e0a6a.html' _site/google8bf8b021d55e0a6a.html
           node scripts/test-privacy-policy.mjs
           node scripts/test-my-teyvat.mjs
+          node scripts/test-my-teyvat-wish-import.mjs
           node scripts/test-site-polish.mjs
           test -s _site/card.html
           test -s _site/weapons.html
