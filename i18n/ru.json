@@ -252,7 +252,9 @@
     "homeToolBannersTitle": "Баннеры",
     "homeToolBannersCopy": "Персонажи и оружие текущей фазы молитв.",
     "homeToolWishesTitle": "История круток",
-    "homeToolWishesCopy": "Импортируй молитвы, следи за pity и сохраняй резервную копию в своём Google Drive."
+    "homeToolWishesCopy": "Импортируй молитвы, следи за pity и сохраняй резервную копию в своём Google Drive.",
+    "homeToolMyTeyvatTitle": "Мой Тейват",
+    "homeToolMyTeyvatCopy": "Твоя коллекция персонажей, цели и прогресс прокачки с синхронизацией и офлайн-доступом."
   },
   "elements": {
     "Anemo": "Анемо",
