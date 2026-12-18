@@ -36,8 +36,8 @@
           substats: ['Восстановление энергии до потребности отряда','Крит. шанс и крит. урон','Сила атаки %','Мастерство стихий'],
           targets: 'Ориентиры DPS: ATK 2 000+ (это уже закрывает +14% к базовому урону Звёздных реакций для отряда); крит. шанс 50–60% с Epochal Advent или 60–70% с другими наборами; крит. урон 200–220%+; ВЭ 100–120%. Если взрыв стихии не готов к началу следующего окна, добери ВЭ под реальную ротацию.',
           teams: [
-            {name:'Звёздный проводник · основной отряд',members:['Анастасия','Одэтта','Даника','Яэ Мико'],note:'Сбалансированный вариант с Анастасией на поле: Одэтта и Даника дают поддержку, Яэ Мико обеспечивает Электро и дополнительный урон.'},
-            {name:'Звёздный проводник · замена',members:['Анастасия','Одэтта','Даника','Алюша C6'],note:'Алюша C6 — сильная замена Электро-слота; без C6 можно рассмотреть Фишль, Куки Синобу или Бэй Доу.'}
+            {name:'Звёздный проводник · основной отряд',members:['Анастасия','Одетта','Даника','Яэ Мико'],note:'Сбалансированный вариант с Анастасией на поле: Одетта и Даника дают поддержку, Яэ Мико обеспечивает Электро и дополнительный урон.'},
+            {name:'Звёздный проводник · замена',members:['Анастасия','Одетта','Даника','Алюша C6'],note:'Алюша C6 — сильная замена Электро-слота; без C6 можно рассмотреть Фишль, Куки Синобу или Бэй Доу.'}
           ],
           rotation: [
             'До выхода Анастасии активируй навыки и взрывы поддержки: Одэтты, Даники и Электро-саппорта.',
@@ -68,7 +68,7 @@
           targets: 'Цели поддержки: ВЭ 130–150% с Серебряным рассветом и 150–165% с другим оружием; ATK 2 000+ уже закрывает +14% Stellar Jubilee. Оставшиеся характеристики направляй в крит. шанс и крит. урон. Повышай ВЭ, если взрыв стихии не готов к началу ротации.',
           teams: [
             {name:'Звёздный проводник · поддержка',members:['Сандроне','Анастасия','Даника','Яэ Мико'],note:'Сандроне занимает поле, Анастасия усиливает Звёздный проводник и наносит урон из кармана.'},
-            {name:'Звёздное рассеивание · пример команды',members:['Сандроне','Анастасия','Одэтта','Яэ Мико'],note:'Пример команды с Анастасией вне поля: Сандроне занимает поле, а Одэтта и Яэ Мико поддерживают Звёздные реакции. Последний слот можно менять под нужную реакцию.'}
+            {name:'Звёздное рассеивание · пример команды',members:['Сандроне','Анастасия','Одетта','Яэ Мико'],note:'Пример команды с Анастасией вне поля: Сандроне занимает поле, а Одетта и Яэ Мико поддерживают Звёздные реакции. Последний слот можно менять под нужную реакцию.'}
           ],
           rotation: [
             'Включи коротким нажатием элементального навыка режим «Любовь» и призови Корону Полярной звезды.',
@@ -127,8 +127,8 @@
           targets:'Ориентиры зависят от источника и экипировки. HoyoBuild рекомендует 3 000–4 000 ATK в бою (4 000 закрывают предел бонуса Q: +400 ATK команде на таланте 10); Icy Veins приводит более умеренный ориентир 2 200–2 400 ATK. 2 000 ATK уже закрывают +14% Stellar Jubilee, а 4 000 — цель для максимума баффа Q, не обязательный минимум. ВЭ обычно 140–200% при C0 по HoyoBuild; ориентир Icy Veins — 140–160% при двух Электро, около 180% в одиночном Электро и 105–120% при трёх Электро. Сначала обеспечь Q в каждой ротации. Для Фавония нужен достаточный крит. шанс.',
           targetsEn:'Targets vary by source and equipment. HoyoBuild recommends 3,000–4,000 in-combat ATK (4,000 caps the Burst party buff at +400 ATK at talent level 10), while Icy Veins uses a more moderate 2,200–2,400 ATK benchmark. 2,000 ATK already maxes Stellar Jubilee’s +14%; 4,000 is a Burst-buff ceiling, not a minimum. HoyoBuild gives roughly 140–200% ER at C0; Icy Veins suggests 140–160% with double Electro, around 180% as solo Electro, and 105–120% with triple Electro. Secure Burst uptime every rotation first. Favonius requires enough CRIT Rate to trigger.',
           teams:[
-            {name:'Stellar-Conduct · Анастасия',nameEn:'Stellar-Conduct · Anastasya',members:['Анастасия','Даника','Одэтта','Яэ Мико'],note:'Анастасия — основной боец; Даника даёт щит, -RES и ATK, Одэтта усиливает Звёздное сияние, Яэ Мико добавляет Электро из кармана.',noteEn:'Anastasya carries on-field; Danica shields, shreds RES and buffs ATK, Odette buffs Stellar Glimmer, and Yae Miko supplies off-field Electro.'},
-            {name:'Stellar-Conduct · Сандроне',nameEn:'Stellar-Conduct · Sandrone',members:['Сандроне','Даника','Одэтта','Яэ Мико'],note:'Сандроне полностью использует ATK-бонус Даники; Storm Anchor снижает сопротивление Крио и Электро.',noteEn:'Sandrone fully benefits from Danica’s ATK buff; Storm Anchor shreds Cryo and Electro RES.'},
+            {name:'Stellar-Conduct · Анастасия',nameEn:'Stellar-Conduct · Anastasya',members:['Анастасия','Даника','Одетта','Яэ Мико'],note:'Анастасия — основной боец; Даника даёт щит, -RES и ATK, Одетта усиливает Звёздное сияние, Яэ Мико добавляет Электро из кармана.',noteEn:'Anastasya carries on-field; Danica shields, shreds RES and buffs ATK, Odette buffs Stellar Glimmer, and Yae Miko supplies off-field Electro.'},
+            {name:'Stellar-Conduct · Сандроне',nameEn:'Stellar-Conduct · Sandrone',members:['Сандроне','Даника','Одетта','Яэ Мико'],note:'Сандроне полностью использует ATK-бонус Даники; Storm Anchor снижает сопротивление Крио и Электро.',noteEn:'Sandrone fully benefits from Danica’s ATK buff; Storm Anchor shreds Cryo and Electro RES.'},
             {name:'Бюджетный Stellar-Conduct',nameEn:'Budget Stellar-Conduct',budget:true,members:['Путешественник (Крио)','Даника','Алюша','Ци Ци'],note:'Доступный состав: Крио-Путешественник занимает поле, Алюша добавляет Электро и усиления, Ци Ци лечит и поддерживает Крио.',noteEn:'Accessible team: Cryo Traveler drives on-field, Alyosha adds Electro and buffs, and Qiqi heals while applying Cryo.'}
           ],
           rotation:[
@@ -175,7 +175,7 @@
           targets:'Ориентиры Cleaner DPS тоже зависят от источника. HoyoBuild приводит ATK 2 300+, крит. шанс 50–60%, крит. урон 180%+ и ВЭ 110–140%; Icy Veins — ATK 2 300–2 400, крит. шанс 60–70%, крит. урон 140–165% и ВЭ 120–130%. Набор Disenchantment in Deep Shadow дополнительно даёт 16% крит. шанса по врагам под Superconduct/Stellar-Conduct, поэтому учитывай условный бонус и своё оружие, а не гонись за одним числом.',
           targetsEn:'Cleaner targets also vary by source. HoyoBuild gives 2,300+ ATK, 50–60% CRIT Rate, 180%+ CRIT DMG and 110–140% ER; Icy Veins gives 2,300–2,400 ATK, 60–70% CRIT Rate, 140–165% CRIT DMG and 120–130% ER. Disenchantment in Deep Shadow also grants 16% conditional CRIT Rate against enemies affected by Superconduct/Stellar-Conduct, so account for the set and weapon rather than chasing one rigid number.',
           teams:[
-            {name:'Cleaner · Звёздный проводник',nameEn:'Cleaner · Stellar-Conduct',members:['Даника','Анастасия','Одэтта','Яэ Мико'],note:'Даника занимает поле; Анастасия в Love усиливает Stellar Glimmer, Одэтта даёт Крио и бафф, Яэ Мико — дополнительное Электро.',noteEn:'Danica stays on-field; Anastasya in Love buffs Stellar Glimmer, Odette supplies Cryo and buffs, and Yae Miko adds Electro.'},
+            {name:'Cleaner · Звёздный проводник',nameEn:'Cleaner · Stellar-Conduct',members:['Даника','Анастасия','Одетта','Яэ Мико'],note:'Даника занимает поле; Анастасия в Love усиливает Stellar Glimmer, Одетта даёт Крио и бафф, Яэ Мико — дополнительное Электро.',noteEn:'Danica stays on-field; Anastasya in Love buffs Stellar Glimmer, Odette supplies Cryo and buffs, and Yae Miko adds Electro.'},
             {name:'Cleaner · бюджетный вариант',nameEn:'Cleaner · budget team',budget:true,members:['Даника','Путешественник (Крио)','Алюша','Ци Ци'],note:'Крио-Путешественник и Алюша активируют Stellar-Conduct, Ци Ци лечит и поддерживает Крио; Даника играет на поле.',noteEn:'Cryo Traveler and Alyosha enable Stellar-Conduct, Qiqi heals and applies Cryo, and Danica stays on-field.'}
           ],
           rotation:[
@@ -518,7 +518,7 @@
     'беннет':['Bennett','Беннет'],'сян лин':['Xiangling','Сян Лин'],'син цю':['Xingqiu','Син Цю'],'сахароза':['Sucrose','Сахароза'],
     'лайла':['Layla','Лайла'],'дори':['Dori','Дори'],'фишль':['Fischl','Фишль'],'барбара':['Barbara','Барбара'],
     'линнетт':['Lynette','Линетт'],'куки синобу':['Kuki Shinobu','Куки Синобу'],'лиза':['Lisa','Лиза'],'кэйа':['Kaeya','Кэйа'],
-    'одэтта':['Odette','Одэтта'],'яэ мико':['Yae Miko','Яэ Мико'],'сандроне':['Sandrone','Сандроне'],'алюша c6':['Alyosha','Алёша C6']
+    'одетта':['Odette','Одетта'],'яэ мико':['Yae Miko','Яэ Мико'],'сандроне':['Sandrone','Сандроне'],'алюша c6':['Alyosha','Алёша C6']
   };
   const itemNameMap = {
     'серебряный рассвет':['Silverdawn','Серебряный рассвет'],'нефритовый вид':['Jade Vista','Нефритовый вид'],

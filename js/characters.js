@@ -29,7 +29,8 @@
     'kuki-shinobu':'Куки Синобу',sucrose:'Сахароза','shogun-raiden':'Райдэн',raiden:'Райдэн',xiangling:'Сян Лин',
     'traveler-aether':'Путешественник (брат)','traveler-lumine':'Путешественник (сестра)','traveler-anemo':'Путешественник (Анемо)','traveler-geo':'Путешественник (Гео)','traveler-electro':'Путешественник (Электро)','traveler-dendro':'Путешественник (Дендро)','traveler-hydro':'Путешественник (Гидро)','traveler-pyro':'Путешественник (Пиро)','traveler-cryo':'Путешественник (Крио)','dendro-traveler':'Путешественник (Дендро)',
     bennett:'Беннет',columbina:'Коломбина',alyosha:'Алёша',odette:'Одетта',sandrone:'Сандроне',mitya:'Митя',vesna:'Весна',valeriy:'Валерий',
-    qingping:'Цинпин',pingmo:'Пинмо',vodyanitsa:'Водяница',lohen:'Лохен',durin:'Дурин',linnea:'Линнея',varka:'Варка',mavuika:'Мавуика',
+    qingping:'Цинпин',pingmo:'Пин Мо',vodyanitsa:'Водяница',lohen:'Лоэн',durin:'Дурин',linnea:'Линнея',varka:'Варка',mavuika:'Мавуика',
+    chasca:'Часка',traveler:'Путешественник',mika:'Мика',escoffier:'Эскофье',skirk:'Скирк',kinich:'Кинич',iansan:'Иансан',varesa:'Вареса',kachina:'Качина',xilonen:'Шилонен',dahlia:'Далия',
     nicole:'Николь',nefer:'Нефер',flins:'Флинс',ineffa:'Инеффа',zibai:'Цзы Бай',prune:'Прун',illuga:'Иллуга',aino:'Айно',
     'kaedehara-kazuha':'Кадзуха','kamisato-ayaka':'Аяка','kamisato-ayato':'Аято','sangonomiya-kokomi':'Кокоми','arataki-itto':'Итто',
     'shikanoin-heizou':'Хэйдзо','yumemizuki-mizuki':'Юмэмидзуки Мидзуки','raiden-shogun':'Райдэн','shogun-raiden':'Райдэн',
@@ -48,7 +49,7 @@
     {key:'qingping',name:'Qingping',nameRu:'Цинпин',title:'',vision:'Cryo',weapon:'Catalyst',nation:'Liyue',rarity:4,
       gachabaseId:10000144,gachabaseUrl:'https://gi.gachabase.net/characters/10000144/qingping/beta?lang=ru',
       img:{card:'https://i.gachabase.net/h9eG2-WpAq1aGhf_oVgaYzXzXDlAhVEBV93tKuYdQF4/q%3A50/f%3Awebp/plain/gi/assets/fea1f8188e5a5deac14720af6384df91.png',portrait:'https://i.gachabase.net/h9eG2-WpAq1aGhf_oVgaYzXzXDlAhVEBV93tKuYdQF4/q%3A50/f%3Awebp/plain/gi/assets/fea1f8188e5a5deac14720af6384df91.png'}},
-    {key:'pingmo',name:'Pingmo',nameRu:'Пинмо',title:'',vision:'Hydro',weapon:'Polearm',nation:'Liyue',rarity:5,
+    {key:'pingmo',name:'Pingmo',nameRu:'Пин Мо',title:'',vision:'Hydro',weapon:'Polearm',nation:'Liyue',rarity:5,
       gachabaseId:10000142,gachabaseUrl:'https://gi.gachabase.net/characters/10000142/pingmo/beta?lang=ru',
       img:{card:'https://i.gachabase.net/tpCsBmx2ne9t7A0CMLIFCCOuz0Omyd5HQy3_xSL__Qs/q%3A50/f%3Awebp/plain/gi/assets/90edd6c17ee3bd0289e76e51c64f5fcf.png',portrait:'https://i.gachabase.net/tpCsBmx2ne9t7A0CMLIFCCOuz0Omyd5HQy3_xSL__Qs/q%3A50/f%3Awebp/plain/gi/assets/90edd6c17ee3bd0289e76e51c64f5fcf.png'}},
     {key:'traveler-aether',name:'Aether',nameRu:'Путешественник (брат)',title:'The Traveler',vision:'Anemo',weapon:'Sword',nation:'Mondstadt',rarity:5,travelerSide:'aether',
@@ -198,7 +199,6 @@
     set('.directory-empty-state b',en?'No characters found':'Никого не нашли');
     set('.directory-empty-state p',en?'Change the search or reset the filters.':'Измени запрос или сбрось фильтры.');
     set('#characters-reset',en?'Reset filters':'Сбросить фильтры');
-    set('.directory-footnote',en?'Character data and artwork load from public community APIs. Detailed build recommendations appear where reviewed build data is available.':'Данные персонажей и изображения загружаются из открытых неофициальных API. Полные рекомендации по сборкам доступны там, где опубликованы проверенные руководства.');
     const featured=document.querySelectorAll('.directory-featured-card');
     const featuredData=en?[['Cryo · Bow','Anastasya','Open profile ↗'],['Electro · Claymore','Danica','Open profile ↗']]:[['Крио · Лук','Анастасия','Открыть профиль ↗'],['Электро · Двуручный меч','Даника','Открыть профиль ↗']];
     featured.forEach((card,i)=>{const parts=card.querySelectorAll('small,b,em');if(parts.length===3){parts[0].textContent=featuredData[i][0];parts[1].textContent=featuredData[i][1];parts[2].textContent=featuredData[i][2];}card.href='character.html?name='+(i===0?'anastasya':'danica');});

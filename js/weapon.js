@@ -694,13 +694,7 @@
     const typeLabel=compatibleType(weapon?.type || '');
     el.compatibleTitle.textContent=t('weaponCompatibleCharactersHeading');
     el.compatibleCount.textContent=t('weaponCompatibleCharactersCount',{count:list.length});
-    const sourceUrl=window.AURUM_WEAPON_RECOMMENDATION_SOURCE||'';
-    const sourceVersion=window.AURUM_WEAPON_RECOMMENDATION_VERSION||'';
-    const checkedAt=window.AURUM_WEAPON_RECOMMENDATION_CHECKED_AT||'';
-    const checkedLabel=checkedAt?new Intl.DateTimeFormat(I.getLanguage()==='ru'?'ru-RU':'en-GB').format(new Date(checkedAt+'T12:00:00Z')):'';
-    el.compatibleCopy.innerHTML=sourceUrl
-      ? (I.getLanguage()==='ru'?'Источник рекомендаций: ':'Recommendation source: ')+'<a href="'+escapeHtml(sourceUrl)+'" target="_blank" rel="noopener noreferrer">GachaFans · '+escapeHtml(sourceVersion||'')+'</a>'+(checkedLabel?' · '+(I.getLanguage()==='ru'?'проверено ':'checked ')+escapeHtml(checkedLabel):'')
-      : '';
+    el.compatibleCopy.textContent = '';
     if (!list.length) {
       el.compatibleGrid.innerHTML=`<div class="weapon-characters-empty">${escapeHtml(t('weaponNoCharacters'))}</div>`;
       return;

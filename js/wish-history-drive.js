@@ -71,7 +71,7 @@
           },
           error_callback: error => reject(new Error(error?.message || 'Не удалось открыть авторизацию Google.'))
         });
-        tokenClient.requestAccessToken({ prompt:'' });
+        tokenClient.requestAccessToken({ prompt:'select_account' });
       } catch (error) {
         reject(error);
       }
@@ -91,11 +91,14 @@
 
   async function findBackupFile(token) {
     const params = new URLSearchParams({
-      q: "name = '" + FILE_NAME.replace(/'/g, "\\'") + "' and trashed = false",
+      q: "name = '" + FILE_NAME.replace(/'/g, "\\'") + "' and 'me' in owners and trashed = false",
       spaces: 'drive',
+      corpora: 'user',
+      includeItemsFromAllDrives: 'false',
+      supportsAllDrives: 'false',
       orderBy: 'modifiedTime desc',
       pageSize: '20',
-      fields: 'files(id,name,modifiedTime,webViewLink)'
+      fields: 'files(id,name,modifiedTime,webViewLink,owners(emailAddress,displayName))'
     });
     const response = await fetch(API_BASE + '/files?' + params.toString(), {
       headers: { Authorization:'Bearer ' + token, Accept:'application/json' }

@@ -417,10 +417,42 @@ function topWeaponGroups(groups,limit=5){
  }
  return result;
 }
+// relativeDamagePercent is the signed damage delta versus relativeDamageReference.
+// Both the recommended weapon refinement and referenceRefinement must be explicit (R1-R5).
+function weaponComparisonMarkup(item){
+ const value=Number(item?.relativeDamagePercent);
+ const refinement=Number(item?.refinement);
+ const referenceRefinement=Number(item?.referenceRefinement);
+ const referenceId=String(item?.relativeDamageReference||'').trim();
+ if(!Number.isFinite(value)||value < -100||value>300||
+    !Number.isInteger(refinement)||refinement<1||refinement>5||
+    !Number.isInteger(referenceRefinement)||referenceRefinement<1||referenceRefinement>5||
+    !referenceId)return '';
+ const amount=Math.abs(value);
+ const formatted=new Intl.NumberFormat(lang==='en'?'en-US':'ru-RU',{minimumFractionDigits:amount%1?1:0,maximumFractionDigits:1}).format(amount);
+ const referenceName=local(referenceId,'weapons')||referenceId;
+ const referenceLabel=referenceName+' (R'+referenceRefinement+')';
+ let result;
+ if(Math.abs(value)<0.05)result=lang==='en'?'Equal to '+referenceLabel:'на уровне '+referenceLabel;
+ else if(value>0)result=lang==='en'?'+'+formatted+'% vs '+referenceLabel:'на '+formatted+'% сильнее, чем '+referenceLabel;
+ else result=lang==='en'?'−'+formatted+'% vs '+referenceLabel:'на '+formatted+'% слабее, чем '+referenceLabel;
+ return '<small class="detail-weapon-comparison">'+result+'</small>';
+}
+function weaponComparisonNote(items){
+ const has=items.some(item=>item&&typeof item==='object'&&
+  Number.isFinite(Number(item.relativeDamagePercent))&&Number(item.relativeDamagePercent)>=-100&&Number(item.relativeDamagePercent)<=300&&
+  Number.isInteger(Number(item.refinement))&&Number(item.refinement)>=1&&Number(item.refinement)<=5&&
+  Number.isInteger(Number(item.referenceRefinement))&&Number(item.referenceRefinement)>=1&&Number(item.referenceRefinement)<=5&&
+  String(item.relativeDamageReference||'').trim());
+ if(has)return '';
+ return '<p class="detail-weapon-comparison-note">'+(lang==='en'?'No verified weapon DPS comparison is available for this role yet. A comparison is shown only when the build data names both weapons and both refinement levels (R1–R5).':'Для этой роли пока нет подтверждённых сравнительных DPS-расчётов. Процент появится только когда указаны оба оружия и оба уровня пробуждения (R1–R5).')+'</p>';
+}
 function renderRankedItems(groups,kind){
  if(!groups?.length)return '<p class="detail-muted">'+t('noList')+'</p>';
+ const weaponItems=kind==='weapons'?groups.flatMap(group=>(Array.isArray(group.groups)?group.groups:[group]).flatMap(sub=>sub.items||[])):[];
  if(kind==='weapons')groups=topWeaponGroups(groups,5);
- return '<div class="detail-ranked-list">'+groups.map((group,i)=>{
+ const comparisonNote=kind==='weapons'?weaponComparisonNote(weaponItems):'';
+ return comparisonNote+'<div class="detail-ranked-list">'+groups.map((group,i)=>{
   const subGroups=Array.isArray(group.groups)?group.groups:[group];
   return '<div class="detail-rank-group"><span class="detail-rank-number">'+(i+1)+'</span><div class="detail-rank-items">'+subGroups.map(sub=>{
    const items=sub.items||[];
@@ -430,8 +462,9 @@ function renderRankedItems(groups,kind){
     const note=typeof item==='object'?cleanNote(item.note):'';
     const pieces=typeof item==='object'&&item.pieces?'<small>'+esc(String(item.pieces))+' '+t('piece')+'</small>':'';
     const refinement=typeof item==='object'&&item.refinement?'<small>R'+esc(String(item.refinement))+'</small>':'';
+    const comparison=kind==='weapons'&&typeof item==='object'?weaponComparisonMarkup(item):'';
     const stars=kind==='weapons'?weaponStars(weaponRarity(item,id)):'';
-    return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+stars+pieces+refinement+(note?'<p>'+note+'</p>':'')+'</div></article>';
+    return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+stars+pieces+refinement+comparison+(note?'<p>'+note+'</p>':'')+'</div></article>';
    }).join('');
   }).join('')+'</div></div>';
  }).join('')+'</div>';
@@ -475,7 +508,8 @@ function editorialAssetKey(item,kind){
 }
 function rankNames(items,kind='weapons'){
  const list=kind==='weapons'?(items||[]).slice(0,5):(items||[]);
- return '<div class="detail-ranked-list">'+list.map(item=>{
+ const comparisonNote=kind==='weapons'?weaponComparisonNote(list):'';
+ return comparisonNote+'<div class="detail-ranked-list">'+list.map(item=>{
   const name=locale(item,'name')||item.name||item.nameEn||'';
   const note=locale(item,'note')||item.note||item.noteEn||'';
   const rank=locale(item,'rank')||item.rank||item.rankEn||'';
@@ -483,8 +517,10 @@ function rankNames(items,kind='weapons'){
   const extra=(window.AURUM_EXTRA_WEAPONS||[]).find(weapon=>weapon.key===id);
   const localImage=extra?.icon||'';
   const rarity=kind==='weapons'?weaponRarity(item,id):0;
+  const refinement=kind==='weapons'&&item?.refinement?'<small>R'+esc(String(item.refinement))+'</small>':'';
+  const comparison=kind==='weapons'?weaponComparisonMarkup(item):'';
   return '<article class="detail-editorial-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'" data-local-image="'+esc(localImage)+'">'+imageTag(localImage,'')+'</div>'+
-   '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+weaponStars(rarity)+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
+   '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+weaponStars(rarity)+refinement+comparison+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
  }).join('')+'</div>';
 }
 function editorialRoles(){
@@ -501,40 +537,15 @@ function translatedEditorialRole(slug,role){
  return result;
 }
 function renderGuideReferencePanel(){
- const entry=character?.buildGuideReferences;
- const sources=(entry?.sources||[]).filter(source=>/^https:\/\//i.test(String(source.url||'')));
- if(!sources.length)return '';
- const nameFor=source=>lang==='en'?(source.nameEn||source.name||source.id):(source.nameRu||source.name||source.id);
- const noteFor=source=>lang==='en'?(source.noteEn||'Check the page version and update date.'):(source.noteRu||'Проверь версию и дату обновления на странице.');
- const statusFor=source=>{
-  if(source.versionPolicy==='verified-7.3')return lang==='en'?'7.3 page verified':'Страница версии 7.3';
-  if(source.versionPolicy==='site-marked-7.3-game-data-caveat')return lang==='en'?'7.3 label · cross-check game data':'Метка 7.3 · нужна сверка игровых данных';
-  return lang==='en'?'Check page version':'Версию проверить на странице';
- };
- const policy=character?.buildGuideVersionPolicy;
- const policyNote=lang==='en'?(policy?.noteEn||'Check the guide page version and update date.'):(policy?.noteRu||'Сверяй версию и дату обновления на самой странице.');
- const roles=entry?.verifiedRoles||[];
- const modes=entry?.buildModes||[];
- const roleLabels=roles.length
-  ?'<p class="detail-build-note"><b>'+(lang==='en'?'Roles listed by the source: ':'Роли по источнику: ')+'</b>'+roles.map(esc).join(' · ')+'</p>'
-  :'';
- const modeLabels=modes.length
-  ?'<p class="detail-build-note"><b>'+(lang==='en'?'Separate build paths: ':'Отдельные варианты экипировки: ')+'</b>'+modes.map(mode=>esc(lang==='en'?(mode.en||mode.id):(mode.ru||mode.id))).join(' · ')+'</p>'
-  :'';
- const baseline=buildRoot?character?.buildBuildBaselineVersion:'';
- const baselineNote=baseline&&baseline!=='7.3'
-  ?'<p class="detail-build-note">'+(lang==='en'
-    ?'Local imported build baseline: v'+esc(baseline)+'. This is a useful starting point, not a 7.3 verification.'
-    :'Локальная импортированная база сборок: v'+esc(baseline)+'. Это исходная точка, а не подтверждение актуальности для 7.3.')+'</p>'
-  :'';
- return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel">'+
-  '<h3>'+(lang==='en'?'Version 7.3 guide references':'Источники гайдов для версии 7.3')+'</h3>'+
-  '<p class="detail-build-note">'+esc(policyNote)+'</p>'+
-  roleLabels+modeLabels+
-  '<div>'+sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(nameFor(source))+'</b>'+
-   '<small>'+esc(statusFor(source))+'</small><small>'+esc(noteFor(source))+'</small></a>').join('')+'</div>'+
-  baselineNote+
- '</section>';
+ const modes=character?.buildGuideReferences?.buildModes||[];
+ const labels=modes.map(mode=>lang==='en'?(mode.en||mode.id):(mode.ru||mode.id)).filter(Boolean);
+ const checkedAt=character?.buildSourceCheckedAt||'';
+ const checkedLabel=checkedAt?new Intl.DateTimeFormat(lang==='en'?'en-GB':'ru-RU').format(new Date(checkedAt+'T12:00:00Z')):'';
+ const details=[];
+ if(labels.length)details.push('<p class="detail-build-note"><b>'+(lang==='en'?'Separate build paths: ':'Отдельные варианты экипировки: ')+'</b>'+labels.map(esc).join(' · ')+'</p>');
+ if(checkedLabel)details.push('<p class="detail-build-note">'+(lang==='en'?'Build data review date: ':'Актуальность билд-базы проверена: ')+esc(checkedLabel)+'</p>');
+ if(!details.length)return '';
+ return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel">'+details.join('')+'</section>';
 }
 function renderEditorialBuild(){
  const person=window.AURUM_EDITORIAL_BUILDS[key];
@@ -550,9 +561,7 @@ function renderEditorialBuild(){
  const rotation=(locale(role,'rotation')||role.rotation||[]).map((s,i)=>'<li><b>'+(i+1)+'.</b> '+esc(s)+'</li>').join('');
  const teams=role.teams||[];
  const teamHtml=teams.length?'<section class="detail-build-panel detail-build-panel-wide detail-build-team-panel"><h3>'+t('teamsTitle')+'</h3>'+renderTeamCards(teams)+'</section>':'';
- const curatedUrls=new Set((character?.buildGuideReferences?.sources||[]).map(source=>String(source.url||'')));
- const sources=[...(person.sources||[]),...(role.sources||[])].filter(source=>/^https:\/\//i.test(String(source.url||''))&&!curatedUrls.has(String(source.url||'')));
- const sourcesHtml=sources.length?'<section class="detail-build-sources"><h3>'+(lang==='en'?'Public build sources':'Публичные источники сборки')+'</h3><div>'+sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(source.name||source.url)+'</b>'+(source.date?'<small>'+esc(source.date)+'</small>':'')+'</a>').join('')+'</div></section>':'';
+ const sourcesHtml='';
  content.innerHTML=
   '<div class="detail-section-heading"><div><p class="eyebrow">'+t('buildEyebrow')+'</p><h2>'+t('buildTitle')+'</h2><p>'+t('buildCopy')+'</p></div></div>'+
   '<div class="detail-role-tabs">'+roleButtons+'</div>'+
@@ -602,12 +611,7 @@ function renderRemoteBuild(){
    const title=cleanNote(tip.title),body=cleanNote(tip.content);
    return '<article class="detail-tip-card"><h4>'+title+'</h4><p>'+body+'</p></article>';
   }).join('');
-  const remoteSourcePath=String(role.path||'').split('/').filter(Boolean).join('/');
-  const remoteSourceUrl=remoteSourcePath?'https://github.com/Genshin-Impact-Helper-Team/genshin-builds/tree/main/'+remoteSourcePath:'';
-  const checkedAt=character.buildSourceCheckedAt?new Intl.DateTimeFormat(lang==='ru'?'ru-RU':'en-GB').format(new Date(character.buildSourceCheckedAt+'T12:00:00Z')):'';
-  const latestSourceDate=character.buildSourceLatestChangelogDate?new Intl.DateTimeFormat(lang==='ru'?'ru-RU':'en-GB').format(new Date(character.buildSourceLatestChangelogDate+'T12:00:00Z')):'';
-  const sourceAudit=[checkedAt?(lang==='en'?'Source checked ':'Источник проверен ')+checkedAt:'',latestSourceDate?(lang==='en'?'Latest repository changelog ':'Последняя запись в журнале источника ')+latestSourceDate:''].filter(Boolean).join(' · ');
-  const remoteSourceHtml=remoteSourceUrl?'<section class="detail-build-sources detail-build-panel-wide"><h3>'+(lang==='en'?'Public build source':'Публичный источник сборки')+'</h3><div><a href="'+esc(remoteSourceUrl)+'" target="_blank" rel="noopener noreferrer"><b>Genshin Impact Helper Team · '+esc(role.updated||'Version not stated')+'</b><small>'+(lang==='en'?'Open the original build data':'Открыть исходные данные сборки')+(sourceAudit?' · '+esc(sourceAudit):'')+'</small></a></div></section>':'';
+  const remoteSourceHtml='';
   const buildExtras=(rankingNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('buildNotes')+'</h3>'+rankingNotes+'</section>':'')+
    (tipsHtml?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('gameplayTips')+'</h3><div class="detail-tip-grid">'+tipsHtml+'</div></section>':'')+
    (talentNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('talents')+' · '+t('buildNotes')+'</h3>'+talentNotes+'</section>':'')+remoteSourceHtml;
@@ -641,7 +645,7 @@ function titleForMember(member){
  const id=memberKey(member);
  const fromDictionary=local(id,'characters');
  const special={
-  ru:{anastasya:'Анастасия',danica:'Даника',odette:'Одэтта',sandrone:'Сандроне',alyosha:'Алёша','yae-miko':'Яэ Мико'},
+  ru:{anastasya:'Анастасия',danica:'Даника',odette:'Одетта',sandrone:'Сандроне',alyosha:'Алёша','yae-miko':'Яэ Мико'},
   en:{anastasya:'Anastasya',danica:'Danica',odette:'Odette',sandrone:'Sandrone',alyosha:'Alyosha','yae-miko':'Yae Miko'}
  };
  return names[lang][id]||special[lang][id]||((fromDictionary!==titleCase(id))?fromDictionary:titleCase(id));
@@ -651,7 +655,7 @@ function memberKey(member){
  const raw=String(member||'').trim();
  const aliases={
   'Анастасия':'anastasya','Anastasya':'anastasya','Даника':'danica','Danica':'danica',
-  'Одетта':'odette','Одэтта':'odette','Odette':'odette','Сандроне':'sandrone','Sandrone':'sandrone',
+  'Одетта':'odette','Odette':'odette','Сандроне':'sandrone','Sandrone':'sandrone',
   'Алёша':'alyosha','Алюша C6':'alyosha','Alyosha C6':'alyosha','Яэ Мико':'yae-miko',
   'Син Цю':'xingqiu','Куки Синобу':'kuki-shinobu','Путешественник (Анемо)':'aether-anemo','Путешественник (Гео)':'aether-geo','Путешественник (Электро)':'aether-electro','Путешественник (Дендро)':'aether-dendro','Путешественник (Гидро)':'aether-hydro','Путешественник (Пиро)':'aether-pyro','Путешественник (Крио)':'aether-cryo','Cryo Traveler':'aether-cryo','Dendro Traveler':'aether-dendro','Hydro Traveler':'aether-hydro','Pyro Traveler':'aether-pyro','Anemo Traveler':'aether-anemo','Geo Traveler':'aether-geo','Electro Traveler':'aether-electro',
   'Kazuha':'kaedehara-kazuha','Кадзуха':'kaedehara-kazuha','Raiden':'shogun-raiden','Райдэн':'shogun-raiden',
@@ -901,7 +905,7 @@ async function renderMaterials(){
    '<div class="detail-material-summary"><div><small>'+t('materialsCount')+'</small><b>'+count+'</b></div><div><small>'+t('materialsMora')+'</small><b>'+Number(plan.mora||0).toLocaleString(lang==='ru'?'ru-RU':'en-US')+'</b></div><div><small>'+t('materialsTarget')+'</small><b>90 · 10/10/10</b></div></div>'+
    (plan.partial?'<p class="detail-material-note">'+t('materialsPartial')+'</p>':'')+
    renderMaterialSections(plan.materials)+
-   '<p class="detail-material-note">'+(lang==='ru'?'Источник: ':'Source: ')+esc(plan.source||'Planner')+'. '+(lang==='ru'?'Количество зависит от выбранной цели прокачки; расчёт не включает случайные затраты на улучшение артефактов.':'Quantities follow the selected upgrade target and do not include random artifact enhancement costs.')+'</p>';
+   '<p class="detail-material-note">'+(lang==='ru'?'Количество зависит от выбранной цели прокачки; расчёт не включает случайные затраты на улучшение артефактов.':'Quantities follow the selected upgrade target and do not include random artifact enhancement costs.')+'</p>';
   content.querySelectorAll('.detail-material-item img').forEach(image=>image.addEventListener('error',()=>{const fallback=document.createElement('span');fallback.className='detail-material-placeholder';fallback.textContent='✦';image.replaceWith(fallback);},{once:true}));
  }catch(error){
   if(token!==materialsRequestToken||activeTab!=='materials')return;
