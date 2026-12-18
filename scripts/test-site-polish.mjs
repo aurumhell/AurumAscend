@@ -109,7 +109,7 @@ const mockWindow = {
 const mockFetch = async (url, options = {}) => {
   driveCalls.push({ url: String(url), options });
   const auth = options.headers?.Authorization || '';
-  if (String(url).includes('/files?')) {
+  if (String(url).includes('/files?') && (!options.method || options.method === 'GET')) {
     return { ok: true, text: async () => JSON.stringify({ files: [] }) };
   }
   return {
