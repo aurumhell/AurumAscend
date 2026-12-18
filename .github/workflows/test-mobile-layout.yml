@@ -66,6 +66,7 @@ jobs:
           node --check scripts/aurum-asset-manager/import-legacy.mjs
           node --check scripts/test-gachabase-manifest.mjs
           node --check scripts/test-mobile-layout.mjs
+          node --check scripts/test-my-teyvat-browser.mjs
 
       - name: Verify historical banner archive data
         run: node scripts/test-banner-history.mjs
@@ -78,6 +79,9 @@ jobs:
 
       - name: Test wish history auto-import, persistence and mobile layout
         run: node scripts/test-wish-history-browser.mjs
+
+      - name: Test My Teyvat account UI, offline storage, and mobile layouts
+        run: node scripts/test-my-teyvat-browser.mjs
 
       - name: Verify GachaBase character plans and image sources
         run: node scripts/test-gachabase-manifest.mjs
