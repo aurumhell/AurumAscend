@@ -479,6 +479,7 @@
     );
     const usedIds = new Set(ordered.map(row => text(row.id || row.wish_id))
       .filter(id => /^\d{1,19}$/.test(id)));
+    const emittedIds = new Set();
     const uidDigits = text(uid).replace(/\D/g, '');
     let nextId;
     try {
@@ -487,20 +488,31 @@
     if (nextId <= 0n || nextId.toString().length > 19) nextId = 1n;
     if (usedIds.size) {
       const maximum = [...usedIds].reduce((max,id) => BigInt(id) > max ? BigInt(id) : max, 0n);
-      if (maximum >= nextId) nextId = maximum + 1n;
+      if (maximum >= nextId && maximum < 9999999999999999999n) nextId = maximum + 1n;
     }
+
+    const nextUniqueId = () => {
+      let attempts = 0;
+      while (attempts < 1000) {
+        if (nextId.toString().length > 19) nextId = 1n;
+        const candidate = nextId.toString();
+        nextId += 1n;
+        attempts += 1;
+        if (!usedIds.has(candidate) && !emittedIds.has(candidate)) {
+          usedIds.add(candidate);
+          emittedIds.add(candidate);
+          return candidate;
+        }
+      }
+      throw new Error('Unable to generate a unique UIGF record ID.');
+    };
 
     const list = ordered.map(row => {
       const code = gachaType(row);
-      let id = text(row.id || row.wish_id);
-      if (!/^\d{1,19}$/.test(id) || usedIds.size !== ordered.length) {
-        if (!/^\d{1,19}$/.test(id)) {
-          while (usedIds.has(nextId.toString()) && nextId.toString().length <= 19) nextId++;
-          id = nextId.toString();
-          nextId++;
-          usedIds.add(id);
-        }
-      }
+      const originalId = text(row.id || row.wish_id);
+      const id = /^\d{1,19}$/.test(originalId) && !emittedIds.has(originalId)
+        ? (emittedIds.add(originalId), originalId)
+        : nextUniqueId();
       const name = text(row.name || row.item_name);
       const knownItemId = itemIdByName[normalizeName(name)] || itemIdByName[name] || '';
       const originalItemId = text(row.item_id || row.itemId);
