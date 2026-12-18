@@ -171,7 +171,7 @@
     'name', 'character', 'charactername', 'avatarname', 'localizedname',
     'displayname', 'nickname', 'nameen', 'nameru', 'namejp', 'namezh',
     'rolename', 'персонаж', 'имя', 'имяперсонажа', 'названиеперсонажа',
-    '角色名', '角色名称', '名字', 'キャラクター', 'キャラ名'
+    '角色名', '角色名称', '角色名稱', '名字', 'キャラクター', 'キャラクター名', 'キャラ名'
   ].map(normalizeRosterImportField));
   const ROSTER_IMPORT_ID_KEYS = new Set([
     'key', 'id', 'avatarid', 'avatar_id', 'characterid', 'character_id',
@@ -229,7 +229,10 @@
       for (const value of [
         character.key, character.id, character.name, character.nameRu,
         character.nameEn, character.name_ru, character.name_en,
-        character.nameJP, character.nameZh, character.title
+        character.nameJP, character.nameJp, character.nameZh, character.nameZhCN,
+        character.nameZhTW, character.nameCN, character.nameCHS, character.nameCHT,
+        character.nameKR, character.nameKo, character.nameJapanese,
+        character.localizedName, character.title
       ]) add(value, id);
       for (const group of [character.names, character.translations, character.localizedNames]) {
         if (group && typeof group === 'object') {
