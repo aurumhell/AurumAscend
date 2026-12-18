@@ -131,8 +131,8 @@
   function normalizeAssetName(value) {
     return String(value || '').normalize('NFKC').toLocaleLowerCase()
       .replace(/[’‘`]/g, "'")
-      .replace(/[^\\p{L}\\p{N}]+/gu, ' ')
-      .trim().replace(/\\s+/g, ' ');
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim().replace(/\s+/g, ' ');
   }
 
   const WEAPON_ICON_TOKENS = {
@@ -160,9 +160,9 @@
     if (!source) return [];
     try {
       const fileName = decodeURIComponent(new URL(source).pathname.split('/').pop() || '');
-      if (!/^UI_EquipIcon_[A-Za-z0-9_]+\\.png$/i.test(fileName)) return [source];
+      if (!/^UI_EquipIcon_[A-Za-z0-9_]+\.png$/i.test(fileName)) return [source];
       return [
-        'https://static.nanoka.cc/assets/gi/' + fileName.replace(/\\.png$/i, '.webp'),
+        'https://static.nanoka.cc/assets/gi/' + fileName.replace(/\.png$/i, '.webp'),
         source
       ];
     } catch {
