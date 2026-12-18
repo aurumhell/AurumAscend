@@ -4,8 +4,8 @@ import { runInNewContext } from 'node:vm';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const [
-  coreSource, auth, store, app, account, page, migration, manifest, worker,
-  privacy, setup, styles
+  coreSource, auth, store, app, account, page, accountPage, cardPage, wishPage, homePage,
+  migration, manifest, worker, privacy, setup, styles
 ] = await Promise.all([
   read('js/my-teyvat-core.js'),
   read('js/supabase-auth.js'),
@@ -13,6 +13,10 @@ const [
   read('js/my-teyvat.js'),
   read('js/account.js'),
   read('my-teyvat.html'),
+  read('account.html'),
+  read('card.html'),
+  read('wish-history.html'),
+  read('index.html'),
   read('supabase/migrations/003_my_teyvat_state.sql'),
   read('manifest.webmanifest'),
   read('service-worker.js'),
@@ -104,15 +108,28 @@ assert.match(privacy, /Supabase Auth/);
 assert.match(privacy, /my_teyvat_state/);
 assert.match(privacy, /Row Level Security/);
 assert.match(privacy, /email confirmation/i);
-assert.match(privacy, /подтверждение электронной почты/i);
+assert.match(privacy, /подтверждения электронной почты/i);
 assert.match(privacy, /IndexedDB/);
 assert.match(setup, /Redirect URLs/);
 assert.match(setup, /my_teyvat_state/);
 assert.match(setup, /shouldCreateUser: false/);
 assert.match(setup, /\{\{ \.Token \}\}/);
 assert.match(styles, /my-char-grid/);
+for (const [pageName, html] of [
+  ['account.html', accountPage],
+  ['my-teyvat.html', page],
+  ['card.html', cardPage],
+  ['wish-history.html', wishPage],
+  ['index.html', homePage]
+]) {
+  assert.match(html, /href="privacy-policy\.html"/, pageName + ' must link to the privacy policy because it processes or stores user data/preferences.');
+}
+assert.match(privacy, /Paimon\.moe JSON/);
+assert.match(privacy, /UIGF 4\.2 JSON/);
+assert.match(privacy, /одноразовый код подтверждения электронной почты/);
+assert.match(privacy, /one-time email confirmation\/sign-in code/i);
 assert.match(styles, /my-import-box/);
-assert.match(worker, /aurumascend-shell-v7/);
+assert.match(worker, /aurumascend-shell-v8/);
 
 
 const importCatalog = [

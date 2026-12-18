@@ -1,7 +1,7 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v7';
+const CACHE_VERSION = 'aurumascend-shell-v8';
 const IMAGE_CACHE = 'aurumascend-images-v1';
 const BASE = new URL('./', self.location.href);
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';
@@ -10,12 +10,21 @@ const SHELL_FILES = [
   'index.html',
   'account.html',
   'my-teyvat.html',
+  'wish-history.html',
+  'privacy-policy.html',
+  'card.html',
   'offline.html',
   'manifest.webmanifest',
   'css/style.css',
   'css/aurum-experience.css',
   'css/home.css',
   'css/my-teyvat.css',
+  'css/wish-lab.css',
+  'css/privacy-policy.css',
+  'js/wish-history-core.js',
+  'js/wish-history-drive.js',
+  'js/google-drive-config.js',
+  'js/wish-history.js',
   'js/i18n.js',
   'js/site-nav.js',
   'js/supabase-config.js',

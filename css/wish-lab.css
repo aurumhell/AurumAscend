@@ -490,3 +490,55 @@
   box-shadow:0 13px 30px rgba(109,188,219,.22);
 }
 .wish-lab-page .wish-lab-button-danger:hover:not(:disabled){transform:translateY(-1px)}
+
+
+/* Paimon.moe multi-account import selector. */
+.wish-lab-paimon-picker {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 18px;
+  border: 1px solid rgba(216,189,131,.32);
+  border-radius: 14px;
+  background: linear-gradient(140deg,rgba(26,48,78,.86),rgba(8,19,40,.92));
+}
+.wish-lab-paimon-picker[hidden] { display: none !important; }
+.wish-lab-paimon-picker h3 {
+  margin: 5px 0 6px;
+  color: #f0e5cc;
+  font: 600 18px Cinzel,serif;
+}
+.wish-lab-paimon-picker p {
+  margin: 0;
+  color: #9fb2ca;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.wish-lab-paimon-picker .wish-lab-field {
+  display: grid;
+  gap: 7px;
+  color: #d7e0ef;
+  font-size: 11px;
+  font-weight: 800;
+}
+.wish-lab-paimon-picker .wish-lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.wish-lab-paimon-help {
+  margin: 12px 0 0;
+  color: #8fa4bf;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.wish-lab-paimon-help a {
+  color: #e4cb91;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media(max-width:600px) {
+  .wish-lab-paimon-picker { padding: 14px; }
+  .wish-lab-paimon-picker .wish-lab-actions { display: grid; }
+  .wish-lab-paimon-picker .wish-lab-button { width: 100%; }
+}
