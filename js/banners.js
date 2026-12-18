@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const client = window.GenshinSupabase;
-  const emptyAssets = { characters: {}, weapons: {}, characterAliases: {} };
+  const emptyAssets = { characters: {}, weapons: {}, characterAliases: {}, characterIcons: {} };
 
   const normalizeId = value => String(value || '').toLowerCase().normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '').replace(/_/g, '-')
@@ -60,12 +60,68 @@
     } catch { return ''; }
   }
 
+  function buildCharacterIconIndex(catalog, characterAliases) {
+    const index = Object.create(null);
+    const ambiguous = new Set();
+    const register = (alias, url) => {
+      const key = normalizeId(alias);
+      if (!key || !url || ambiguous.has(key)) return;
+      if (index[key] && index[key] !== url) {
+        delete index[key];
+        ambiguous.add(key);
+        return;
+      }
+      index[key] = url;
+    };
+
+    Object.values(catalog?.items || {}).forEach(item => {
+      if (item?.kind !== 'character') return;
+      const imageUrl = safeHttpUrl(item.image);
+      if (!imageUrl) return;
+      register(item.name, imageUrl);
+      try {
+        const fileName = decodeURIComponent(new URL(imageUrl).pathname.split('/').pop() || '');
+        register(fileName.replace(/^UI_AvatarIcon_Side_/i, '').replace(/\\.[^.]+$/, ''), imageUrl);
+      } catch {
+        // Ignore malformed catalog URLs; the remaining aliases are still usable.
+      }
+    });
+
+    Object.entries(characterAliases || {}).forEach(([alias, canonical]) => {
+      const canonicalId = normalizeId(canonical);
+      const candidates = [
+        canonicalId,
+        CHARACTER_ALIASES[canonicalId],
+        CHARACTER_ALIASES[normalizeId(alias)]
+      ].filter(Boolean);
+      const url = candidates.map(candidate => index[normalizeId(candidate)]).find(Boolean);
+      if (url) register(alias, url);
+    });
+
+    Object.entries(CHARACTER_ALIASES).forEach(([alias, canonical]) => {
+      const url = index[normalizeId(canonical)] || index[normalizeId(alias)];
+      if (url) register(alias, url);
+    });
+    return index;
+  }
+
   function characterImageCandidates(key, assets) {
     const normalized = normalizeId(key);
     const canonical = assets.characterAliases?.[normalized] || CHARACTER_ALIASES[normalized] || normalized;
     const ids = [...new Set([canonical, normalized, CHARACTER_ALIASES[canonical]].filter(Boolean))];
     const candidates = [];
     ids.forEach(id => {
+      const iconAliases = [
+        id,
+        assets.characterAliases?.[id],
+        CHARACTER_ALIASES[id],
+        CHARACTER_ALIASES[assets.characterAliases?.[id]]
+      ].filter(Boolean);
+      iconAliases.forEach(alias => {
+        const iconUrl = safeHttpUrl(assets.characterIcons?.[normalizeId(alias)]);
+        if (iconUrl) candidates.push(iconUrl);
+      });
+
       const found = assets.characters?.[id] || {};
       [
         found.icon, found['icon-big'], found.avatar, found.portrait, found.card,
@@ -171,28 +227,45 @@
     host.replaceChildren(fallback);
   }
 
-  const assetsReady = client?.getRegisteredAssets
-    ? Promise.all([
-        client.getRegisteredAssets('character').catch(error => {
-          console.warn('Character artwork registry unavailable:', error);
-          return [];
-        }),
-        client.getRegisteredAssets('weapon').catch(error => {
-          console.warn('Weapon artwork registry unavailable:', error);
-          return [];
-        }),
-        client.getCharacterCatalog
-          ? client.getCharacterCatalog().catch(error => {
-              console.warn('Character catalogue unavailable for banner icons:', error);
-              return null;
-            })
-          : Promise.resolve(null)
-      ]).then(([characterRows, weaponRows, snapshot]) => ({
-        characters: groupByOwner(characterRows, snapshot?.asset_catalog?.characters, 'character'),
-        weapons: groupByOwner(weaponRows, {}, 'weapon'),
-        characterAliases: buildCharacterAliases(snapshot)
-      }))
-    : Promise.resolve(emptyAssets);
+  const characterRowsReady = client?.getRegisteredAssets
+    ? client.getRegisteredAssets('character').catch(error => {
+        console.warn('Character artwork registry unavailable:', error);
+        return [];
+      })
+    : Promise.resolve([]);
+  const weaponRowsReady = client?.getRegisteredAssets
+    ? client.getRegisteredAssets('weapon').catch(error => {
+        console.warn('Weapon artwork registry unavailable:', error);
+        return [];
+      })
+    : Promise.resolve([]);
+  const characterCatalogReady = client?.getCharacterCatalog
+    ? client.getCharacterCatalog().catch(error => {
+        console.warn('Character catalogue unavailable for banner icons:', error);
+        return null;
+      })
+    : Promise.resolve(null);
+  const characterIconsReady = fetch('data/wish-item-assets.json', {
+    headers: { Accept: 'application/json' }
+  }).then(response => {
+    if (!response.ok) throw new Error('Character icon catalog HTTP ' + response.status);
+    return response.json();
+  }).catch(error => {
+    console.warn('Character icon catalog unavailable:', error);
+    return null;
+  });
+
+  const assetsReady = Promise.all([
+    characterRowsReady, weaponRowsReady, characterCatalogReady, characterIconsReady
+  ]).then(([characterRows, weaponRows, snapshot, iconCatalog]) => {
+    const characterAliases = buildCharacterAliases(snapshot);
+    return {
+      characters: groupByOwner(characterRows, snapshot?.asset_catalog?.characters, 'character'),
+      weapons: groupByOwner(weaponRows, {}, 'weapon'),
+      characterAliases,
+      characterIcons: buildCharacterIconIndex(iconCatalog, characterAliases)
+    };
+  });
 
   window.AurumBannerAssetsReady = assetsReady;
 
