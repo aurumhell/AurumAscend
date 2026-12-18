@@ -264,6 +264,24 @@
     });
   }
 
+  function bindWeaponIconFallbacks() {
+    document.querySelectorAll('img[data-banner-weapon-icon], .banner-weapon-chip img').forEach(image => {
+      const useFallback = () => {
+        const fallback = safeHttpUrl(image.dataset.fallbackUrl);
+        if (fallback && image.dataset.fallbackUsed !== 'true') {
+          image.dataset.fallbackUsed = 'true';
+          image.src = fallback;
+        } else {
+          image.hidden = true;
+        }
+      };
+      image.addEventListener('error', useFallback);
+      if (image.complete && image.naturalWidth === 0) useFallback();
+    });
+  }
+
+  bindWeaponIconFallbacks();
+
   function renderWeaponFallback(host, weaponAssets) {
     const ids = (host.dataset.weaponBanner || '').split(',').map(value => normalizeId(value)).filter(Boolean);
     const images = ids.map(id => {
@@ -290,7 +308,7 @@
     host.replaceChildren(fallback);
   }
 
-  const characterIconsReady = fetch('data/wish-item-assets.json?v=20261218-icons2', {
+  const characterIconsReady = fetch('data/wish-item-assets.json?v=20261218-weapons1', {
     headers: { Accept: 'application/json' }
   }).then(response => {
     if (!response.ok) throw new Error('Character icon catalog HTTP ' + response.status);

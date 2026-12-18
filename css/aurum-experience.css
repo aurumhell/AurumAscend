@@ -567,3 +567,9 @@ body.mobile-menu-open{overflow:hidden}
 .banner-four-star-icons img.is-unavailable{display:none}
 .banner-history-chip.is-character{gap:6px;padding-left:4px}
 .banner-history-chip-icon{display:block;width:19px;height:19px;flex:0 0 19px;object-fit:cover;border:1px solid rgba(130,216,230,.2);border-radius:4px;background:rgba(5,12,29,.7)}
+
+
+/* Weapon thumbnails in historical wish cards and 4-star pools. */
+.banner-history-item-art img[data-item-kind="weapon"]{object-fit:contain;object-position:center;padding:2px}
+.banner-history-chip.is-weapon{gap:5px}
+.banner-history-chip.is-weapon .banner-history-chip-icon{object-fit:contain;padding:1px;border-color:rgba(216,189,131,.24);background:rgba(5,12,29,.72)}

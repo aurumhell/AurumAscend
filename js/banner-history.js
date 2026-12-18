@@ -2,6 +2,7 @@
   'use strict';
 
   const DATA_URL = 'data/banner-history.json';
+  const ITEM_ASSETS_URL = 'data/wish-item-assets.json?v=20261218-weapons1';
   const PAGE_SIZE = 36;
   const TYPE_LABELS = {
     ru: { character: 'Молитва события персонажа', weapon: 'Молитва события оружия', chronicled: 'Хроникальное желание', lightrace: 'Lightrace Wish' },
@@ -59,6 +60,7 @@
   let activeType = 'all';
   let shown = PAGE_SIZE;
   let assets = { characters: {}, weapons: {}, characterAliases: {}, characterIcons: {} };
+  let weaponIconIndex = new Map();
   let receivedEnhancedAssets = false;
 
   function readLanguage() {
@@ -126,6 +128,64 @@
     } catch { return ''; }
   }
 
+  function normalizeAssetName(value) {
+    return String(value || '').normalize('NFKC').toLocaleLowerCase()
+      .replace(/[’‘`]/g, "'")
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim().replace(/\s+/g, ' ');
+  }
+
+  const WEAPON_ICON_TOKENS = {
+    'torrents-of-spring':'Claymore_Anchor',
+    'amos-bow':'Bow_Amos'
+  };
+  const WEAPON_NAME_ALIASES = {
+    'amos-bow':['Лук Амос']
+  };
+
+  function buildWeaponIconIndex(catalog) {
+    const index = new Map();
+    Object.entries(catalog?.items || {}).forEach(([id, item]) => {
+      if (item?.kind !== 'weapon' || !safeHttpUrl(item.image)) return;
+      [item.name, item.nameRu, item.nameEn, item.englishName, id].filter(Boolean).forEach(name => {
+        const key = normalizeAssetName(name);
+        if (key && !index.has(key)) index.set(key, item);
+      });
+    });
+    return index;
+  }
+
+  function weaponIconMirrorCandidates(value) {
+    const source = safeHttpUrl(value);
+    if (!source) return [];
+    try {
+      const fileName = decodeURIComponent(new URL(source).pathname.split('/').pop() || '');
+      if (!/^UI_EquipIcon_[A-Za-z0-9_]+\.png$/i.test(fileName)) return [source];
+      return [
+        'https://static.nanoka.cc/assets/gi/' + fileName.replace(/\.png$/i, '.webp'),
+        source
+      ];
+    } catch {
+      return [source];
+    }
+  }
+
+  function weaponIconCandidates(item) {
+    const names = [item.nameRu, item.name, item.key, item.apiName].filter(Boolean);
+    let entry = names.map(name => weaponIconIndex.get(normalizeAssetName(name))).find(Boolean);
+    const aliases = WEAPON_NAME_ALIASES[slug(item.name)] || [];
+    if (!entry) entry = aliases.map(name => weaponIconIndex.get(normalizeAssetName(name))).find(Boolean);
+
+    const candidates = [];
+    if (entry?.image) candidates.push(...weaponIconMirrorCandidates(entry.image));
+    const token = WEAPON_ICON_TOKENS[slug(item.name)];
+    if (token) {
+      candidates.push('https://static.nanoka.cc/assets/gi/UI_EquipIcon_' + token + '.webp');
+      candidates.push('https://enka.network/ui/UI_EquipIcon_' + token + '.png');
+    }
+    return [...new Set(candidates.map(safeHttpUrl).filter(Boolean))];
+  }
+
   function characterIconMirrorCandidates(value) {
     const source = safeHttpUrl(value);
     if (!source) return [];
@@ -156,6 +216,7 @@
     const candidates = [];
     const mirrorCandidates = [];
     const fullArtFallbacks = [];
+    if (kind === 'weapons') candidates.push(...weaponIconCandidates(item));
 
     if (kind === 'characters') {
       const iconIds = [...new Set(ids.concat([slug(item.nameRu)]).filter(Boolean))];
@@ -247,6 +308,7 @@
       image.alt = '';
       image.loading = 'lazy';
       image.decoding = 'async';
+      image.dataset.itemKind = item.kind;
       art.append(image);
       loadImageCandidates(image, candidates, addPlaceholder);
     } else {
@@ -291,7 +353,7 @@
     record.fourStar.forEach(item => {
       const chip = make('span', 'banner-history-chip' +
         (item.kind === 'weapon' ? ' is-weapon' : ' is-character'));
-      if (item.kind === 'character') {
+      if (item.kind === 'character' || item.kind === 'weapon') {
         const candidates = findArtworkCandidates(item);
         if (candidates.length) {
           const image = document.createElement('img');
@@ -299,6 +361,7 @@
           image.alt = '';
           image.loading = 'lazy';
           image.decoding = 'async';
+          image.dataset.itemKind = item.kind;
           chip.append(image);
           loadImageCandidates(image, candidates, () => image.remove());
         }
@@ -486,12 +549,16 @@
     el.results.replaceChildren(make('div', 'banner-history-state', text('loading')));
     try {
       const responsePromise = fetch(DATA_URL, { headers:{ Accept:'application/json' } });
+      const itemAssetsPromise = fetch(ITEM_ASSETS_URL, { headers:{ Accept:'application/json' } })
+        .then(assetResponse => assetResponse.ok ? assetResponse.json() : null)
+        .catch(error => { console.warn('Weapon icon catalogue unavailable:', error); return null; });
       const assetsPromise = window.AurumBannerAssetsReady || Promise.resolve({ characters:{}, weapons:{}, characterAliases:{}, characterIcons:{} });
       const enhancedAssetsPromise = window.AurumBannerAssetsEnhanced || Promise.resolve(null);
-      const loaded = await Promise.all([responsePromise, assetsPromise, enhancedAssetsPromise]);
+      const loaded = await Promise.all([responsePromise, assetsPromise, enhancedAssetsPromise, itemAssetsPromise]);
       const response = loaded[0];
       if (!response.ok) throw new Error('HTTP ' + response.status);
       data = await response.json();
+      weaponIconIndex = buildWeaponIconIndex(loaded[3]);
       assets = receivedEnhancedAssets ? assets : (loaded[2] || loaded[1] || assets);
       populateVersions();
       renderSources();
