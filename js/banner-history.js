@@ -59,6 +59,7 @@
   let activeType = 'all';
   let shown = PAGE_SIZE;
   let assets = { characters: {}, weapons: {}, characterAliases: {}, characterIcons: {} };
+  let receivedEnhancedAssets = false;
 
   function readLanguage() {
     try { return localStorage.getItem('aurumascend-language') === 'en' ? 'en' : 'ru'; }
@@ -101,6 +102,27 @@
     } catch { return ''; }
   }
 
+  function characterIconMirrorCandidates(value) {
+    const source = safeHttpUrl(value);
+    if (!source) return [];
+    try {
+      const fileName = decodeURIComponent(new URL(source).pathname.split('/').pop() || '');
+      if (!/^UI_AvatarIcon_(?:Side_)?[A-Za-z0-9_]+\.png$/i.test(fileName)) return [];
+      const standardName = fileName.replace(/^UI_AvatarIcon_Side_/i, 'UI_AvatarIcon_');
+      const standardStem = standardName.replace(/\.png$/i, '');
+      const sideStem = fileName.replace(/\.png$/i, '');
+      return [
+        'https://gi.yatta.moe/assets/UI/' + fileName,
+        'https://static.nanoka.cc/gi/UI/' + sideStem + '.webp',
+        'https://gi.yatta.moe/assets/UI/' + standardName,
+        'https://static.nanoka.cc/gi/UI/' + standardStem + '.webp',
+        'https://upload-os-bbs.mihoyo.com/game_record/genshin/character_icon/' + standardName
+      ];
+    } catch {
+      return [];
+    }
+  }
+
   function findArtworkCandidates(item) {
     const kind = item.kind === 'weapon' ? 'weapons' : 'characters';
     const registry = assets[kind] || {};
@@ -110,6 +132,7 @@
       kind === 'characters' ? (CHARACTER_ALIASES[id] || []) : []
     ).filter(Boolean))];
     const candidates = [];
+    const mirrorCandidates = [];
 
     if (kind === 'characters') {
       const iconIds = [...new Set(ids.concat([slug(item.nameRu)]).filter(Boolean))];
@@ -123,7 +146,10 @@
         ].filter(Boolean);
         aliasIds.forEach(alias => {
           const iconUrl = safeHttpUrl(assets.characterIcons?.[slug(alias)]);
-          if (iconUrl) candidates.push(iconUrl);
+          if (iconUrl) {
+            candidates.push(iconUrl);
+            mirrorCandidates.push(...characterIconMirrorCandidates(iconUrl));
+          }
         });
       });
     }
@@ -142,7 +168,7 @@
         candidates.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(ownerId) + '/icon');
       });
     }
-    return [...new Set(candidates)];
+    return [...new Set([...candidates, ...mirrorCandidates])];
   }
 
   function loadImageCandidates(image, candidates, onExhausted) {
@@ -417,6 +443,13 @@
     });
   }
 
+  window.addEventListener('aurum-banner-assets-enhanced', event => {
+    if (!event.detail) return;
+    receivedEnhancedAssets = true;
+    assets = event.detail;
+    if (data) render();
+  });
+
   async function init() {
     language = readLanguage();
     updateCopy();
@@ -426,11 +459,12 @@
     try {
       const responsePromise = fetch(DATA_URL, { headers:{ Accept:'application/json' } });
       const assetsPromise = window.AurumBannerAssetsReady || Promise.resolve({ characters:{}, weapons:{}, characterAliases:{}, characterIcons:{} });
-      const loaded = await Promise.all([responsePromise, assetsPromise]);
+      const enhancedAssetsPromise = window.AurumBannerAssetsEnhanced || Promise.resolve(null);
+      const loaded = await Promise.all([responsePromise, assetsPromise, enhancedAssetsPromise]);
       const response = loaded[0];
       if (!response.ok) throw new Error('HTTP ' + response.status);
       data = await response.json();
-      assets = loaded[1] || assets;
+      assets = receivedEnhancedAssets ? assets : (loaded[2] || loaded[1] || assets);
       populateVersions();
       renderSources();
       render();
