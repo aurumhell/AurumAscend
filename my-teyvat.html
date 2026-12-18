@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08152f">
+  <meta name="description" content="Личная коллекция персонажей Genshin Impact и план прокачки в AurumAscend.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/aurum-symbol.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/aurum-experience.css">
+  <link rel="stylesheet" href="css/my-teyvat.css">
+  <title>Мой Тейват — AurumAscend</title>
+</head>
+<body data-page="my-teyvat">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar aurum-topbar">
+    <a class="brand" href="index.html"><span class="brand-mark brand-mark-image"><img src="assets/aurum-symbol.svg" alt="" width="38" height="38"></span><span>AurumAscend</span><small>проект AurumHell</small></a>
+    <nav class="site-nav" aria-label="Основная навигация"></nav>
+    <div class="topbar-right">
+      <label class="language-picker" for="language-select"><span class="language-glyph">文</span><select id="language-select" class="language-select" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option></select></label>
+    </div>
+  </header>
+
+  <main class="my-teyvat-shell">
+    <section class="my-teyvat-hero">
+      <div class="my-teyvat-hero-copy">
+        <p class="eyebrow">YOUR ACCOUNT · TEYVAT PLANNER</p>
+        <h1>Мой <em>Тейват</em></h1>
+        <p>Отмечай полученных персонажей, записывай текущие уровни и планируй следующие цели. Изменения сохраняются на устройстве сразу, а после входа синхронизируются с аккаунтом.</p>
+      </div>
+      <div class="my-teyvat-hero-actions">
+        <a class="my-primary-button" href="account.html" id="my-account-link">Войти / регистрация</a>
+        <button class="my-secondary-button pwa-install-inline" id="pwa-install-inline" type="button" hidden>Установить приложение</button>
+      </div>
+    </section>
+
+    <section class="my-sync-bar" id="my-sync-bar" data-state="local" aria-live="polite">
+      <span id="my-sync-status">Загружаем локальный профиль…</span>
+      <div class="my-sync-actions">
+        <button type="button" id="my-sync-now">Синхронизировать</button>
+        <span id="my-user-label"></span>
+      </div>
+    </section>
+
+    <section class="my-stats-grid" aria-label="Статистика профиля">
+      <article class="my-stat-card"><b id="my-owned-count">0</b><span>Персонажей получено</span></article>
+      <article class="my-stat-card"><b id="my-planned-count">0</b><span>Персонажей в планах</span></article>
+      <article class="my-stat-card"><b id="my-leveling-count">0</b><span>В процессе прокачки</span></article>
+      <article class="my-stat-card"><b id="my-roster-total">—</b><span>В общем каталоге</span></article>
+    </section>
+
+    <section class="my-panel" aria-labelledby="my-profile-title">
+      <div class="my-panel-heading">
+        <div><p class="eyebrow">PLAYER PROFILE</p><h2 id="my-profile-title">Профиль игрока</h2><p>Эти сведения видны только в твоём профиле.</p></div>
+      </div>
+      <div class="my-profile-grid">
+        <label class="my-profile-field">Имя в AurumAscend
+          <input id="my-nickname" type="text" maxlength="60" placeholder="Как к тебе обращаться в приложении">
+        </label>
+        <label class="my-profile-field">Сервер Genshin Impact
+          <select id="my-server">
+            <option value="Europe">Европа</option>
+            <option value="America">Америка</option>
+            <option value="Asia">Азия</option>
+            <option value="TW, HK, MO">TW / HK / MO</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="my-panel" aria-labelledby="my-collection-title">
+      <div class="my-panel-heading">
+        <div><p class="eyebrow">CHARACTER ROSTER</p><h2 id="my-collection-title">Моя коллекция</h2><p>Отметь персонажей, которые уже есть на аккаунте, и тех, кого планируешь получить.</p></div>
+      </div>
+      <div class="my-collection-toolbar">
+        <input class="my-search" id="my-character-search" type="search" placeholder="Найти персонажа…">
+        <select class="my-filter-select" id="my-character-filter" aria-label="Фильтр персонажей">
+          <option value="all">Все персонажи</option>
+          <option value="owned">Полученные</option>
+          <option value="planned">В планах</option>
+        </select>
+      </div>
+      <div class="my-char-grid" id="my-character-grid">
+        <div class="my-catalog-message">Загружаем каталог персонажей…</div>
+      </div>
+      <p class="my-data-note">Каталог загружается из AurumAscend. Для офлайн-просмотра каталог будет сохранён на устройстве после первого успешного открытия страницы с интернетом.</p>
+    </section>
+
+    <section class="my-panel" aria-labelledby="my-goals-title">
+      <div class="my-panel-heading">
+        <div><p class="eyebrow">YOUR NEXT STEPS</p><h2 id="my-goals-title">Цели и прокачка</h2><p>Здесь собраны персонажи, которых ты хочешь получить или улучшить.</p></div>
+      </div>
+      <div class="my-goal-list" id="my-goal-list">
+        <div class="my-goal-empty">Пока нет целей. Отметь персонажа в планах или задай ему целевой уровень.</div>
+      </div>
+    </section>
+
+    <div class="my-teyvat-footer-actions">
+      <button class="my-secondary-button" type="button" id="my-export-data">Экспортировать профиль</button>
+      <a class="my-secondary-button" href="account.html">Настройки аккаунта</a>
+    </div>
+    <p class="my-data-note">Офлайн-режим хранит последнюю открытую коллекцию и изменения на этом устройстве. Для синхронизации между браузером и будущим мобильным приложением войди в аккаунт и подключись к интернету. Не используй общий браузер без выхода из личного аккаунта.</p>
+  </main>
+
+  <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><a href="privacy-policy.html">Политика конфиденциальности / Privacy Policy</a><span>Не связан с HoYoverse.</span></footer>
+  <button class="pwa-install-button" id="pwa-install-button" type="button" hidden>Установить приложение</button>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/supabase-auth.js"></script>
+  <script src="js/my-teyvat-core.js"></script>
+  <script src="js/my-teyvat-store.js"></script>
+  <script src="js/my-teyvat.js"></script>
+  <script src="js/site-nav.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
