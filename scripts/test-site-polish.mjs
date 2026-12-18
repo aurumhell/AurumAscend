@@ -53,6 +53,7 @@ assert(drive.includes("https://www.googleapis.com/auth/drive.file"));
 assert(!drive.includes('drive.readonly'));
 
 assert(wishPage.includes('/scripts/get-genshin-wish-url.ps1'));
+assert(wishPage.includes('ServicePointManager]::SecurityProtocol'), 'PowerShell auto-import command must enable TLS 1.2 for older Windows PowerShell.');
 assert(!wishPage.includes('gist.github.com/MadeBaruna'));
 assert(!/DownloadString|Invoke-Expression|\biex\b/i.test(wishPage));
 assert(extractor.includes('Set-Clipboard'));
