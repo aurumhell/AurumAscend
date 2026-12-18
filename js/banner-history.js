@@ -59,6 +59,7 @@
   let activeType = 'all';
   let shown = PAGE_SIZE;
   let assets = { characters: {}, weapons: {}, characterAliases: {}, characterIcons: {} };
+  let receivedEnhancedAssets = false;
 
   function readLanguage() {
     try { return localStorage.getItem('aurumascend-language') === 'en' ? 'en' : 'ru'; }
@@ -444,6 +445,7 @@
 
   window.addEventListener('aurum-banner-assets-enhanced', event => {
     if (!event.detail) return;
+    receivedEnhancedAssets = true;
     assets = event.detail;
     if (data) render();
   });
@@ -461,7 +463,7 @@
       const response = loaded[0];
       if (!response.ok) throw new Error('HTTP ' + response.status);
       data = await response.json();
-      assets = loaded[1] || assets;
+      if (!receivedEnhancedAssets) assets = loaded[1] || assets;
       populateVersions();
       renderSources();
       render();
