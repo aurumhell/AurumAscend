@@ -67,6 +67,7 @@ jobs:
           node --check _site/js/account.js
           node --check _site/js/pwa.js
           node --check _site/service-worker.js
+          node --check scripts/test-my-teyvat-browser.mjs
           test -s _site/index.html
           test -s _site/privacy-policy.html
           test -s _site/google8bf8b021d55e0a6a.html
