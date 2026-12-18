@@ -500,42 +500,7 @@ function translatedEditorialRole(slug,role){
  }
  return result;
 }
-function renderGuideReferencePanel(){
- const entry=character?.buildGuideReferences;
- const sources=(entry?.sources||[]).filter(source=>/^https:\/\//i.test(String(source.url||'')));
- if(!sources.length)return '';
- const nameFor=source=>lang==='en'?(source.nameEn||source.name||source.id):(source.nameRu||source.name||source.id);
- const noteFor=source=>lang==='en'?(source.noteEn||'Check the page version and update date.'):(source.noteRu||'Проверь версию и дату обновления на странице.');
- const statusFor=source=>{
-  if(source.versionPolicy==='verified-7.3')return lang==='en'?'7.3 page verified':'Страница версии 7.3';
-  if(source.versionPolicy==='site-marked-7.3-game-data-caveat')return lang==='en'?'7.3 label · cross-check game data':'Метка 7.3 · нужна сверка игровых данных';
-  return lang==='en'?'Check page version':'Версию проверить на странице';
- };
- const policy=character?.buildGuideVersionPolicy;
- const policyNote=lang==='en'?(policy?.noteEn||'Check the guide page version and update date.'):(policy?.noteRu||'Сверяй версию и дату обновления на самой странице.');
- const roles=entry?.verifiedRoles||[];
- const modes=entry?.buildModes||[];
- const roleLabels=roles.length
-  ?'<p class="detail-build-note"><b>'+(lang==='en'?'Roles listed by the source: ':'Роли по источнику: ')+'</b>'+roles.map(esc).join(' · ')+'</p>'
-  :'';
- const modeLabels=modes.length
-  ?'<p class="detail-build-note"><b>'+(lang==='en'?'Separate build paths: ':'Отдельные варианты экипировки: ')+'</b>'+modes.map(mode=>esc(lang==='en'?(mode.en||mode.id):(mode.ru||mode.id))).join(' · ')+'</p>'
-  :'';
- const baseline=buildRoot?character?.buildBuildBaselineVersion:'';
- const baselineNote=baseline&&baseline!=='7.3'
-  ?'<p class="detail-build-note">'+(lang==='en'
-    ?'Local imported build baseline: v'+esc(baseline)+'. This is a useful starting point, not a 7.3 verification.'
-    :'Локальная импортированная база сборок: v'+esc(baseline)+'. Это исходная точка, а не подтверждение актуальности для 7.3.')+'</p>'
-  :'';
- return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel">'+
-  '<h3>'+(lang==='en'?'Version 7.3 guide references':'Источники гайдов для версии 7.3')+'</h3>'+
-  '<p class="detail-build-note">'+esc(policyNote)+'</p>'+
-  roleLabels+modeLabels+
-  '<div>'+sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(nameFor(source))+'</b>'+
-   '<small>'+esc(statusFor(source))+'</small><small>'+esc(noteFor(source))+'</small></a>').join('')+'</div>'+
-  baselineNote+
- '</section>';
-}
+function renderGuideReferencePanel(){ return ''; }
 function renderEditorialBuild(){
  const person=window.AURUM_EDITORIAL_BUILDS[key];
  const roles=editorialRoles();
@@ -602,12 +567,7 @@ function renderRemoteBuild(){
    const title=cleanNote(tip.title),body=cleanNote(tip.content);
    return '<article class="detail-tip-card"><h4>'+title+'</h4><p>'+body+'</p></article>';
   }).join('');
-  const remoteSourcePath=String(role.path||'').split('/').filter(Boolean).join('/');
-  const remoteSourceUrl=remoteSourcePath?'https://github.com/Genshin-Impact-Helper-Team/genshin-builds/tree/main/'+remoteSourcePath:'';
-  const checkedAt=character.buildSourceCheckedAt?new Intl.DateTimeFormat(lang==='ru'?'ru-RU':'en-GB').format(new Date(character.buildSourceCheckedAt+'T12:00:00Z')):'';
-  const latestSourceDate=character.buildSourceLatestChangelogDate?new Intl.DateTimeFormat(lang==='ru'?'ru-RU':'en-GB').format(new Date(character.buildSourceLatestChangelogDate+'T12:00:00Z')):'';
-  const sourceAudit=[checkedAt?(lang==='en'?'Source checked ':'Источник проверен ')+checkedAt:'',latestSourceDate?(lang==='en'?'Latest repository changelog ':'Последняя запись в журнале источника ')+latestSourceDate:''].filter(Boolean).join(' · ');
-  const remoteSourceHtml=remoteSourceUrl?'<section class="detail-build-sources detail-build-panel-wide"><h3>'+(lang==='en'?'Public build source':'Публичный источник сборки')+'</h3><div><a href="'+esc(remoteSourceUrl)+'" target="_blank" rel="noopener noreferrer"><b>Genshin Impact Helper Team · '+esc(role.updated||'Version not stated')+'</b><small>'+(lang==='en'?'Open the original build data':'Открыть исходные данные сборки')+(sourceAudit?' · '+esc(sourceAudit):'')+'</small></a></div></section>':'';
+  const remoteSourceHtml='';
   const buildExtras=(rankingNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('buildNotes')+'</h3>'+rankingNotes+'</section>':'')+
    (tipsHtml?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('gameplayTips')+'</h3><div class="detail-tip-grid">'+tipsHtml+'</div></section>':'')+
    (talentNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('talents')+' · '+t('buildNotes')+'</h3>'+talentNotes+'</section>':'')+remoteSourceHtml;
@@ -641,7 +601,7 @@ function titleForMember(member){
  const id=memberKey(member);
  const fromDictionary=local(id,'characters');
  const special={
-  ru:{anastasya:'Анастасия',danica:'Даника',odette:'Одэтта',sandrone:'Сандроне',alyosha:'Алёша','yae-miko':'Яэ Мико'},
+  ru:{anastasya:'Анастасия',danica:'Даника',odette:'Одетта',sandrone:'Сандроне',alyosha:'Алёша','yae-miko':'Яэ Мико'},
   en:{anastasya:'Anastasya',danica:'Danica',odette:'Odette',sandrone:'Sandrone',alyosha:'Alyosha','yae-miko':'Yae Miko'}
  };
  return names[lang][id]||special[lang][id]||((fromDictionary!==titleCase(id))?fromDictionary:titleCase(id));
@@ -651,7 +611,7 @@ function memberKey(member){
  const raw=String(member||'').trim();
  const aliases={
   'Анастасия':'anastasya','Anastasya':'anastasya','Даника':'danica','Danica':'danica',
-  'Одетта':'odette','Одэтта':'odette','Odette':'odette','Сандроне':'sandrone','Sandrone':'sandrone',
+  'Одетта':'odette','Одетта':'odette','Odette':'odette','Сандроне':'sandrone','Sandrone':'sandrone',
   'Алёша':'alyosha','Алюша C6':'alyosha','Alyosha C6':'alyosha','Яэ Мико':'yae-miko',
   'Син Цю':'xingqiu','Куки Синобу':'kuki-shinobu','Путешественник (Анемо)':'aether-anemo','Путешественник (Гео)':'aether-geo','Путешественник (Электро)':'aether-electro','Путешественник (Дендро)':'aether-dendro','Путешественник (Гидро)':'aether-hydro','Путешественник (Пиро)':'aether-pyro','Путешественник (Крио)':'aether-cryo','Cryo Traveler':'aether-cryo','Dendro Traveler':'aether-dendro','Hydro Traveler':'aether-hydro','Pyro Traveler':'aether-pyro','Anemo Traveler':'aether-anemo','Geo Traveler':'aether-geo','Electro Traveler':'aether-electro',
   'Kazuha':'kaedehara-kazuha','Кадзуха':'kaedehara-kazuha','Raiden':'shogun-raiden','Райдэн':'shogun-raiden',
