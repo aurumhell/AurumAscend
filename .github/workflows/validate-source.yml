@@ -44,6 +44,7 @@ jobs:
           node --check service-worker.js
           node --check scripts/test-my-teyvat.mjs
           node --check scripts/test-my-teyvat-browser.mjs
+          node --check scripts/test-my-teyvat-wish-import.mjs
           node --check js/characters.js
           node --check js/tier-list.js
           node --check js/character-detail.js
@@ -83,6 +84,9 @@ jobs:
 
       - name: Verify My Teyvat account, sync, and offline behavior
         run: node scripts/test-my-teyvat.mjs
+
+      - name: Verify wish history import into My Teyvat
+        run: node scripts/test-my-teyvat-wish-import.mjs
 
       - name: Check historical banner data coverage
         run: node scripts/test-banner-history.mjs

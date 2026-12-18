@@ -526,17 +526,38 @@ try {
     );
 
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => Boolean(document.querySelector('#character-select option[value="nahida"]')), null, { timeout: 15000 });
+    await page.waitForFunction(() => Boolean(
+      document.querySelector('#character-select option[value="nahida"]') &&
+      document.querySelector('#character-select option[value="furina"]')
+    ), null, { timeout: 15000 });
+
+    // Force a new selection token after reload so the async IndexedDB hydration
+    // for the restored character is deterministic (the initial option may already
+    // be "nahida", in which case selectOption would not fire a change event).
+    await page.selectOption('#character-select', 'furina');
+    await page.waitForFunction(() => document.querySelector('#character-select')?.value === 'furina');
     await page.selectOption('#character-select', 'nahida');
-    await page.waitForFunction(() => {
-      const portrait = document.querySelector('#poster-character-image');
-      return Boolean(portrait && portrait.src.startsWith('data:image/webp;base64,') && !portrait.hidden);
-    }, null, { timeout: 10000 });
-    const localImagesRestoreValid = await page.evaluate(() =>
-      document.querySelector('#poster-character-image')?.src.startsWith('data:image/webp;base64,') &&
-      document.querySelector('#poster')?.style.backgroundImage.includes('data:image/webp;base64,') &&
+    await page.waitForFunction(() =>
+      document.querySelector('#character-select')?.value === 'nahida' &&
       document.querySelector('#character-image-file-name')?.textContent.includes('custom-portrait.png') &&
-      document.querySelector('#background-image-file-name')?.textContent.includes('custom-background.png')
+      document.querySelector('#background-image-file-name')?.textContent.includes('custom-background.png') &&
+      !document.querySelector('#character-image-remove')?.hidden &&
+      !document.querySelector('#background-image-remove')?.hidden &&
+      document.querySelector('#poster-character-image')?.src.startsWith('data:image/webp;base64,') &&
+      !document.querySelector('#poster-character-image')?.hidden &&
+      document.querySelector('#poster')?.style.backgroundImage.includes('data:image/webp;base64,')
+    , null, { timeout: 15000 });
+
+    const localImagesRestoreState = await page.evaluate(() => ({
+      portraitRestored: document.querySelector('#poster-character-image')?.src.startsWith('data:image/webp;base64,') &&
+        document.querySelector('#character-image-file-name')?.textContent.includes('custom-portrait.png') &&
+        !document.querySelector('#character-image-remove')?.hidden,
+      backgroundRestored: document.querySelector('#poster')?.style.backgroundImage.includes('data:image/webp;base64,') &&
+        document.querySelector('#background-image-file-name')?.textContent.includes('custom-background.png') &&
+        !document.querySelector('#background-image-remove')?.hidden
+    }));
+    const localImagesRestoreValid = Boolean(
+      localImagesRestoreState.portraitRestored && localImagesRestoreState.backgroundRestored
     );
 
     await page.waitForFunction(() => {

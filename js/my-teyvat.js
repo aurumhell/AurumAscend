@@ -13,6 +13,12 @@
   let syncTimer = null;
   let syncing = false;
   let currentLanguage = 'ru';
+  let importingWishHistory = false;
+  let lastWishHistorySignature = '';
+
+  const WISH_HISTORY_DB = 'aurumascend-wish-history';
+  const WISH_HISTORY_UPDATED_KEY = 'aurumascend.wish-history.updatedAt';
+  const LEGACY_WISH_HISTORY_KEY = 'aurumascend.wish-history.v1';
 
   const isEnglish = () => currentLanguage === 'en';
   const tx = (ru, en) => isEnglish() ? en : ru;
@@ -37,13 +43,29 @@
 
   function imageFor(character) {
     const candidates = [
+      character?.splashArt,
+      character?.['splash-art'],
       character?.img?.banner,
       character?.img?.card,
       character?.img?.portrait,
       character?.img?.['icon-big'],
-      character?.img?.icon
+      character?.img?.icon,
+      character?.image
     ];
     return candidates.find(value => typeof value === 'string' && /^https:\/\//i.test(value)) || '';
+  }
+
+  function enrichCharacterArt(character, assetCatalog) {
+    const id = getCharacterId(character);
+    const asset = assetCatalog?.characters?.[id] || {};
+    const splash = asset.splashArt || asset['splash-art'] || asset.image || asset.portrait || '';
+    if (typeof splash !== 'string' || !/^https:\/\//i.test(splash)) return character;
+
+    const img = character?.img && typeof character.img === 'object' ? {...character.img} : {};
+    for (const field of ['banner', 'card', 'portrait']) {
+      if (typeof img[field] !== 'string' || !/^https:\/\//i.test(img[field])) img[field] = splash;
+    }
+    return {...character, img, splashArt: splash};
   }
 
   function defaultEntry() {
@@ -79,8 +101,8 @@
       '</select></label>';
   }
 
-  function constellationSelect(characterId, value) {
-    return '<label>' + tx('Созвездие', 'Constellation') + '<select data-character-field="constellation" data-character-id="' + esc(characterId) + '">' +
+  function constellationSelect(characterId, value, label = tx('Созвездие', 'Constellation')) {
+    return '<label>' + esc(label) + '<select data-character-field="constellation" data-character-id="' + esc(characterId) + '">' +
       Array.from({length:7}, (_, index) => '<option value="' + index + '"' + (Number(value) === index ? ' selected' : '') + '>C' + index + '</option>').join('') +
       '</select></label>';
   }
@@ -115,9 +137,17 @@
       const id = getCharacterId(character);
       const entry = entryFor(character);
       const active = entry.owned || entry.planned;
+      const plannedOnly = entry.planned && !entry.owned;
       const image = imageFor(character);
       const element = character.vision || character.element || '';
       const rarity = Math.max(1, Math.min(5, Number(character.rarity) || 4));
+      const progression = entry.owned
+        ? levelSelect(id, 'level', entry.level, tx('Сейчас', 'Current')) +
+          levelSelect(id, 'targetLevel', entry.targetLevel, tx('Цель', 'Target')) +
+          constellationSelect(id, entry.constellation)
+        : plannedOnly
+          ? constellationSelect(id, entry.constellation, tx('Целевое созвездие', 'Target constellation'))
+          : '';
       return '<article class="my-char-card" data-character-card="' + esc(id) + '">' +
         '<div class="my-char-art">' +
           (image ? '<img src="' + esc(image) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="my-char-art-fallback" hidden>' + esc(characterName(character).slice(0,1)) + '</span>' : '<span class="my-char-art-fallback">' + esc(characterName(character).slice(0,1)) + '</span>') +
@@ -126,13 +156,17 @@
           '<h3>' + esc(characterName(character)) + '</h3>' +
           '<p class="my-char-meta">' + esc(element) + ' · ' + '★'.repeat(rarity) + '</p>' +
           '<div class="my-char-toggles">' +
-            '<label><input type="checkbox" data-character-action="owned" data-character-id="' + esc(id) + '"' + (entry.owned ? ' checked' : '') + '> ' + tx('Получен', 'Owned') + '</label>' +
-            '<label><input type="checkbox" data-character-action="planned" data-character-id="' + esc(id) + '"' + (entry.planned ? ' checked' : '') + '> ' + tx('В планах', 'Wishlist') + '</label>' +
+            '<label class="my-char-toggle my-char-toggle--owned">' +
+              '<input type="checkbox" data-character-action="owned" data-character-id="' + esc(id) + '"' + (entry.owned ? ' checked' : '') + '>' +
+              '<span class="my-char-toggle-face"><span class="my-char-toggle-icon" aria-hidden="true">✓</span><span>' + tx('Получен', 'Owned') + '</span></span>' +
+            '</label>' +
+            '<label class="my-char-toggle my-char-toggle--planned">' +
+              '<input type="checkbox" data-character-action="planned" data-character-id="' + esc(id) + '"' + (entry.planned ? ' checked' : '') + '>' +
+              '<span class="my-char-toggle-face"><span class="my-char-toggle-icon" aria-hidden="true">✦</span><span>' + tx('В планах', 'Wishlist') + '</span></span>' +
+            '</label>' +
           '</div>' +
-          '<div class="my-char-progress"' + (active ? '' : ' hidden') + '>' +
-            levelSelect(id, 'level', entry.level, tx('Сейчас', 'Current')) +
-            levelSelect(id, 'targetLevel', entry.targetLevel, tx('Цель', 'Target')) +
-            constellationSelect(id, entry.constellation) +
+          '<div class="my-char-progress' + (plannedOnly ? ' my-char-progress--planned' : '') + '"' + (active ? '' : ' hidden') + '>' +
+            progression +
           '</div>' +
         '</div>' +
       '</article>';
@@ -156,15 +190,13 @@
     }
     host.innerHTML = items.map(item => {
       const line = item.entry.planned && !item.entry.owned
-        ? tx('Хочу получить персонажа', 'Wishlist · not owned')
+        ? tx('Хочу получить · целевое созвездие C', 'Wishlist · target constellation C') + Number(item.entry.constellation || 0)
         : tx('Уровень ', 'Level ') + Number(item.entry.level || 1) + ' → ' + Number(item.entry.targetLevel || 90);
       return '<article class="my-goal-item"><div><b>' + esc(item.name) + '</b><small>' + esc(line) + '</small></div><span class="my-goal-chip">' + (item.entry.owned ? tx('Прокачка', 'Building') : tx('Желаемый', 'Wanted')) + '</span></article>';
     }).join('');
   }
 
   function renderProfile() {
-    $('my-nickname').value = state.profile.nickname || '';
-    $('my-server').value = state.profile.server || 'Europe';
     $('my-user-label').textContent = currentUser ? currentUser.email || '' : tx('Локальный профиль', 'Local profile');
     $('my-account-link').textContent = currentUser ? tx('Аккаунт', 'Account') : tx('Войти / регистрация', 'Sign in / Register');
   }
@@ -345,7 +377,9 @@
     try {
       const row = await window.GenshinSupabase.getCharacterCatalog();
       characters = Array.isArray(row.characters)
-        ? row.characters.filter(character => !isExcludedCharacterId(getCharacterId(character)))
+        ? row.characters
+          .filter(character => !isExcludedCharacterId(getCharacterId(character)))
+          .map(character => enrichCharacterArt(character, row.asset_catalog))
         : [];
       await store.putCatalog(characters);
     } catch (error) {
@@ -359,6 +393,86 @@
     renderStats();
     renderCharacters();
     renderGoals();
+  }
+
+  function openWishHistoryDatabase() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error('IndexedDB недоступна'));
+        return;
+      }
+      const request = window.indexedDB.open(WISH_HISTORY_DB, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains('histories')) {
+          db.createObjectStore('histories', {keyPath: 'profileId'});
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Не удалось открыть историю молитв.'));
+      request.onblocked = () => reject(new Error('База истории молитв занята другой вкладкой.'));
+    });
+  }
+
+  async function readWishHistory() {
+    if (window.indexedDB) {
+      let db = null;
+      try {
+        db = await openWishHistoryDatabase();
+        const stored = await new Promise((resolve, reject) => {
+          const transaction = db.transaction('histories', 'readonly');
+          const request = transaction.objectStore('histories').get('active');
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error || new Error('Не удалось прочитать историю молитв.'));
+        });
+        if (stored && Array.isArray(stored.pulls)) return stored;
+      } catch (error) {
+        console.warn('Wish history IndexedDB read failed:', error);
+      } finally {
+        db?.close();
+      }
+    }
+
+    try {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_WISH_HISTORY_KEY) || 'null');
+      if (legacy && Array.isArray(legacy.pulls)) return legacy;
+    } catch (error) {
+      console.warn('Wish history fallback could not be read.');
+    }
+    return null;
+  }
+
+  async function importWishHistoryIntoRoster() {
+    if (importingWishHistory || !documentRecord || !characters.length) return;
+    importingWishHistory = true;
+    try {
+      const history = await readWishHistory();
+      if (!history || !Array.isArray(history.pulls) || !history.pulls.length) return;
+
+      const signature = [
+        String(history.uid || ''),
+        String(history.updatedAt || ''),
+        String(history.pulls.length)
+      ].join(':');
+      if (signature === lastWishHistorySignature) return;
+      lastWishHistorySignature = signature;
+
+      const result = core.applyWishHistoryToRoster(state, characters, history.pulls);
+      if (!result.changed.length) return;
+
+      state = result.state;
+      render();
+      await persistLocal();
+      setSyncStatus(
+        tx('История круток учтена: обновлено персонажей — ', 'Wish history applied: characters updated — ') +
+          result.changed.length + '.',
+        'local'
+      );
+    } catch (error) {
+      console.warn('Could not apply wish history to My Teyvat:', error);
+    } finally {
+      importingWishHistory = false;
+    }
   }
 
   document.addEventListener('change', event => {
@@ -386,18 +500,10 @@
       renderGoals();
       return;
     }
-    if (input.id === 'my-server') {
-      state = core.updateProfile(state, {server: input.value});
-      persistLocal();
-    }
   });
 
   $('my-character-search').addEventListener('input', renderCharacters);
   $('my-character-filter').addEventListener('change', renderCharacters);
-  $('my-nickname').addEventListener('change', () => {
-    state = core.updateProfile(state, {nickname: $('my-nickname').value});
-    persistLocal();
-  });
   $('my-sync-now').addEventListener('click', syncRemote);
   $('my-export-data').addEventListener('click', () => {
     const output = {
@@ -424,6 +530,14 @@
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') syncRemote();
+    else importWishHistoryIntoRoster();
+  });
+  window.addEventListener('focus', importWishHistoryIntoRoster);
+  window.addEventListener('storage', event => {
+    if (event.key === WISH_HISTORY_UPDATED_KEY) {
+      lastWishHistorySignature = '';
+      importWishHistoryIntoRoster();
+    }
   });
   document.addEventListener('aurum-language-change', event => {
     currentLanguage = event.detail?.language === 'en' ? 'en' : 'ru';
@@ -450,6 +564,7 @@
     } else {
       await activateUser(null);
     }
+    await importWishHistoryIntoRoster();
     if (!navigator.onLine) setSyncStatus(tx('Нет интернета · работаем с локальной копией', 'Offline · using the local copy'), 'offline');
   }
 

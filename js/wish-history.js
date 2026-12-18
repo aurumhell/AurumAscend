@@ -157,6 +157,9 @@
     }
     saved = next;
     try {
+      localStorage.setItem('aurumascend.wish-history.updatedAt', next.updatedAt);
+    } catch {}
+    try {
       if (navigator.storage?.persist) await navigator.storage.persist();
     } catch {}
     return next;
