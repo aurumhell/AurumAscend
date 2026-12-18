@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const [
@@ -82,5 +83,58 @@ assert(characterDetail.includes('неподтверждённые процент
 assert(css.includes('@media (max-width: 560px)'));
 assert(css.includes('body[data-page="weapons"] .weapons-shell'));
 assert(css.includes('.weapons-grid'));
+
+
+/* Exercise the Drive save flow with a mocked selected Google account. */
+const driveCalls = [];
+let requestedPrompt = '';
+const mockWindow = {
+  AURUM_GOOGLE_DRIVE_CONFIG: { clientId: 'test-client-id.apps.googleusercontent.com' },
+  google: {
+    accounts: {
+      oauth2: {
+        initTokenClient(config) {
+          return {
+            requestAccessToken(options) {
+              requestedPrompt = options.prompt;
+              config.callback({ access_token: 'selected-user-access-token' });
+            }
+          };
+        }
+      }
+    }
+  }
+};
+const mockFetch = async (url, options = {}) => {
+  driveCalls.push({ url: String(url), options });
+  if (String(url).includes('/files?')) {
+    return { ok: true, text: async () => JSON.stringify({ files: [] }) };
+  }
+  return {
+    ok: true,
+    text: async () => JSON.stringify({
+      id: 'per-user-backup-id',
+      name: 'AurumAscend-Wish-History-UIGF-v4.2.json',
+      webViewLink: 'https://drive.google.com/file/d/per-user-backup-id/view'
+    })
+  };
+};
+runInNewContext(drive, {
+  window: mockWindow,
+  document: {},
+  fetch: mockFetch,
+  URLSearchParams,
+  console
+});
+const saved = await mockWindow.AurumWishHistoryDrive.saveBackup({ hk4e: [] });
+assert.equal(requestedPrompt, 'select_account');
+assert.equal(saved.id, 'per-user-backup-id');
+assert.equal(driveCalls.length, 2);
+const driveLookup = new URL(driveCalls[0].url);
+assert.equal(driveLookup.searchParams.get('corpora'), 'user');
+assert.equal(driveLookup.searchParams.get('includeItemsFromAllDrives'), 'false');
+assert(driveLookup.searchParams.get('q').includes("'me' in owners"));
+assert.equal(driveCalls[0].options.headers.Authorization, 'Bearer selected-user-access-token');
+assert.equal(driveCalls[1].options.headers.Authorization, 'Bearer selected-user-access-token');
 
 console.log('Site polish checks passed: per-user Drive, first-party wish import, character names, source-label cleanup, weapon layout and comparison safeguards.');
