@@ -4,6 +4,25 @@ import { readFile } from 'node:fs/promises';
 const file = new URL('../data/banner-history.json', import.meta.url);
 const data = JSON.parse(await readFile(file, 'utf8'));
 const records = data.records;
+const iconCatalog = JSON.parse(await readFile(new URL('../data/wish-item-assets.json', import.meta.url), 'utf8'));
+const bannersHtml = await readFile(new URL('../banners.html', import.meta.url), 'utf8');
+const normalizeIconKey = value => String(value || '').toLowerCase()
+  .normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/_/g, '-')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const iconKeys = new Set(Object.values(iconCatalog.items || {})
+  .filter(item => item.kind === 'character' && item.image)
+  .map(item => {
+    const filename = new URL(item.image).pathname.split('/').pop()
+      .replace(/^UI_AvatarIcon_Side_/i, '').replace(/\\.[^.]+$/, '');
+    return normalizeIconKey(filename);
+  }));
+const currentBannerCharacterKeys = [
+  ...Array.from(bannersHtml.matchAll(/data-banner-character-icon="([^"]+)"/g), match => match[1]),
+  ...Array.from(bannersHtml.matchAll(/data-banner-character-icons="([^"]+)"/g), match => match[1].split(',').map(value => value.trim())).flat()
+];
+for (const key of currentBannerCharacterKeys) {
+  assert.ok(iconKeys.has(normalizeIconKey(key)), 'Missing canonical character icon for current banner character: ' + key);
+}
 
 assert.equal(data.coverage.from, '1.0');
 assert.equal(data.coverage.through, '7.3');
@@ -52,5 +71,5 @@ assert.equal(records.find(record => record.version === '1.0' && record.phase ===
 assert.ok(records.some(record => record.version === '1.3' && record.phase === 3), 'Version 1.3 third banner phase should be retained');
 for (const source of data.sources) assert.ok(source.name && /^https:\/\//.test(source.url), 'Every source needs an HTTPS link');
 
-console.log('Banner history data OK: ' + records.length + ' records (' +
+console.log('Banner history data and current character icons OK: ' + records.length + ' records (' +
   Object.entries(typeCounts).map(([type,count]) => type + ' ' + count).join(', ') + ').');
