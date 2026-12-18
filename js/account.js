@@ -147,7 +147,7 @@
   });
 
   $('otp-code').addEventListener('input', () => {
-    $('otp-code').value = $('otp-code').value.replace(/\\D/g, '').slice(0, 6);
+    $('otp-code').value = $('otp-code').value.replace(/\D/g, '').slice(0, 6);
   });
 
   otpForm.addEventListener('submit', async event => {
@@ -159,7 +159,7 @@
     }
 
     const token = $('otp-code').value.trim();
-    if (!/^\\d{6}$/.test(token)) {
+    if (!/^\d{6}$/.test(token)) {
       setStatus('Введи все 6 цифр из письма.', 'error');
       $('otp-code').focus();
       return;
