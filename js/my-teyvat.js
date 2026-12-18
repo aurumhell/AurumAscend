@@ -17,6 +17,7 @@
   let lastWishHistorySignature = '';
 
   const WISH_HISTORY_DB = 'aurumascend-wish-history';
+  const SYNC_DELAY_MS = 60 * 1000;
   const WISH_HISTORY_UPDATED_KEY = 'aurumascend.wish-history.updatedAt';
   const LEGACY_WISH_HISTORY_KEY = 'aurumascend.wish-history.v1';
 
@@ -231,7 +232,14 @@
   function scheduleSync() {
     clearTimeout(syncTimer);
     if (!currentUser) return;
-    syncTimer = setTimeout(() => { syncRemote(); }, 900);
+    syncTimer = setTimeout(() => { syncRemote(); }, SYNC_DELAY_MS);
+  }
+
+  function applySyncedState(nextState) {
+    const previous = JSON.stringify(state);
+    state = core.normalizeState(nextState);
+    if (documentRecord) documentRecord.state = state;
+    if (JSON.stringify(state) !== previous) render();
   }
 
   async function syncRemote() {
@@ -279,13 +287,12 @@
         const merged = documentRecord.dirty ? core.mergeState(remote.state, state) : core.normalizeState(remote.state);
         const changed = JSON.stringify(merged) !== JSON.stringify(core.normalizeState(remote.state));
         if (!changed) {
-          state = core.normalizeState(remote.state);
+          applySyncedState(remote.state);
           documentRecord.state = state;
           documentRecord.revision = remoteRevision;
           documentRecord.baseRevision = remoteRevision;
           documentRecord.dirty = false;
           await store.putDocument(documentRecord);
-          render();
           setSyncStatus(tx('Синхронизировано с аккаунтом', 'Synced with your account'), 'synced');
           return;
         }
@@ -304,13 +311,12 @@
         if (updateError) throw updateError;
         if (!updated) continue;
 
-        state = merged;
+        applySyncedState(merged);
         documentRecord.state = merged;
         documentRecord.revision = Number(updated.revision || remoteRevision + 1);
         documentRecord.baseRevision = documentRecord.revision;
         documentRecord.dirty = false;
         await store.putDocument(documentRecord);
-        render();
         setSyncStatus(tx('Синхронизировано с аккаунтом', 'Synced with your account'), 'synced');
         return;
       }
@@ -529,8 +535,7 @@
     setSyncStatus(tx('Нет интернета · изменения сохраняются на устройстве', 'Offline · changes are saved on this device'), 'offline');
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') syncRemote();
-    else importWishHistoryIntoRoster();
+    if (document.visibilityState === 'visible') importWishHistoryIntoRoster();
   });
   window.addEventListener('focus', importWishHistoryIntoRoster);
   window.addEventListener('storage', event => {
