@@ -43,6 +43,7 @@ jobs:
           node --check js/pwa.js
           node --check service-worker.js
           node --check scripts/test-my-teyvat.mjs
+          node --check scripts/test-my-teyvat-browser.mjs
           node --check js/characters.js
           node --check js/tier-list.js
           node --check js/character-detail.js
