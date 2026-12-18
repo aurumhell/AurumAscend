@@ -55,9 +55,9 @@ assert.equal(core.hasUserData(empty), false);
 assert.equal(core.updateProfile(empty, { nickname: '  Traveler  ', server: 'invalid' }, timestamp).profile.nickname, 'Traveler');
 assert.equal(core.updateProfile(empty, { server: 'invalid' }, timestamp).profile.server, 'Europe');
 
-assert.match(auth, /signUp\(/);
-assert.match(auth, /signInWithPassword/);
-assert.match(auth, /resetPasswordForEmail/);
+assert.match(auth, /signInWithOtp/);
+assert.match(auth, /verifyOtp/);
+assert.match(auth, /shouldCreateUser:\s*Boolean\(shouldCreateUser\)/);
 assert.match(auth, /persistSession:\s*true/);
 assert.match(auth, /publishableKey/);
 assert.doesNotMatch(auth, /service_role|sb_secret/i, 'Privileged Supabase keys must never be shipped to the browser.');
@@ -73,8 +73,11 @@ assert.match(page, /my-character-grid/);
 assert.match(page, /my-character-search/);
 assert.match(page, /my-export-data/);
 assert.match(page, /service-worker|pwa\.js/);
-assert.match(account, /auth-password-confirm/);
-assert.match(account, /PASSWORD_RECOVERY/);
+assert.match(account, /auth-email/);
+assert.match(account, /otp-code/);
+assert.match(account, /sendEmailOtp/);
+assert.match(account, /verifyEmailOtp/);
+assert.doesNotMatch(account, /auth-password-confirm|PASSWORD_RECOVERY/);
 assert.match(account, /sign-out-button/);
 
 assert.match(migration, /references auth\.users \(id\) on delete cascade/i);
@@ -100,6 +103,8 @@ assert.match(privacy, /подтверждение электронной поч�
 assert.match(privacy, /IndexedDB/);
 assert.match(setup, /Redirect URLs/);
 assert.match(setup, /my_teyvat_state/);
+assert.match(setup, /shouldCreateUser: false/);
+assert.match(setup, /\{\{ \.Token \}\}/);
 assert.match(styles, /my-char-grid/);
 
 console.log('My Teyvat state, sync, account, RLS, privacy, and PWA regression checks passed.');
