@@ -48,6 +48,11 @@
   let visibleRows = PAGE_SIZE;
   let currentSummary = null;
   let indexedDbAvailable = true;
+  let pendingPaimonImport = null;
+  let paimonLookups = null;
+  let paimonLookupsPromise = null;
+  let uigfItemIdByName = null;
+  let uigfItemIdPromise = null;
 
   function openDatabase() {
     return new Promise((resolve,reject) => {
@@ -460,6 +465,7 @@
       let uid = '';
       if (extension === 'json') {
         const source = JSON.parse(await file.text());
+        if (await preparePaimonImport(source,file.name)) return;
         const extracted = Core.extractRows(source);
         raw = extracted.rows;
         uid = extracted.uid;
@@ -488,7 +494,9 @@
     const value = ui.json.value.trim();
     if (!value) { showMessage(ui.importMessage,'Сначала выбери файл или вставь JSON.','error'); return; }
     try {
-      const extracted = Core.extractRows(JSON.parse(value));
+      const source = JSON.parse(value);
+      if (await preparePaimonImport(source,'вставленного JSON')) return;
+      const extracted = Core.extractRows(source);
       await importRawRows(extracted.rows,extracted.uid,'вставленного JSON');
     } catch (error) {
       showMessage(ui.importMessage,error.message || 'Не удалось разобрать JSON.','error');
@@ -853,21 +861,174 @@
     ui.loadMore.hidden = visibleRows >= filtered.length;
   }
 
-  function createUigfBackupPayload() {
+  async function loadUigfItemIdMap() {
+    if (uigfItemIdByName) return uigfItemIdByName;
+    if (!uigfItemIdPromise) {
+      uigfItemIdPromise = (async () => {
+        const response = await fetch('https://api.uigf.org/dict/genshin/en.json', {
+          cache:'force-cache',
+          signal:AbortSignal.timeout(15000)
+        });
+        if (!response.ok) throw new Error('UIGF dictionary HTTP ' + response.status);
+        const payload = await response.json();
+        const source = payload?.items || payload?.genshin || payload;
+        const result = {};
+        if (source && typeof source === 'object') {
+          for (const [name, value] of Object.entries(source)) {
+            const id = value && typeof value === 'object'
+              ? (value.id ?? value.item_id ?? value.itemId ?? value.itemID)
+              : value;
+            if (/^\d+$/.test(String(id ?? ''))) {
+              result[Core.normalizeName(name)] = String(id);
+              result[name] = String(id);
+            }
+          }
+        }
+        if (!Object.keys(result).length) throw new Error('UIGF dictionary did not contain item IDs.');
+        uigfItemIdByName = result;
+        return result;
+      })().catch(error => {
+        uigfItemIdPromise = null;
+        throw error;
+      });
+    }
+    return uigfItemIdPromise;
+  }
+
+  async function loadPaimonLookups() {
+    if (paimonLookups) return paimonLookups;
+    if (!paimonLookupsPromise) {
+      paimonLookupsPromise = (async () => {
+        const urls = {
+          characters:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/furnishing/en.json',
+          weapons:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/weapons/en.json'
+        };
+        const fetchJson = async url => {
+          const response = await fetch(url, {
+            cache:'force-cache',
+            signal:AbortSignal.timeout(15000)
+          });
+          if (!response.ok) throw new Error('Lookup HTTP ' + response.status);
+          return response.json();
+        };
+        const [charactersResult,weaponsResult,itemIdsResult] = await Promise.allSettled([
+          fetchJson(urls.characters),
+          fetchJson(urls.weapons),
+          loadUigfItemIdMap()
+        ]);
+        const lookups = {
+          characters:charactersResult.status === 'fulfilled' ? charactersResult.value : {},
+          weapons:weaponsResult.status === 'fulfilled' ? weaponsResult.value : {},
+          itemIds:itemIdsResult.status === 'fulfilled' ? itemIdsResult.value : {}
+        };
+        if (!Object.keys(lookups.characters).length && !Object.keys(lookups.weapons).length) {
+          throw new Error('Не удалось загрузить справочники Paimon.moe. Подключись к интернету и повтори импорт.');
+        }
+        paimonLookups = lookups;
+        return lookups;
+      })().catch(error => {
+        paimonLookupsPromise = null;
+        throw error;
+      });
+    }
+    return paimonLookupsPromise;
+  }
+
+  function showPaimonAccountPicker(source,fileName,accounts,lookups) {
+    pendingPaimonImport = {source,fileName,accounts,lookups};
+    const select = $('paimon-account-select');
+    const picker = $('paimon-account-picker');
+    const info = $('paimon-account-info');
+    select.replaceChildren();
+    for (const account of accounts) {
+      const option = document.createElement('option');
+      option.value = account.key;
+      option.textContent = 'UID ' + account.uid + ' · ' + account.total.toLocaleString('ru-RU') + ' записей';
+      select.append(option);
+    }
+    const currentAccount = accounts.find(account => account.uid === saved.uid);
+    if (currentAccount) select.value = currentAccount.key;
+    const selected = accounts.find(account => account.key === select.value) || accounts[0];
+    info.textContent = 'В файле найдено аккаунтов: ' + accounts.length +
+      '. Сейчас выбран UID ' + selected.uid + ' (' + selected.total.toLocaleString('ru-RU') +
+      ' записей). История другого UID не будет объединена с текущей.';
+    picker.hidden = false;
+    $('paimon-import-selected').disabled = !selected.total;
+    showMessage(ui.importMessage,
+      'Экспорт Paimon.moe распознан. Выбери UID и подтверди импорт. Содержимое файла остаётся в браузере.',
+      'success');
+  }
+
+  async function preparePaimonImport(source,fileName) {
+    const accounts = Core.extractPaimonAccounts(source);
+    if (!accounts.length) return false;
+    showMessage(ui.importMessage,'Найден экспорт Paimon.moe. Загружаем общие справочники названий и ID…');
+    const lookups = await loadPaimonLookups();
+    showPaimonAccountPicker(source,fileName,accounts,lookups);
+    return true;
+  }
+
+  async function importSelectedPaimonAccount() {
+    if (!pendingPaimonImport) return;
+    const button = $('paimon-import-selected');
+    button.disabled = true;
+    try {
+      const selectedKey = $('paimon-account-select').value;
+      const account = pendingPaimonImport.accounts.find(item => item.key === selectedKey);
+      if (!account) throw new Error('Выбери аккаунт из файла.');
+      const converted = Core.normalizePaimonAccount(
+        pendingPaimonImport.source, account, pendingPaimonImport.lookups
+      );
+      if (!converted.rows.length) throw new Error('В выбранном аккаунте не найдено корректных записей о молитвах.');
+      await importRawRows(
+        converted.rows,
+        converted.uid,
+        'Paimon.moe · UID ' + converted.uid
+      );
+      $('paimon-account-picker').hidden = true;
+      pendingPaimonImport = null;
+      showMessage(ui.importMessage,
+        'Импорт Paimon.moe завершён. Добавлено записей: ' +
+        converted.rows.length.toLocaleString('ru-RU') + '. Пропущено: ' +
+        converted.skipped.toLocaleString('ru-RU') + '.',
+        'success');
+    } catch (error) {
+      showMessage(ui.importMessage,error.message || 'Не удалось импортировать аккаунт Paimon.moe.','error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function createUigfBackupPayload() {
     const zone = SERVER_TIMEZONES[saved.server] ?? 1;
-    return Core.exportUigf(saved.pulls,saved.uid,zone,'ru-ru');
+    let itemIdMap = {};
+    try {
+      itemIdMap = await loadUigfItemIdMap();
+    } catch {
+      // Existing item IDs are preserved; unresolved ones use the UIGF placeholder.
+    }
+    return Core.exportUigf(saved.pulls,saved.uid,zone,'ru-ru',itemIdMap);
   }
 
   async function exportHistory() {
     if (!saved.pulls.length) return;
-    const payload = createUigfBackupPayload();
-    const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'aurumascend-wish-history-uigf-v4.2.json';
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const button = $('export-button');
+    button.disabled = true;
+    try {
+      const payload = await createUigfBackupPayload();
+      const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'aurumascend-wish-history-uigf-v4.2.json';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      showMessage(ui.importMessage,'Резервная копия JSON (UIGF 4.2) скачана. Файл сохранён на твоём устройстве.','success');
+    } catch (error) {
+      showMessage(ui.importMessage,error.message || 'Не удалось сформировать JSON-файл.','error');
+    } finally {
+      button.disabled = saved.pulls.length === 0;
+    }
   }
 
   function showDriveMessage(message,kind,fileUrl = '') {
@@ -900,7 +1061,8 @@
       if (!window.AurumWishHistoryDrive?.saveBackup) {
         throw new Error('Модуль Google Drive не загружен. Обнови страницу и повтори попытку.');
       }
-      const result = await window.AurumWishHistoryDrive.saveBackup(createUigfBackupPayload());
+      const payload = await createUigfBackupPayload();
+      const result = await window.AurumWishHistoryDrive.saveBackup(payload);
       showDriveMessage(
         result.updated
           ? 'Резервная копия UIGF 4.2 обновлена на Google Drive.'
@@ -957,6 +1119,20 @@
     }));
     ui.drop.addEventListener('drop',event=>loadFile(event.dataTransfer?.files?.[0]));
     $('analyze-button').addEventListener('click',analyzeText);
+    $('paimon-import-selected').addEventListener('click',importSelectedPaimonAccount);
+    $('paimon-cancel-import').addEventListener('click',()=>{
+      pendingPaimonImport = null;
+      $('paimon-account-picker').hidden = true;
+      showMessage(ui.importMessage,'Импорт Paimon.moe отменён.');
+    });
+    $('paimon-account-select').addEventListener('change',()=>{
+      if (!pendingPaimonImport) return;
+      const account = pendingPaimonImport.accounts.find(item => item.key === $('paimon-account-select').value);
+      if (!account) return;
+      $('paimon-account-info').textContent = 'Выбран UID ' + account.uid +
+        ' · ' + account.total.toLocaleString('ru-RU') + ' записей. Другие UID не будут объединены с этой историей.';
+      $('paimon-import-selected').disabled = !account.total;
+    });
     $('clear-input-button').addEventListener('click',()=>{
       ui.json.value=''; ui.file.value='';
       showMessage(ui.importMessage,'Поле ввода очищено.');
