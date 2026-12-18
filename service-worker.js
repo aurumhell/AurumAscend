@@ -2,7 +2,7 @@
 'use strict';
 
 const CACHE_VERSION = 'aurumascend-shell-v9';
-const IMAGE_CACHE = 'aurumascend-images-v1';
+const IMAGE_CACHE = 'aurumascend-images-v2';
 const BASE = new URL('./', self.location.href);
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';
 const SHELL_FILES = [
@@ -125,7 +125,7 @@ self.addEventListener('fetch', event => {
   const isProjectStorageImage =
     url.hostname === 'wbovmojglwjwfabejpxg.supabase.co' &&
     url.pathname.startsWith('/storage/v1/object/public/aurum-assets/');
-  const isGameCdnImage = /(^|\\.)((gi\\.deve\\.sh)|(gachabase\\.net)|(hoyobuild\\.com)|(enka\\.network)|(gi\\.yatta\\.moe)|(static\\.nanoka\\.cc)|(upload-os-bbs\\.mihoyo\\.com))$/i.test(url.hostname);
+  const isGameCdnImage = /(^|\.)(gi\.deve\.sh|gachabase\.net|hoyobuild\.com|enka\.network|gi\.yatta\.moe|static\.nanoka\.cc|upload-os-bbs\.mihoyo\.com)$/i.test(url.hostname);
 
   if (request.destination === 'image' && (isProjectStorageImage || isGameCdnImage)) {
     event.respondWith(cachedGameImage(request));
