@@ -252,7 +252,9 @@
     "homeToolBannersTitle": "Event banners",
     "homeToolBannersCopy": "Featured characters and weapons in the current wish phase.",
     "homeToolWishesTitle": "Wish history",
-    "homeToolWishesCopy": "Import wishes, track pity, and save a backup to your own Google Drive."
+    "homeToolWishesCopy": "Import wishes, track pity, and save a backup to your own Google Drive.",
+    "homeToolMyTeyvatTitle": "My Teyvat",
+    "homeToolMyTeyvatCopy": "Your character collection, goals and progression with account sync and offline access."
   },
   "elements": {
     "Anemo": "Anemo",
