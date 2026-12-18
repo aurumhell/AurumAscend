@@ -83,9 +83,6 @@ try {
   assert.equal(await page.locator('.banner-history-card').count(), 36, 'First page should render 36 banner records');
   assert.match(await page.locator('#banner-history-total').textContent(), /311/);
   assert.equal(await page.locator('.banner-featured-icon').count(), 2, 'Current character wishes should show 5-star portraits');
-  const currentFeaturedIcons = await page.locator('.banner-featured-icon').evaluateAll(images =>
-    images.map(image => image.getAttribute('src'))
-  );
   await page.waitForFunction(() => Array.from(document.querySelectorAll('.banner-featured-icon')).every(image => image.complete && image.naturalWidth > 0));
   const currentFeaturedIcons = await page.locator('.banner-featured-icon').evaluateAll(images =>
     images.map(image => ({src:image.getAttribute('src'), width:image.naturalWidth, hidden:image.hidden}))
