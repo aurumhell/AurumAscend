@@ -290,15 +290,23 @@
     let saved = await store.getDocument(key);
     if (!saved && currentUser) {
       const guest = await store.getDocument('guest');
-      saved = guest ? {
-        key,
-        userId: currentUser.id,
-        state: guest.state,
-        revision: 0,
-        baseRevision: 0,
-        dirty: true,
-        savedAt: new Date().toISOString()
-      } : null;
+      if (guest && core.hasUserData(guest.state)) {
+        const shouldImport = window.confirm(tx(
+          'На этом устройстве найден гостевой профиль. Перенести его коллекцию в аккаунт ' + (currentUser.email || '') + '?',
+          'A guest profile was found on this device. Move its collection into account ' + (currentUser.email || '') + '?'
+        ));
+        if (shouldImport) {
+          saved = {
+            key,
+            userId: currentUser.id,
+            state: guest.state,
+            revision: 0,
+            baseRevision: 0,
+            dirty: true,
+            savedAt: new Date().toISOString()
+          };
+        }
+      }
     }
     documentRecord = saved || {
       key,
