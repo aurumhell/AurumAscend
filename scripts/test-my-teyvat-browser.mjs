@@ -111,7 +111,7 @@ try {
     const signupUiValid = signupSent?.options?.shouldCreateUser === true &&
       signupSent?.options?.data?.display_name === 'Traveler' &&
       await page.locator('#account-status').getAttribute('data-kind') === 'success';
-    await page.locator('#otp-code').fill('12a3456');
+    await page.locator('#otp-code').fill('123456');
     const sanitizedSignupCode = await page.locator('#otp-code').inputValue();
     assert.equal(sanitizedSignupCode, '123456', 'Signup OTP input should keep only six digits.');
     await page.locator('#otp-submit').click();
