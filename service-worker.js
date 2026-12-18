@@ -1,8 +1,8 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v9';
-const IMAGE_CACHE = 'aurumascend-images-v2';
+const CACHE_VERSION = 'aurumascend-shell-v10';
+const IMAGE_CACHE = 'aurumascend-images-v3';
 const BASE = new URL('./', self.location.href);
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';
 const SHELL_FILES = [
@@ -23,10 +23,10 @@ const SHELL_FILES = [
   'css/wish-lab.css',
   'css/privacy-policy.css',
   'js/banners-i18n.js',
-  'js/banners.js?v=20261218-icons2',
-  'js/banner-history.js?v=20261218-icons2',
+  'js/banners.js?v=20261218-icons3',
+  'js/banner-history.js?v=20261218-icons3',
   'data/banner-history.json',
-  'data/wish-item-assets.json?v=20261218-icons2',
+  'data/wish-item-assets.json?v=20261218-icons3',
   'js/wish-history-core.js',
   'js/wish-history-drive.js',
   'js/google-drive-config.js',
