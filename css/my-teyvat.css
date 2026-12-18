@@ -105,3 +105,90 @@ body[data-page="account"] [hidden] {
 #account-status:empty {
   display: none;
 }
+
+
+/* Character ownership and wishlist controls. */
+.my-char-toggles {
+  gap: 8px;
+  margin-top: 2px;
+}
+.my-char-toggles .my-char-toggle {
+  position: relative;
+  display: inline-flex;
+  min-height: 34px;
+  margin: 0;
+  cursor: pointer;
+}
+.my-char-toggle input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.my-char-toggle-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid rgba(175,197,225,.2);
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(20,37,64,.96), rgba(7,18,37,.96));
+  color: #aebed4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 5px 12px rgba(0,0,0,.12);
+  transition: border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.my-char-toggle-icon {
+  display: inline-flex;
+  width: 19px;
+  height: 19px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+}
+.my-char-toggle--owned .my-char-toggle-face {
+  color: #b6d6d1;
+}
+.my-char-toggle--owned input:checked + .my-char-toggle-face {
+  border-color: rgba(130,224,184,.72);
+  background: linear-gradient(120deg, rgba(42,112,91,.76), rgba(18,57,62,.94));
+  color: #dcfff0;
+  box-shadow: 0 5px 18px rgba(65,180,137,.16), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.my-char-toggle--planned .my-char-toggle-face {
+  color: #ddc58e;
+}
+.my-char-toggle--planned input:checked + .my-char-toggle-face {
+  border-color: rgba(228,196,126,.78);
+  background: linear-gradient(120deg, rgba(125,93,43,.78), rgba(60,48,42,.95));
+  color: #fff0c8;
+  box-shadow: 0 5px 18px rgba(206,165,91,.16), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.my-char-toggle input:focus-visible + .my-char-toggle-face {
+  outline: 2px solid #a9dfe1;
+  outline-offset: 3px;
+}
+.my-char-toggle:active .my-char-toggle-face {
+  transform: translateY(1px);
+}
+.my-char-progress--planned {
+  grid-template-columns: minmax(0, 1fr);
+}
+.my-char-progress--planned label {
+  max-width: 180px;
+}
+@media(max-width:380px) {
+  .my-char-toggles { gap: 6px; }
+  .my-char-toggle-face { padding: 0 8px; font-size: 9px; }
+}
