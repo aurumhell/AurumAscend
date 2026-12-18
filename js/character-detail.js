@@ -417,15 +417,21 @@ function topWeaponGroups(groups,limit=5){
  }
  return result;
 }
+// relativeDamagePercent is the signed damage delta versus the selected reference weapon.
+// 0 = equal, +8 = 8% stronger, -8 = 8% weaker. Every value is tied to one refinement (R1-R5).
 function weaponComparisonMarkup(item){
  const value=Number(item?.relativeDamagePercent),refinement=Number(item?.refinement);
- if(!Number.isFinite(value)||value<=0||value>100||!Number.isInteger(refinement)||refinement<1||refinement>5)return '';
- const deficit=Math.max(0,100-value).toFixed(1);
- const result=value>=99.95?(lang==='en'?'100% · reference':'100% · эталон'):(lang==='en'?'−'+deficit+'% vs reference':'−'+deficit+'% к эталону');
+ if(!Number.isFinite(value)||value < -100||value>300||!Number.isInteger(refinement)||refinement<1||refinement>5)return '';
+ const amount=Math.abs(value);
+ const formatted=new Intl.NumberFormat(lang==='en'?'en-US':'ru-RU',{minimumFractionDigits:amount%1?1:0,maximumFractionDigits:1}).format(amount);
+ let result;
+ if(Math.abs(value)<0.05)result=lang==='en'?'0% · reference':'0% · эталон';
+ else if(value>0)result=lang==='en'?'+'+formatted+'% stronger':'на '+formatted+'% сильнее';
+ else result=lang==='en'?'−'+formatted+'% weaker':'на '+formatted+'% слабее';
  return '<small class="detail-weapon-comparison">'+result+'</small>';
 }
 function weaponComparisonNote(items){
- const has=items.some(item=>item&&typeof item==='object'&&Number.isFinite(Number(item.relativeDamagePercent))&&Number(item.relativeDamagePercent)>0&&Number.isInteger(Number(item.refinement))&&Number(item.refinement)>=1&&Number(item.refinement)<=5);
+ const has=items.some(item=>item&&typeof item==='object'&&Number.isFinite(Number(item.relativeDamagePercent))&&Number(item.relativeDamagePercent)>=-100&&Number(item.relativeDamagePercent)<=300&&Number.isInteger(Number(item.refinement))&&Number(item.refinement)>=1&&Number(item.refinement)<=5);
  if(has)return '';
  return '<p class="detail-weapon-comparison-note">'+(lang==='en'?'No verified weapon DPS comparison is available for this role yet. Refinement is shown only when the build data specifies it; unsupported percentages are not inferred.':'Для этой роли пока нет подтверждённых сравнительных DPS-расчётов. Пробуждение указывается по данным сборки; неподтверждённые проценты не подставляются.')+'</p>';
 }
