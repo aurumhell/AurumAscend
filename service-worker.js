@@ -1,7 +1,7 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v1';
+const CACHE_VERSION = 'aurumascend-shell-v2';
 const IMAGE_CACHE = 'aurumascend-images-v1';
 const BASE = new URL('./', self.location.href);
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';
@@ -107,8 +107,12 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (request.destination === 'image' &&
-      /(^|\.)((gi\.deve\.sh)|(gachabase\.net)|(hoyobuild\.com)|(enka\.network))$/i.test(url.hostname)) {
+  const isProjectStorageImage =
+    url.hostname === 'wbovmojglwjwfabejpxg.supabase.co' &&
+    url.pathname.startsWith('/storage/v1/object/public/aurum-assets/');
+  const isGameCdnImage = /(^|\.)((gi\.deve\.sh)|(gachabase\.net)|(hoyobuild\.com)|(enka\.network))$/i.test(url.hostname);
+
+  if (request.destination === 'image' && (isProjectStorageImage || isGameCdnImage)) {
     event.respondWith(cachedGameImage(request));
     return;
   }
