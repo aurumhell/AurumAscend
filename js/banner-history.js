@@ -323,6 +323,7 @@
   }
 
   function renderSources() {
+    if (!el.sources) return;
     el.sources.replaceChildren();
     (data.sources || []).forEach(source => {
       const link = document.createElement('a');
