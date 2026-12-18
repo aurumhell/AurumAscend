@@ -58,7 +58,7 @@
   let language = 'ru';
   let activeType = 'all';
   let shown = PAGE_SIZE;
-  let assets = { characters: {}, weapons: {} };
+  let assets = { characters: {}, weapons: {}, characterAliases: {}, characterIcons: {} };
 
   function readLanguage() {
     try { return localStorage.getItem('aurumascend-language') === 'en' ? 'en' : 'ru'; }
@@ -110,6 +110,24 @@
       kind === 'characters' ? (CHARACTER_ALIASES[id] || []) : []
     ).filter(Boolean))];
     const candidates = [];
+
+    if (kind === 'characters') {
+      const iconIds = [...new Set(ids.concat([slug(item.nameRu)]).filter(Boolean))];
+      iconIds.forEach(ownerId => {
+        const catalogAlias = assets.characterAliases?.[ownerId];
+        const aliasIds = [
+          ownerId,
+          catalogAlias,
+          ...(CHARACTER_ALIASES[ownerId] || []),
+          ...(CHARACTER_ALIASES[catalogAlias] || [])
+        ].filter(Boolean);
+        aliasIds.forEach(alias => {
+          const iconUrl = safeHttpUrl(assets.characterIcons?.[slug(alias)]);
+          if (iconUrl) candidates.push(iconUrl);
+        });
+      });
+    }
+
     ids.forEach(ownerId => {
       const found = registry[ownerId] || {};
       const values = kind === 'characters'
@@ -407,7 +425,7 @@
     el.results.replaceChildren(make('div', 'banner-history-state', text('loading')));
     try {
       const responsePromise = fetch(DATA_URL, { headers:{ Accept:'application/json' } });
-      const assetsPromise = window.AurumBannerAssetsReady || Promise.resolve({ characters:{}, weapons:{} });
+      const assetsPromise = window.AurumBannerAssetsReady || Promise.resolve({ characters:{}, weapons:{}, characterAliases:{}, characterIcons:{} });
       const loaded = await Promise.all([responsePromise, assetsPromise]);
       const response = loaded[0];
       if (!response.ok) throw new Error('HTTP ' + response.status);
