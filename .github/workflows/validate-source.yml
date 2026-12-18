@@ -35,6 +35,15 @@ jobs:
           node --check js/wish-history-core.js
           node --check js/supabase-client.js
           node --check js/site-nav.js
+          node --check js/supabase-auth.js
+          node --check js/my-teyvat-core.js
+          node --check js/my-teyvat-store.js
+          node --check js/my-teyvat.js
+          node --check js/account.js
+          node --check js/pwa.js
+          node --check service-worker.js
+          node --check scripts/test-my-teyvat.mjs
+          node --check scripts/test-my-teyvat-browser.mjs
           node --check js/characters.js
           node --check js/tier-list.js
           node --check js/character-detail.js
@@ -57,6 +66,7 @@ jobs:
           const files = [
             'i18n/ru.json',
             'i18n/en.json',
+            'manifest.webmanifest',
             'data/character-build-index.json',
             'data/character-tier-list.json',
             'data/build-guide-sources-7.3.json',
@@ -70,6 +80,9 @@ jobs:
             console.log('Valid JSON:', file);
           }
           NODE
+
+      - name: Verify My Teyvat account, sync, and offline behavior
+        run: node scripts/test-my-teyvat.mjs
 
       - name: Check historical banner data coverage
         run: node scripts/test-banner-history.mjs

@@ -1,0 +1,444 @@
+(() => {
+  'use strict';
+
+  const core = window.AurumMyTeyvatCore;
+  const store = window.AurumMyTeyvatStore;
+  const auth = window.AurumAuth;
+  const $ = id => document.getElementById(id);
+  const levelOptions = [1, 20, 40, 50, 60, 70, 80, 90];
+  let characters = [];
+  let state = core.defaultState();
+  let documentRecord = null;
+  let currentUser = null;
+  let syncTimer = null;
+  let syncing = false;
+  let currentLanguage = 'ru';
+
+  const isEnglish = () => currentLanguage === 'en';
+  const tx = (ru, en) => isEnglish() ? en : ru;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+
+  function getCharacterId(character) {
+    return String(character?.key || character?.id || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  }
+
+  function characterName(character) {
+    if (isEnglish()) return character?.name || character?.nameEn || character?.key || 'Unknown';
+    const known = window.AurumI18n?.getKnownName?.('characters', character?.name || '', character?.key || '');
+    return character?.nameRu || known || character?.name || character?.key || 'Неизвестный персонаж';
+  }
+
+  function imageFor(character) {
+    const candidates = [
+      character?.img?.banner,
+      character?.img?.card,
+      character?.img?.portrait,
+      character?.img?.['icon-big'],
+      character?.img?.icon
+    ];
+    return candidates.find(value => typeof value === 'string' && /^https:\/\//i.test(value)) || '';
+  }
+
+  function defaultEntry() {
+    return { owned: false, planned: false, level: 1, targetLevel: 90, constellation: 0 };
+  }
+
+  function entryFor(character) {
+    return state.roster[getCharacterId(character)] || defaultEntry();
+  }
+
+  function setSyncStatus(message, status = 'local') {
+    $('my-sync-status').textContent = message;
+    $('my-sync-bar').dataset.state = status;
+  }
+
+  function renderStats() {
+    const stats = core.summary(state);
+    $('my-owned-count').textContent = String(stats.owned);
+    $('my-planned-count').textContent = String(stats.planned);
+    $('my-leveling-count').textContent = String(stats.leveling);
+    $('my-roster-total').textContent = String(characters.length || '—');
+  }
+
+  function levelSelect(characterId, field, value, label) {
+    return '<label>' + esc(label) + '<select data-character-field="' + esc(field) + '" data-character-id="' + esc(characterId) + '">' +
+      levelOptions.map(level => '<option value="' + level + '"' + (Number(value) === level ? ' selected' : '') + '>' + level + '</option>').join('') +
+      '</select></label>';
+  }
+
+  function constellationSelect(characterId, value) {
+    return '<label>' + tx('Созвездие', 'Constellation') + '<select data-character-field="constellation" data-character-id="' + esc(characterId) + '">' +
+      Array.from({length:7}, (_, index) => '<option value="' + index + '"' + (Number(value) === index ? ' selected' : '') + '>C' + index + '</option>').join('') +
+      '</select></label>';
+  }
+
+  function renderCharacters() {
+    const grid = $('my-character-grid');
+    const query = $('my-character-search').value.trim().toLocaleLowerCase();
+    const filter = $('my-character-filter').value;
+    const visible = characters.filter(character => {
+      const id = getCharacterId(character);
+      const entry = entryFor(character);
+      const matchesText = !query || (characterName(character) + ' ' + (character.name || '') + ' ' + id).toLocaleLowerCase().includes(query);
+      const matchesFilter = filter === 'all' || (filter === 'owned' && entry.owned) || (filter === 'planned' && entry.planned);
+      return matchesText && matchesFilter;
+    });
+
+    if (!characters.length) {
+      grid.innerHTML = '<div class="my-catalog-message">' +
+        tx('Каталог пока недоступен. Подключись к интернету и обнови страницу, чтобы сохранить его для офлайн-режима.',
+           'The character catalog is not available yet. Connect to the internet and reload to cache it for offline use.') +
+        '</div>';
+      return;
+    }
+    if (!visible.length) {
+      grid.innerHTML = '<div class="my-catalog-message">' +
+        tx('Ничего не найдено. Измени поиск или фильтр.', 'No characters found. Change your search or filter.') +
+        '</div>';
+      return;
+    }
+
+    grid.innerHTML = visible.map(character => {
+      const id = getCharacterId(character);
+      const entry = entryFor(character);
+      const active = entry.owned || entry.planned;
+      const image = imageFor(character);
+      const element = character.vision || character.element || '';
+      const rarity = Math.max(1, Math.min(5, Number(character.rarity) || 4));
+      return '<article class="my-char-card" data-character-card="' + esc(id) + '">' +
+        '<div class="my-char-art">' +
+          (image ? '<img src="' + esc(image) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="my-char-art-fallback" hidden>' + esc(characterName(character).slice(0,1)) + '</span>' : '<span class="my-char-art-fallback">' + esc(characterName(character).slice(0,1)) + '</span>') +
+        '</div>' +
+        '<div class="my-char-copy">' +
+          '<h3>' + esc(characterName(character)) + '</h3>' +
+          '<p class="my-char-meta">' + esc(element) + ' · ' + '★'.repeat(rarity) + '</p>' +
+          '<div class="my-char-toggles">' +
+            '<label><input type="checkbox" data-character-action="owned" data-character-id="' + esc(id) + '"' + (entry.owned ? ' checked' : '') + '> ' + tx('Получен', 'Owned') + '</label>' +
+            '<label><input type="checkbox" data-character-action="planned" data-character-id="' + esc(id) + '"' + (entry.planned ? ' checked' : '') + '> ' + tx('В планах', 'Wishlist') + '</label>' +
+          '</div>' +
+          '<div class="my-char-progress"' + (active ? '' : ' hidden') + '>' +
+            levelSelect(id, 'level', entry.level, tx('Сейчас', 'Current')) +
+            levelSelect(id, 'targetLevel', entry.targetLevel, tx('Цель', 'Target')) +
+            constellationSelect(id, entry.constellation) +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderGoals() {
+    const host = $('my-goal-list');
+    const items = Object.entries(state.roster).map(([id, entry]) => {
+      if (!entry || (!entry.planned && !(entry.owned && Number(entry.targetLevel) > Number(entry.level)))) return null;
+      const character = characters.find(item => getCharacterId(item) === id);
+      return {id, entry, name: character ? characterName(character) : id};
+    }).filter(Boolean).sort((a,b) => a.name.localeCompare(b.name));
+    if (!items.length) {
+      host.innerHTML = '<div class="my-goal-empty">' +
+        tx('Пока нет целей. Отметь персонажа в планах или задай ему целевой уровень.',
+           'No goals yet. Add a character to your wishlist or set a target level.') +
+        '</div>';
+      return;
+    }
+    host.innerHTML = items.map(item => {
+      const line = item.entry.planned && !item.entry.owned
+        ? tx('Хочу получить персонажа', 'Wishlist · not owned')
+        : tx('Уровень ', 'Level ') + Number(item.entry.level || 1) + ' → ' + Number(item.entry.targetLevel || 90);
+      return '<article class="my-goal-item"><div><b>' + esc(item.name) + '</b><small>' + esc(line) + '</small></div><span class="my-goal-chip">' + (item.entry.owned ? tx('Прокачка', 'Building') : tx('Желаемый', 'Wanted')) + '</span></article>';
+    }).join('');
+  }
+
+  function renderProfile() {
+    $('my-nickname').value = state.profile.nickname || '';
+    $('my-server').value = state.profile.server || 'Europe';
+    $('my-user-label').textContent = currentUser ? currentUser.email || '' : tx('Локальный профиль', 'Local profile');
+    $('my-account-link').textContent = currentUser ? tx('Аккаунт', 'Account') : tx('Войти / регистрация', 'Sign in / Register');
+  }
+
+  function render() {
+    renderStats();
+    renderCharacters();
+    renderGoals();
+    renderProfile();
+  }
+
+  async function persistLocal() {
+    if (!documentRecord) return;
+    documentRecord.state = state;
+    documentRecord.dirty = true;
+    documentRecord.savedAt = new Date().toISOString();
+    if (documentRecord.userId && !documentRecord.baseRevision) documentRecord.baseRevision = documentRecord.revision || 0;
+    try {
+      const storage = await store.putDocument(documentRecord);
+      setSyncStatus(
+        storage === 'indexeddb'
+          ? tx('Сохранено на устройстве', 'Saved on this device')
+          : tx('Сохранено в резервном хранилище браузера', 'Saved in browser fallback storage'),
+        currentUser ? (navigator.onLine ? 'local' : 'offline') : 'local'
+      );
+    } catch (error) {
+      setSyncStatus(error.message || tx('Не удалось сохранить данные', 'Could not save data'), 'error');
+    }
+    scheduleSync();
+  }
+
+  function scheduleSync() {
+    clearTimeout(syncTimer);
+    if (!currentUser) return;
+    syncTimer = setTimeout(() => { syncRemote(); }, 900);
+  }
+
+  async function syncRemote() {
+    if (syncing || !currentUser || !navigator.onLine || !auth?.client || !documentRecord) {
+      if (!navigator.onLine) setSyncStatus(tx('Нет интернета · изменения сохранены локально', 'Offline · changes saved locally'), 'offline');
+      return;
+    }
+    syncing = true;
+    const userId = currentUser.id;
+    setSyncStatus(tx('Синхронизируем аккаунт…', 'Syncing account…'), 'local');
+    try {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        if (!currentUser || currentUser.id !== userId) return;
+        const { data: remote, error: readError } = await auth.client
+          .from('my_teyvat_state')
+          .select('state,revision,updated_at')
+          .eq('user_id', userId)
+          .maybeSingle();
+        if (readError) throw readError;
+
+        if (!remote) {
+          if (!documentRecord.dirty || !core.hasUserData(state)) {
+            documentRecord.revision = 0;
+            documentRecord.baseRevision = 0;
+            await store.putDocument(documentRecord);
+            setSyncStatus(tx('Аккаунт готов · изменения появятся после первого сохранения', 'Account ready · data will sync after your first change'), 'synced');
+            return;
+          }
+          const { data: inserted, error: insertError } = await auth.client
+            .from('my_teyvat_state')
+            .insert({user_id: userId, state: state, revision: 1})
+            .select('revision,updated_at')
+            .maybeSingle();
+          if (insertError && insertError.code === '23505') continue;
+          if (insertError) throw insertError;
+          documentRecord.revision = Number(inserted?.revision || 1);
+          documentRecord.baseRevision = documentRecord.revision;
+          documentRecord.dirty = false;
+          await store.putDocument(documentRecord);
+          setSyncStatus(tx('Профиль синхронизирован', 'Profile synchronized'), 'synced');
+          return;
+        }
+
+        const remoteRevision = Number(remote.revision || 1);
+        const merged = documentRecord.dirty ? core.mergeState(remote.state, state) : core.normalizeState(remote.state);
+        const changed = JSON.stringify(merged) !== JSON.stringify(core.normalizeState(remote.state));
+        if (!changed) {
+          state = core.normalizeState(remote.state);
+          documentRecord.state = state;
+          documentRecord.revision = remoteRevision;
+          documentRecord.baseRevision = remoteRevision;
+          documentRecord.dirty = false;
+          await store.putDocument(documentRecord);
+          render();
+          setSyncStatus(tx('Синхронизировано с аккаунтом', 'Synced with your account'), 'synced');
+          return;
+        }
+
+        const { data: updated, error: updateError } = await auth.client
+          .from('my_teyvat_state')
+          .update({
+            state: merged,
+            revision: remoteRevision + 1,
+            updated_at: new Date().toISOString()
+          })
+          .eq('user_id', userId)
+          .eq('revision', remoteRevision)
+          .select('revision,updated_at')
+          .maybeSingle();
+        if (updateError) throw updateError;
+        if (!updated) continue;
+
+        state = merged;
+        documentRecord.state = merged;
+        documentRecord.revision = Number(updated.revision || remoteRevision + 1);
+        documentRecord.baseRevision = documentRecord.revision;
+        documentRecord.dirty = false;
+        await store.putDocument(documentRecord);
+        render();
+        setSyncStatus(tx('Синхронизировано с аккаунтом', 'Synced with your account'), 'synced');
+        return;
+      }
+      setSyncStatus(tx('Профиль менялся на другом устройстве. Нажми «Синхронизировать» ещё раз.', 'This profile changed on another device. Press Sync again.'), 'error');
+    } catch (error) {
+      console.warn('My Teyvat sync failed:', error);
+      setSyncStatus(
+        navigator.onLine
+          ? tx('Не удалось синхронизировать. Локальная копия сохранена.', 'Sync failed. Your local copy is safe.')
+          : tx('Нет интернета · изменения сохранены локально', 'Offline · changes saved locally'),
+        navigator.onLine ? 'error' : 'offline'
+      );
+    } finally {
+      syncing = false;
+    }
+  }
+
+  async function activateUser(user) {
+    currentUser = user || null;
+    const key = currentUser ? 'user:' + currentUser.id : 'guest';
+    let saved = await store.getDocument(key);
+    if (!saved && currentUser) {
+      const guest = await store.getDocument('guest');
+      if (guest && core.hasUserData(guest.state)) {
+        const shouldImport = window.confirm(tx(
+          'На этом устройстве найден гостевой профиль. Перенести его коллекцию в аккаунт ' + (currentUser.email || '') + '?',
+          'A guest profile was found on this device. Move its collection into account ' + (currentUser.email || '') + '?'
+        ));
+        if (shouldImport) {
+          saved = {
+            key,
+            userId: currentUser.id,
+            state: guest.state,
+            revision: 0,
+            baseRevision: 0,
+            dirty: true,
+            savedAt: new Date().toISOString()
+          };
+        }
+      }
+    }
+    documentRecord = saved || {
+      key,
+      userId: currentUser?.id || null,
+      state: core.defaultState(),
+      revision: 0,
+      baseRevision: 0,
+      dirty: false,
+      savedAt: new Date().toISOString()
+    };
+    documentRecord.key = key;
+    documentRecord.userId = currentUser?.id || null;
+    state = core.normalizeState(documentRecord.state);
+    render();
+    if (currentUser) {
+      if (navigator.onLine) await syncRemote();
+      else setSyncStatus(tx('Вход выполнен · офлайн-копия доступна на этом устройстве', 'Signed in · offline copy available on this device'), 'offline');
+    } else {
+      setSyncStatus(tx('Локальный режим · войди, чтобы синхронизировать данные между устройствами', 'Local mode · sign in to sync across devices'), 'local');
+    }
+  }
+
+  async function loadCatalog() {
+    try {
+      const row = await window.GenshinSupabase.getCharacterCatalog();
+      characters = Array.isArray(row.characters) ? row.characters : [];
+      await store.putCatalog(characters);
+    } catch (error) {
+      console.warn('Could not refresh the character catalog:', error);
+      const cached = await store.getCatalog();
+      characters = Array.isArray(cached?.characters) ? cached.characters : [];
+      if (characters.length) setSyncStatus(tx('Офлайн-каталог загружен из кеша устройства', 'Offline catalog loaded from device cache'), 'offline');
+    }
+    renderStats();
+    renderCharacters();
+    renderGoals();
+  }
+
+  document.addEventListener('change', event => {
+    const input = event.target;
+    const id = input.dataset.characterId;
+    if (id && input.dataset.characterAction) {
+      const action = input.dataset.characterAction;
+      const current = state.roster[id] || defaultEntry();
+      const patch = {};
+      if (action === 'owned') {
+        patch.owned = input.checked;
+        if (input.checked) patch.planned = false;
+      } else if (action === 'planned') {
+        patch.planned = input.checked && !current.owned;
+      }
+      state = core.updateCharacter(state, id, patch);
+      persistLocal();
+      render();
+      return;
+    }
+    if (id && input.dataset.characterField) {
+      state = core.updateCharacter(state, id, {[input.dataset.characterField]: Number(input.value)});
+      persistLocal();
+      renderStats();
+      renderGoals();
+      return;
+    }
+    if (input.id === 'my-server') {
+      state = core.updateProfile(state, {server: input.value});
+      persistLocal();
+    }
+  });
+
+  $('my-character-search').addEventListener('input', renderCharacters);
+  $('my-character-filter').addEventListener('change', renderCharacters);
+  $('my-nickname').addEventListener('change', () => {
+    state = core.updateProfile(state, {nickname: $('my-nickname').value});
+    persistLocal();
+  });
+  $('my-sync-now').addEventListener('click', syncRemote);
+  $('my-export-data').addEventListener('click', () => {
+    const output = {
+      format: 'AurumAscend-MyTeyvat',
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      state: state
+    };
+    const blob = new Blob([JSON.stringify(output, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'AurumAscend-MyTeyvat.json';
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  window.addEventListener('online', () => {
+    setSyncStatus(tx('Интернет восстановлен · проверяем синхронизацию…', 'Back online · checking sync…'), 'local');
+    syncRemote();
+  });
+  window.addEventListener('offline', () => {
+    setSyncStatus(tx('Нет интернета · изменения сохраняются на устройстве', 'Offline · changes are saved on this device'), 'offline');
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') syncRemote();
+  });
+  document.addEventListener('aurum-language-change', event => {
+    currentLanguage = event.detail?.language === 'en' ? 'en' : 'ru';
+    render();
+  });
+
+  async function init() {
+    try { await window.AurumI18n?.ready; } catch {}
+    currentLanguage = window.AurumI18n?.getLanguage?.() === 'en' ? 'en' : 'ru';
+    await loadCatalog();
+    if (auth?.available) {
+      auth.onChange((event, session) => {
+        const nextUser = session?.user || null;
+        if ((nextUser?.id || null) !== (currentUser?.id || null)) {
+          setTimeout(() => activateUser(nextUser), 0);
+        }
+      });
+      try {
+        const result = await auth.ready;
+        await activateUser(result?.data?.session?.user || null);
+      } catch {
+        await activateUser(null);
+      }
+    } else {
+      await activateUser(null);
+    }
+    if (!navigator.onLine) setSyncStatus(tx('Нет интернета · работаем с локальной копией', 'Offline · using the local copy'), 'offline');
+  }
+
+  init().catch(error => {
+    console.error('My Teyvat initialization failed:', error);
+    setSyncStatus(tx('Не удалось загрузить профиль. Перезагрузи страницу.', 'Could not load your profile. Reload the page.'), 'error');
+  });
+})();

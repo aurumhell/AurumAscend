@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08152f">
+  <meta name="description" content="Создай аккаунт AurumAscend, чтобы синхронизировать свой Тейват между устройствами.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/aurum-symbol.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/aurum-experience.css">
+  <link rel="stylesheet" href="css/my-teyvat.css">
+  <title>Аккаунт — AurumAscend</title>
+</head>
+<body data-page="account">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar aurum-topbar">
+    <a class="brand" href="index.html"><span class="brand-mark brand-mark-image"><img src="assets/aurum-symbol.svg" alt="" width="38" height="38"></span><span>AurumAscend</span><small>проект AurumHell</small></a>
+    <nav class="site-nav" aria-label="Основная навигация"></nav>
+    <div class="topbar-right">
+      <label class="language-picker" for="language-select"><span class="language-glyph">文</span><select id="language-select" class="language-select" aria-label="Язык"><option value="ru">Русский</option><option value="en">English</option></select></label>
+    </div>
+  </header>
+
+  <main class="account-shell">
+    <section class="account-hero">
+      <p class="eyebrow">AURUMASCEND · ACCOUNT</p>
+      <h1>Твой Тейват <em>с тобой</em></h1>
+      <p>Создай аккаунт, чтобы сохранять коллекцию и цели прокачки между устройствами. После первой загрузки данные «Моего Тейвата» останутся доступны на этом устройстве и без интернета.</p>
+    </section>
+
+    <section class="account-card" id="auth-card" aria-labelledby="account-form-title">
+      <div class="account-tabs" role="tablist" aria-label="Вход или регистрация">
+        <button type="button" class="account-tab is-active" data-auth-mode="login" role="tab" aria-selected="true">Войти</button>
+        <button type="button" class="account-tab" data-auth-mode="signup" role="tab" aria-selected="false">Создать аккаунт</button>
+      </div>
+      <form id="auth-form">
+        <div class="account-form-heading">
+          <h2 id="account-form-title">Вход в AurumAscend</h2>
+          <p id="account-form-copy">Продолжи работу со своей коллекцией.</p>
+        </div>
+        <label id="display-name-field" hidden>Имя в приложении
+          <input id="display-name" type="text" maxlength="60" autocomplete="nickname" placeholder="Например, Traveler">
+        </label>
+        <label>Email
+          <input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com">
+        </label>
+        <label>Пароль
+          <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Не менее 8 символов">
+        </label>
+        <label id="confirm-password-field" hidden>Повтори пароль
+          <input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Повтори пароль">
+        </label>
+        <button class="my-primary-button account-submit" id="auth-submit" type="submit">Войти</button>
+        <button class="account-text-button" id="password-reset-button" type="button">Забыли пароль?</button>
+      </form>
+      <form id="recovery-form" hidden>
+        <h2>Новый пароль</h2>
+        <p>Введи новый пароль для аккаунта AurumAscend.</p>
+        <label>Новый пароль
+          <input id="recovery-password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </label>
+        <label>Повтори пароль
+          <input id="recovery-password-confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </label>
+        <button class="my-primary-button" type="submit">Сохранить пароль</button>
+      </form>
+      <p class="account-status" id="account-status" role="status" aria-live="polite"></p>
+      <p class="account-privacy-note">Пароль обрабатывает Supabase Auth — AurumAscend не получает и не хранит его. Пользовательские данные закрыты от других аккаунтов правилами базы данных.</p>
+    </section>
+
+    <section class="account-card account-session-card" id="account-session" hidden>
+      <p class="eyebrow">ACCOUNT CONNECTED</p>
+      <h2>Ты вошёл в AurumAscend</h2>
+      <p class="account-user-email" id="account-user-email"></p>
+      <p>Коллекция и цели синхронизируются с твоим аккаунтом, когда есть интернет. Локальная копия остаётся на устройстве для офлайн-доступа.</p>
+      <div class="account-session-actions">
+        <a class="my-primary-button" href="my-teyvat.html">Открыть «Мой Тейват»</a>
+        <button class="my-secondary-button" id="sign-out-button" type="button">Выйти</button>
+      </div>
+    </section>
+    <p class="account-back-link"><a href="my-teyvat.html">Перейти к планировщику без входа</a></p>
+  </main>
+
+  <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><a href="privacy-policy.html">Политика конфиденциальности / Privacy Policy</a><span>Не связан с HoYoverse.</span></footer>
+  <button class="pwa-install-button" id="pwa-install-button" type="button" hidden>Установить приложение</button>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="js/supabase-auth.js"></script>
+  <script src="js/account.js"></script>
+  <script src="js/site-nav.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

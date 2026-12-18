@@ -5,6 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a3c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/aurum-symbol.svg">
   <meta name="description" content="AurumAscend — фанатский инструмент AurumHell для планирования прокачки персонажей Genshin Impact.">
   <title>AurumAscend — проект AurumHell</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +18,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/aurum-experience.css">
   <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/my-teyvat.css">
 </head>
 <body data-page="home">
   <div class="ambient ambient-one"></div>
@@ -113,6 +119,11 @@
         <h3 data-i18n="ui.homeToolWishesTitle">История круток</h3>
         <p data-i18n="ui.homeToolWishesCopy">Импортируй молитвы, следи за pity и сохраняй резервную копию в своём Google Drive.</p>
       </a>
+      <a class="home-tool-card" href="my-teyvat.html">
+        <div class="home-tool-topline"><span class="home-tool-icon" aria-hidden="true">✦</span><span class="home-tool-arrow" aria-hidden="true">↗</span></div>
+        <h3 data-i18n="ui.homeToolMyTeyvatTitle">Мой Тейват</h3>
+        <p data-i18n="ui.homeToolMyTeyvatCopy">Твоя коллекция персонажей, цели и прогресс прокачки с синхронизацией и офлайн-доступом.</p>
+      </a>
       <a class="home-tool-card" href="banners.html">
         <div class="home-tool-topline"><span class="home-tool-icon" aria-hidden="true">✧</span><span class="home-tool-arrow" aria-hidden="true">↗</span></div>
         <h3 data-i18n="ui.homeToolBannersTitle">Баннеры</h3>
@@ -129,6 +140,8 @@
       <a href="wish-history.html">Открыть историю круток <span aria-hidden="true">↗</span></a>
     </aside>
   </section>
+
+  <button class="pwa-install-button" id="pwa-install-button" type="button" hidden>Установить приложение</button>
 
   <footer class="home-footer">
     <span data-i18n="ui.homeFooter">AurumAscend — независимый фанатский проект.</span>
@@ -151,5 +164,6 @@
     })();
   </script>
   <script src="js/site-nav.js"></script>
+  <script src="js/pwa.js"></script>
 </body>
 </html>

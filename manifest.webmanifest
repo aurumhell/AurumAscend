@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "AurumAscend — My Teyvat",
+  "short_name": "AurumAscend",
+  "description": "Персональная коллекция, цели и планирование Genshin Impact.",
+  "lang": "ru",
+  "start_url": "./my-teyvat.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#08152f",
+  "theme_color": "#08152f",
+  "categories": ["games", "utilities"],
+  "icons": [
+    {
+      "src": "assets/aurum-symbol.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
