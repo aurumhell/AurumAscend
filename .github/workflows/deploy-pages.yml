@@ -59,6 +59,7 @@ jobs:
           test -s _site/offline.html
           test -s _site/manifest.webmanifest
           test -s _site/service-worker.js
+          test -s scripts/test-my-teyvat.mjs
           node --check _site/js/supabase-auth.js
           node --check _site/js/my-teyvat-core.js
           node --check _site/js/my-teyvat-store.js
@@ -71,6 +72,7 @@ jobs:
           test -s _site/google8bf8b021d55e0a6a.html
           grep -Fxq 'google-site-verification: google8bf8b021d55e0a6a.html' _site/google8bf8b021d55e0a6a.html
           node scripts/test-privacy-policy.mjs
+          node scripts/test-my-teyvat.mjs
           node scripts/test-site-polish.mjs
           test -s _site/card.html
           test -s _site/weapons.html
