@@ -518,7 +518,15 @@ function translatedEditorialRole(slug,role){
  }
  return result;
 }
-function renderGuideReferencePanel(){ return ''; }
+function renderGuideReferencePanel(){
+ const modes=character?.buildGuideReferences?.buildModes||[];
+ if(!modes.length)return '';
+ const labels=modes.map(mode=>lang==='en'?(mode.en||mode.id):(mode.ru||mode.id)).filter(Boolean);
+ if(!labels.length)return '';
+ return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel">'+
+  '<p class="detail-build-note"><b>'+(lang==='en'?'Separate build paths: ':'Отдельные варианты экипировки: ')+'</b>'+labels.map(esc).join(' · ')+'</p>'+
+ '</section>';
+}
 function renderEditorialBuild(){
  const person=window.AURUM_EDITORIAL_BUILDS[key];
  const roles=editorialRoles();
@@ -545,7 +553,7 @@ function renderEditorialBuild(){
    '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subs||'<li>'+t('noStat')+'</li>')+'</ol><p class="detail-build-note detail-build-targets">'+esc(locale(role,'targets')||role.targets||'')+'</p></section>'+
    '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><p class="detail-build-note">'+esc(locale(role,'talent')||role.talent||'')+'</p></section>'+
    '<section class="detail-build-panel"><h3>'+t('rotation')+'</h3><p class="detail-build-note">'+esc(locale(role,'usage')||role.usage||'')+'</p><ol class="detail-substat-list">'+rotation+'</ol></section>'+
-  '</div>'+teamHtml;
+  '</div>'+teamHtml+sourcesHtml+renderGuideReferencePanel();
  content.querySelectorAll('[data-editorial-role]').forEach(button=>button.addEventListener('click',()=>{
   editorialRole=button.dataset.editorialRole;renderEditorialBuild();
  }));
