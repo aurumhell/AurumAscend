@@ -87,10 +87,10 @@
           <li>Скопируй полученную ссылку, вернись сюда и вставь её в поле выше.</li>
         </ol>
         <div class="wish-lab-command-wrap">
-          <code id="wish-import-command">Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex "&amp;{$((New-Object System.Net.WebClient).DownloadString('https://gist.github.com/MadeBaruna/1d75c1d37d19eca71591ec8a31178235/raw/getlink.ps1'))} global"</code>
+          <code id="wish-import-command">Set-ExecutionPolicy Bypass -Scope Process -Force; $script = Join-Path $env:TEMP 'AurumAscend-GetWishUrl.ps1'; Invoke-WebRequest -UseBasicParsing 'https://aurumhell.github.io/AurumAscend/scripts/get-genshin-wish-url.ps1' -OutFile $script; try { &amp; $script } finally { Remove-Item -LiteralPath $script -Force -ErrorAction SilentlyContinue }</code>
           <button id="copy-import-command" class="wish-lab-button wish-lab-button-small" type="button">Скопировать команду</button>
         </div>
-        <p>Перед запуском можно <a href="https://gist.github.com/MadeBaruna/1d75c1d37d19eca71591ec8a31178235" target="_blank" rel="noopener noreferrer">прочитать исходник PowerShell-скрипта</a>. Не запускай команды, если не доверяешь их содержимому.</p>
+        <p>Команда скачивает открытый <a href="https://aurumhell.github.io/AurumAscend/scripts/get-genshin-wish-url.ps1" target="_blank" rel="noopener noreferrer">скрипт AurumAscend</a> из репозитория и запускает его в текущем окне. Перед первым запуском можешь открыть и проверить исходный файл. Скрипт читает только лог и кеш игры, проверяет ссылку запросом к HoYoverse, копирует временную ссылку в буфер обмена, удаляет временную копию кеша и не запрашивает права администратора.</p>
         <p>Для Android и iOS способы получения URL отличаются. Смотри <a href="https://paimon.moe/wish/import" target="_blank" rel="noopener noreferrer">инструкцию Paimon.moe</a>; сама ссылка истории одинакова для одного аккаунта на разных устройствах.</p>
       </details>
       <p class="wish-lab-auto-warning">Важно: ссылка содержит временный read-only ключ доступа и обычно действует около суток. HoYoverse API отдаёт только тот период, который ещё доступен в игре (в течение ограниченного срока). AurumAscend сохраняет уже полученные крутки, чтобы они не исчезали после удаления старых страниц на стороне игры. История не обновляется сама в фоне — для новых круток повтори импорт.</p>
