@@ -8,8 +8,10 @@
     {href:'weapons.html', key:'weapons', ru:'Оружие', en:'Weapons'},
     {href:'banners.html', key:'banners', ru:'Баннеры', en:'Banners'},
     {href:'wish-history.html', key:'wish-history', ru:'История круток', en:'Wish History'},
+    {href:'my-teyvat.html', key:'my-teyvat', ru:'Мой Тейват', en:'My Teyvat'},
     {href:'characters.html', key:'characters', ru:'Персонажи', en:'Characters'},
-    {href:'tier-list.html', key:'tier-list', ru:'Тир-лист', en:'Tier List'}
+    {href:'tier-list.html', key:'tier-list', ru:'Тир-лист', en:'Tier List'},
+    {href:'account.html', key:'account', ru:'Аккаунт', en:'Account'}
   ];
   const page = document.body?.dataset.page || 'home';
   const active = page === 'weapon' ? 'weapons' : page === 'character-detail' ? 'characters' : page;
