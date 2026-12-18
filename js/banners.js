@@ -43,15 +43,36 @@
   }
 
   const CHARACTER_ALIASES = {
-    'raiden-shogun':'shogun-raiden',
+    'raiden-shogun':'shougun',
     'kamisato-ayaka':'ayaka',
     'kamisato-ayato':'ayato',
     'sangonomiya-kokomi':'kokomi',
     'kaedehara-kazuha':'kazuha',
     'arataki-itto':'itto',
     'hu-tao':'hutao',
-    'yae-miko':'yaemiko'
+    'yae-miko':'yae'
   };
+
+  const CHARACTER_ICON_TOKENS = {
+    'raiden-shogun':'Shougun',
+    'kamisato-ayaka':'Ayaka',
+    'kamisato-ayato':'Ayato',
+    'sangonomiya-kokomi':'Kokomi',
+    'kaedehara-kazuha':'Kazuha',
+    'arataki-itto':'Itto',
+    'hu-tao':'Hutao',
+    'yae-miko':'Yae',
+    'kujou-sara':'Sara',
+    'kuki-shinobu':'Shinobu',
+    'shikanoin-heizou':'Heizo'
+  };
+
+  function staticCharacterIconCandidates(value) {
+    const key = normalizeId(value);
+    const token = CHARACTER_ICON_TOKENS[key] || key.split('-').filter(Boolean)
+      .map(part => part.charAt(0).toUpperCase() + part.slice(1)).join('');
+    return token ? ['https://static.nanoka.cc/assets/gi/UI_AvatarIcon_' + token + '.webp'] : [];
+  }
 
   function safeHttpUrl(value) {
     try {
@@ -67,14 +88,12 @@
       const fileName = decodeURIComponent(new URL(source).pathname.split('/').pop() || '');
       if (!/^UI_AvatarIcon_(?:Side_)?[A-Za-z0-9_]+\.png$/i.test(fileName)) return [];
       const standardName = fileName.replace(/^UI_AvatarIcon_Side_/i, 'UI_AvatarIcon_');
-      const standardStem = standardName.replace(/\.png$/i, '');
-      const sideStem = fileName.replace(/\.png$/i, '');
+      const standardToken = standardName.replace(/^UI_AvatarIcon_/i, '').replace(/\.png$/i, '');
       return [
-        'https://gi.yatta.moe/assets/UI/' + fileName,
-        'https://static.nanoka.cc/gi/UI/' + sideStem + '.webp',
+        'https://static.nanoka.cc/assets/gi/UI_AvatarIcon_' + standardToken + '.webp',
         'https://gi.yatta.moe/assets/UI/' + standardName,
-        'https://static.nanoka.cc/gi/UI/' + standardStem + '.webp',
-        'https://upload-os-bbs.mihoyo.com/game_record/genshin/character_icon/' + standardName
+        'https://upload-os-bbs.mihoyo.com/game_record/genshin/character_icon/' + standardName,
+        'https://gi.yatta.moe/assets/UI/' + fileName
       ];
     } catch {
       return [];
@@ -130,8 +149,9 @@
     const normalized = normalizeId(key);
     const canonical = assets.characterAliases?.[normalized] || CHARACTER_ALIASES[normalized] || normalized;
     const ids = [...new Set([canonical, normalized, CHARACTER_ALIASES[canonical]].filter(Boolean))];
-    const candidates = [];
+    const portraitCandidates = [];
     const mirrorCandidates = [];
+    const fullArtFallbacks = [];
     ids.forEach(id => {
       const iconAliases = [
         id,
@@ -142,18 +162,23 @@
       iconAliases.forEach(alias => {
         const iconUrl = safeHttpUrl(assets.characterIcons?.[normalizeId(alias)]);
         if (iconUrl) {
-          candidates.push(iconUrl);
+          portraitCandidates.push(iconUrl);
           mirrorCandidates.push(...characterIconMirrorCandidates(iconUrl));
         }
+        mirrorCandidates.push(...staticCharacterIconCandidates(alias));
       });
 
       const found = assets.characters?.[id] || {};
       [
         found.icon, found['icon-big'], found.avatar, found.portrait, found.card,
-        found.image, found['splash-art'], found.splashArt
+        found.image
       ].forEach(value => {
         const url = safeHttpUrl(value);
-        if (url) candidates.push(url);
+        if (url) portraitCandidates.push(url);
+      });
+      [found['splash-art'], found.splashArt].forEach(value => {
+        const url = safeHttpUrl(value);
+        if (url) fullArtFallbacks.push(url);
       });
     });
 
@@ -162,27 +187,29 @@
       apiFallbacks.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(id) + '/icon-big');
       apiFallbacks.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(id) + '/icon');
     });
-    return [...new Set([...candidates, ...mirrorCandidates, ...apiFallbacks])];
+    return [...new Set([...portraitCandidates, ...mirrorCandidates, ...apiFallbacks, ...fullArtFallbacks])];
   }
 
   function loadImageCandidates(image, candidates) {
+    const initialSource = safeHttpUrl(image.getAttribute('src'));
+    const queue = [...new Set(candidates.concat(initialSource ? [initialSource] : []))];
+    if (!queue.length) return;
     let index = 0;
     const token = String((Number(image.dataset.candidateLoadToken) || 0) + 1);
     image.dataset.candidateLoadToken = token;
     const next = () => {
       if (image.dataset.candidateLoadToken !== token) return;
-      if (index >= candidates.length) {
+      if (index >= queue.length) {
         image.hidden = true;
         image.classList.add('is-unavailable');
         return;
       }
       image.hidden = false;
       image.classList.remove('is-unavailable');
-      image.src = candidates[index++];
+      image.src = queue[index++];
     };
     image.addEventListener('error', next);
-    if (candidates.length) next();
-    else image.hidden = true;
+    next();
   }
 
   function renderCurrentCharacterIcons(assets) {
@@ -192,15 +219,20 @@
 
     document.querySelectorAll('.banner-four-star-icons[data-banner-character-icons]').forEach(host => {
       const ids = host.dataset.bannerCharacterIcons.split(',').map(value => value.trim()).filter(Boolean);
-      host.replaceChildren();
+      const existing = new Map(Array.from(host.querySelectorAll('img[data-character-key]'))
+        .map(image => [image.dataset.characterKey, image]));
       ids.forEach(id => {
-        const image = document.createElement('img');
-        image.alt = '';
-        image.setAttribute('aria-hidden', 'true');
-        image.loading = 'lazy';
-        image.decoding = 'async';
-        image.dataset.characterKey = id;
-        host.append(image);
+        let image = existing.get(id);
+        if (!image) {
+          image = document.createElement('img');
+          image.alt = '';
+          image.setAttribute('aria-hidden', 'true');
+          image.loading = 'eager';
+          image.decoding = 'async';
+          image.dataset.characterKey = id;
+          image.src = staticCharacterIconCandidates(id)[0] || '';
+          host.append(image);
+        }
         loadImageCandidates(image, characterImageCandidates(id, assets));
       });
     });
@@ -274,6 +306,7 @@
     characters: {},
     weapons: {},
     characterAliases: {},
+    characterIconCatalog: iconCatalog,
     characterIcons: buildCharacterIconIndex(iconCatalog, {})
   }));
 
@@ -315,7 +348,7 @@
     const enhanced = {
       ...base,
       ...registry,
-      characterIcons: base.characterIcons
+      characterIcons: buildCharacterIconIndex(base.characterIconCatalog, registry.characterAliases)
     };
     renderCurrentCharacterIcons(enhanced);
     document.dispatchEvent(new CustomEvent('aurum-banner-assets-enhanced', { detail: enhanced }));
