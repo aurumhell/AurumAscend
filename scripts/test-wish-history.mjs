@@ -76,6 +76,76 @@ assert.equal(exportData.hk4e[0].list[2].gacha_type,'400');
 assert.equal(exportData.hk4e[0].list[2].uigf_gacha_type,'301','400 must map to the shared character-pool UIGF type');
 assert.equal(exportData.hk4e[0].list[2].time,'2026-12-16 10:02:00');
 
+
+const paimonExport = {
+  'main-wish-uid':'700000001',
+  'main-wish-counter-character-event': {
+    pulls:[
+      {id:'furina',time:'2026-12-16 10:00:00',type:'character',pity:75},
+      {id:'unknown_character',time:'2026-12-16 10:01:00',type:'character',pity:12}
+    ]
+  },
+  'main-wish-counter-weapon-event': {
+    pulls:[{id:'wolf_s_gravestone',time:'2026-12-16 10:02:00',type:'weapon',pity:55}]
+  },
+  'alt-wish-uid':'800000002',
+  'alt-wish-counter-standard': {
+    pulls:[{id:'lost_prayer_to_the_sacred_winds',time:'2026-12-16 11:00:00',type:'weapon',pity:20}]
+  }
+};
+const paimonAccounts = Core.extractPaimonAccounts(paimonExport);
+assert.equal(paimonAccounts.length,2,'A Paimon export with multiple UIDs must expose both accounts.');
+assert.equal(paimonAccounts[0].uid,'700000001');
+assert.equal(paimonAccounts[0].total,3);
+assert.equal(paimonAccounts[1].uid,'800000002');
+assert.equal(paimonAccounts[1].total,1);
+
+const paimonLookups = {
+  characters:{furina:{name:'Furina',rarity:5}},
+  weapons:{
+    wolf_s_gravestone:{name:"Wolf's Gravestone",rarity:5},
+    lost_prayer_to_the_sacred_winds:{name:'Lost Prayer to the Sacred Winds',rarity:5}
+  },
+  itemIds:{
+    furina:'10000089',
+    wolfsgravestone:'11501',
+    lostprayertothesacredwinds:'14502'
+  }
+};
+const paimonAccount = Core.normalizePaimonAccount(paimonExport,paimonAccounts[0],paimonLookups);
+assert.equal(paimonAccount.uid,'700000001');
+assert.equal(paimonAccount.rows.length,3);
+assert.equal(paimonAccount.rows[0].gacha_type,'301');
+assert.equal(paimonAccount.rows[0].name,'Furina');
+assert.equal(paimonAccount.rows[0].rank_type,5);
+assert.equal(paimonAccount.rows[0].item_id,'10000089');
+assert.equal(paimonAccount.rows[2].gacha_type,'302');
+assert.equal(paimonAccount.rows[2].name,"Wolf's Gravestone");
+assert.equal(paimonAccount.rows[2].item_id,'11501');
+
+const existingPaimonMatch = [{
+  id:'900001', uid:'700000001', gacha_type:'301',
+  time:'2026-12-16 10:00:00', name:'Furina',
+  item_type:'Character', rank_type:'5', item_id:'10000089'
+}];
+const mergedPaimon = Core.mergeRows(existingPaimonMatch,paimonAccount.rows,'700000001');
+assert.equal(mergedPaimon.length,3,'Paimon entries without record IDs should deduplicate against an existing API wish with the same UID, type, time and name.');
+assert.equal(mergedPaimon.find(row=>row.name==='Furina').id,'900001','The existing API record ID should be retained when merging a Paimon record.');
+
+const paimonExportUigf = Core.exportUigf(paimonAccount.rows,'700000001',1,'en-us',paimonLookups.itemIds);
+assert.equal(paimonExportUigf.info.version,'v4.2');
+assert.equal(paimonExportUigf.hk4e[0].list.length,3);
+assert.ok(paimonExportUigf.hk4e[0].list.every(row=>/^\d{1,19}$/.test(row.id)),'Exported UIGF record IDs must be numeric strings.');
+assert.equal(new Set(paimonExportUigf.hk4e[0].list.map(row=>row.id)).size,3,'Every generated UIGF record ID must be unique.');
+assert.equal(paimonExportUigf.hk4e[0].list[0].item_id,'10000089');
+assert.equal(paimonExportUigf.hk4e[0].list[2].gacha_type,'302');
+
+const duplicateIdExport = Core.exportUigf([
+  {id:'12345',gacha_type:'301',time:'2026-12-16 10:00:00',name:'Furina',rank_type:'5',item_id:'10000089'},
+  {id:'12345',gacha_type:'302',time:'2026-12-16 10:01:00',name:"Wolf's Gravestone",rank_type:'5',item_id:'11501'}
+],'700000001');
+assert.equal(new Set(duplicateIdExport.hk4e[0].list.map(row=>row.id)).size,2,'Duplicate source record IDs must be replaced with unique UIGF IDs.');
+
 const importedChineseOrLegacy = Core.normalizeRows([
   {id:'1',gacha_type:'301',time:'2026-12-16 10:00:00',name:'Furina',rank_type:'5'},
   {id:'2',gacha_type:'400',time:'2026-12-16 10:01:00',name:'Danica',rank_type:'5'}
