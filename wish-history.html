@@ -87,7 +87,7 @@
           <li>Скопируй полученную ссылку, вернись сюда и вставь её в поле выше.</li>
         </ol>
         <div class="wish-lab-command-wrap">
-          <code id="wish-import-command">Set-ExecutionPolicy Bypass -Scope Process -Force; $script = Join-Path $env:TEMP 'AurumAscend-GetWishUrl.ps1'; Invoke-WebRequest -UseBasicParsing 'https://aurumhell.github.io/AurumAscend/scripts/get-genshin-wish-url.ps1' -OutFile $script; try { &amp; $script } finally { Remove-Item -LiteralPath $script -Force -ErrorAction SilentlyContinue }</code>
+          <code id="wish-import-command">$ErrorActionPreference='Stop'; Set-ExecutionPolicy Bypass -Scope Process -Force; $script = Join-Path $env:TEMP 'AurumAscend-GetWishUrl.ps1'; try { Invoke-WebRequest -UseBasicParsing 'https://aurumhell.github.io/AurumAscend/scripts/get-genshin-wish-url.ps1' -OutFile $script; &amp; $script } finally { Remove-Item -LiteralPath $script -Force -ErrorAction SilentlyContinue }</code>
           <button id="copy-import-command" class="wish-lab-button wish-lab-button-small" type="button">Скопировать команду</button>
         </div>
         <p>Команда скачивает открытый <a href="https://aurumhell.github.io/AurumAscend/scripts/get-genshin-wish-url.ps1" target="_blank" rel="noopener noreferrer">скрипт AurumAscend</a> из репозитория и запускает его в текущем окне. Перед первым запуском можешь открыть и проверить исходный файл. Скрипт читает только лог и кеш игры, проверяет ссылку запросом к HoYoverse, копирует временную ссылку в буфер обмена, читает кеш в режиме только чтения и не запрашивает права администратора.</p>
