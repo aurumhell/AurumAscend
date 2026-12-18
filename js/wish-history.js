@@ -911,6 +911,19 @@
           characters:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/furnishing/en.json',
           weapons:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/weapons/en.json'
         };
+        if (!Object.keys(wishItemAssets).length) {
+          try {
+            const localAssetsResponse = await fetch('data/wish-item-assets.json', {
+              cache:'force-cache',
+              signal:AbortSignal.timeout(10000)
+            });
+            if (localAssetsResponse.ok) {
+              const localManifest = await localAssetsResponse.json();
+              wishItemAssets = localManifest?.items && typeof localManifest.items === 'object'
+                ? localManifest.items : {};
+            }
+          } catch { /* Paimon name dictionaries can still resolve most items. */ }
+        }
         const fetchJson = async url => {
           const response = await fetch(url, {
             cache:'force-cache',
@@ -927,7 +940,8 @@
         const lookups = {
           characters:charactersResult.status === 'fulfilled' ? charactersResult.value : {},
           weapons:weaponsResult.status === 'fulfilled' ? weaponsResult.value : {},
-          itemIds:itemIdsResult.status === 'fulfilled' ? itemIdsResult.value : {}
+          itemIds:itemIdsResult.status === 'fulfilled' ? itemIdsResult.value : {},
+          itemAssets:wishItemAssets
         };
         if (!Object.keys(lookups.characters).length && !Object.keys(lookups.weapons).length) {
           throw new Error('Не удалось загрузить справочники Paimon.moe. Подключись к интернету и повтори импорт.');
