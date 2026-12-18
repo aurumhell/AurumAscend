@@ -129,6 +129,8 @@ try {
   assert.ok(await page.locator('.banner-history-item-art img').evaluateAll(images =>
     images.some(image => image.complete && image.naturalWidth > 0 && !image.hidden)
   ), 'Historical featured character portraits must have loaded pixels');
+  const historicalFourStarIcon = page.locator('.banner-history-chip.is-character img').first();
+  await historicalFourStarIcon.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => Array.from(document.querySelectorAll('.banner-history-chip.is-character img')).some(image => image.complete && image.naturalWidth > 0));
   assert.ok(await page.locator('.banner-history-chip.is-character img').evaluateAll(images =>
     images.some(image => image.complete && image.naturalWidth > 0 && !image.hidden)
