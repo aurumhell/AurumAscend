@@ -105,7 +105,7 @@
         <div class="wish-lab-upload-icon">↑</div>
         <strong>Перетащи файл сюда</strong>
         <span>или нажми, чтобы выбрать на устройстве</span>
-        <small>Поддерживаются Paimon.moe JSON, UIGF JSON v3/v4, JSON API/AurumAscend, XLSX, XLS и CSV · обработка в браузере</small>
+        <small>Поддерживаются Paimon.moe JSON, UIGF JSON v3/v4, JSON API/AurumAscend, полная копия AurumAscend JSON, XLSX, XLS и CSV · обработка в браузере</small>
         <input id="file-input" type="file" accept=".xlsx,.xls,.csv,.json,application/json,text/csv" hidden>
       </div>
       <section id="paimon-account-picker" class="wish-lab-paimon-picker" hidden>
@@ -132,7 +132,7 @@
         <button id="analyze-button" class="wish-lab-button wish-lab-button-primary" type="button">Добавить записи <span>↗</span></button>
         <button id="clear-input-button" class="wish-lab-button wish-lab-button-ghost" type="button">Очистить</button>
       </div>
-      <p id="import-message" class="wish-lab-message" role="status" aria-live="polite">Файл обрабатывается локально. Импорт объединяется с сохранённой историей, а дубликаты удаляются.</p>
+      <p id="import-message" class="wish-lab-message" role="status" aria-live="polite">Файлы разбираются локально. Импорт объединяется с сохранённой историей, а дубликаты удаляются; можно скачать UIGF JSON для других сервисов или полную копию AurumAscend JSON.</p>
       <div class="wish-lab-backup-actions" aria-label="Резервная копия истории">
         <button id="export-button" class="wish-lab-button wish-lab-button-small" type="button" disabled>Скачать JSON (UIGF 4.2) ↓</button>
         <button id="export-native-json-button" class="wish-lab-button wish-lab-button-small" type="button" disabled>Скачать JSON AurumAscend ↓</button>
