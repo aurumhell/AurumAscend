@@ -15,6 +15,7 @@
   let currentLanguage = 'ru';
   let importingWishHistory = false;
   let lastWishHistorySignature = '';
+  let pendingRosterImport = null;
 
   const WISH_HISTORY_DB = 'aurumascend-wish-history';
   const SYNC_DELAY_MS = 60 * 1000;
@@ -480,6 +481,194 @@
       importingWishHistory = false;
     }
   }
+
+
+  function setRosterImportStatus(message, kind = 'info') {
+    const status = $('my-roster-import-status');
+    status.textContent = message;
+    status.dataset.kind = kind;
+  }
+
+  async function readRosterZip(file) {
+    if (file.size > 20 * 1024 * 1024) throw new Error(tx('ZIP слишком большой (максимум 20 МБ).', 'ZIP file is too large (20 MB maximum).'));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const u16 = offset => view.getUint16(offset, true);
+    const u32 = offset => view.getUint32(offset, true);
+    let endOffset = -1;
+    const minOffset = Math.max(0, bytes.length - 65557);
+    for (let offset = bytes.length - 22; offset >= minOffset; offset -= 1) {
+      if (u32(offset) === 0x06054b50) {
+        endOffset = offset;
+        break;
+      }
+    }
+    if (endOffset < 0) throw new Error(tx('Не удалось прочитать ZIP-архив.', 'Could not read the ZIP archive.'));
+    const totalEntries = u16(endOffset + 10);
+    const centralOffset = u32(endOffset + 16);
+    if (totalEntries === 0xffff || centralOffset === 0xffffffff || totalEntries > 500) {
+      throw new Error(tx('Этот ZIP использует неподдерживаемый формат архива.', 'This ZIP uses an unsupported archive format.'));
+    }
+
+    const decoder = new TextDecoder('utf-8');
+    const files = [];
+    let cursor = centralOffset;
+    let totalExpanded = 0;
+    for (let index = 0; index < totalEntries; index += 1) {
+      if (cursor + 46 > bytes.length || u32(cursor) !== 0x02014b50) {
+        throw new Error(tx('Структура ZIP-архива повреждена.', 'The ZIP archive structure is damaged.'));
+      }
+      const flags = u16(cursor + 8);
+      const method = u16(cursor + 10);
+      const compressedSize = u32(cursor + 20);
+      const uncompressedSize = u32(cursor + 24);
+      const nameLength = u16(cursor + 28);
+      const extraLength = u16(cursor + 30);
+      const commentLength = u16(cursor + 32);
+      const localOffset = u32(cursor + 42);
+      const nameStart = cursor + 46;
+      const name = decoder.decode(bytes.slice(nameStart, nameStart + nameLength));
+      cursor = nameStart + nameLength + extraLength + commentLength;
+
+      const lowerName = name.toLowerCase();
+      if (!(lowerName.endsWith('.json') || lowerName.endsWith('.csv')) || lowerName.endsWith('/')) continue;
+      if (flags & 1) throw new Error(tx('ZIP содержит защищённый паролем файл. Убери защиту и повтори импорт.', 'The ZIP contains a password-protected file. Remove the protection and retry.'));
+      if (compressedSize > 12 * 1024 * 1024 || uncompressedSize > 12 * 1024 * 1024) {
+        throw new Error(tx('Файл внутри ZIP слишком большой.', 'A file inside the ZIP is too large.'));
+      }
+      totalExpanded += uncompressedSize;
+      if (totalExpanded > 24 * 1024 * 1024) throw new Error(tx('Содержимое ZIP превышает лимит 24 МБ.', 'The ZIP contents exceed the 24 MB limit.'));
+      if (localOffset + 30 > bytes.length || u32(localOffset) !== 0x04034b50) {
+        throw new Error(tx('Не удалось прочитать файл внутри ZIP.', 'Could not read a file inside the ZIP.'));
+      }
+      const localNameLength = u16(localOffset + 26);
+      const localExtraLength = u16(localOffset + 28);
+      const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
+      if (dataOffset + compressedSize > bytes.length) throw new Error(tx('Данные файла в ZIP обрезаны.', 'A file in the ZIP is truncated.'));
+      const compressed = bytes.slice(dataOffset, dataOffset + compressedSize);
+      let expanded;
+      if (method === 0) expanded = compressed;
+      else if (method === 8) {
+        if (typeof DecompressionStream !== 'function') {
+          throw new Error(tx('Этот браузер не умеет распаковывать ZIP. Скачай JSON отдельно или открой сайт в актуальном Chrome.', 'This browser cannot decompress ZIP files. Extract the JSON separately or use an up-to-date Chrome browser.'));
+        }
+        try {
+          const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          expanded = new Uint8Array(await new Response(stream).arrayBuffer());
+        } catch {
+          throw new Error(tx('Не удалось распаковать файл из ZIP.', 'Could not decompress a file from the ZIP.'));
+        }
+      } else {
+        continue;
+      }
+      if (expanded.length !== uncompressedSize) throw new Error(tx('Размер файла в ZIP не совпадает с заголовком.', 'The ZIP entry size does not match its header.'));
+      files.push({ name, type: lowerName.endsWith('.json') ? 'json' : 'csv', text: decoder.decode(expanded) });
+    }
+    if (!files.length) throw new Error(tx('В ZIP не найдено файлов JSON или CSV.', 'No JSON or CSV files were found in the ZIP.'));
+    return files;
+  }
+
+  async function analyzeRosterImportFile(file) {
+    const extension = file.name.split('.').pop().toLowerCase();
+    let files;
+    if (extension === 'zip') files = await readRosterZip(file);
+    else if (extension === 'json' || file.type === 'application/json') files = [{name:file.name, type:'json', text:await file.text()}];
+    else if (extension === 'csv' || file.type === 'text/csv') files = [{name:file.name, type:'csv', text:await file.text()}];
+    else throw new Error(tx('Выбери ZIP, JSON или CSV-файл.', 'Choose a ZIP, JSON, or CSV file.'));
+
+    files.sort((a, b) => {
+      const score = item => (item.type === 'json' ? 10 : 0) + (/character|avatar|roster/i.test(item.name) ? 5 : 0);
+      return score(b) - score(a);
+    });
+    const combined = new Map();
+    const errors = [];
+    for (const item of files) {
+      try {
+        const parsed = item.type === 'json'
+          ? core.parseCharacterRosterImport(JSON.parse(item.text), characters)
+          : core.parseCharacterRosterCsv(item.text, characters);
+        for (const entry of parsed.entries) {
+          const previous = combined.get(entry.id);
+          combined.set(entry.id, previous ? {
+            id: entry.id,
+            level: previous.level ?? entry.level,
+            constellation: previous.constellation ?? entry.constellation
+          } : entry);
+        }
+      } catch (error) {
+        errors.push(error.message || String(error));
+      }
+    }
+    const entries = [...combined.values()];
+    if (!entries.length) {
+      throw new Error(errors[0] || tx(
+        'В файле не найдены персонажи из каталога AurumAscend. Проверь, что это экспорт персонажей HoYoLAB, а не файл оружия или артефактов.',
+        'No characters from the AurumAscend catalog were found. Make sure this is a HoYoLAB character export, not a weapon or artifact file.'
+      ));
+    }
+    return { entries, sourceFiles: files.length };
+  }
+
+  function showRosterImportPreview(entries, fileName) {
+    const preview = $('my-roster-import-preview');
+    const list = $('my-roster-import-list');
+    const count = entries.length;
+    $('my-roster-import-summary').textContent = tx(
+      'Файл «' + fileName + '»: найдено персонажей — ' + count + '. Будут обновлены уровень и созвездие; целевые уровни сохранятся. Остальные записи коллекции не изменятся.',
+      'File "' + fileName + '": found ' + count + ' characters. Level and constellation will be updated; target levels will be preserved. Other roster entries will stay unchanged.'
+    );
+    const rows = entries.slice(0, 15).map(entry => {
+      const character = characters.find(item => getCharacterId(item) === entry.id);
+      const name = character ? characterName(character) : entry.id;
+      const level = entry.level === null ? '' : tx(' · ур. ', ' · Lv. ') + entry.level;
+      const constellation = entry.constellation === null ? '' : ' · C' + entry.constellation;
+      return '<li>' + esc(name + level + constellation) + '</li>';
+    });
+    if (count > 15) rows.push('<li>' + esc(tx('И ещё персонажей: ', 'And more characters: ') + (count - 15)) + '</li>');
+    list.innerHTML = rows.join('');
+    preview.hidden = false;
+    $('my-roster-import-apply').disabled = false;
+  }
+
+  $('my-roster-import-file').addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    pendingRosterImport = null;
+    $('my-roster-import-preview').hidden = true;
+    $('my-roster-import-apply').disabled = true;
+    setRosterImportStatus(tx('Читаем файл локально…', 'Reading file locally…'));
+    try {
+      if (!characters.length) throw new Error(tx('Каталог персонажей ещё не загружен. Обнови страницу и повтори импорт.', 'The character catalog has not loaded yet. Reload the page and retry.'));
+      const result = await analyzeRosterImportFile(file);
+      pendingRosterImport = result.entries;
+      showRosterImportPreview(result.entries, file.name);
+      setRosterImportStatus(tx('Файл проверен. Данные не отправлялись на сервер.', 'File validated. No data was sent to a server.'), 'success');
+    } catch (error) {
+      setRosterImportStatus(error.message || tx('Не удалось прочитать файл.', 'Could not read the file.'), 'error');
+    } finally {
+      event.target.value = '';
+    }
+  });
+
+  $('my-roster-import-apply').addEventListener('click', async () => {
+    if (!pendingRosterImport?.length || !documentRecord) return;
+    const result = core.applyCharacterRosterImport(state, pendingRosterImport);
+    pendingRosterImport = null;
+    $('my-roster-import-apply').disabled = true;
+    if (!result.changed.length) {
+      $('my-roster-import-preview').hidden = true;
+      setRosterImportStatus(tx('Коллекция уже совпадает с файлом — изменений нет.', 'Your roster already matches this file — no changes were needed.'), 'success');
+      return;
+    }
+    state = result.state;
+    render();
+    await persistLocal();
+    $('my-roster-import-preview').hidden = true;
+    setRosterImportStatus(
+      tx('Импорт завершён: обновлено персонажей — ', 'Import complete: characters updated — ') + result.changed.length + '.',
+      'success'
+    );
+  });
 
   document.addEventListener('change', event => {
     const input = event.target;
