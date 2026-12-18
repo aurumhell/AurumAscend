@@ -76,12 +76,19 @@ if (-not $cacheFile) {
     return
 }
 
-$tempFile = Join-Path $env:TEMP ('AurumAscend-Wish-Cache-' + [guid]::NewGuid().ToString('N') + '.bin')
 $wishUrl = $null
+$cacheStream = $null
+$cacheReader = $null
 
 try {
-    Copy-Item -LiteralPath $cacheFile.FullName -Destination $tempFile -ErrorAction Stop
-    $cacheText = Get-Content -LiteralPath $tempFile -Raw -Encoding UTF8 -ErrorAction Stop
+    $cacheStream = [System.IO.File]::Open(
+        $cacheFile.FullName,
+        [System.IO.FileMode]::Open,
+        [System.IO.FileAccess]::Read,
+        [System.IO.FileShare]::ReadWrite
+    )
+    $cacheReader = [System.IO.StreamReader]::new($cacheStream, [System.Text.Encoding]::UTF8, $true)
+    $cacheText = $cacheReader.ReadToEnd()
     $segments = $cacheText -split '1/0/'
     $urlPattern = '(?<url>https?://[^\s''"<>]*?game_biz=)'
 
@@ -115,9 +122,8 @@ try {
 } catch {
     Write-Host ('Не удалось прочитать кеш игры: ' + $_.Exception.Message) -ForegroundColor Red
 } finally {
-    if (Test-Path -LiteralPath $tempFile) {
-        Remove-Item -LiteralPath $tempFile -Force -ErrorAction SilentlyContinue
-    }
+    if ($cacheReader) { $cacheReader.Dispose() }
+    elseif ($cacheStream) { $cacheStream.Dispose() }
 }
 
 if (-not $wishUrl) {
