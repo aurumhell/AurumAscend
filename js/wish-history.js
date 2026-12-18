@@ -465,7 +465,7 @@
       let uid = '';
       if (extension === 'json') {
         const source = JSON.parse(await file.text());
-        if (await preparePaimonImport(source,file.name)) return;
+        if (await preparePaimonImport(source,file.name)) { ui.file.value = ''; return; }
         const extracted = Core.extractRows(source);
         raw = extracted.rows;
         uid = extracted.uid;
@@ -495,7 +495,7 @@
     if (!value) { showMessage(ui.importMessage,'Сначала выбери файл или вставь JSON.','error'); return; }
     try {
       const source = JSON.parse(value);
-      if (await preparePaimonImport(source,'вставленного JSON')) return;
+      if (await preparePaimonImport(source,'вставленного JSON')) { ui.json.value = ''; return; }
       const extracted = Core.extractRows(source);
       await importRawRows(extracted.rows,extracted.uid,'вставленного JSON');
     } catch (error) {
