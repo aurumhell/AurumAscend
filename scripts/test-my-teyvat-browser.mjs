@@ -114,7 +114,7 @@ try {
     await page.locator('#otp-code').fill('12a3456');
     const sanitizedSignupCode = await page.locator('#otp-code').inputValue();
     await page.locator('#otp-submit').click();
-    await page.waitForURL('**/my-teyvat.html');
+    await page.waitForURL('**/my-teyvat.html', { waitUntil:'domcontentloaded' });
     const signupVerified = await page.evaluate(() => JSON.parse(localStorage.getItem('otp-calls')).verified[0]);
     const signupOtpValid = signupVerified?.type === 'email' && signupVerified?.token === '123456';
 
@@ -127,7 +127,7 @@ try {
     const loginUiValid = loginSent?.options?.shouldCreateUser === false;
     await page.locator('#otp-code').fill('654321');
     await page.locator('#otp-submit').click();
-    await page.waitForURL('**/my-teyvat.html');
+    await page.waitForURL('**/my-teyvat.html', { waitUntil:'domcontentloaded' });
     const loginVerified = await page.evaluate(() => JSON.parse(localStorage.getItem('otp-calls')).verified[1]);
     const loginOtpValid = loginVerified?.type === 'email' && loginVerified?.token === '654321';
 
