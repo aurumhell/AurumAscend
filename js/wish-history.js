@@ -459,6 +459,8 @@
 
   async function loadFile(file) {
     if (!file) return;
+    pendingPaimonImport = null;
+    $('paimon-account-picker').hidden = true;
     const extension = file.name.split('.').pop().toLowerCase();
     try {
       let raw;
@@ -487,10 +489,14 @@
       await importRawRows(raw,uid,file.name);
     } catch (error) {
       showMessage(ui.importMessage,error.message || 'Не удалось прочитать файл.','error');
+    } finally {
+      ui.file.value = '';
     }
   }
 
   async function analyzeText() {
+    pendingPaimonImport = null;
+    $('paimon-account-picker').hidden = true;
     const value = ui.json.value.trim();
     if (!value) { showMessage(ui.importMessage,'Сначала выбери файл или вставь JSON.','error'); return; }
     try {
@@ -1200,6 +1206,8 @@
     });
     $('clear-input-button').addEventListener('click',()=>{
       ui.json.value=''; ui.file.value='';
+      pendingPaimonImport = null;
+      $('paimon-account-picker').hidden = true;
       showMessage(ui.importMessage,'Поле ввода очищено.');
     });
     $('export-button').addEventListener('click',exportHistory);
