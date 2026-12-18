@@ -108,7 +108,7 @@ assert.match(privacy, /Supabase Auth/);
 assert.match(privacy, /my_teyvat_state/);
 assert.match(privacy, /Row Level Security/);
 assert.match(privacy, /email confirmation/i);
-assert.match(privacy, /подтверждение электронной почты/i);
+assert.match(privacy, /подтверждения электронной почты/i);
 assert.match(privacy, /IndexedDB/);
 assert.match(setup, /Redirect URLs/);
 assert.match(setup, /my_teyvat_state/);
