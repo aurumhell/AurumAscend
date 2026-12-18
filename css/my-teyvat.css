@@ -8,10 +8,10 @@
 .account-tab{min-height:40px;border:0;border-radius:9px;background:transparent;color:#9eafca;font-weight:800;cursor:pointer}
 .account-tab.is-active{background:linear-gradient(120deg,#d9c18d,#a7dce1);color:#14223b}
 .account-form-heading{margin:24px 0 18px}.account-form-heading h2,.account-card h2{margin:0 0 7px;color:#f1e5c8;font:600 24px Cinzel,serif}.account-form-heading p,.account-card>p{color:#cbd6e8;font-size:12px;line-height:1.7}
-#auth-form,#recovery-form{display:grid;gap:14px}
-#auth-form label,#recovery-form label{display:grid;gap:7px;color:#e0e8f4;font-size:11px;font-weight:800}
-#auth-form input,#recovery-form input,.my-profile-field input,.my-profile-field select,.my-search,.my-filter-select,.my-char-card select{width:100%;min-height:43px;padding:0 12px;border:1px solid rgba(175,197,225,.2);border-radius:10px;background:#08152b;color:#edf4ff;font:500 13px Manrope,sans-serif;outline:none}
-#auth-form input:focus,#recovery-form input:focus,.my-profile-field input:focus,.my-profile-field select:focus,.my-search:focus,.my-filter-select:focus,.my-char-card select:focus{border-color:#d8bd83;box-shadow:0 0 0 3px #d8bd8322}
+#auth-form,#otp-form{display:grid;gap:14px}
+#auth-form label,#otp-form label{display:grid;gap:7px;color:#e0e8f4;font-size:11px;font-weight:800}
+#auth-form input,#otp-form input,.my-profile-field input,.my-profile-field select,.my-search,.my-filter-select,.my-char-card select{width:100%;min-height:43px;padding:0 12px;border:1px solid rgba(175,197,225,.2);border-radius:10px;background:#08152b;color:#edf4ff;font:500 13px Manrope,sans-serif;outline:none}
+#auth-form input:focus,#otp-form input:focus,.my-profile-field input:focus,.my-profile-field select:focus,.my-search:focus,.my-filter-select:focus,.my-char-card select:focus{border-color:#d8bd83;box-shadow:0 0 0 3px #d8bd8322}
 .my-primary-button,.my-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 18px;border:1px solid transparent;border-radius:11px;font:800 12px Manrope,sans-serif;text-decoration:none;cursor:pointer}
 .my-primary-button{background:linear-gradient(115deg,#e7d19c,#8bd4de);color:#10203a}
 .my-secondary-button{border-color:rgba(216,189,131,.34);background:#ffffff09;color:#e6d9bb}
@@ -82,6 +82,35 @@ body[data-page="account"] [hidden] {
 #recovery-form label[hidden],
 body[data-page="account"] [hidden] {
   display: none !important;
+}
+#account-status:empty {
+  display: none;
+}
+
+
+/* Email OTP login and registration. */
+#otp-form[hidden],
+#auth-form[hidden],
+body[data-page="account"] [hidden] {
+  display: none !important;
+}
+.account-otp-copy {
+  margin: 0;
+  color: #d3deef;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#otp-form .account-code-input {
+  min-height: 56px;
+  text-align: center;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: .42em;
+  padding-left: .7em;
+}
+#otp-form .account-text-button {
+  justify-self: center;
 }
 #account-status:empty {
   display: none;
