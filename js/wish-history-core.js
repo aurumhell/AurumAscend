@@ -15,7 +15,7 @@
 
   const ALIASES = {
     time:['time','date','datetime','wish_time','祈愿时间','时间','дата','время','дата и время','祈願时间'],
-    name:['name','item_name','item','title','名称','物品名称','название','предмет','имя'],
+    name:['name','item_name','itemname','item','title','名称','物品名称','название','предмет','имя'],
     itemType:['item_type','itemtype','物品类型','类型','тип','вид'],
     gachaType:['gacha_type','gachaType','uigf_gacha_type','banner_type','wish_type','banner','祈愿类型','祈愿类别','тип молитвы','баннер'],
     rarity:['rank_type','rarity','star','stars','rank','稀有度','редкость','звёзды','звезды'],
@@ -109,6 +109,119 @@
     return '';
   }
 
+
+  const PAIMON_GROUPS = [
+    { suffix:'wish-counter-beginners', gachaType:'100', poolType:'beginner' },
+    { suffix:'wish-counter-character-event', gachaType:'301', poolType:'character' },
+    { suffix:'wish-counter-character-event-2', gachaType:'400', poolType:'character' },
+    { suffix:'wish-counter-character-event2', gachaType:'400', poolType:'character' },
+    { suffix:'wish-counter-weapon-event', gachaType:'302', poolType:'weapon' },
+    { suffix:'wish-counter-standard', gachaType:'200', poolType:'standard' },
+    { suffix:'wish-counter-chronicled', gachaType:'500', poolType:'chronicled' }
+  ];
+
+  function extractPaimonAccounts(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return [];
+    const uidKeys = Object.keys(data).filter(key => key.endsWith('wish-uid'));
+    return uidKeys.map(key => {
+      const prefix = key.slice(0, -'wish-uid'.length);
+      const uid = text(data[key]);
+      const counts = {};
+      let total = 0;
+      for (const group of PAIMON_GROUPS) {
+        const value = data[prefix + group.suffix];
+        const pulls = Array.isArray(value?.pulls) ? value.pulls : [];
+        if (pulls.length) counts[group.gachaType] = (counts[group.gachaType] || 0) + pulls.length;
+        total += pulls.length;
+      }
+      return {
+        key:prefix || 'default',
+        prefix,
+        uid,
+        total,
+        counts
+      };
+    }).filter(account => account.uid);
+  }
+
+  function humanizePaimonId(value) {
+    return String(value || '').trim()
+      .replace(/_s_/gi, "'s ")
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/\b([a-z])/g, letter => letter.toUpperCase());
+  }
+
+  function normalizePaimonAccount(data, account, dictionaries = {}) {
+    if (!data || typeof data !== 'object' || !account || typeof account !== 'object') {
+      throw new Error('Некорректный экспорт Paimon.moe.');
+    }
+    const uid = text(account.uid);
+    const prefix = String(account.prefix ?? '');
+    if (!uid || !Object.keys(data).some(key => key === prefix + 'wish-uid')) {
+      throw new Error('Не удалось определить UID аккаунта в экспорте Paimon.moe.');
+    }
+    const characters = dictionaries.characters || {};
+    const weapons = dictionaries.weapons || {};
+    const itemIds = dictionaries.itemIds || {};
+    const rows = [];
+    let skipped = 0;
+
+    for (const group of PAIMON_GROUPS) {
+      const container = data[prefix + group.suffix];
+      const pulls = Array.isArray(container?.pulls) ? container.pulls : [];
+      for (const pull of pulls) {
+        if (!pull || typeof pull !== 'object') { skipped++; continue; }
+        const itemKey = text(pull.id || pull.itemId || pull.item_id);
+        const character = characters[itemKey];
+        const weapon = weapons[itemKey];
+        const metadata = character || weapon || {};
+        const rawName = text(pull.name || pull.itemName || pull.item_name || metadata.name || humanizePaimonId(itemKey));
+        const rawTime = normalizeTime(pull.time || pull.date);
+        if (!rawTime || !timestamp(rawTime) || !rawName) { skipped++; continue; }
+
+        const sourceType = text(pull.type || pull.item_type || pull.itemType).toLowerCase();
+        const kind = /weapon|оруж|武器/.test(sourceType) || (!sourceType && weapon)
+          ? 'Weapon'
+          : /character|персонаж|角色/.test(sourceType) || (!sourceType && character)
+            ? 'Character'
+            : group.poolType === 'weapon' ? 'Weapon'
+              : group.poolType === 'character' ? 'Character'
+                : sourceType || '';
+        const rarity = firstDefined(
+          pull.rank_type, pull.rarity, pull.stars, metadata.rarity
+        );
+        const normalizedItemName = normalizeName(rawName);
+        const itemId = text(
+          pull.item_id || pull.itemId ||
+          itemIds[normalizedItemName] ||
+          itemIds[rawName] ||
+          ''
+        );
+        rows.push({
+          id:'',
+          uid,
+          gacha_type:group.gachaType,
+          time:rawTime,
+          name:rawName,
+          item_type:kind,
+          rank_type:rarity == null ? '' : text(rarity),
+          item_id:itemId,
+          count:'1'
+        });
+      }
+    }
+
+    rows.sort((a,b) => timestamp(a.time) - timestamp(b.time) ||
+      a.gacha_type.localeCompare(b.gacha_type) || a.name.localeCompare(b.name));
+    return {
+      uid,
+      rows,
+      skipped,
+      total:rows.length
+    };
+  }
+
   function extractRows(data) {
     if (Array.isArray(data)) return { rows:data, uid:'' };
     if (!data || typeof data !== 'object') throw new Error('В файле не найден список записей.');
@@ -180,11 +293,54 @@
     return [recordUid, code, time, name].join(':');
   }
 
+  function naturalRecordKey(row, uid = '') {
+    const recordUid = text(uid || row.uid);
+    const code = gachaType(row);
+    const time = normalizeTime(row.time || row.date);
+    const name = normalizeName(row.name || row.item_name);
+    return [recordUid, code, time, name].join(':');
+  }
+
   function mergeRows(existing, incoming, uid = '') {
-    const merged = new Map();
-    for (const row of existing || []) merged.set(recordKey(row, uid), row);
-    for (const row of incoming || []) merged.set(recordKey(row, uid), row);
-    return Array.from(merged.values()).sort((a,b) =>
+    const merged = [];
+    const byId = new Map();
+    const byNatural = new Map();
+    const add = row => {
+      if (!row || typeof row !== 'object') return;
+      const id = text(row.id || row.wish_id);
+      const identity = id ? text(uid || row.uid) + ':' + id : '';
+      const natural = naturalRecordKey(row, uid);
+      let index = identity ? byId.get(identity) : undefined;
+      if (index === undefined) {
+        const candidates = byNatural.get(natural) || [];
+        index = candidates.find(candidate => {
+          const previousId = text(merged[candidate]?.id || merged[candidate]?.wish_id);
+          return !id || !previousId;
+        });
+      }
+
+      if (index !== undefined) {
+        const previous = merged[index];
+        const combined = {...previous, ...row};
+        if (!id && text(previous.id || previous.wish_id)) {
+          combined.id = text(previous.id || previous.wish_id);
+        }
+        merged[index] = combined;
+        const combinedId = text(combined.id || combined.wish_id);
+        if (combinedId) byId.set(text(uid || combined.uid) + ':' + combinedId, index);
+        return;
+      }
+
+      const nextIndex = merged.length;
+      merged.push(row);
+      if (identity) byId.set(identity, nextIndex);
+      if (!byNatural.has(natural)) byNatural.set(natural, []);
+      byNatural.get(natural).push(nextIndex);
+    };
+
+    for (const row of existing || []) add(row);
+    for (const row of incoming || []) add(row);
+    return merged.sort((a,b) =>
       timestamp(a.time || a.date) - timestamp(b.time || b.date) ||
       compareIds(text(a.id || a.wish_id),text(b.id || b.wish_id))
     );
@@ -317,27 +473,58 @@
     return values.reduce((sum,value) => sum + value,0) / values.length;
   }
 
-  function exportUigf(rows, uid = '', timezone = 1, language = 'ru-ru') {
-    const list = (rows || []).map(row => {
+  function exportUigf(rows, uid = '', timezone = 1, language = 'ru-ru', itemIdByName = {}) {
+    const ordered = [...(rows || [])].sort((a,b) =>
+      timestamp(a.time || a.date) - timestamp(b.time || b.date) ||
+      text(a.name || a.item_name).localeCompare(text(b.name || b.item_name))
+    );
+    const usedIds = new Set(ordered.map(row => text(row.id || row.wish_id))
+      .filter(id => /^\d{1,19}$/.test(id)));
+    const uidDigits = text(uid).replace(/\D/g, '');
+    let nextId;
+    try {
+      nextId = uidDigits ? BigInt(uidDigits + '000000') : 1n;
+    } catch { nextId = 1n; }
+    if (nextId <= 0n || nextId.toString().length > 19) nextId = 1n;
+    if (usedIds.size) {
+      const maximum = [...usedIds].reduce((max,id) => BigInt(id) > max ? BigInt(id) : max, 0n);
+      if (maximum >= nextId) nextId = maximum + 1n;
+    }
+
+    const list = ordered.map(row => {
       const code = gachaType(row);
-      const out = {
-        uigf_gacha_type: code === '400' ? '301' : code,
+      let id = text(row.id || row.wish_id);
+      if (!/^\d{1,19}$/.test(id) || usedIds.size !== ordered.length) {
+        if (!/^\d{1,19}$/.test(id)) {
+          while (usedIds.has(nextId.toString()) && nextId.toString().length <= 19) nextId++;
+          id = nextId.toString();
+          nextId++;
+          usedIds.add(id);
+        }
+      }
+      const name = text(row.name || row.item_name);
+      const knownItemId = itemIdByName[normalizeName(name)] || itemIdByName[name] || '';
+      const originalItemId = text(row.item_id || row.itemId);
+      const itemId = /^\d+$/.test(originalItemId) && originalItemId !== '0'
+        ? originalItemId
+        : text(knownItemId || originalItemId || '0');
+      return {
+        uigf_gacha_type:code === '400' ? '301' : code,
         gacha_type:code,
-        item_id:text(row.item_id || row.itemId || '0'),
+        item_id:itemId,
         count:text(row.count || '1'),
         time:normalizeTime(row.time || row.date),
-        name:text(row.name || row.item_name),
-        item_type:text(row.item_type || row.itemType || ''),
-        rank_type:text(row.rank_type || row.rarity || ''),
-        id:text(row.id || row.wish_id)
+        name,
+        item_type:text(row.item_type || row.itemType || row.raw?.item_type || ''),
+        rank_type:text(row.rank_type || row.rarity || row.raw?.rank_type || ''),
+        id
       };
-      return out;
     });
     return {
       info:{
         export_timestamp:Math.floor(Date.now()/1000),
         export_app:'AurumAscend',
-        export_app_version:'1.0',
+        export_app_version:'1.1',
         version:'v4.2'
       },
       hk4e:[{
@@ -351,7 +538,8 @@
 
   return {
     POOLS, field, normalizeTime, timestamp, gachaType, poolType, bannerLabel,
-    extractRows, normalizeRows, recordKey, mergeRows, summarize, exportUigf,
+    extractRows, extractPaimonAccounts, normalizePaimonAccount, normalizeRows,
+    recordKey, mergeRows, summarize, exportUigf,
     featuredStatus, normalizeName
   };
 });
