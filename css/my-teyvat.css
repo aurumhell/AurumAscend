@@ -7,9 +7,9 @@
 .account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;border:1px solid #fff1;border-radius:12px;background:#050e20}
 .account-tab{min-height:40px;border:0;border-radius:9px;background:transparent;color:#9eafca;font-weight:800;cursor:pointer}
 .account-tab.is-active{background:linear-gradient(120deg,#d9c18d,#a7dce1);color:#14223b}
-.account-form-heading{margin:24px 0 18px}.account-form-heading h2,.account-card h2{margin:0 0 7px;color:#f1e5c8;font:600 24px Cinzel,serif}.account-form-heading p,.account-card>p{color:#9eafca;font-size:12px;line-height:1.7}
+.account-form-heading{margin:24px 0 18px}.account-form-heading h2,.account-card h2{margin:0 0 7px;color:#f1e5c8;font:600 24px Cinzel,serif}.account-form-heading p,.account-card>p{color:#cbd6e8;font-size:12px;line-height:1.7}
 #auth-form,#recovery-form{display:grid;gap:14px}
-#auth-form label,#recovery-form label{display:grid;gap:7px;color:#c5d0e3;font-size:11px;font-weight:800}
+#auth-form label,#recovery-form label{display:grid;gap:7px;color:#e0e8f4;font-size:11px;font-weight:800}
 #auth-form input,#recovery-form input,.my-profile-field input,.my-profile-field select,.my-search,.my-filter-select,.my-char-card select{width:100%;min-height:43px;padding:0 12px;border:1px solid rgba(175,197,225,.2);border-radius:10px;background:#08152b;color:#edf4ff;font:500 13px Manrope,sans-serif;outline:none}
 #auth-form input:focus,#recovery-form input:focus,.my-profile-field input:focus,.my-profile-field select:focus,.my-search:focus,.my-filter-select:focus,.my-char-card select:focus{border-color:#d8bd83;box-shadow:0 0 0 3px #d8bd8322}
 .my-primary-button,.my-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 18px;border:1px solid transparent;border-radius:11px;font:800 12px Manrope,sans-serif;text-decoration:none;cursor:pointer}
@@ -59,10 +59,7 @@
 
 
 /* Respect the hidden attribute even where the account forms use CSS grid. */
-#auth-form[hidden],
-#recovery-form[hidden],
-#auth-form label[hidden],
-#recovery-form label[hidden] {
+body[data-page="account"] [hidden] {
   display: none !important;
 }
 
@@ -75,4 +72,17 @@
 
 #recovery-form .account-text-button {
   justify-self: center;
+}
+
+
+/* Keep the account form visually quiet and ensure inactive controls stay hidden. */
+#auth-form[hidden],
+#recovery-form[hidden],
+#auth-form label[hidden],
+#recovery-form label[hidden],
+body[data-page="account"] [hidden] {
+  display: none !important;
+}
+#account-status:empty {
+  display: none;
 }
