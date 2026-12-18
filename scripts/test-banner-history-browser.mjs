@@ -92,7 +92,14 @@ try {
         body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#263e61"/><circle cx="32" cy="24" r="13" fill="#d8bd83"/><path d="M8 62c2-17 13-25 24-25s22 8 24 25" fill="#82d8e6"/></svg>'
       });
     }
-    if (['enka.network','gi.yatta.moe','static.nanoka.cc','upload-os-bbs.mihoyo.com','genshin.jmp.blue'].includes(url.hostname)) {
+    if (url.hostname === 'static.nanoka.cc' && url.pathname.includes('/gi/UI/')) {
+      return route.fulfill({
+        status:200,
+        contentType:'image/svg+xml',
+        body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#263e61"/><circle cx="32" cy="24" r="13" fill="#d8bd83"/><path d="M8 62c2-17 13-25 24-25s22 8 24 25" fill="#82d8e6"/></svg>'
+      });
+    }
+    if (['enka.network','gi.yatta.moe','upload-os-bbs.mihoyo.com','genshin.jmp.blue'].includes(url.hostname)) {
       return route.fulfill({ status:404, body:'not found' });
     }
     return route.abort();
