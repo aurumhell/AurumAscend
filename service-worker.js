@@ -23,6 +23,7 @@ const SHELL_FILES = [
   'css/privacy-policy.css',
   'js/wish-history-core.js',
   'js/wish-history-drive.js',
+  'js/google-drive-config.js',
   'js/wish-history.js',
   'js/i18n.js',
   'js/site-nav.js',
