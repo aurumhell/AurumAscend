@@ -176,20 +176,7 @@
         const character = characters[itemKey];
         const weapon = weapons[itemKey];
         const metadata = character || weapon || {};
-        const rawName = text(pull.name || pull.itemName || pull.item_name || metadata.name || humanizePaimonId(itemKey));
-        const rawTime = normalizeTime(pull.time || pull.date);
-        if (!rawTime || !timestamp(rawTime) || !rawName) { skipped++; continue; }
-
-        const sourceType = text(pull.type || pull.item_type || pull.itemType).toLowerCase();
-        const kind = /weapon|оруж|武器/.test(sourceType) || (!sourceType && weapon)
-          ? 'Weapon'
-          : /character|персонаж|角色/.test(sourceType) || (!sourceType && character)
-            ? 'Character'
-            : group.poolType === 'weapon' ? 'Weapon'
-              : group.poolType === 'character' ? 'Character'
-                : sourceType || '';
-        const rarity = [pull.rank_type, pull.rarity, pull.stars, metadata.rarity]
-          .find(value => value !== undefined && value !== null && value !== '');
+        let rawName = text(pull.name || pull.itemName || pull.item_name || metadata.name || humanizePaimonId(itemKey));
         const normalizedItemName = normalizeName(rawName);
         const itemId = text(
           pull.item_id || pull.itemId ||
@@ -197,6 +184,23 @@
           itemIds[rawName] ||
           ''
         );
+        const asset = dictionaries.itemAssets?.[itemId] || {};
+        if (!pull.name && !pull.itemName && !pull.item_name && !metadata.name && asset.name) {
+          rawName = text(asset.name);
+        }
+        const rawTime = normalizeTime(pull.time || pull.date);
+        if (!rawTime || !timestamp(rawTime) || !rawName) { skipped++; continue; }
+
+        const sourceType = text(pull.type || pull.item_type || pull.itemType || metadata.type || asset.kind).toLowerCase();
+        const kind = /weapon|оруж|武器/.test(sourceType) || (!sourceType && (weapon || asset.kind === 'weapon'))
+          ? 'Weapon'
+          : /character|персонаж|角色/.test(sourceType) || (!sourceType && (character || asset.kind === 'character'))
+            ? 'Character'
+            : group.poolType === 'weapon' ? 'Weapon'
+              : group.poolType === 'character' ? 'Character'
+                : sourceType || '';
+        const rarity = [pull.rank_type, pull.rarity, pull.stars, metadata.rarity, asset.rarity]
+          .find(value => value !== undefined && value !== null && value !== '');
         rows.push({
           id:'',
           uid,
