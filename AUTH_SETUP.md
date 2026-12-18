@@ -10,13 +10,33 @@ AurumAscend использует Supabase Auth для регистрации п�
 
 `https://aurumhell.github.io/AurumAscend/`
 
-Добавь в Redirect URLs:
+Добавь в Redirect URLs только адреса страницы возврата аккаунта:
 
-- `https://aurumhell.github.io/AurumAscend/**`
-- `http://localhost:8000/**`
-- `http://127.0.0.1:8000/**`
+- `https://aurumhell.github.io/AurumAscend/account.html*`
+- `http://localhost:8000/account.html*`
+- `http://127.0.0.1:8000/account.html*`
 
-В Authentication → Sign In / Providers проверь, что Email provider включён. Для публичного проекта оставь подтверждение email включённым: пользователь должен подтвердить адрес до полноценного входа. Убедись, что SMTP/email delivery настроены в соответствии с лимитами и тарифом проекта.
+Для production не используй широкий шаблон `/**`: приложение возвращает пользователя на конкретную страницу `account.html`, а `*` после неё нужен только для query-параметра `?mode=recovery`.
+
+В Authentication → Sign In / Providers выставь:
+
+- **Allow new users to sign up** — ON.
+- **Email provider** — ON (email + password).
+- **Confirm Email** — ON. Не отключай подтверждение почты.
+- **Allow unverified email sign-in** — OFF, если такой отдельный переключатель доступен.
+- **Allow anonymous sign-ins** — OFF: гостевой режим AurumAscend хранится локально и не требует анонимных Auth-пользователей.
+- **Secure email change** — ON.
+- Минимальная длина пароля — не менее 8 символов (интерфейс приложения проверяет минимум 8).
+
+Google, GitHub и другие OAuth-провайдеры не требуются для текущей регистрации по email. MFA можно добавить отдельным этапом; не включай обязательный MFA до появления соответствующего интерфейса и восстановления доступа.
+
+### Важное про письма (SMTP)
+
+Стандартный почтовый SMTP Supabase предназначен для разработки: он отправляет сообщения только на адреса участников организации Supabase и имеет низкие лимиты. Это не подходит для публичной регистрации пользователей.
+
+Для открытого запуска подключи собственный SMTP в Authentication → SMTP Settings (например, Resend, Brevo, Postmark или другой сервис с SMTP), укажи проверенный From address и настрой SPF/DKIM/DMARC у почтового провайдера. SMTP password/API secret вводи только в Supabase Dashboard — никогда не добавляй его в GitHub, HTML или JavaScript.
+
+Пока собственный SMTP не настроен, тестировать подтверждение почты можно только на разрешённых адресах команды проекта.
 
 Регистрация и восстановление пароля возвращают пользователя на `account.html`. Если адрес возврата отсутствует в Redirect URLs, Supabase отклонит соответствующий запрос.
 
