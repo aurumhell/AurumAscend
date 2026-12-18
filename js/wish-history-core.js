@@ -206,6 +206,7 @@
           item_type:kind,
           rank_type:rarity == null ? '' : text(rarity),
           item_id:itemId,
+          pity:text(pull.pity ?? pull.pityCounter ?? pull.counter ?? ''),
           count:'1'
         });
       }
@@ -313,8 +314,12 @@
       if (index === undefined) {
         const candidates = byNatural.get(natural) || [];
         index = candidates.find(candidate => {
-          const previousId = text(merged[candidate]?.id || merged[candidate]?.wish_id);
-          return !id || !previousId;
+          const previous = merged[candidate] || {};
+          const previousId = text(previous.id || previous.wish_id);
+          const previousPity = text(previous.pity ?? previous.pityCounter ?? '');
+          const incomingPity = text(row.pity ?? row.pityCounter ?? '');
+          if (previousPity && incomingPity && previousPity !== incomingPity) return false;
+          return !id || !previousId || (previousPity && previousPity === incomingPity);
         });
       }
 
