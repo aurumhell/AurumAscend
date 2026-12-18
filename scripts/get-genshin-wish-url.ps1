@@ -76,19 +76,40 @@ if (-not $cacheFile) {
     return
 }
 
+$tempFile = Join-Path $env:TEMP ('AurumAscend-Wish-Cache-' + [guid]::NewGuid().ToString('N') + '.bin')
 $wishUrl = $null
 $cacheStream = $null
 $cacheReader = $null
 
 try {
-    $cacheStream = [System.IO.File]::Open(
-        $cacheFile.FullName,
-        [System.IO.FileMode]::Open,
-        [System.IO.FileAccess]::Read,
-        [System.IO.FileShare]::ReadWrite
-    )
-    $cacheReader = [System.IO.StreamReader]::new($cacheStream, [System.Text.Encoding]::UTF8, $true)
-    $cacheText = $cacheReader.ReadToEnd()
+    try {
+        # Copying the Chromium cache first avoids holding the live game cache open
+        # while scanning it and works with the sharing mode used by older builds.
+        Copy-Item -LiteralPath $cacheFile.FullName -Destination $tempFile -ErrorAction Stop
+        $cacheText = Get-Content -LiteralPath $tempFile -Raw -Encoding UTF8 -ErrorAction Stop
+    } catch {
+        $copyError = $_.Exception.Message
+        try {
+            # Some Chromium versions deny a normal copy while updating data_2.
+            # Retry a read-only open while permitting all common sharing modes.
+            $cacheStream = [System.IO.File]::Open(
+                $cacheFile.FullName,
+                [System.IO.FileMode]::Open,
+                [System.IO.FileAccess]::Read,
+                ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete)
+            )
+            $cacheReader = [System.IO.StreamReader]::new($cacheStream, [System.Text.Encoding]::UTF8, $true)
+            $cacheText = $cacheReader.ReadToEnd()
+        } catch {
+            throw ('Кеш игры сейчас занят Genshin Impact. Полностью закрой игру и повтори команду. Детали: ' + $_.Exception.Message + ' (копирование: ' + $copyError + ')')
+        } finally {
+            if ($cacheReader) { $cacheReader.Dispose() }
+            elseif ($cacheStream) { $cacheStream.Dispose() }
+            $cacheReader = $null
+            $cacheStream = $null
+        }
+    }
+
     $segments = $cacheText -split '1/0/'
     $urlPattern = '(?<url>https?://[^\s''"<>]*?game_biz=)'
 
@@ -124,6 +145,9 @@ try {
 } finally {
     if ($cacheReader) { $cacheReader.Dispose() }
     elseif ($cacheStream) { $cacheStream.Dispose() }
+    if (Test-Path -LiteralPath $tempFile) {
+        Remove-Item -LiteralPath $tempFile -Force -ErrorAction SilentlyContinue
+    }
 }
 
 if (-not $wishUrl) {
