@@ -216,7 +216,7 @@ jobs:
           # These are upstream health probes, not build inputs. Keep the checks
           # visible while avoiding a Pages release being blocked by raw GitHub
           # rate limits or transient network failures.
-          node --input-type=module - <<'NODE'
+          node --input-type=module - <<'NODE' || echo "Optional upstream source health check failed; local validation passed and publishing continues."
           const checks = [];
           for (const locale of ['Russian', 'English']) {
             for (const folder of ['characters', 'talents', 'constellations']) {
