@@ -40,7 +40,7 @@ try {
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue();
-    if (url.hostname === 'genshin.jmp.blue') {
+    if (url.hostname === 'genshin.jmp.blue' || url.hostname === 'enka.network') {
       return route.fulfill({
         status:200,
         contentType:'image/svg+xml',
@@ -54,9 +54,23 @@ try {
   assert.equal(await page.locator('.banner-history-card').count(), 36, 'First page should render 36 banner records');
   assert.match(await page.locator('#banner-history-total').textContent(), /311/);
   assert.equal(await page.locator('.banner-featured-icon').count(), 2, 'Current character wishes should show 5-star portraits');
-  assert.ok(await page.locator('.banner-four-star-icons img').count() >= 6, 'Current wishes should show 4-star character icons');
-  assert.ok(await page.locator('.banner-history-item-art img').count() > 0, 'Historical featured characters should render portrait images');
-  assert.ok(await page.locator('.banner-history-chip.is-character img').count() > 0, 'Historical 4-star characters should render portrait images');
+  const currentFeaturedIcons = await page.locator('.banner-featured-icon').evaluateAll(images =>
+    images.map(image => image.getAttribute('src'))
+  );
+  assert.deepEqual(currentFeaturedIcons, [
+    'https://enka.network/ui/UI_AvatarIcon_Side_Anastasya.png',
+    'https://enka.network/ui/UI_AvatarIcon_Side_Danica.png'
+  ], 'Current 5-star characters should use the canonical Enka portrait icons');
+  const fourStarIcons = await page.locator('.banner-four-star-icons img').evaluateAll(images =>
+    images.map(image => image.getAttribute('src'))
+  );
+  assert.ok(fourStarIcons.length >= 6, 'Current wishes should show 4-star character icons');
+  assert.ok(fourStarIcons.every(src => src?.startsWith('https://enka.network/ui/UI_AvatarIcon_Side_')),
+    'Current 4-star characters should use Enka portrait icons');
+  assert.ok(await page.locator('.banner-history-item-art img[src^="https://enka.network/"]').count() > 0,
+    'Historical featured characters should use Enka portrait icons');
+  assert.ok(await page.locator('.banner-history-chip.is-character img[src^="https://enka.network/"]').count() > 0,
+    'Historical 4-star characters should use Enka portrait icons');
 
   await page.locator('#banner-history-search').fill('Анастасия');
   await page.waitForFunction(() => document.querySelector('#banner-history-results')?.dataset.resultCount === '1');
