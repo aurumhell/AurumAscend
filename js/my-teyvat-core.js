@@ -74,9 +74,12 @@
     const merged = Object.assign({}, current, patch || {}, { updatedAt: timestamp });
     merged.owned = Boolean(merged.owned);
     merged.planned = Boolean(merged.planned) && !merged.owned;
-    merged.level = Math.max(1, Math.min(90, Number(merged.level) || 1));
-    merged.targetLevel = Math.max(1, Math.min(90, Number(merged.targetLevel) || 90));
-    merged.constellation = Math.max(0, Math.min(6, Number(merged.constellation) || 0));
+    const level = Number(merged.level);
+    const targetLevel = Number(merged.targetLevel);
+    const constellation = Number(merged.constellation);
+    merged.level = Math.max(1, Math.min(90, Number.isFinite(level) ? level : 1));
+    merged.targetLevel = Math.max(1, Math.min(90, Number.isFinite(targetLevel) ? targetLevel : 90));
+    merged.constellation = Math.max(0, Math.min(6, Number.isFinite(constellation) ? constellation : 0));
     next.roster[key] = merged;
     return next;
   }
