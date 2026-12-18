@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
-const helperBytes = await readFile(new URL('./get-genshin-wish-url.ps1', new URL('../scripts/', import.meta.url)));
+const helperBytes = await readFile(new URL('./get-genshin-wish-url.ps1', import.meta.url));
 assert.deepEqual(
   [...helperBytes.subarray(0, 3)],
   [0xef, 0xbb, 0xbf],
