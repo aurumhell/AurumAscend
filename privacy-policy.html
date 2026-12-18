@@ -38,7 +38,9 @@
 
       <h2>2. Какие данные обрабатываются</h2>
       <h3>История молитв и данные профиля игры</h3>
-      <p>При импорте истории приложение обрабатывает записи о молитвах: UID аккаунта, тип баннера, название и тип предмета, редкость, дату и время, идентификаторы записи и предмета, а также количество. Эти данные сохраняются локально в IndexedDB браузера на устройстве пользователя. Если IndexedDB недоступна, приложение использует localStorage как резервный вариант. Импортированные файлы UIGF/JSON и CSV/XLSX обрабатываются в браузере.</p>
+      <p>При импорте истории приложение обрабатывает записи о молитвах: UID аккаунта, тип баннера, название и тип предмета, редкость, дату и время, идентификаторы записи и предмета, а также количество. Эти данные сохраняются локально в IndexedDB браузера на устройстве пользователя. Если IndexedDB недоступна, приложение использует localStorage как резервный вариант. Поддерживаются файлы UIGF JSON, JSON/API AurumAscend, экспорт Paimon.moe JSON, CSV и XLSX; выбранные файлы разбираются непосредственно в браузере.</p>
+      <p>Пользователь также может скачать историю в виде JSON-файла стандарта UIGF 4.2. Файл формируется в браузере и загружается на устройство пользователя; сам по себе этот экспорт не отправляет историю на сервер AurumAscend. При необходимости импортируемые и экспортируемые записи могут включать UID, тип баннера, название предмета, редкость, дату и время, идентификатор предмета и записи.</p>
+      <p>Для сопоставления внутренних идентификаторов Paimon.moe с названиями предметов браузер может запрашивать общедоступные словари персонажей и оружия из открытого репозитория Paimon.moe на GitHub, а также словарь ID предметов UIGF с api.uigf.org. В этих запросах передаются только адреса общих справочников; выбранный JSON-файл, UID и записи молитв этим источникам не отправляются. Как и при любом сетевом запросе, поставщики могут получать стандартные технические метаданные соединения, например IP-адрес.</p>
       <p>Локальная история не отправляется на сервер AurumAscend для построения статистики или отображения графиков. Она остаётся в браузере, пока пользователь сам не очистит её или данные сайта. Некоторые другие функции могут сохранять на устройстве язык интерфейса, недавно открытые записи и загруженные пользователем изображения карточек — в localStorage или IndexedDB.</p>
 
       <h3>Аккаунт AurumAscend и «Мой Тейват»</h3>
@@ -67,6 +69,7 @@
         <li><strong>HoYoverse</strong> — получает запросы к официальному API истории молитв при автоматическом импорте.</li>
         <li><strong>Google</strong> — предоставляет OAuth и Google Drive API, когда пользователь подключает диск и сохраняет резервную копию.</li>
         <li><strong>Google Fonts и jsDelivr</strong> — могут предоставлять шрифты и клиентские библиотеки сайта.</li>
+        <li><strong>GitHub и UIGF.org API</strong> — предоставляют открытые справочники названий и идентификаторов предметов, которые используются только для распознавания формата экспорта Paimon.moe и подготовки совместимого UIGF-файла.</li>
         <li><strong>Публичные API игровых данных и CDN изображений</strong> — предоставляют сведения каталога и изображения на отдельных страницах. Эти запросы каталога отделены от локально сохранённой истории молитв.</li>
       </ul>
       <p>Эти поставщики обрабатывают технические данные запросов в соответствии со своими правилами и политиками конфиденциальности. AurumAscend не управляет их независимыми системами и сроками хранения технических журналов.</p>
@@ -91,7 +94,9 @@
 
       <h2>2. Data processed by the website</h2>
       <h3>Wish history and game profile data</h3>
-      <p>When a user imports wish history, the app processes wish records, including the game account UID, banner type, item name and type, rarity, date and time, record and item identifiers, and item count. The history is stored locally in the user's browser using IndexedDB. If IndexedDB is unavailable, the app uses localStorage as a fallback. UIGF/JSON and CSV/XLSX imports are processed in the browser.</p>
+      <p>When a user imports wish history, the app processes wish records, including the game account UID, banner type, item name and type, rarity, date and time, record and item identifiers, and item count. The history is stored locally in the user's browser using IndexedDB. If IndexedDB is unavailable, the app uses localStorage as a fallback. Supported imports include UIGF JSON, AurumAscend/API JSON, Paimon.moe JSON exports, CSV, and XLSX; selected files are parsed directly in the browser.</p>
+      <p>Users can also download their wish history as a JSON file in the UIGF 4.2 format. The file is generated in the browser and downloaded to the user's device; this export does not by itself send wish history to the AurumAscend server. Imported and exported records may contain the account UID, banner type, item name, rarity, date and time, item identifier, and wish-record identifier.</p>
+      <p>To resolve Paimon.moe internal item identifiers into game names, the browser may request public character and weapon dictionaries from the open Paimon.moe repository on GitHub, plus the UIGF item-ID dictionary from api.uigf.org. These requests retrieve only shared reference dictionaries; the selected JSON file, UID, and wish records are not sent to those sources. As with any network request, providers may receive ordinary technical connection metadata such as an IP address.</p>
       <p>Imported history is not sent to AurumAscend's application server for statistics or charts. It remains in the browser until the user clears it or removes the website's browser data. Other features may also store the interface language, recently viewed entries, and user-uploaded card images locally in localStorage or IndexedDB.</p>
 
       <h3>AurumAscend account and My Teyvat</h3>
@@ -120,6 +125,7 @@
         <li><strong>HoYoverse</strong> — receives requests to its official wish-history API during automatic import.</li>
         <li><strong>Google</strong> — provides OAuth and the Google Drive API when a user connects Drive and saves a backup.</li>
         <li><strong>Google Fonts and jsDelivr</strong> — may provide fonts and client-side website libraries.</li>
+        <li><strong>GitHub and the UIGF.org API</strong> — provide public name and item-ID dictionaries used only to interpret Paimon.moe exports and prepare compatible UIGF files.</li>
         <li><strong>Public game-data APIs and asset CDNs</strong> — provide catalogue information and images used on individual pages. These catalogue requests are separate from locally stored wish history.</li>
       </ul>
       <p>These providers process request-related technical data under their own privacy policies and terms. AurumAscend does not control their independent systems or technical-log retention.</p>
