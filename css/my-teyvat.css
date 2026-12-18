@@ -192,3 +192,89 @@ body[data-page="account"] [hidden] {
   .my-char-toggles { gap: 6px; }
   .my-char-toggle-face { padding: 0 8px; font-size: 9px; }
 }
+
+
+/* Local roster import from HoYoLAB / GOOD exports. */
+.my-import-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 280px);
+  gap: 14px 20px;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid rgba(139,212,222,.22);
+  border-radius: 13px;
+  background: linear-gradient(130deg, rgba(22,48,75,.72), rgba(8,21,43,.76));
+}
+.my-import-copy h3 {
+  margin: 0 0 6px;
+  color: #e9dfc8;
+  font: 600 16px Cinzel,serif;
+}
+.my-import-copy p {
+  margin: 4px 0;
+  color: #a7b9d1;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.my-import-copy .my-import-privacy {
+  color: #82cdb4;
+}
+.my-import-copy a {
+  display: inline-block;
+  margin-top: 5px;
+  color: #d8bd83;
+  font-size: 10px;
+  font-weight: 800;
+}
+.my-import-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 9px;
+}
+.my-import-file-button {
+  min-height: 40px;
+}
+.my-import-status {
+  min-height: 30px;
+  color: #9fb2ca;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.my-import-status[data-kind="error"] { color: #ffb5ad; }
+.my-import-status[data-kind="success"] { color: #9ce3c2; }
+.my-import-preview {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid #fff2;
+}
+.my-import-preview[hidden] { display: none; }
+.my-import-preview p {
+  margin: 0 0 9px;
+  color: #e2d6b8;
+  font-size: 11px;
+  font-weight: 800;
+}
+.my-import-preview ul {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 5px 14px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.my-import-preview li {
+  overflow: hidden;
+  color: #aebed4;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.my-import-preview button { justify-self: start; }
+@media(max-width:650px) {
+  .my-import-box { grid-template-columns: 1fr; gap: 12px; padding: 13px; }
+  .my-import-controls { align-items: stretch; }
+  .my-import-preview ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .my-import-preview button { width: 100%; }
+}

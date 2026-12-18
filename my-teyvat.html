@@ -61,6 +61,24 @@
       <div class="my-panel-heading">
         <div><p class="eyebrow">CHARACTER ROSTER</p><h2 id="my-collection-title">Моя коллекция</h2><p>Отметь персонажей, которые уже есть на аккаунте, и тех, кого планируешь получить.</p></div>
       </div>
+      <div class="my-import-box">
+        <div class="my-import-copy">
+          <h3>Автоматический импорт персонажей</h3>
+          <p>Загрузи ZIP из Genshin Characters Extractor или отдельный JSON/CSV. Также поддерживается GOOD v3 JSON. Уровни и созвездия будут перенесены автоматически. Если имена не распознаются, выбери English в HoYoLAB перед экспортом.</p>
+          <p class="my-import-privacy">Файл обрабатывается локально в браузере и не отправляется на сервер. Уже заполненные цели прокачки сохранятся.</p>
+          <a href="https://chromewebstore.google.com/detail/genshin-characters-extrac/chpllmcknhgglfnfoihnboidecfcikal" target="_blank" rel="noopener noreferrer">Genshin Characters Extractor в Chrome Web Store ↗</a>
+        </div>
+        <div class="my-import-controls">
+          <label class="my-secondary-button my-import-file-button" for="my-roster-import-file">Выбрать файл</label>
+          <input id="my-roster-import-file" type="file" accept=".zip,.json,.csv,application/zip,application/json,text/csv" hidden>
+          <span id="my-roster-import-status" class="my-import-status" role="status" aria-live="polite">Поддерживаются ZIP, JSON и CSV.</span>
+        </div>
+        <div id="my-roster-import-preview" class="my-import-preview" hidden>
+          <p id="my-roster-import-summary"></p>
+          <ul id="my-roster-import-list"></ul>
+          <button type="button" class="my-primary-button" id="my-roster-import-apply" disabled>Добавить найденных персонажей</button>
+        </div>
+      </div>
       <div class="my-collection-toolbar">
         <input class="my-search" id="my-character-search" type="search" placeholder="Найти персонажа…">
         <select class="my-filter-select" id="my-character-filter" aria-label="Фильтр персонажей">
