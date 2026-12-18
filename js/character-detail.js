@@ -417,10 +417,24 @@ function topWeaponGroups(groups,limit=5){
  }
  return result;
 }
+function weaponComparisonMarkup(item){
+ const value=Number(item?.relativeDamagePercent),refinement=Number(item?.refinement);
+ if(!Number.isFinite(value)||value<=0||value>100||!Number.isInteger(refinement)||refinement<1||refinement>5)return '';
+ const deficit=Math.max(0,100-value).toFixed(1);
+ const result=value>=99.95?(lang==='en'?'100% · reference':'100% · эталон'):(lang==='en'?'−'+deficit+'% vs reference':'−'+deficit+'% к эталону');
+ return '<small class="detail-weapon-comparison">R'+refinement+' · '+result+'</small>';
+}
+function weaponComparisonNote(items){
+ const has=items.some(item=>item&&typeof item==='object'&&Number.isFinite(Number(item.relativeDamagePercent))&&Number(item.relativeDamagePercent)>0&&Number.isInteger(Number(item.refinement))&&Number(item.refinement)>=1&&Number(item.refinement)<=5);
+ if(has)return '';
+ return '<p class="detail-weapon-comparison-note">'+(lang==='en'?'No verified weapon DPS comparison is available for this role yet. Refinement is shown only when the build data specifies it; unsupported percentages are not inferred.':'Для этой роли пока нет подтверждённых сравнительных DPS-расчётов. Пробуждение указывается по данным сборки; неподтверждённые проценты не подставляются.')+'</p>';
+}
 function renderRankedItems(groups,kind){
  if(!groups?.length)return '<p class="detail-muted">'+t('noList')+'</p>';
+ const weaponItems=kind==='weapons'?groups.flatMap(group=>(Array.isArray(group.groups)?group.groups:[group]).flatMap(sub=>sub.items||[])):[];
  if(kind==='weapons')groups=topWeaponGroups(groups,5);
- return '<div class="detail-ranked-list">'+groups.map((group,i)=>{
+ const comparisonNote=kind==='weapons'?weaponComparisonNote(weaponItems):'';
+ return comparisonNote+'<div class="detail-ranked-list">'+groups.map((group,i)=>{
   const subGroups=Array.isArray(group.groups)?group.groups:[group];
   return '<div class="detail-rank-group"><span class="detail-rank-number">'+(i+1)+'</span><div class="detail-rank-items">'+subGroups.map(sub=>{
    const items=sub.items||[];
@@ -429,9 +443,10 @@ function renderRankedItems(groups,kind){
     const id=typeof item==='string'?item:(item.name||item.key||'');
     const note=typeof item==='object'?cleanNote(item.note):'';
     const pieces=typeof item==='object'&&item.pieces?'<small>'+esc(String(item.pieces))+' '+t('piece')+'</small>':'';
-    const refinement=typeof item==='object'&&item.refinement?'<small>R'+esc(String(item.refinement))+'</small>':'';
+    const refinement=typeof item==='object'&&item.refinement&&!Number.isInteger(Number(item.refinement))?'<small>R'+esc(String(item.refinement))+'</small>':'';
+    const comparison=kind==='weapons'&&typeof item==='object'?weaponComparisonMarkup(item):'';
     const stars=kind==='weapons'?weaponStars(weaponRarity(item,id)):'';
-    return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+stars+pieces+refinement+(note?'<p>'+note+'</p>':'')+'</div></article>';
+    return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+stars+pieces+refinement+comparison+(note?'<p>'+note+'</p>':'')+'</div></article>';
    }).join('');
   }).join('')+'</div></div>';
  }).join('')+'</div>';
@@ -475,7 +490,8 @@ function editorialAssetKey(item,kind){
 }
 function rankNames(items,kind='weapons'){
  const list=kind==='weapons'?(items||[]).slice(0,5):(items||[]);
- return '<div class="detail-ranked-list">'+list.map(item=>{
+ const comparisonNote=kind==='weapons'?weaponComparisonNote(list):'';
+ return comparisonNote+'<div class="detail-ranked-list">'+list.map(item=>{
   const name=locale(item,'name')||item.name||item.nameEn||'';
   const note=locale(item,'note')||item.note||item.noteEn||'';
   const rank=locale(item,'rank')||item.rank||item.rankEn||'';
@@ -483,8 +499,10 @@ function rankNames(items,kind='weapons'){
   const extra=(window.AURUM_EXTRA_WEAPONS||[]).find(weapon=>weapon.key===id);
   const localImage=extra?.icon||'';
   const rarity=kind==='weapons'?weaponRarity(item,id):0;
+  const refinement=kind==='weapons'&&item?.refinement?'<small>R'+esc(String(item.refinement))+'</small>':'';
+  const comparison=kind==='weapons'?weaponComparisonMarkup(item):'';
   return '<article class="detail-editorial-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'" data-local-image="'+esc(localImage)+'">'+imageTag(localImage,'')+'</div>'+
-   '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+weaponStars(rarity)+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
+   '<div class="detail-editorial-copy"><b>'+esc(name)+'</b>'+weaponStars(rarity)+refinement+comparison+(rank?'<small>'+esc(rank)+'</small>':'')+(note?'<p>'+esc(note)+'</p>':'')+'</div></article>';
  }).join('')+'</div>';
 }
 function editorialRoles(){
@@ -515,9 +533,7 @@ function renderEditorialBuild(){
  const rotation=(locale(role,'rotation')||role.rotation||[]).map((s,i)=>'<li><b>'+(i+1)+'.</b> '+esc(s)+'</li>').join('');
  const teams=role.teams||[];
  const teamHtml=teams.length?'<section class="detail-build-panel detail-build-panel-wide detail-build-team-panel"><h3>'+t('teamsTitle')+'</h3>'+renderTeamCards(teams)+'</section>':'';
- const curatedUrls=new Set((character?.buildGuideReferences?.sources||[]).map(source=>String(source.url||'')));
- const sources=[...(person.sources||[]),...(role.sources||[])].filter(source=>/^https:\/\//i.test(String(source.url||''))&&!curatedUrls.has(String(source.url||'')));
- const sourcesHtml=sources.length?'<section class="detail-build-sources"><h3>'+(lang==='en'?'Public build sources':'Публичные источники сборки')+'</h3><div>'+sources.map(source=>'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(source.name||source.url)+'</b>'+(source.date?'<small>'+esc(source.date)+'</small>':'')+'</a>').join('')+'</div></section>':'';
+ const sourcesHtml='';
  content.innerHTML=
   '<div class="detail-section-heading"><div><p class="eyebrow">'+t('buildEyebrow')+'</p><h2>'+t('buildTitle')+'</h2><p>'+t('buildCopy')+'</p></div></div>'+
   '<div class="detail-role-tabs">'+roleButtons+'</div>'+
@@ -529,7 +545,7 @@ function renderEditorialBuild(){
    '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subs||'<li>'+t('noStat')+'</li>')+'</ol><p class="detail-build-note detail-build-targets">'+esc(locale(role,'targets')||role.targets||'')+'</p></section>'+
    '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><p class="detail-build-note">'+esc(locale(role,'talent')||role.talent||'')+'</p></section>'+
    '<section class="detail-build-panel"><h3>'+t('rotation')+'</h3><p class="detail-build-note">'+esc(locale(role,'usage')||role.usage||'')+'</p><ol class="detail-substat-list">'+rotation+'</ol></section>'+
-  '</div>'+teamHtml+sourcesHtml+renderGuideReferencePanel();
+  '</div>'+teamHtml;
  content.querySelectorAll('[data-editorial-role]').forEach(button=>button.addEventListener('click',()=>{
   editorialRole=button.dataset.editorialRole;renderEditorialBuild();
  }));
@@ -611,7 +627,7 @@ function memberKey(member){
  const raw=String(member||'').trim();
  const aliases={
   'Анастасия':'anastasya','Anastasya':'anastasya','Даника':'danica','Danica':'danica',
-  'Одетта':'odette','Одетта':'odette','Odette':'odette','Сандроне':'sandrone','Sandrone':'sandrone',
+  'Одетта':'odette','Odette':'odette','Сандроне':'sandrone','Sandrone':'sandrone',
   'Алёша':'alyosha','Алюша C6':'alyosha','Alyosha C6':'alyosha','Яэ Мико':'yae-miko',
   'Син Цю':'xingqiu','Куки Синобу':'kuki-shinobu','Путешественник (Анемо)':'aether-anemo','Путешественник (Гео)':'aether-geo','Путешественник (Электро)':'aether-electro','Путешественник (Дендро)':'aether-dendro','Путешественник (Гидро)':'aether-hydro','Путешественник (Пиро)':'aether-pyro','Путешественник (Крио)':'aether-cryo','Cryo Traveler':'aether-cryo','Dendro Traveler':'aether-dendro','Hydro Traveler':'aether-hydro','Pyro Traveler':'aether-pyro','Anemo Traveler':'aether-anemo','Geo Traveler':'aether-geo','Electro Traveler':'aether-electro',
   'Kazuha':'kaedehara-kazuha','Кадзуха':'kaedehara-kazuha','Raiden':'shogun-raiden','Райдэн':'shogun-raiden',
