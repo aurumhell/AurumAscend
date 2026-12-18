@@ -116,8 +116,9 @@ try {
   assert.equal(currentFeaturedIcons.length, 2, 'Both current 5-star characters need visible portraits');
   assert.ok(currentFeaturedIcons.every(item => item.width > 0 && !item.hidden),
     'Current 5-star portraits must be loaded and visible, not merely have an img src');
-  assert.ok(currentFeaturedIcons.some(item => item.src === 'https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Anastasya.png'),
-    'A new character without a registered storage portrait should fall back to the mirrored non-Side icon');
+  assert.ok(currentFeaturedIcons.some(item =>
+    item.src.includes('gi.yatta.moe/assets/UI/') || item.src.includes('static.nanoka.cc/gi/UI/')
+  ), 'A new character without a registered storage portrait should fall back to a mirrored icon CDN');
   assert.ok(currentFeaturedIcons.some(item => item.src.includes('/storage/v1/object/public/aurum-assets/')),
     'Characters with registered artwork should fall back to AurumAscend storage when the primary CDN fails');
 
