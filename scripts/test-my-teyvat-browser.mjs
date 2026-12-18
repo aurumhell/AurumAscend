@@ -113,8 +113,24 @@ try {
       await page.locator('#account-status').getAttribute('data-kind') === 'success';
     await page.locator('#otp-code').fill('12a3456');
     const sanitizedSignupCode = await page.locator('#otp-code').inputValue();
+    assert.equal(sanitizedSignupCode, '123456', 'Signup OTP input should keep only six digits.');
     await page.locator('#otp-submit').click();
-    await page.waitForURL('**/my-teyvat.html', { waitUntil:'domcontentloaded' });
+    await page.waitForFunction(() =>
+      location.pathname.endsWith('/my-teyvat.html') ||
+      document.querySelector('#account-status')?.dataset.kind === 'error',
+      null,
+      { timeout: 10000 }
+    );
+    const signupState = await page.evaluate(() => ({
+      path: location.pathname,
+      status: document.querySelector('#account-status')?.textContent,
+      code: document.querySelector('#otp-code')?.value,
+      valid: document.querySelector('#otp-form')?.checkValidity(),
+      calls: JSON.parse(localStorage.getItem('otp-calls') || '{"verified":[]}').verified
+    }));
+    if (!signupState.path.endsWith('/my-teyvat.html')) {
+      throw new Error('Signup OTP did not create a session: ' + JSON.stringify(signupState));
+    }
     const signupVerified = await page.evaluate(() => JSON.parse(localStorage.getItem('otp-calls')).verified[0]);
     const signupOtpValid = signupVerified?.type === 'email' && signupVerified?.token === '123456';
 
@@ -127,7 +143,20 @@ try {
     const loginUiValid = loginSent?.options?.shouldCreateUser === false;
     await page.locator('#otp-code').fill('654321');
     await page.locator('#otp-submit').click();
-    await page.waitForURL('**/my-teyvat.html', { waitUntil:'domcontentloaded' });
+    await page.waitForFunction(() =>
+      location.pathname.endsWith('/my-teyvat.html') ||
+      document.querySelector('#account-status')?.dataset.kind === 'error',
+      null,
+      { timeout: 10000 }
+    );
+    const loginState = await page.evaluate(() => ({
+      path: location.pathname,
+      status: document.querySelector('#account-status')?.textContent,
+      calls: JSON.parse(localStorage.getItem('otp-calls') || '{"verified":[]}').verified
+    }));
+    if (!loginState.path.endsWith('/my-teyvat.html')) {
+      throw new Error('Login OTP did not create a session: ' + JSON.stringify(loginState));
+    }
     const loginVerified = await page.evaluate(() => JSON.parse(localStorage.getItem('otp-calls')).verified[1]);
     const loginOtpValid = loginVerified?.type === 'email' && loginVerified?.token === '654321';
 
