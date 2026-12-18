@@ -384,11 +384,13 @@
       const constellation = rosterImportNumber(item.constellation, 6);
       if (level !== null && level > 0) patch.level = level;
       if (constellation !== null) patch.constellation = constellation;
+      const hasChanges = !current.owned || current.planned ||
+        (patch.level !== undefined && Number(current.level) !== patch.level) ||
+        (patch.constellation !== undefined && Number(current.constellation) !== patch.constellation);
+      if (!hasChanges) continue;
       const updated = updateCharacter(nextState, id, patch, timestamp);
-      const before = JSON.stringify(current);
-      const after = JSON.stringify(updated.roster[id]);
       Object.assign(nextState, updated);
-      if (before !== after) changed.push({ id, level: patch.level ?? current.level, constellation: patch.constellation ?? current.constellation });
+      changed.push({ id, level: patch.level ?? current.level, constellation: patch.constellation ?? current.constellation });
     }
     return { state: nextState, changed };
   }
