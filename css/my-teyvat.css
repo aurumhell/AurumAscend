@@ -1,0 +1,56 @@
+.account-shell,.my-teyvat-shell{width:min(1180px,calc(100% - 36px));margin:0 auto;padding:46px 0 76px;min-height:calc(100vh - 150px)}
+.account-hero,.my-teyvat-hero{position:relative;overflow:hidden;padding:32px 0 28px}
+.account-hero h1,.my-teyvat-hero h1{margin:8px 0 14px;color:#f0eadc;font:700 clamp(34px,6vw,58px) Cinzel,serif;line-height:1.08}
+.account-hero h1 em,.my-teyvat-hero h1 em{color:#d8bd83;font-style:normal}
+.account-hero>p:last-child,.my-teyvat-hero>p:last-child{max-width:760px;color:#aebbd2;font-size:14px;line-height:1.85}
+.account-card{width:min(530px,100%);margin:18px auto;padding:26px;border:1px solid rgba(216,189,131,.24);border-radius:18px;background:linear-gradient(145deg,rgba(23,35,67,.94),rgba(7,14,32,.92));box-shadow:0 20px 55px #0003}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;border:1px solid #fff1;border-radius:12px;background:#050e20}
+.account-tab{min-height:40px;border:0;border-radius:9px;background:transparent;color:#9eafca;font-weight:800;cursor:pointer}
+.account-tab.is-active{background:linear-gradient(120deg,#d9c18d,#a7dce1);color:#14223b}
+.account-form-heading{margin:24px 0 18px}.account-form-heading h2,.account-card h2{margin:0 0 7px;color:#f1e5c8;font:600 24px Cinzel,serif}.account-form-heading p,.account-card>p{color:#9eafca;font-size:12px;line-height:1.7}
+#auth-form,#recovery-form{display:grid;gap:14px}
+#auth-form label,#recovery-form label{display:grid;gap:7px;color:#c5d0e3;font-size:11px;font-weight:800}
+#auth-form input,#recovery-form input,.my-profile-field input,.my-profile-field select,.my-search,.my-filter-select,.my-char-card select{width:100%;min-height:43px;padding:0 12px;border:1px solid rgba(175,197,225,.2);border-radius:10px;background:#08152b;color:#edf4ff;font:500 13px Manrope,sans-serif;outline:none}
+#auth-form input:focus,#recovery-form input:focus,.my-profile-field input:focus,.my-profile-field select:focus,.my-search:focus,.my-filter-select:focus,.my-char-card select:focus{border-color:#d8bd83;box-shadow:0 0 0 3px #d8bd8322}
+.my-primary-button,.my-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 18px;border:1px solid transparent;border-radius:11px;font:800 12px Manrope,sans-serif;text-decoration:none;cursor:pointer}
+.my-primary-button{background:linear-gradient(115deg,#e7d19c,#8bd4de);color:#10203a}
+.my-secondary-button{border-color:rgba(216,189,131,.34);background:#ffffff09;color:#e6d9bb}
+.my-primary-button:disabled,.my-secondary-button:disabled,.account-text-button:disabled{opacity:.55;cursor:wait}
+.account-text-button{justify-self:center;padding:7px;border:0;background:transparent;color:#d8bd83;font-size:11px;text-decoration:underline;cursor:pointer}
+.account-status{min-height:24px;margin:12px 0 0;color:#9fb4ca;font-size:12px;line-height:1.6}
+.account-status[data-kind="error"]{color:#ffb5ad}.account-status[data-kind="success"]{color:#9ce3c2}
+.account-privacy-note{margin-top:15px!important;padding-top:14px;border-top:1px solid #fff1;color:#788ba9!important;font-size:10px!important}
+.account-session-card{margin-top:14px}.account-session-card .eyebrow{color:#d8bd83;font-size:9px;font-weight:800;letter-spacing:.14em}.account-user-email{color:#dce7f3!important;font-weight:800}
+.account-session-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.account-back-link{text-align:center;color:#8da0be;font-size:11px}.account-back-link a{color:#d8bd83}
+.my-teyvat-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.my-teyvat-hero-copy{max-width:760px}
+.my-teyvat-hero-actions{display:flex;gap:9px;flex-wrap:wrap}
+.my-sync-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 22px;padding:12px 15px;border:1px solid rgba(216,189,131,.2);border-radius:12px;background:#0b1c36;color:#9fb2ca;font-size:11px}
+.my-sync-bar[data-state="synced"]{border-color:#83d7b555;color:#a8e7c7}.my-sync-bar[data-state="offline"]{border-color:#d8bd8355;color:#e3cda0}.my-sync-bar[data-state="error"]{border-color:#e98c8255;color:#ffb5ad}
+.my-sync-actions{display:flex;gap:8px;align-items:center}.my-sync-actions button{border:0;background:transparent;color:#e6d39e;font-size:11px;font-weight:800;cursor:pointer}
+.my-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 25px}
+.my-stat-card{padding:16px;border:1px solid rgba(216,189,131,.17);border-radius:14px;background:linear-gradient(145deg,#172748d9,#09152bd9)}
+.my-stat-card b{display:block;color:#f1e5c8;font:700 29px Cinzel,serif}.my-stat-card span{color:#91a5c2;font-size:10px;font-weight:700}
+.my-panel{margin-top:22px;padding:20px;border:1px solid rgba(216,189,131,.18);border-radius:17px;background:rgba(9,22,44,.78)}
+.my-panel-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.my-panel-heading h2{margin:5px 0;color:#f0eadc;font:600 clamp(21px,3vw,29px) Cinzel,serif}.my-panel-heading p{margin:4px 0 0;color:#899dbb;font-size:11px;line-height:1.6}
+.my-profile-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:13px}
+.my-profile-field{display:grid;gap:7px;color:#aebed4;font-size:10px;font-weight:800}
+.my-collection-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;margin:0 0 15px}
+.my-char-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.my-char-card{min-width:0;overflow:hidden;border:1px solid rgba(216,189,131,.17);border-radius:13px;background:linear-gradient(160deg,#142746,#08162d)}
+.my-char-art{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1.45/1;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3f6985,#101e39 64%,#08152b)}
+.my-char-art img{width:100%;height:100%;object-fit:cover;object-position:center 25%}.my-char-art-fallback{color:#e6d39e;font:700 32px Cinzel,serif}
+.my-char-copy{padding:11px 11px 12px}.my-char-copy h3{margin:0;color:#f0e5cc;font:600 15px Cinzel,serif;line-height:1.3}.my-char-meta{margin:4px 0 10px;color:#899fbe;font-size:9px}
+.my-char-toggles{display:flex;gap:10px;flex-wrap:wrap}.my-char-toggles label{display:flex;align-items:center;gap:5px;color:#c5d0e3;font-size:10px;font-weight:700}.my-char-toggles input{accent-color:#d8bd83}
+.my-char-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.my-char-progress label{display:grid;gap:4px;color:#879ab8;font-size:9px;font-weight:800}.my-char-progress select{min-height:34px;padding:0 6px;font-size:10px}
+.my-char-progress[hidden]{display:none}
+.my-goal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.my-goal-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid #fff1;border-radius:11px;background:#ffffff06}.my-goal-item b{display:block;color:#e7dfcc;font-size:12px}.my-goal-item small{color:#90a4c0;font-size:10px}.my-goal-empty,.my-catalog-message{grid-column:1/-1;padding:24px;border:1px dashed #d8bd8340;border-radius:12px;color:#91a5c1;text-align:center;font-size:12px;line-height:1.7}
+.my-data-note{margin:17px 0 0;color:#778ba9;font-size:10px;line-height:1.7}
+.my-teyvat-footer-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px}
+.pwa-install-button{position:fixed;right:18px;bottom:18px;z-index:90;min-height:43px;padding:0 16px;border:1px solid #f1dba5;border-radius:22px;background:linear-gradient(120deg,#e7d19c,#8bd4de);color:#10203a;font-size:11px;font-weight:900;box-shadow:0 10px 30px #0006;cursor:pointer}
+.pwa-install-button[hidden]{display:none}
+@media(max-width:900px){.my-char-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.account-shell,.my-teyvat-shell{width:calc(100% - 24px);padding-top:25px}.account-hero,.my-teyvat-hero{padding-top:20px}.account-card{padding:18px}.my-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.my-stat-card{padding:13px}.my-stat-card b{font-size:25px}.my-char-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.my-profile-grid{grid-template-columns:1fr}.my-goal-list{grid-template-columns:1fr}.my-panel{padding:14px}.my-collection-toolbar{grid-template-columns:1fr}.my-char-copy{padding:9px}.my-char-copy h3{font-size:13px}.my-char-progress{gap:5px}.my-char-progress select{font-size:9px}}
+@media(max-width:380px){.my-char-grid{grid-template-columns:1fr}.my-char-art{aspect-ratio:2/1}}
+@media(prefers-reduced-motion:reduce){.account-shell *,.my-teyvat-shell *{scroll-behavior:auto!important;transition:none!important}}
