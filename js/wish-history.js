@@ -865,15 +865,20 @@
     if (uigfItemIdByName) return uigfItemIdByName;
     if (!uigfItemIdPromise) {
       uigfItemIdPromise = (async () => {
-        const response = await fetch('https://api.uigf.org/dict/genshin/en.json', {
-          cache:'force-cache',
-          signal:AbortSignal.timeout(15000)
-        });
-        if (!response.ok) throw new Error('UIGF dictionary HTTP ' + response.status);
-        const payload = await response.json();
-        const source = payload?.items || payload?.genshin || payload;
+        const languageCodes = ['en','ru'];
+        const dictionaries = await Promise.allSettled(languageCodes.map(async language => {
+          const response = await fetch('https://api.uigf.org/dict/genshin/' + language + '.json', {
+            cache:'force-cache',
+            signal:AbortSignal.timeout(15000)
+          });
+          if (!response.ok) throw new Error('UIGF ' + language + ' dictionary HTTP ' + response.status);
+          return response.json();
+        }));
         const result = {};
-        if (source && typeof source === 'object') {
+        for (const dictionary of dictionaries) {
+          if (dictionary.status !== 'fulfilled') continue;
+          const source = dictionary.value?.items || dictionary.value?.genshin || dictionary.value;
+          if (!source || typeof source !== 'object') continue;
           for (const [name, value] of Object.entries(source)) {
             const id = value && typeof value === 'object'
               ? (value.id ?? value.item_id ?? value.itemId ?? value.itemID)
@@ -881,10 +886,13 @@
             if (/^\d+$/.test(String(id ?? ''))) {
               result[Core.normalizeName(name)] = String(id);
               result[name] = String(id);
+            } else if (/^\d+$/.test(name) && typeof value === 'string') {
+              result[Core.normalizeName(value)] = name;
+              result[value] = name;
             }
           }
         }
-        if (!Object.keys(result).length) throw new Error('UIGF dictionary did not contain item IDs.');
+        if (!Object.keys(result).length) throw new Error('UIGF dictionaries did not contain item IDs.');
         uigfItemIdByName = result;
         return result;
       })().catch(error => {
