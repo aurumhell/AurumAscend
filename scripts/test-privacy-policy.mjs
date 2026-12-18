@@ -29,7 +29,6 @@ if (failures.length) {
   process.exitCode = 1;
 } else {
   
-const policy = await readFile(new URL('../privacy-policy.html', import.meta.url), 'utf8');
 if (!policy.includes('читает игровой лог и кеш Genshin Impact только для извлечения временной ссылки')) {
   throw new Error('Privacy policy must disclose the local Windows wish URL helper.');
 }
