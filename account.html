@@ -33,7 +33,6 @@
     <section class="account-hero">
       <p class="eyebrow">AURUMASCEND · ACCOUNT</p>
       <h1>Твой Тейват <em>с тобой</em></h1>
-      <p>Создай аккаунт, чтобы сохранять коллекцию и цели прокачки между устройствами. После первой загрузки данные «Моего Тейвата» останутся доступны на этом устройстве и без интернета.</p>
     </section>
 
     <section class="account-card" id="auth-card" aria-labelledby="account-form-title">
@@ -44,26 +43,24 @@
       <form id="auth-form">
         <div class="account-form-heading">
           <h2 id="account-form-title">Вход в AurumAscend</h2>
-          <p id="account-form-copy">Продолжи работу со своей коллекцией.</p>
         </div>
-        <label id="display-name-field" hidden>Имя в приложении
-          <input id="display-name" type="text" maxlength="60" autocomplete="nickname" placeholder="Например, Traveler">
+        <label id="display-name-field" hidden style="display:none">Имя в приложении
+          <input id="display-name" type="text" maxlength="60" autocomplete="nickname">
         </label>
         <label>Email
-          <input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com">
+          <input id="auth-email" type="email" autocomplete="email" required maxlength="254">
         </label>
         <label>Пароль
-          <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Не менее 8 символов">
+          <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
         </label>
-        <label id="confirm-password-field" hidden>Повтори пароль
-          <input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Повтори пароль">
+        <label id="confirm-password-field" hidden style="display:none">Повтори пароль
+          <input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128">
         </label>
         <button class="my-primary-button account-submit" id="auth-submit" type="submit">Войти</button>
         <button class="account-text-button" id="password-reset-button" type="button">Забыли пароль?</button>
       </form>
-      <form id="recovery-form" hidden>
+      <form id="recovery-form" hidden style="display:none">
         <h2 id="recovery-form-title">Новый пароль</h2>
-        <p id="recovery-form-copy">Введи новый пароль для аккаунта AurumAscend.</p>
         <label>Новый пароль
           <input id="recovery-password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
         </label>
@@ -74,7 +71,6 @@
         <button class="account-text-button" id="recovery-cancel-button" type="button" hidden>Отмена</button>
       </form>
       <p class="account-status" id="account-status" role="status" aria-live="polite"></p>
-      <p class="account-privacy-note">Пароль обрабатывает Supabase Auth — AurumAscend не получает и не хранит его. Пользовательские данные закрыты от других аккаунтов правилами базы данных.</p>
     </section>
 
     <section class="account-card account-session-card" id="account-session" hidden>

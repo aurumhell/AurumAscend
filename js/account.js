@@ -16,6 +16,12 @@
     node.dataset.kind = kind;
   }
 
+  function setVisible(node, visible, displayWhenVisible = '') {
+    if (!node) return;
+    node.hidden = !visible;
+    node.style.display = visible ? displayWhenVisible : 'none';
+  }
+
   function setMode(nextMode) {
     mode = nextMode === 'signup' ? 'signup' : 'login';
     document.querySelectorAll('[data-auth-mode]').forEach(button => {
@@ -23,36 +29,30 @@
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-selected', String(active));
     });
-    $('display-name-field').hidden = mode !== 'signup';
-    $('confirm-password-field').hidden = mode !== 'signup';
+    setVisible($('display-name-field'), mode === 'signup', 'grid');
+    setVisible($('confirm-password-field'), mode === 'signup', 'grid');
     $('auth-password').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
     $('account-form-title').textContent = mode === 'signup' ? 'Создать аккаунт' : 'Вход в AurumAscend';
-    $('account-form-copy').textContent = mode === 'signup'
-      ? 'После регистрации подтверди адрес электронной почты.'
-      : 'Продолжи работу со своей коллекцией.';
     $('auth-submit').textContent = mode === 'signup' ? 'Зарегистрироваться' : 'Войти';
-    $('password-reset-button').hidden = mode !== 'login';
+    setVisible($('password-reset-button'), mode === 'login');
     setStatus('');
   }
 
   function showSession(user) {
     currentUser = user || null;
-    $('auth-card').hidden = Boolean(user) || recoveryActive;
-    $('account-session').hidden = !user || recoveryActive;
+    setVisible($('auth-card'), !user && !recoveryActive);
+    setVisible($('account-session'), Boolean(user) && !recoveryActive);
     if (user) $('account-user-email').textContent = user.email || 'Аккаунт подтверждён';
   }
 
   function showPasswordForm(fromSettings = false) {
     recoveryActive = true;
     passwordChangeFromSettings = Boolean(fromSettings);
-    $('auth-card').hidden = true;
-    $('account-session').hidden = true;
-    recoveryForm.hidden = false;
+    setVisible($('auth-card'), false);
+    setVisible($('account-session'), false);
+    setVisible(recoveryForm, true, 'grid');
     $('recovery-form-title').textContent = 'Новый пароль';
-    $('recovery-form-copy').textContent = fromSettings
-      ? 'Введи и подтверди новый пароль для своего аккаунта.'
-      : 'Введи новый пароль для аккаунта AurumAscend.';
-    $('recovery-cancel-button').hidden = !fromSettings;
+    setVisible($('recovery-cancel-button'), Boolean(fromSettings));
     setStatus('');
   }
 
@@ -65,8 +65,8 @@
     if (!passwordChangeFromSettings) return;
     recoveryActive = false;
     passwordChangeFromSettings = false;
-    recoveryForm.hidden = true;
-    $('recovery-cancel-button').hidden = true;
+    setVisible(recoveryForm, false);
+    setVisible($('recovery-cancel-button'), false);
     showSession(currentUser);
     setStatus('');
   });
@@ -154,8 +154,8 @@
       if (error) throw error;
       recoveryActive = false;
       passwordChangeFromSettings = false;
-      $('recovery-cancel-button').hidden = true;
-      recoveryForm.hidden = true;
+      setVisible($('recovery-cancel-button'), false);
+      setVisible(recoveryForm, false);
       showSession((await auth.client.auth.getSession()).data.session?.user || null);
       setStatus('Пароль изменён. Теперь можно пользоваться аккаунтом.', 'success');
       history.replaceState({}, '', 'account.html');
