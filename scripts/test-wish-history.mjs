@@ -146,6 +146,16 @@ const duplicateIdExport = Core.exportUigf([
 ],'700000001');
 assert.equal(new Set(duplicateIdExport.hk4e[0].list.map(row=>row.id)).size,2,'Duplicate source record IDs must be replaced with unique UIGF IDs.');
 
+const nativeBackup = {
+  format:'AurumAscend-Wish-History',
+  schemaVersion:1,
+  uid:'700000001',
+  pulls:rows
+};
+const nativeExtracted = Core.extractRows(nativeBackup);
+assert.equal(nativeExtracted.uid,'700000001');
+assert.equal(nativeExtracted.rows.length,rows.length,'The full AurumAscend JSON backup must be re-importable.');
+
 const importedChineseOrLegacy = Core.normalizeRows([
   {id:'1',gacha_type:'301',time:'2026-12-16 10:00:00',name:'Furina',rank_type:'5'},
   {id:'2',gacha_type:'400',time:'2026-12-16 10:01:00',name:'Danica',rank_type:'5'}
