@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html privacy-policy.html google8bf8b021d55e0a6a.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-history.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
+          cp index.html account.html my-teyvat.html offline.html manifest.webmanifest service-worker.js privacy-policy.html google8bf8b021d55e0a6a.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-history.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
           cp avatar.png tsaritsa-icon.png danica-icon.webp Silverdawn-splash-art.webp _site/
           cp -R css js assets i18n data _site/
           mkdir -p _site/scripts
@@ -54,6 +54,18 @@ jobs:
           node --check _site/js/google-drive-config.js
           node --check _site/js/wish-history-drive.js
           node --check _site/js/supabase-config.js
+          test -s _site/account.html
+          test -s _site/my-teyvat.html
+          test -s _site/offline.html
+          test -s _site/manifest.webmanifest
+          test -s _site/service-worker.js
+          node --check _site/js/supabase-auth.js
+          node --check _site/js/my-teyvat-core.js
+          node --check _site/js/my-teyvat-store.js
+          node --check _site/js/my-teyvat.js
+          node --check _site/js/account.js
+          node --check _site/js/pwa.js
+          node --check _site/service-worker.js
           test -s _site/index.html
           test -s _site/privacy-policy.html
           test -s _site/google8bf8b021d55e0a6a.html
