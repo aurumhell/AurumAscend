@@ -63,16 +63,6 @@ body[data-page="account"] [hidden] {
   display: none !important;
 }
 
-#recovery-form > p {
-  margin: 0;
-  color: #9eafca;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-#recovery-form .account-text-button {
-  justify-self: center;
-}
 
 
 /* Keep the account form visually quiet and ensure inactive controls stay hidden. */
