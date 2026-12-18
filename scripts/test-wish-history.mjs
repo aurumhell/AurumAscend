@@ -82,6 +82,7 @@ const paimonExport = {
   'main-wish-counter-character-event': {
     pulls:[
       {id:'furina',time:'2026-12-16 10:00:00',type:'character',pity:75},
+      {id:'furina',time:'2026-12-16 10:00:00',type:'character',pity:74},
       {id:'unknown_character',time:'2026-12-16 10:01:00',type:'character',pity:12}
     ]
   },
@@ -96,7 +97,7 @@ const paimonExport = {
 const paimonAccounts = Core.extractPaimonAccounts(paimonExport);
 assert.equal(paimonAccounts.length,2,'A Paimon export with multiple UIDs must expose both accounts.');
 assert.equal(paimonAccounts[0].uid,'700000001');
-assert.equal(paimonAccounts[0].total,3);
+assert.equal(paimonAccounts[0].total,4);
 assert.equal(paimonAccounts[1].uid,'800000002');
 assert.equal(paimonAccounts[1].total,1);
 
@@ -114,7 +115,7 @@ const paimonLookups = {
 };
 const paimonAccount = Core.normalizePaimonAccount(paimonExport,paimonAccounts[0],paimonLookups);
 assert.equal(paimonAccount.uid,'700000001');
-assert.equal(paimonAccount.rows.length,3);
+assert.equal(paimonAccount.rows.length,4);
 assert.equal(paimonAccount.rows[0].gacha_type,'301');
 assert.equal(paimonAccount.rows[0].name,'Furina');
 assert.equal(paimonAccount.rows[0].rank_type,5);
@@ -129,14 +130,15 @@ const existingPaimonMatch = [{
   item_type:'Character', rank_type:'5', item_id:'10000089'
 }];
 const mergedPaimon = Core.mergeRows(existingPaimonMatch,paimonAccount.rows,'700000001');
-assert.equal(mergedPaimon.length,3,'Paimon entries without record IDs should deduplicate against an existing API wish with the same UID, type, time and name.');
+assert.equal(mergedPaimon.length,4,'Paimon entries without record IDs should deduplicate against an existing API wish with the same UID, type, time and name.');
 assert.equal(mergedPaimon.find(row=>row.name==='Furina').id,'900001','The existing API record ID should be retained when merging a Paimon record.');
+assert.equal(mergedPaimon.filter(row=>row.name==='Furina').length,2,'Distinct Paimon pulls at the same timestamp must not be collapsed when their pity values differ.');
 
 const paimonExportUigf = Core.exportUigf(paimonAccount.rows,'700000001',1,'en-us',paimonLookups.itemIds);
 assert.equal(paimonExportUigf.info.version,'v4.2');
-assert.equal(paimonExportUigf.hk4e[0].list.length,3);
+assert.equal(paimonExportUigf.hk4e[0].list.length,4);
 assert.ok(paimonExportUigf.hk4e[0].list.every(row=>/^\d{1,19}$/.test(row.id)),'Exported UIGF record IDs must be numeric strings.');
-assert.equal(new Set(paimonExportUigf.hk4e[0].list.map(row=>row.id)).size,3,'Every generated UIGF record ID must be unique.');
+assert.equal(new Set(paimonExportUigf.hk4e[0].list.map(row=>row.id)).size,4,'Every generated UIGF record ID must be unique.');
 assert.equal(paimonExportUigf.hk4e[0].list[0].item_id,'10000089');
 assert.equal(paimonExportUigf.hk4e[0].list[2].gacha_type,'302');
 
