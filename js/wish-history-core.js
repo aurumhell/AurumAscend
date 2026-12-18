@@ -188,9 +188,8 @@
             : group.poolType === 'weapon' ? 'Weapon'
               : group.poolType === 'character' ? 'Character'
                 : sourceType || '';
-        const rarity = firstDefined(
-          pull.rank_type, pull.rarity, pull.stars, metadata.rarity
-        );
+        const rarity = [pull.rank_type, pull.rarity, pull.stars, metadata.rarity]
+          .find(value => value !== undefined && value !== null && value !== '');
         const normalizedItemName = normalizeName(rawName);
         const itemId = text(
           pull.item_id || pull.itemId ||
