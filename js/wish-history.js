@@ -1002,10 +1002,16 @@
   async function createUigfBackupPayload() {
     const zone = SERVER_TIMEZONES[saved.server] ?? 1;
     let itemIdMap = {};
-    try {
-      itemIdMap = await loadUigfItemIdMap();
-    } catch {
-      // Existing item IDs are preserved; unresolved ones use the UIGF placeholder.
+    const hasMissingItemIds = saved.pulls.some(row => {
+      const value = String(row.item_id || row.itemId || '');
+      return !/^\d+$/.test(value) || value === '0';
+    });
+    if (hasMissingItemIds) {
+      try {
+        itemIdMap = await loadUigfItemIdMap();
+      } catch {
+        // Existing item IDs are preserved; unresolved ones are reported after export.
+      }
     }
     return Core.exportUigf(saved.pulls,saved.uid,zone,'ru-ru',itemIdMap);
   }
@@ -1023,7 +1029,11 @@
       link.download = 'aurumascend-wish-history-uigf-v4.2.json';
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
-      showMessage(ui.importMessage,'Резервная копия JSON (UIGF 4.2) скачана. Файл сохранён на твоём устройстве.','success');
+      const unresolved = payload.hk4e[0].list.filter(row => row.item_id === '0').length;
+      const note = unresolved
+        ? ' Не удалось определить ID предметов для ' + unresolved + ' записей; для максимальной совместимости повтори экспорт при подключённом интернете.'
+        : '';
+      showMessage(ui.importMessage,'Резервная копия JSON (UIGF 4.2) скачана на устройство.' + note,'success');
     } catch (error) {
       showMessage(ui.importMessage,error.message || 'Не удалось сформировать JSON-файл.','error');
     } finally {
@@ -1092,11 +1102,15 @@
       }
       const payload = await createUigfBackupPayload();
       const result = await window.AurumWishHistoryDrive.saveBackup(payload);
+      const unresolved = payload.hk4e[0].list.filter(row => row.item_id === '0').length;
+      const note = unresolved
+        ? ' Не удалось определить ID предметов для ' + unresolved + ' записей.'
+        : '';
       showDriveMessage(
-        result.updated
+        (result.updated
           ? 'Резервная копия UIGF 4.2 обновлена на Google Drive.'
-          : 'Резервная копия UIGF 4.2 сохранена на Google Drive.',
-        'success',
+          : 'Резервная копия UIGF 4.2 сохранена на Google Drive.') + note,
+        unresolved ? 'error' : 'success',
         result.webViewLink
       );
     } catch (error) {
