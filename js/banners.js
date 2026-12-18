@@ -60,6 +60,27 @@
     } catch { return ''; }
   }
 
+  function characterIconMirrorCandidates(value) {
+    const source = safeHttpUrl(value);
+    if (!source) return [];
+    try {
+      const fileName = decodeURIComponent(new URL(source).pathname.split('/').pop() || '');
+      if (!/^UI_AvatarIcon_(?:Side_)?[A-Za-z0-9_]+\\.png$/i.test(fileName)) return [];
+      const standardName = fileName.replace(/^UI_AvatarIcon_Side_/i, 'UI_AvatarIcon_');
+      const standardStem = standardName.replace(/\\.png$/i, '');
+      const sideStem = fileName.replace(/\\.png$/i, '');
+      return [
+        'https://gi.yatta.moe/assets/UI/' + fileName,
+        'https://static.nanoka.cc/gi/UI/' + sideStem + '.webp',
+        'https://gi.yatta.moe/assets/UI/' + standardName,
+        'https://static.nanoka.cc/gi/UI/' + standardStem + '.webp',
+        'https://upload-os-bbs.mihoyo.com/game_record/genshin/character_icon/' + standardName
+      ];
+    } catch {
+      return [];
+    }
+  }
+
   function buildCharacterIconIndex(catalog, characterAliases) {
     const index = Object.create(null);
     const ambiguous = new Set();
@@ -110,6 +131,7 @@
     const canonical = assets.characterAliases?.[normalized] || CHARACTER_ALIASES[normalized] || normalized;
     const ids = [...new Set([canonical, normalized, CHARACTER_ALIASES[canonical]].filter(Boolean))];
     const candidates = [];
+    const mirrorCandidates = [];
     ids.forEach(id => {
       const iconAliases = [
         id,
@@ -119,7 +141,10 @@
       ].filter(Boolean);
       iconAliases.forEach(alias => {
         const iconUrl = safeHttpUrl(assets.characterIcons?.[normalizeId(alias)]);
-        if (iconUrl) candidates.push(iconUrl);
+        if (iconUrl) {
+          candidates.push(iconUrl);
+          mirrorCandidates.push(...characterIconMirrorCandidates(iconUrl));
+        }
       });
 
       const found = assets.characters?.[id] || {};
@@ -131,11 +156,13 @@
         if (url) candidates.push(url);
       });
     });
+
+    const apiFallbacks = [];
     ids.forEach(id => {
-      candidates.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(id) + '/icon-big');
-      candidates.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(id) + '/icon');
+      apiFallbacks.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(id) + '/icon-big');
+      apiFallbacks.push('https://genshin.jmp.blue/characters/' + encodeURIComponent(id) + '/icon');
     });
-    return [...new Set(candidates)];
+    return [...new Set([...candidates, ...mirrorCandidates, ...apiFallbacks])];
   }
 
   function loadImageCandidates(image, candidates) {
@@ -227,6 +254,25 @@
     host.replaceChildren(fallback);
   }
 
+  const characterIconsReady = fetch('data/wish-item-assets.json?v=20261218-icons2', {
+    headers: { Accept: 'application/json' }
+  }).then(response => {
+    if (!response.ok) throw new Error('Character icon catalog HTTP ' + response.status);
+    return response.json();
+  }).catch(error => {
+    console.warn('Character icon catalog unavailable:', error);
+    return null;
+  });
+
+  // Render the local icon catalog immediately. Supabase artwork is an enhancement,
+  // not a dependency that can prevent every banner portrait from appearing.
+  const baseAssetsReady = characterIconsReady.then(iconCatalog => ({
+    characters: {},
+    weapons: {},
+    characterAliases: {},
+    characterIcons: buildCharacterIconIndex(iconCatalog, {})
+  }));
+
   const characterRowsReady = client?.getRegisteredAssets
     ? client.getRegisteredAssets('character').catch(error => {
         console.warn('Character artwork registry unavailable:', error);
@@ -245,27 +291,57 @@
         return null;
       })
     : Promise.resolve(null);
-  const characterIconsReady = fetch('data/wish-item-assets.json', {
-    headers: { Accept: 'application/json' }
-  }).then(response => {
-    if (!response.ok) throw new Error('Character icon catalog HTTP ' + response.status);
-    return response.json();
-  }).catch(error => {
-    console.warn('Character icon catalog unavailable:', error);
-    return null;
-  });
 
-  const assetsReady = Promise.all([
-    characterRowsReady, weaponRowsReady, characterCatalogReady, characterIconsReady
-  ]).then(([characterRows, weaponRows, snapshot, iconCatalog]) => {
+  const registryAssetsReady = Promise.all([
+    characterRowsReady, weaponRowsReady, characterCatalogReady
+  ]).then(([characterRows, weaponRows, snapshot]) => {
     const characterAliases = buildCharacterAliases(snapshot);
     return {
       characters: groupByOwner(characterRows, snapshot?.asset_catalog?.characters, 'character'),
       weapons: groupByOwner(weaponRows, {}, 'weapon'),
-      characterAliases,
-      characterIcons: buildCharacterIconIndex(iconCatalog, characterAliases)
+      characterAliases
     };
   });
+
+  const assetsReady = baseAssetsReady.then(assets => {
+    renderCurrentCharacterIcons(assets);
+    return assets;
+  });
+  const enhancedAssetsReady = Promise.all([baseAssetsReady, registryAssetsReady]).then(([base, registry]) => {
+    const enhanced = {
+      ...base,
+      ...registry,
+      characterIcons: base.characterIcons
+    };
+    renderCurrentCharacterIcons(enhanced);
+    document.dispatchEvent(new CustomEvent('aurum-banner-assets-enhanced', { detail: enhanced }));
+
+    const characters = enhanced.characters || {};
+    const weapons = enhanced.weapons || {};
+    document.querySelectorAll('img[data-character-asset]').forEach(image => {
+      bindCharacterFallback(image);
+      const characterAssets = characters[normalizeId(image.dataset.characterAsset)] || {};
+      setFallback(image, characterAssets['splash-art'] || characterAssets.splashArt ||
+        characterAssets.portrait || characterAssets.card || characterAssets.icon || '');
+    });
+
+    document.querySelectorAll('[data-weapon-banner]').forEach(host => {
+      const image = host.querySelector('img');
+      if (!image) return;
+      image.addEventListener('error', () => renderWeaponFallback(host, weapons), { once: true });
+      if (image.complete && image.naturalWidth === 0) renderWeaponFallback(host, weapons);
+    });
+
+    document.querySelectorAll('img[data-weapon-asset]').forEach(image => {
+      const weaponAssets = weapons[normalizeId(image.dataset.weaponAsset)] || {};
+      const url = weaponAssets.artwork || weaponAssets['ascended-icon'] || weaponAssets.icon || '';
+      if (url) image.src = url;
+    });
+    return enhanced;
+  });
+
+  window.AurumBannerAssetsReady = assetsReady;
+  window.AurumBannerAssetsEnhanced = enhancedAssetsReady;
 
   window.AurumBannerAssetsReady = assetsReady;
 
