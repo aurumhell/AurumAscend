@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateSet('auto', 'global', 'china')]
     [string]$Region = 'auto'
