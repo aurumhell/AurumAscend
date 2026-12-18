@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const config = window.SUPABASE_CONFIG;
+  const config = (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG) || window.SUPABASE_CONFIG;
   const sdk = window.supabase;
   if (!config?.url || !config?.publishableKey || typeof sdk?.createClient !== 'function') {
     window.AurumAuth = {
