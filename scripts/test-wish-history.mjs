@@ -83,7 +83,7 @@ const paimonExport = {
     pulls:[
       {id:'furina',time:'2026-12-16 10:00:00',type:'character',pity:75},
       {id:'furina',time:'2026-12-16 10:00:00',type:'character',pity:74},
-      {id:'unknown_character',time:'2026-12-16 10:01:00',type:'character',pity:12}
+      {id:'neuvillette',time:'2026-12-16 10:01:00',type:'character',pity:12}
     ]
   },
   'main-wish-counter-weapon-event': {
@@ -109,8 +109,15 @@ const paimonLookups = {
   },
   itemIds:{
     furina:'10000089',
-    wolfsgravestone:'11501',
+    wolfsgravestone:'12502',
+    neuvillette:'10000087',
     lostprayertothesacredwinds:'14502'
+  },
+  itemAssets:{
+    '10000089':{kind:'character',rarity:5,name:'Фурина'},
+    '10000087':{kind:'character',rarity:5,name:'Нёвиллет'},
+    '12502':{kind:'weapon',rarity:5,name:'Волчья погибель'},
+    '14502':{kind:'weapon',rarity:5,name:'Молитва святым ветрам'}
   }
 };
 const paimonAccount = Core.normalizePaimonAccount(paimonExport,paimonAccounts[0],paimonLookups);
@@ -120,9 +127,12 @@ assert.equal(paimonAccount.rows[0].gacha_type,'301');
 assert.equal(paimonAccount.rows[0].name,'Furina');
 assert.equal(paimonAccount.rows[0].rank_type,5);
 assert.equal(paimonAccount.rows[0].item_id,'10000089');
+assert.equal(paimonAccount.rows[2].name,'Нёвиллет','The local wish asset catalog should resolve a Paimon slug even when the Paimon dictionary lacks the character.');
+assert.equal(paimonAccount.rows[2].rank_type,'5','The local wish asset catalog should supply the character rarity.');
+assert.equal(paimonAccount.rows[2].item_id,'10000087');
 assert.equal(paimonAccount.rows[3].gacha_type,'302');
 assert.equal(paimonAccount.rows[3].name,"Wolf's Gravestone");
-assert.equal(paimonAccount.rows[3].item_id,'11501');
+assert.equal(paimonAccount.rows[3].item_id,'12502');
 
 const existingPaimonMatch = [{
   id:'900001', uid:'700000001', gacha_type:'301',
