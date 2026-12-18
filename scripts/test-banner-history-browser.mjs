@@ -94,6 +94,21 @@ try {
     'The current weapon wish should show all five featured 4-star weapon icons');
   await page.waitForFunction(() => Array.from(document.querySelectorAll('.banner-weapon-chip img'))
     .every(image => image.complete && image.naturalWidth > 0 && !image.hidden));
+  const currentBannerSizes = await page.evaluate(() => ({
+    characterIcon:document.querySelector('.banner-featured-icon')?.getBoundingClientRect().width || 0,
+    fourStarCharacterIcon:document.querySelector('.banner-four-star-icons img')?.getBoundingClientRect().width || 0,
+    weaponFiveStarIcon:document.querySelector('.banner-weapon-featured-icon')?.getBoundingClientRect().width || 0,
+    weaponFourStarIcon:document.querySelector('.banner-weapon-chip img')?.getBoundingClientRect().width || 0,
+    weaponFourStarText:parseFloat(getComputedStyle(document.querySelector('.banner-weapon-chip')).fontSize),
+    bannerDescription:parseFloat(getComputedStyle(document.querySelector('.banner-card-body p:not(.banner-featured)')).fontSize)
+  }));
+  assert.ok(currentBannerSizes.characterIcon >= 50, 'Current 5-star character icon should be at least 50px');
+  assert.ok(currentBannerSizes.fourStarCharacterIcon >= 36, 'Current 4-star character icons should be at least 36px');
+  assert.ok(currentBannerSizes.weaponFiveStarIcon >= 80, 'Featured 5-star weapon icons should be at least 80px');
+  assert.ok(currentBannerSizes.weaponFourStarIcon >= 54, 'Current 4-star weapon icons should be at least 54px');
+  assert.ok(currentBannerSizes.weaponFourStarText >= 10.5, 'Current 4-star weapon labels should be readable on mobile');
+  assert.ok(currentBannerSizes.bannerDescription >= 12, 'Current banner descriptions should be at least 12px');
+
   assert.ok(await page.locator('.banner-weapon-featured-icon').evaluateAll(images =>
     images.every(image => image.getAttribute('src').includes('static.nanoka.cc/assets/gi/UI_EquipIcon_'))
   ), 'Current weapon thumbnails should have direct static sources in the HTML');
@@ -133,6 +148,17 @@ try {
   assert.equal(await firstWeaponCard.locator('.banner-history-item-art img[data-item-kind="weapon"]').count(), 2);
   assert.equal(await firstWeaponCard.locator('.banner-history-chip.is-weapon img[data-item-kind="weapon"]').count(), 5);
 
+  const archiveWeaponSizes = await firstWeaponCard.evaluate(card => ({
+    featuredIcon:card.querySelector('.banner-history-item-art img')?.getBoundingClientRect().width || 0,
+    fourStarIcon:card.querySelector('.banner-history-chip.is-weapon img')?.getBoundingClientRect().width || 0,
+    fourStarText:parseFloat(getComputedStyle(card.querySelector('.banner-history-chip.is-weapon')).fontSize),
+    featuredName:parseFloat(getComputedStyle(card.querySelector('.banner-history-item-name')).fontSize)
+  }));
+  assert.ok(archiveWeaponSizes.featuredIcon >= 46, 'Historical featured weapon thumbnails should be at least 46px');
+  assert.ok(archiveWeaponSizes.fourStarIcon >= 24, 'Historical 4-star weapon thumbnails should be at least 24px');
+  assert.ok(archiveWeaponSizes.fourStarText >= 9.5, 'Historical 4-star weapon labels should be readable');
+  assert.ok(archiveWeaponSizes.featuredName >= 11, 'Historical featured weapon names should be readable');
+
   await page.locator('[data-history-type="all"]').click();
   await page.locator('#banner-history-version').selectOption('7.2');
   await page.waitForFunction(() => Number(document.querySelector('#banner-history-results')?.dataset.resultCount) > 0);
@@ -150,6 +176,12 @@ try {
   assert.match(await page.locator('#banner-history-total').textContent(), /311/);
 
   await page.setViewportSize({ width:360, height:850 });
+  const mobileIconSizes = await page.evaluate(() => ({
+    fourStarCharacter:document.querySelector('.banner-four-star-icons img')?.getBoundingClientRect().width || 0,
+    fourStarWeapon:document.querySelector('.banner-weapon-chip img')?.getBoundingClientRect().width || 0
+  }));
+  assert.ok(mobileIconSizes.fourStarCharacter >= 36, '4-star character portraits should remain large on narrow mobile screens');
+  assert.ok(mobileIconSizes.fourStarWeapon >= 54, '4-star weapon icons should remain large on narrow mobile screens');
   const overflow = await page.evaluate(() => ({
     pageWidth:document.documentElement.scrollWidth,
     viewportWidth:window.innerWidth,
