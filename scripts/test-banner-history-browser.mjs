@@ -41,8 +41,19 @@ try {
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue();
     if (url.hostname === 'wbovmojglwjwfabejpxg.supabase.co') {
+      if (route.request().method() === 'OPTIONS') {
+        return route.fulfill({
+          status:204,
+          headers:{
+            'access-control-allow-origin':'*',
+            'access-control-allow-methods':'GET, OPTIONS',
+            'access-control-allow-headers':'apikey, authorization, accept, content-type',
+            'access-control-max-age':'86400'
+          }
+        });
+      }
       if (url.pathname.endsWith('/rest/v1/aa_assets')) {
-        const ids = ['anastasya','danica','alyosha','layla','sucrose','klee','venti','hu-tao','hutao'];
+        const ids = ['danica','alyosha','layla','sucrose','klee','venti','hu-tao','hutao'];
         const rows = url.searchParams.get('owner_type') === 'eq.weapon' ? [] : ids.map(id => ({
           owner_type:'character',
           owner_id:id,
@@ -73,6 +84,14 @@ try {
         });
       }
     }
+    if (url.hostname === 'gi.yatta.moe' &&
+        url.pathname.endsWith('/UI_AvatarIcon_Anastasya.png')) {
+      return route.fulfill({
+        status:200,
+        contentType:'image/svg+xml',
+        body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#263e61"/><circle cx="32" cy="24" r="13" fill="#d8bd83"/><path d="M8 62c2-17 13-25 24-25s22 8 24 25" fill="#82d8e6"/></svg>'
+      });
+    }
     if (['enka.network','gi.yatta.moe','static.nanoka.cc','upload-os-bbs.mihoyo.com','genshin.jmp.blue'].includes(url.hostname)) {
       return route.fulfill({ status:404, body:'not found' });
     }
@@ -90,8 +109,10 @@ try {
   assert.equal(currentFeaturedIcons.length, 2, 'Both current 5-star characters need visible portraits');
   assert.ok(currentFeaturedIcons.every(item => item.width > 0 && !item.hidden),
     'Current 5-star portraits must be loaded and visible, not merely have an img src');
-  assert.ok(currentFeaturedIcons.every(item => item.src.includes('/storage/v1/object/public/aurum-assets/')),
-    'When Enka and mirror CDNs fail, current banner portraits should fall back to AurumAscend storage');
+  assert.ok(currentFeaturedIcons.some(item => item.src === 'https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Anastasya.png'),
+    'A new character without a registered storage portrait should fall back to the mirrored non-Side icon');
+  assert.ok(currentFeaturedIcons.some(item => item.src.includes('/storage/v1/object/public/aurum-assets/')),
+    'Characters with registered artwork should fall back to AurumAscend storage when the primary CDN fails');
 
   await page.waitForFunction(() => Array.from(document.querySelectorAll('.banner-four-star-icons img')).length >= 6 &&
     Array.from(document.querySelectorAll('.banner-four-star-icons img')).every(image => image.complete && image.naturalWidth > 0));
