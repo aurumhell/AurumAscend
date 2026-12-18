@@ -125,13 +125,20 @@ try {
     await context.setOffline(true);
     await page.locator('input[data-character-action="planned"][data-character-id="furina"]').check();
     await page.waitForFunction(() => document.querySelector('#my-planned-count')?.textContent === '1');
+    await page.waitForFunction(() => new Promise(resolve => {
+      const request = indexedDB.open('aurumascend-my-teyvat', 1);
+      request.onerror = () => resolve(false);
+      request.onsuccess = () => {
+        const get = request.result.transaction('documents', 'readonly').objectStore('documents').get('guest');
+        get.onerror = () => resolve(false);
+        get.onsuccess = () => resolve(Boolean(get.result?.state?.roster?.furina?.planned));
+      };
+    }));
     const offlineCopy = await page.evaluate(async () => new Promise((resolve, reject) => {
       const request = indexedDB.open('aurumascend-my-teyvat', 1);
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
-        const db = request.result;
-        const transaction = db.transaction('documents', 'readonly');
-        const get = transaction.objectStore('documents').get('guest');
+        const get = request.result.transaction('documents', 'readonly').objectStore('documents').get('guest');
         get.onerror = () => reject(get.error);
         get.onsuccess = () => resolve(Boolean(get.result?.state?.roster?.furina?.planned));
       };
