@@ -429,6 +429,9 @@
     updateCharacter,
     updateProfile,
     applyWishHistoryToRoster,
+    parseCharacterRosterImport,
+    parseCharacterRosterCsv,
+    applyCharacterRosterImport,
     summary,
     hasUserData
   };
