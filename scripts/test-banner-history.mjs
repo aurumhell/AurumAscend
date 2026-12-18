@@ -7,13 +7,13 @@ const records = data.records;
 const iconCatalog = JSON.parse(await readFile(new URL('../data/wish-item-assets.json', import.meta.url), 'utf8'));
 const bannersHtml = await readFile(new URL('../banners.html', import.meta.url), 'utf8');
 const normalizeIconKey = value => String(value || '').toLowerCase()
-  .normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/_/g, '-')
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/_/g, '-')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const iconKeys = new Set(Object.values(iconCatalog.items || {})
   .filter(item => item.kind === 'character' && item.image)
   .map(item => {
     const filename = new URL(item.image).pathname.split('/').pop()
-      .replace(/^UI_AvatarIcon_Side_/i, '').replace(/\\.[^.]+$/, '');
+      .replace(/^UI_AvatarIcon_Side_/i, '').replace(/\.[^.]+$/, '');
     return normalizeIconKey(filename);
   }));
 const currentBannerCharacterKeys = [
