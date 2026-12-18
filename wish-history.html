@@ -105,9 +105,26 @@
         <div class="wish-lab-upload-icon">↑</div>
         <strong>Перетащи файл сюда</strong>
         <span>или нажми, чтобы выбрать на устройстве</span>
-        <small>Поддерживаются UIGF JSON v3/v4, JSON API/AurumAscend, XLSX, XLS и CSV · обработка в браузере</small>
+        <small>Поддерживаются Paimon.moe JSON, UIGF JSON v3/v4, JSON API/AurumAscend, XLSX, XLS и CSV · обработка в браузере</small>
         <input id="file-input" type="file" accept=".xlsx,.xls,.csv,.json,application/json,text/csv" hidden>
       </div>
+      <section id="paimon-account-picker" class="wish-lab-paimon-picker" hidden>
+        <div>
+          <span class="wish-lab-step">PAIMON.MOE · ACCOUNT SELECT</span>
+          <h3>Выбери аккаунт из экспорта</h3>
+          <p>В одном JSON Paimon.moe может быть несколько UID. Выбери один — его записи будут объединены с локальной историей только этого UID.</p>
+        </div>
+        <label class="wish-lab-field" for="paimon-account-select">
+          <span>Игровой аккаунт</span>
+          <select id="paimon-account-select" class="wish-lab-control"></select>
+        </label>
+        <p id="paimon-account-info" class="wish-lab-message" role="status" aria-live="polite"></p>
+        <div class="wish-lab-actions">
+          <button id="paimon-import-selected" class="wish-lab-button wish-lab-button-primary" type="button">Импортировать выбранный UID <span>↗</span></button>
+          <button id="paimon-cancel-import" class="wish-lab-button wish-lab-button-ghost" type="button">Отмена</button>
+        </div>
+      </section>
+      <p class="wish-lab-paimon-help">Переносишь историю из Paimon.moe? Открой <a href="https://paimon.moe/" target="_blank" rel="noopener noreferrer">Paimon.moe → Settings → Export &amp; Import Data → Download Data</a>, затем загрузи полученный JSON сюда. Если в нём несколько UID, можно выбрать нужный отдельно. Файл обрабатывается в этом браузере.</p>
       <div class="wish-lab-or"><span>ИЛИ ВСТАВЬ JSON</span></div>
       <label class="wish-lab-label" for="json-input">Данные истории</label>
       <textarea id="json-input" class="wish-lab-textarea" rows="5" spellcheck="false" placeholder='Вставь UIGF JSON или объект истории с полем "list" / "pulls"...'></textarea>
@@ -117,7 +134,7 @@
       </div>
       <p id="import-message" class="wish-lab-message" role="status" aria-live="polite">Файл обрабатывается локально. Импорт объединяется с сохранённой историей, а дубликаты удаляются.</p>
       <div class="wish-lab-backup-actions" aria-label="Резервная копия истории">
-        <button id="export-button" class="wish-lab-button wish-lab-button-small" type="button" disabled>Скачать копию UIGF 4.2 ↓</button>
+        <button id="export-button" class="wish-lab-button wish-lab-button-small" type="button" disabled>Скачать JSON (UIGF 4.2) ↓</button>
         <button id="save-google-drive-button" class="wish-lab-button wish-lab-button-primary wish-lab-button-small" type="button" disabled>Сохранить в Google Drive <span>↗</span></button>
         <button id="clear-history-button" class="wish-lab-button wish-lab-button-danger wish-lab-button-small" type="button" disabled>Очистить локальную историю</button>
       </div>
