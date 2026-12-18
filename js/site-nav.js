@@ -39,10 +39,19 @@
   let mobileLinks = null;
 
   function renderLinks(target, mobile = false) {
-    target.innerHTML = links.map(item =>
-      '<a class="site-nav-link' + (item.key === active ? ' is-active' : '') + '" href="' + item.href + '">' +
-      (language === 'en' ? item.en : item.ru) + '</a>'
-    ).join('');
+    target.innerHTML = links.map(item => {
+      const isAccount = item.key === 'account';
+      const label = language === 'en' ? item.en : item.ru;
+      const content = isAccount
+        ? '<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4.25"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg>'
+        : label;
+      const accessibility = isAccount
+        ? ' aria-label="' + label + '" title="' + label + '"'
+        : '';
+      return '<a class="site-nav-link' + (item.key === active ? ' is-active' : '') +
+        (isAccount ? ' site-nav-link-account' : '') + '" href="' + item.href + '"' + accessibility + '>' +
+        content + '</a>';
+    }).join('');
     if (mobile) target.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
   }
   function renderNav() {
