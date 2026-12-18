@@ -65,10 +65,10 @@
     if (!source) return [];
     try {
       const fileName = decodeURIComponent(new URL(source).pathname.split('/').pop() || '');
-      if (!/^UI_AvatarIcon_(?:Side_)?[A-Za-z0-9_]+\\.png$/i.test(fileName)) return [];
+      if (!/^UI_AvatarIcon_(?:Side_)?[A-Za-z0-9_]+\.png$/i.test(fileName)) return [];
       const standardName = fileName.replace(/^UI_AvatarIcon_Side_/i, 'UI_AvatarIcon_');
-      const standardStem = standardName.replace(/\\.png$/i, '');
-      const sideStem = fileName.replace(/\\.png$/i, '');
+      const standardStem = standardName.replace(/\.png$/i, '');
+      const sideStem = fileName.replace(/\.png$/i, '');
       return [
         'https://gi.yatta.moe/assets/UI/' + fileName,
         'https://static.nanoka.cc/gi/UI/' + sideStem + '.webp',
@@ -167,13 +167,17 @@
 
   function loadImageCandidates(image, candidates) {
     let index = 0;
+    const token = String((Number(image.dataset.candidateLoadToken) || 0) + 1);
+    image.dataset.candidateLoadToken = token;
     const next = () => {
+      if (image.dataset.candidateLoadToken !== token) return;
       if (index >= candidates.length) {
         image.hidden = true;
         image.classList.add('is-unavailable');
         return;
       }
       image.hidden = false;
+      image.classList.remove('is-unavailable');
       image.src = candidates[index++];
     };
     image.addEventListener('error', next);
@@ -342,32 +346,4 @@
 
   window.AurumBannerAssetsReady = assetsReady;
   window.AurumBannerAssetsEnhanced = enhancedAssetsReady;
-
-  window.AurumBannerAssetsReady = assetsReady;
-
-  assetsReady.then(assets => {
-    const characters = assets.characters || {};
-    const weapons = assets.weapons || {};
-    renderCurrentCharacterIcons(assets);
-
-    document.querySelectorAll('img[data-character-asset]').forEach(image => {
-      bindCharacterFallback(image);
-      const characterAssets = characters[normalizeId(image.dataset.characterAsset)] || {};
-      setFallback(image, characterAssets['splash-art'] || characterAssets.splashArt ||
-        characterAssets.portrait || characterAssets.card || characterAssets.icon || '');
-    });
-
-    document.querySelectorAll('[data-weapon-banner]').forEach(host => {
-      const image = host.querySelector('img');
-      if (!image) return;
-      image.addEventListener('error', () => renderWeaponFallback(host, weapons), { once: true });
-      if (image.complete && image.naturalWidth === 0) renderWeaponFallback(host, weapons);
-    });
-
-    document.querySelectorAll('img[data-weapon-asset]').forEach(image => {
-      const weaponAssets = weapons[normalizeId(image.dataset.weaponAsset)] || {};
-      const url = weaponAssets.artwork || weaponAssets['ascended-icon'] || weaponAssets.icon || '';
-      if (url) image.src = url;
-    });
-  }).catch(error => console.warn('Banner asset registry unavailable:', error));
 })();
