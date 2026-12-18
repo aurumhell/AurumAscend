@@ -2,6 +2,17 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
+const helperBytes = await readFile(new URL('./get-genshin-wish-url.ps1', new URL('../scripts/', import.meta.url)));
+assert.deepEqual(
+  [...helperBytes.subarray(0, 3)],
+  [0xef, 0xbb, 0xbf],
+  'The downloaded PowerShell helper must include a UTF-8 BOM for Windows PowerShell 5.1.'
+);
+assert.ok(
+  helperBytes.toString('utf8').includes('Не удалось прочитать лог игры:'),
+  'The PowerShell helper must preserve its Russian diagnostic text as UTF-8.'
+);
+
 const source = await readFile(new URL('../js/my-teyvat-core.js', import.meta.url), 'utf8');
 const sandbox = { Date, JSON, Set, Map, Object, String, Number, Boolean, Math };
 runInNewContext(source, sandbox);
