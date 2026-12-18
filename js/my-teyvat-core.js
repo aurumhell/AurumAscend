@@ -166,6 +166,233 @@
     return { state: nextState, changed, matched: counts.size };
   }
 
+
+  const ROSTER_IMPORT_NAME_KEYS = new Set([
+    'name', 'character', 'charactername', 'avatarname', 'localizedname',
+    'displayname', 'nickname', 'nameen', 'nameru', 'namejp', 'namezh',
+    'rolename', 'персонаж', 'имя', 'имяперсонажа', 'названиеперсонажа',
+    '角色名', '角色名称', '名字', 'キャラクター', 'キャラ名'
+  ].map(normalizeRosterImportField));
+  const ROSTER_IMPORT_ID_KEYS = new Set([
+    'key', 'id', 'avatarid', 'avatar_id', 'characterid', 'character_id',
+    'avatarcode', 'characterkey', 'gameid', 'avatar'
+  ].map(normalizeRosterImportField));
+  const ROSTER_IMPORT_LEVEL_KEYS = new Set([
+    'level', 'lv', 'charlevel', 'characterlevel', 'avatarlevel',
+    'currentlevel', '角色等级', '等级', 'レベル', 'уровень'
+  ].map(normalizeRosterImportField));
+  const ROSTER_IMPORT_CONSTELLATION_KEYS = new Set([
+    'constellation', 'constellationlevel', 'activedconstellationnum',
+    'activeconstellationnum', 'cons', 'c', '命座', '命之座', '星座',
+    'созвездие', 'уровеньсозвездия'
+  ].map(normalizeRosterImportField));
+
+  function normalizeRosterImportField(value) {
+    return String(value ?? '').toLowerCase().normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .replace(/[^a-z0-9\p{L}]/gu, '');
+  }
+
+  function rosterImportNumber(value, maximum) {
+    if (value && typeof value === 'object') {
+      value = value.level ?? value.value ?? value.count ?? value.current ?? value.constellation;
+    }
+    if (typeof value === 'string') {
+      const match = value.match(/-?\d+/);
+      if (!match) return null;
+      value = match[0];
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number)) return null;
+    return Math.max(0, Math.min(maximum, Math.trunc(number)));
+  }
+
+  function rosterImportField(record, acceptedKeys) {
+    if (!record || typeof record !== 'object' || Array.isArray(record)) return undefined;
+    for (const [key, value] of Object.entries(record)) {
+      if (acceptedKeys.has(normalizeRosterImportField(key))) return value;
+    }
+    return undefined;
+  }
+
+  function rosterImportAliases(characters) {
+    const aliases = new Map();
+    const add = (value, id) => {
+      if (value === undefined || value === null || value === '') return;
+      const normalized = normalizeCharacterLookupKey(value);
+      if (normalized && !aliases.has(normalized)) aliases.set(normalized, id);
+    };
+    for (const character of Array.isArray(characters) ? characters : []) {
+      const id = String(character?.key || character?.id || '')
+        .toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!id) continue;
+      for (const value of [
+        character.key, character.id, character.name, character.nameRu,
+        character.nameEn, character.name_ru, character.name_en,
+        character.nameJP, character.nameZh, character.title
+      ]) add(value, id);
+      for (const group of [character.names, character.translations, character.localizedNames]) {
+        if (group && typeof group === 'object') {
+          for (const value of Object.values(group)) add(value, id);
+        }
+      }
+    }
+    return aliases;
+  }
+
+  function rosterImportCandidate(record, parentKey, aliases) {
+    if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
+    const nested = [record.character, record.avatar, record.char, record.role]
+      .find(value => value && typeof value === 'object' && !Array.isArray(value));
+    const nameValue = rosterImportField(record, ROSTER_IMPORT_NAME_KEYS);
+    const nestedName = nested && rosterImportField(nested, ROSTER_IMPORT_NAME_KEYS);
+    const identityValues = [
+      nameValue, nestedName,
+      rosterImportField(record, ROSTER_IMPORT_ID_KEYS),
+      nested && rosterImportField(nested, ROSTER_IMPORT_ID_KEYS),
+      parentKey
+    ];
+    let id = '';
+    for (const value of identityValues) {
+      const candidate = value && typeof value === 'object'
+        ? (value.name ?? value.key ?? value.id ?? '')
+        : value;
+      const normalized = normalizeCharacterLookupKey(candidate);
+      if (normalized && aliases.has(normalized)) {
+        id = aliases.get(normalized);
+        break;
+      }
+    }
+    if (!id) return null;
+
+    const rawLevel = rosterImportField(record, ROSTER_IMPORT_LEVEL_KEYS) ??
+      (nested && rosterImportField(nested, ROSTER_IMPORT_LEVEL_KEYS));
+    const rawConstellation = rosterImportField(record, ROSTER_IMPORT_CONSTELLATION_KEYS) ??
+      (nested && rosterImportField(nested, ROSTER_IMPORT_CONSTELLATION_KEYS));
+    const level = rawLevel === undefined ? null : rosterImportNumber(rawLevel, 90);
+    const constellation = rawConstellation === undefined ? null : rosterImportNumber(rawConstellation, 6);
+    if (level === null && constellation === null) return null;
+    return { id, level, constellation };
+  }
+
+  function parseCharacterRosterImport(source, characters) {
+    if (!source || (typeof source !== 'object' && !Array.isArray(source))) {
+      return { entries: [], matched: 0 };
+    }
+    const aliases = rosterImportAliases(characters);
+    const entries = new Map();
+    const visited = new WeakSet();
+    let scanned = 0;
+
+    function visit(value, parentKey = '', depth = 0) {
+      if (!value || typeof value !== 'object' || depth > 12 || visited.has(value)) return;
+      visited.add(value);
+      scanned += 1;
+      if (scanned > 30000) return;
+
+      if (Array.isArray(value)) {
+        for (const item of value) visit(item, '', depth + 1);
+        return;
+      }
+
+      const candidate = rosterImportCandidate(value, parentKey, aliases);
+      if (candidate) {
+        const previous = entries.get(candidate.id) || { id: candidate.id, level: null, constellation: null };
+        entries.set(candidate.id, {
+          id: candidate.id,
+          level: candidate.level === null ? previous.level : candidate.level,
+          constellation: candidate.constellation === null ? previous.constellation : candidate.constellation
+        });
+      }
+      for (const [key, child] of Object.entries(value)) {
+        if (child && typeof child === 'object') visit(child, key, depth + 1);
+      }
+    }
+
+    visit(source);
+    return { entries: [...entries.values()], matched: entries.size };
+  }
+
+  function parseCharacterRosterCsv(source, characters) {
+    const text = String(source ?? '').replace(/^\uFEFF/, '');
+    if (!text.trim()) return { entries: [], matched: 0 };
+    const firstLine = text.split(/\r?\n/, 1)[0] || '';
+    const delimiters = [',', ';', '\t'];
+    const delimiter = delimiters.sort((a, b) =>
+      firstLine.split(b).length - firstLine.split(a).length
+    )[0];
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let quoted = false;
+    for (let index = 0; index < text.length; index += 1) {
+      const char = text[index];
+      if (quoted) {
+        if (char === '"' && text[index + 1] === '"') {
+          cell += '"';
+          index += 1;
+        } else if (char === '"') quoted = false;
+        else cell += char;
+      } else if (char === '"' && cell === '') quoted = true;
+      else if (char === delimiter) {
+        row.push(cell);
+        cell = '';
+      } else if (char === '\n' || char === '\r') {
+        if (char === '\r' && text[index + 1] === '\n') index += 1;
+        row.push(cell);
+        if (row.some(value => String(value).trim())) rows.push(row);
+        row = [];
+        cell = '';
+      } else cell += char;
+    }
+    row.push(cell);
+    if (row.some(value => String(value).trim())) rows.push(row);
+    if (rows.length < 2) return { entries: [], matched: 0 };
+
+    const headerIndex = rows.findIndex(candidate => {
+      const normalized = candidate.map(normalizeRosterImportField);
+      const hasName = normalized.some(key => ROSTER_IMPORT_NAME_KEYS.has(key));
+      const hasStats = normalized.some(key =>
+        ROSTER_IMPORT_LEVEL_KEYS.has(key) || ROSTER_IMPORT_CONSTELLATION_KEYS.has(key)
+      );
+      return hasName && hasStats;
+    });
+    if (headerIndex < 0) return { entries: [], matched: 0 };
+
+    const headers = rows[headerIndex];
+    const records = rows.slice(headerIndex + 1).map(values => {
+      const record = {};
+      headers.forEach((header, index) => {
+        record[header] = values[index] ?? '';
+      });
+      return record;
+    });
+    return parseCharacterRosterImport(records, characters);
+  }
+
+  function applyCharacterRosterImport(state, entries, timestamp = isoNow()) {
+    const nextState = normalizeState(clone(state));
+    const changed = [];
+    for (const item of Array.isArray(entries) ? entries : []) {
+      const id = String(item?.id || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!id) continue;
+      const current = nextState.roster[id] || {
+        owned: false, planned: false, level: 1, targetLevel: 90, constellation: 0
+      };
+      const patch = { owned: true, planned: false };
+      const level = rosterImportNumber(item.level, 90);
+      const constellation = rosterImportNumber(item.constellation, 6);
+      if (level !== null && level > 0) patch.level = level;
+      if (constellation !== null) patch.constellation = constellation;
+      const updated = updateCharacter(nextState, id, patch, timestamp);
+      const before = JSON.stringify(current);
+      const after = JSON.stringify(updated.roster[id]);
+      Object.assign(nextState, updated);
+      if (before !== after) changed.push({ id, level: patch.level ?? current.level, constellation: patch.constellation ?? current.constellation });
+    }
+    return { state: nextState, changed };
+  }
+
   function summary(state) {
     const normalized = normalizeState(state);
     const entries = Object.values(normalized.roster);
