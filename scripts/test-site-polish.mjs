@@ -76,9 +76,10 @@ assert(tierList.includes('Источники и рамки оценки'),
 
 assert(characterDetail.includes('relativeDamagePercent'));
 assert(characterDetail.includes('weaponComparisonNote'));
-assert(characterDetail.includes('refinement'),
-  'Weapon comparison metadata must include refinement.');
-assert(characterDetail.includes('неподтверждённые проценты не подставляются'));
+assert(characterDetail.includes('relativeDamageReference'));
+assert(characterDetail.includes('referenceRefinement'));
+assert(characterDetail.includes('оба оружия и оба уровня пробуждения'),
+  'Weapon comparisons must name both weapons and both refinement levels.');
 
 assert(css.includes('@media (max-width: 560px)'));
 assert(css.includes('body[data-page="weapons"] .weapons-shell'));
