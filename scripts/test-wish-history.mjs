@@ -120,9 +120,9 @@ assert.equal(paimonAccount.rows[0].gacha_type,'301');
 assert.equal(paimonAccount.rows[0].name,'Furina');
 assert.equal(paimonAccount.rows[0].rank_type,5);
 assert.equal(paimonAccount.rows[0].item_id,'10000089');
-assert.equal(paimonAccount.rows[2].gacha_type,'302');
-assert.equal(paimonAccount.rows[2].name,"Wolf's Gravestone");
-assert.equal(paimonAccount.rows[2].item_id,'11501');
+assert.equal(paimonAccount.rows[3].gacha_type,'302');
+assert.equal(paimonAccount.rows[3].name,"Wolf's Gravestone");
+assert.equal(paimonAccount.rows[3].item_id,'11501');
 
 const existingPaimonMatch = [{
   id:'900001', uid:'700000001', gacha_type:'301',
@@ -140,7 +140,7 @@ assert.equal(paimonExportUigf.hk4e[0].list.length,4);
 assert.ok(paimonExportUigf.hk4e[0].list.every(row=>/^\d{1,19}$/.test(row.id)),'Exported UIGF record IDs must be numeric strings.');
 assert.equal(new Set(paimonExportUigf.hk4e[0].list.map(row=>row.id)).size,4,'Every generated UIGF record ID must be unique.');
 assert.equal(paimonExportUigf.hk4e[0].list[0].item_id,'10000089');
-assert.equal(paimonExportUigf.hk4e[0].list[2].gacha_type,'302');
+assert.equal(paimonExportUigf.hk4e[0].list[3].gacha_type,'302');
 
 const duplicateIdExport = Core.exportUigf([
   {id:'12345',gacha_type:'301',time:'2026-12-16 10:00:00',name:'Furina',rank_type:'5',item_id:'10000089'},
