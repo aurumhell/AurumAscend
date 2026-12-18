@@ -3,23 +3,25 @@
 
   const $ = id => document.getElementById(id);
   const auth = window.AurumAuth;
-  const form = $('auth-form');
-  const recoveryForm = $('recovery-form');
-  let mode = 'login';
-  let recoveryActive = new URLSearchParams(location.search).get('mode') === 'recovery';
-  let currentUser = null;
-  let passwordChangeFromSettings = false;
+  const authForm = $('auth-form');
+  const otpForm = $('otp-form');
+  const tabs = $('account-tabs');
 
-  function setStatus(message, kind = 'info') {
-    const node = $('account-status');
-    node.textContent = message || '';
-    node.dataset.kind = kind;
-  }
+  let mode = 'login';
+  let pendingEmail = '';
+  let pendingDisplayName = '';
+  let resendTimer = null;
 
   function setVisible(node, visible, displayWhenVisible = '') {
     if (!node) return;
     node.hidden = !visible;
     node.style.display = visible ? displayWhenVisible : 'none';
+  }
+
+  function setStatus(message, kind = 'info') {
+    const node = $('account-status');
+    node.textContent = message || '';
+    node.dataset.kind = kind;
   }
 
   function setMode(nextMode) {
@@ -29,142 +31,176 @@
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-selected', String(active));
     });
+
     setVisible($('display-name-field'), mode === 'signup', 'grid');
-    setVisible($('confirm-password-field'), mode === 'signup', 'grid');
-    $('auth-password').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
     $('account-form-title').textContent = mode === 'signup' ? 'Создать аккаунт' : 'Вход в AurumAscend';
-    $('auth-submit').textContent = mode === 'signup' ? 'Зарегистрироваться' : 'Войти';
-    setVisible($('password-reset-button'), mode === 'login');
+    $('auth-submit').textContent = mode === 'signup' ? 'Отправить код для регистрации' : 'Получить код для входа';
     setStatus('');
   }
 
-  function showSession(user) {
-    currentUser = user || null;
-    setVisible($('auth-card'), !user && !recoveryActive);
-    setVisible($('account-session'), Boolean(user) && !recoveryActive);
-    if (user) $('account-user-email').textContent = user.email || 'Аккаунт подтверждён';
+  function showOtpForm(email, signup) {
+    setVisible(tabs, false);
+    setVisible(authForm, false);
+    setVisible(otpForm, true, 'grid');
+    $('otp-code').value = '';
+    $('otp-copy').textContent = 'Мы отправили шестизначный код на ' + email + '. Введи его здесь, чтобы ' +
+      (signup ? 'подтвердить почту и создать аккаунт.' : 'войти в аккаунт.');
+    $('otp-code').focus();
   }
 
-  function showPasswordForm(fromSettings = false) {
-    recoveryActive = true;
-    passwordChangeFromSettings = Boolean(fromSettings);
-    setVisible($('auth-card'), false);
-    setVisible($('account-session'), false);
-    setVisible(recoveryForm, true, 'grid');
-    $('recovery-form-title').textContent = 'Новый пароль';
-    setVisible($('recovery-cancel-button'), Boolean(fromSettings));
+  function returnToEmailForm() {
+    if (resendTimer) {
+      clearInterval(resendTimer);
+      resendTimer = null;
+    }
+    pendingEmail = '';
+    pendingDisplayName = '';
+    setVisible(otpForm, false);
+    setVisible(authForm, true, 'grid');
+    setVisible(tabs, true, 'grid');
+    $('otp-resend-button').disabled = false;
+    $('otp-resend-button').textContent = 'Отправить код повторно';
+    $('otp-code').value = '';
     setStatus('');
+  }
+
+  function startResendCooldown(seconds = 60) {
+    if (resendTimer) clearInterval(resendTimer);
+    const button = $('otp-resend-button');
+    let remaining = seconds;
+    button.disabled = true;
+
+    const update = () => {
+      button.textContent = remaining > 0
+        ? 'Повторить через ' + remaining + ' с'
+        : 'Отправить код повторно';
+      if (remaining <= 0) {
+        clearInterval(resendTimer);
+        resendTimer = null;
+        button.disabled = false;
+      }
+      remaining -= 1;
+    };
+
+    update();
+    resendTimer = setInterval(update, 1000);
+  }
+
+  async function sendCode(email, signup, displayName) {
+    if (!auth?.available) {
+      throw new Error('Сервис авторизации недоступен. Обнови страницу и попробуй снова.');
+    }
+
+    const { error } = await auth.sendEmailOtp(email, {
+      shouldCreateUser: signup,
+      displayName
+    });
+    if (error) throw error;
+
+    pendingEmail = email;
+    pendingDisplayName = displayName || '';
+    showOtpForm(email, signup);
+    startResendCooldown(60);
+
+    setStatus(
+      'Код отправлен. Проверь входящие и папку «Спам».',
+      'success'
+    );
   }
 
   document.querySelectorAll('[data-auth-mode]').forEach(button => {
     button.addEventListener('click', () => setMode(button.dataset.authMode));
   });
 
-  $('change-password-button').addEventListener('click', () => showPasswordForm(true));
-  $('recovery-cancel-button').addEventListener('click', () => {
-    if (!passwordChangeFromSettings) return;
-    recoveryActive = false;
-    passwordChangeFromSettings = false;
-    setVisible(recoveryForm, false);
-    setVisible($('recovery-cancel-button'), false);
-    showSession(currentUser);
-    setStatus('');
-  });
-
-  form.addEventListener('submit', async event => {
+  authForm.addEventListener('submit', async event => {
     event.preventDefault();
+
     if (!auth?.available) {
       setStatus('Не удалось загрузить модуль авторизации. Проверь соединение и обнови страницу.', 'error');
       return;
     }
-    const email = $('auth-email').value.trim().toLowerCase();
-    const password = $('auth-password').value;
-    const submit = $('auth-submit');
-    if (password.length < 8) {
-      setStatus('Пароль должен содержать не менее 8 символов.', 'error');
-      return;
-    }
-    if (mode === 'signup' && password !== $('auth-password-confirm').value) {
-      setStatus('Пароли не совпадают.', 'error');
-      return;
-    }
-    submit.disabled = true;
-    setStatus(mode === 'signup' ? 'Создаём аккаунт…' : 'Входим…');
-    try {
-      if (mode === 'signup') {
-        const { data, error } = await auth.signUp(email, password, $('display-name').value);
-        if (error) throw error;
-        if (data.session) {
-          location.href = 'my-teyvat.html';
-          return;
-        }
-        setStatus('Почти готово! Открой письмо от Supabase и подтверди адрес электронной почты. После подтверждения вернись на сайт и войди.', 'success');
-        form.reset();
-      } else {
-        const { data, error } = await auth.signIn(email, password);
-        if (error) throw error;
-        if (data.session) {
-          location.href = 'my-teyvat.html';
-          return;
-        }
-        setStatus('Вход не завершён. Проверь электронную почту и подтверди адрес.');
-      }
-    } catch (error) {
-      setStatus(error?.message || 'Не удалось выполнить запрос. Попробуй ещё раз.', 'error');
-    } finally {
-      submit.disabled = false;
-    }
-  });
 
-  $('password-reset-button').addEventListener('click', async () => {
-    if (!auth?.available) {
-      setStatus('Модуль авторизации недоступен. Проверь соединение и обнови страницу.', 'error');
-      return;
-    }
     const email = $('auth-email').value.trim().toLowerCase();
+    const displayName = $('display-name').value.trim();
+
     if (!email) {
       $('auth-email').focus();
-      setStatus('Сначала введи адрес электронной почты.', 'error');
+      setStatus('Введи адрес электронной почты.', 'error');
       return;
     }
-    const button = $('password-reset-button');
+    if (mode === 'signup' && displayName.length > 60) {
+      setStatus('Имя должно быть не длиннее 60 символов.', 'error');
+      return;
+    }
+
+    const button = $('auth-submit');
     button.disabled = true;
+    setStatus(mode === 'signup' ? 'Отправляем код для регистрации…' : 'Отправляем код для входа…');
+
     try {
-      const { error } = await auth.sendPasswordReset(email);
-      if (error) throw error;
-      setStatus('Если для этого адреса есть аккаунт, письмо со ссылкой для смены пароля уже отправлено.', 'success');
+      await sendCode(email, mode === 'signup', displayName);
     } catch (error) {
-      setStatus(error?.message || 'Не удалось отправить письмо.', 'error');
+      setStatus(error?.message || 'Не удалось отправить код. Попробуй позже.', 'error');
     } finally {
       button.disabled = false;
     }
   });
 
-  recoveryForm.addEventListener('submit', async event => {
+  $('otp-code').addEventListener('input', () => {
+    $('otp-code').value = $('otp-code').value.replace(/\\D/g, '').slice(0, 6);
+  });
+
+  otpForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!auth?.available) return setStatus('Модуль авторизации недоступен.', 'error');
-    const password = $('recovery-password').value;
-    if (password.length < 8 || password !== $('recovery-password-confirm').value) {
-      return setStatus('Проверь пароль: не менее 8 символов, оба поля должны совпадать.', 'error');
+
+    if (!auth?.available || !pendingEmail) {
+      setStatus('Сначала запроси код на электронную почту.', 'error');
+      return;
     }
-    const button = recoveryForm.querySelector('button[type="submit"]');
+
+    const token = $('otp-code').value.trim();
+    if (!/^\\d{6}$/.test(token)) {
+      setStatus('Введи все 6 цифр из письма.', 'error');
+      $('otp-code').focus();
+      return;
+    }
+
+    const button = $('otp-submit');
     button.disabled = true;
+    setStatus('Проверяем код…');
+
     try {
-      const { error } = await auth.updatePassword(password);
+      const { data, error } = await auth.verifyEmailOtp(pendingEmail, token);
       if (error) throw error;
-      recoveryActive = false;
-      passwordChangeFromSettings = false;
-      setVisible($('recovery-cancel-button'), false);
-      setVisible(recoveryForm, false);
-      showSession((await auth.client.auth.getSession()).data.session?.user || null);
-      setStatus('Пароль изменён. Теперь можно пользоваться аккаунтом.', 'success');
-      history.replaceState({}, '', 'account.html');
+
+      const session = data?.session || (await auth.client.auth.getSession()).data?.session;
+      if (!session?.user) {
+        throw new Error('Код принят, но сессию создать не удалось. Попробуй войти ещё раз.');
+      }
+      location.href = 'my-teyvat.html';
     } catch (error) {
-      setStatus(error?.message || 'Не удалось изменить пароль.', 'error');
+      setStatus(error?.message || 'Код неверный или срок его действия истёк. Запроси новый код.', 'error');
+      $('otp-code').focus();
+      $('otp-code').select();
     } finally {
       button.disabled = false;
     }
   });
+
+  $('otp-resend-button').addEventListener('click', async () => {
+    if (!pendingEmail) return;
+    const button = $('otp-resend-button');
+    button.disabled = true;
+    try {
+      await sendCode(pendingEmail, mode === 'signup', pendingDisplayName);
+    } catch (error) {
+      setStatus(error?.message || 'Не удалось отправить новый код.', 'error');
+      button.disabled = false;
+      button.textContent = 'Отправить код повторно';
+    }
+  });
+
+  $('otp-change-email').addEventListener('click', returnToEmailForm);
 
   $('sign-out-button').addEventListener('click', async () => {
     if (!auth?.available) return;
@@ -173,8 +209,10 @@
     try {
       const { error } = await auth.signOut();
       if (error) throw error;
-      showSession(null);
-      setStatus('Ты вышел из аккаунта. Локальные данные останутся сохранены на этом устройстве.', 'success');
+      setVisible($('auth-card'), true, 'block');
+      setVisible($('account-session'), false);
+      returnToEmailForm();
+      setStatus('Ты вышел из аккаунта.', 'success');
     } catch (error) {
       setStatus(error?.message || 'Не удалось выйти из аккаунта.', 'error');
     } finally {
@@ -182,26 +220,40 @@
     }
   });
 
+  function showSession(user) {
+    setVisible($('auth-card'), !user, 'block');
+    setVisible($('account-session'), Boolean(user), 'block');
+    if (user) $('account-user-email').textContent = user.email || 'Аккаунт подтверждён';
+  }
+
   async function init() {
     if (!auth?.available) {
       setStatus('Не удалось загрузить Supabase Auth. Проверь соединение или настройки подключения.', 'error');
       return;
     }
+
     auth.onChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        showPasswordForm(false);
-      } else if (session?.user && !recoveryActive) {
-        showSession(session.user);
-      } else if (!session?.user && !recoveryActive) {
+      const user = session?.user || null;
+      if (user && event === 'SIGNED_IN') {
+        if (pendingEmail) location.href = 'my-teyvat.html';
+        else showSession(user);
+      } else if (!user && !pendingEmail) {
         showSession(null);
       }
     });
+
     const { data, error } = await auth.ready;
-    if (!error && data?.session?.user) showSession(data.session.user);
-    else showSession(null);
-    if (recoveryActive) showPasswordForm(false);
+    if (error) {
+      setStatus('Не удалось проверить сессию. Обнови страницу.', 'error');
+      showSession(null);
+      return;
+    }
+    showSession(data?.session?.user || null);
   }
 
   setMode('login');
-  init();
+  init().catch(error => {
+    console.error('Account initialization failed:', error);
+    setStatus('Не удалось открыть аккаунт. Обнови страницу.', 'error');
+  });
 })();
