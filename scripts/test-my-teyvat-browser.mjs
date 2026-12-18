@@ -38,17 +38,27 @@ const server = createServer(async (req, res) => {
 });
 
 const sdkStub = `
+window.__otpCalls = JSON.parse(localStorage.getItem('otp-calls') || '{"sent":[],"verified":[]}');
+const persistOtpCalls = function () {
+  localStorage.setItem('otp-calls', JSON.stringify(window.__otpCalls));
+};
 window.supabase = {
   createClient: function () {
     return {
       auth: {
         getSession: async function () { return { data: { session: null }, error: null }; },
         onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; },
-        signUp: async function () { return { data: { session: null, user: { id: 'test-user' } }, error: null }; },
-        signInWithPassword: async function () { return { data: { session: null }, error: null }; },
-        signOut: async function () { return { error: null }; },
-        resetPasswordForEmail: async function () { return { error: null }; },
-        updateUser: async function () { return { error: null }; }
+        signInWithOtp: async function (args) {
+          window.__otpCalls.sent.push(args);
+          persistOtpCalls();
+          return { data: { user: null, session: null }, error: null };
+        },
+        verifyOtp: async function (args) {
+          window.__otpCalls.verified.push(args);
+          persistOtpCalls();
+          return { data: { session: { user: { id: 'test-user', email: args.email } } }, error: null };
+        },
+        signOut: async function () { return { error: null }; }
       },
       from: function () { throw new Error('Cloud requests are not expected in this guest-mode test.'); }
     };
@@ -89,21 +99,37 @@ try {
     );
 
     await page.goto(`http://127.0.0.1:${port}/account.html`, { waitUntil:'domcontentloaded' });
+    await page.evaluate(() => localStorage.setItem('otp-calls', JSON.stringify({sent:[],verified:[]})));
     await page.waitForSelector('#auth-form:not([hidden])');
+    const passwordlessForm = await page.locator('#auth-form input[type="password"]').count() === 0;
     await page.locator('[data-auth-mode="signup"]').click();
     await page.locator('#display-name').fill('Traveler');
-    await page.locator('#auth-email').fill('test@example.com');
-    await page.locator('#auth-password').fill('correct-horse-42');
-    await page.locator('#auth-password-confirm').fill('correct-horse-42');
+    await page.locator('#auth-email').fill('new@example.com');
     await page.locator('#auth-submit').click();
-    await page.waitForFunction(() => document.querySelector('#account-status')?.textContent.includes('Почти готово'));
-    const signupUiValid = await page.locator('#account-status').getAttribute('data-kind') === 'success';
+    await page.waitForSelector('#otp-form:not([hidden])');
+    const signupSent = await page.evaluate(() => window.__otpCalls.sent[0]);
+    const signupUiValid = signupSent?.options?.shouldCreateUser === true &&
+      signupSent?.options?.data?.display_name === 'Traveler' &&
+      await page.locator('#account-status').getAttribute('data-kind') === 'success';
+    await page.locator('#otp-code').fill('12a3456');
+    const sanitizedSignupCode = await page.locator('#otp-code').inputValue();
+    await page.locator('#otp-submit').click();
+    await page.waitForURL('**/my-teyvat.html');
+    const signupVerified = await page.evaluate(() => JSON.parse(localStorage.getItem('otp-calls')).verified[0]);
+    const signupOtpValid = signupVerified?.type === 'email' && signupVerified?.token === '123456';
 
-    await page.locator('[data-auth-mode="login"]').click();
-    await page.locator('#auth-email').fill('test@example.com');
-    await page.locator('#password-reset-button').click();
-    await page.waitForFunction(() => document.querySelector('#account-status')?.textContent.includes('письмо'));
-    const resetUiValid = await page.locator('#account-status').getAttribute('data-kind') === 'success';
+    await page.goto(`http://127.0.0.1:${port}/account.html`, { waitUntil:'domcontentloaded' });
+    await page.waitForSelector('#auth-form:not([hidden])');
+    await page.locator('#auth-email').fill('existing@example.com');
+    await page.locator('#auth-submit').click();
+    await page.waitForSelector('#otp-form:not([hidden])');
+    const loginSent = await page.evaluate(() => JSON.parse(localStorage.getItem('otp-calls')).sent[1]);
+    const loginUiValid = loginSent?.options?.shouldCreateUser === false;
+    await page.locator('#otp-code').fill('654321');
+    await page.locator('#otp-submit').click();
+    await page.waitForURL('**/my-teyvat.html');
+    const loginVerified = await page.evaluate(() => JSON.parse(localStorage.getItem('otp-calls')).verified[1]);
+    const loginOtpValid = loginVerified?.type === 'email' && loginVerified?.token === '654321';
 
     await page.goto(`http://127.0.0.1:${port}/my-teyvat.html`, { waitUntil:'domcontentloaded' });
     await page.waitForFunction(() => document.querySelectorAll('#my-character-grid .my-char-card').length === 3);
@@ -151,11 +177,13 @@ try {
     const mobileFit = layout.scrollWidth <= layout.width + 1;
 
     console.log(JSON.stringify({
-      width, signupUiValid, resetUiValid, catalogLoaded, searchValid,
-      ownedStateValid, goalValid, offlineCopy, mobileFit, layout
+      width, passwordlessForm, signupUiValid, signupOtpValid, loginUiValid, loginOtpValid,
+      sanitizedSignupCode, catalogLoaded, searchValid, ownedStateValid, goalValid,
+      offlineCopy, mobileFit, layout
     }));
-    if (!signupUiValid) failures.push(`[${width}px] signup confirmation UI failed`);
-    if (!resetUiValid) failures.push(`[${width}px] password reset UI failed`);
+    if (!passwordlessForm) failures.push(`[${width}px] password field is still present`);
+    if (!signupUiValid || !signupOtpValid || sanitizedSignupCode !== '123456') failures.push(`[${width}px] signup OTP flow failed`);
+    if (!loginUiValid || !loginOtpValid) failures.push(`[${width}px] login OTP flow failed`);
     if (!catalogLoaded) failures.push(`[${width}px] cached character catalog did not load`);
     if (!searchValid) failures.push(`[${width}px] character search failed`);
     if (!ownedStateValid) failures.push(`[${width}px] character ownership/progression controls failed`);
