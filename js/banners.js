@@ -81,7 +81,7 @@
       register(item.name, imageUrl);
       try {
         const fileName = decodeURIComponent(new URL(imageUrl).pathname.split('/').pop() || '');
-        register(fileName.replace(/^UI_AvatarIcon_Side_/i, '').replace(/\\.[^.]+$/, ''), imageUrl);
+        register(fileName.replace(/^UI_AvatarIcon_Side_/i, '').replace(/\.[^.]+$/, ''), imageUrl);
       } catch {
         // Ignore malformed catalog URLs; the remaining aliases are still usable.
       }
