@@ -99,11 +99,9 @@ try {
             $uri.Path = '/gacha_info/api/getGachaLog'
             $uri.Fragment = ''
 
-            $query = [System.Web.HttpUtility]::ParseQueryString($uri.Query)
-            $query.Set('lang', 'en')
-            $query.Set('gacha_type', '301')
-            $query.Set('size', '5')
-            $uri.Query = $query.ToString()
+            $queryParts = @($uri.Query.TrimStart('?').Split('&') | Where-Object { $_ -and $_ -notmatch '^(lang|gacha_type|size)=' })
+            $queryParts += @('lang=en', 'gacha_type=301', 'size=5')
+            $uri.Query = ($queryParts -join '&')
 
             $response = Invoke-RestMethod -Uri $uri.Uri.AbsoluteUri -Method Get -TimeoutSec 10
             if ($response.retcode -eq 0) {
