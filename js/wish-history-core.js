@@ -122,9 +122,9 @@
 
   function extractPaimonAccounts(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return [];
-    const uidKeys = Object.keys(data).filter(key => key.endsWith('wish-uid'));
+    const uidKeys = Object.keys(data).filter(key => key.includes('wish-uid'));
     return uidKeys.map(key => {
-      const prefix = key.slice(0, -'wish-uid'.length);
+      const prefix = key.replace('wish-uid','');
       const uid = text(data[key]);
       const counts = {};
       let total = 0;
@@ -158,7 +158,7 @@
     }
     const uid = text(account.uid);
     const prefix = String(account.prefix ?? '');
-    if (!uid || !Object.keys(data).some(key => key === prefix + 'wish-uid')) {
+    if (!uid || !Object.keys(data).some(key => key.includes('wish-uid') && key.replace('wish-uid','') === prefix)) {
       throw new Error('Не удалось определить UID аккаунта в экспорте Paimon.moe.');
     }
     const characters = dictionaries.characters || {};
@@ -206,6 +206,7 @@
           item_type:kind,
           rank_type:rarity == null ? '' : text(rarity),
           item_id:itemId,
+          source_item_key:itemKey,
           pity:text(pull.pity ?? pull.pityCounter ?? pull.counter ?? ''),
           count:'1'
         });
