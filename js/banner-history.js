@@ -459,11 +459,12 @@
     try {
       const responsePromise = fetch(DATA_URL, { headers:{ Accept:'application/json' } });
       const assetsPromise = window.AurumBannerAssetsReady || Promise.resolve({ characters:{}, weapons:{}, characterAliases:{}, characterIcons:{} });
-      const loaded = await Promise.all([responsePromise, assetsPromise]);
+      const enhancedAssetsPromise = window.AurumBannerAssetsEnhanced || Promise.resolve(null);
+      const loaded = await Promise.all([responsePromise, assetsPromise, enhancedAssetsPromise]);
       const response = loaded[0];
       if (!response.ok) throw new Error('HTTP ' + response.status);
       data = await response.json();
-      if (!receivedEnhancedAssets) assets = loaded[1] || assets;
+      assets = receivedEnhancedAssets ? assets : (loaded[2] || loaded[1] || assets);
       populateVersions();
       renderSources();
       render();
