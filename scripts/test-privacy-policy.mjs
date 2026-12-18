@@ -28,5 +28,13 @@ if (failures.length) {
   console.error(failures.join('\\n'));
   process.exitCode = 1;
 } else {
-  console.log('Privacy policy, homepage disclosures, and Pages publishing checks passed.');
+  
+const policy = await readFile(new URL('../privacy-policy.html', import.meta.url), 'utf8');
+if (!policy.includes('читает игровой лог и кеш Genshin Impact только для извлечения временной ссылки')) {
+  throw new Error('Privacy policy must disclose the local Windows wish URL helper.');
+}
+if (!policy.includes('At each save, Google prompts the user to select an account')) {
+  throw new Error('Privacy policy must explain per-account Google Drive backup isolation.');
+}
+console.log('Privacy policy, homepage disclosures, and Pages publishing checks passed.');
 }
