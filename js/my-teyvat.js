@@ -24,6 +24,11 @@
     return String(character?.key || character?.id || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
   }
 
+  function isExcludedCharacterId(value) {
+    const id = typeof value === 'string' ? value : getCharacterId(value);
+    return id === 'manekin' || id === 'manekina' || /^(aether|lumine)-/.test(id);
+  }
+
   function characterName(character) {
     if (isEnglish()) return character?.name || character?.nameEn || character?.key || 'Unknown';
     const known = window.AurumI18n?.getKnownName?.('characters', character?.name || '', character?.key || '');
@@ -55,7 +60,13 @@
   }
 
   function renderStats() {
-    const stats = core.summary(state);
+    const visibleState = {
+      ...state,
+      roster: Object.fromEntries(
+        Object.entries(state.roster).filter(([id]) => !isExcludedCharacterId(id))
+      )
+    };
+    const stats = core.summary(visibleState);
     $('my-owned-count').textContent = String(stats.owned);
     $('my-planned-count').textContent = String(stats.planned);
     $('my-leveling-count').textContent = String(stats.leveling);
@@ -131,6 +142,7 @@
   function renderGoals() {
     const host = $('my-goal-list');
     const items = Object.entries(state.roster).map(([id, entry]) => {
+      if (isExcludedCharacterId(id)) return null;
       if (!entry || (!entry.planned && !(entry.owned && Number(entry.targetLevel) > Number(entry.level)))) return null;
       const character = characters.find(item => getCharacterId(item) === id);
       return {id, entry, name: character ? characterName(character) : id};
@@ -332,12 +344,16 @@
   async function loadCatalog() {
     try {
       const row = await window.GenshinSupabase.getCharacterCatalog();
-      characters = Array.isArray(row.characters) ? row.characters : [];
+      characters = Array.isArray(row.characters)
+        ? row.characters.filter(character => !isExcludedCharacterId(getCharacterId(character)))
+        : [];
       await store.putCatalog(characters);
     } catch (error) {
       console.warn('Could not refresh the character catalog:', error);
       const cached = await store.getCatalog();
-      characters = Array.isArray(cached?.characters) ? cached.characters : [];
+      characters = Array.isArray(cached?.characters)
+        ? cached.characters.filter(character => !isExcludedCharacterId(getCharacterId(character)))
+        : [];
       if (characters.length) setSyncStatus(tx('Офлайн-каталог загружен из кеша устройства', 'Offline catalog loaded from device cache'), 'offline');
     }
     renderStats();
