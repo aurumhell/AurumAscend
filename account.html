@@ -35,44 +35,40 @@
       <h1>Твой Тейват <em>с тобой</em></h1>
     </section>
 
-    <section class="account-card" id="auth-card" aria-labelledby="account-form-title">
-      <div class="account-tabs" role="tablist" aria-label="Вход или регистрация">
+    <section class="account-card" id="auth-card" aria-label="Вход или регистрация">
+      <div class="account-tabs" id="account-tabs" role="tablist" aria-label="Вход или регистрация">
         <button type="button" class="account-tab is-active" data-auth-mode="login" role="tab" aria-selected="true">Войти</button>
         <button type="button" class="account-tab" data-auth-mode="signup" role="tab" aria-selected="false">Создать аккаунт</button>
       </div>
+
       <form id="auth-form">
         <div class="account-form-heading">
           <h2 id="account-form-title">Вход в AurumAscend</h2>
         </div>
-        <label id="display-name-field" hidden style="display:none">Имя в приложении
+        <label id="display-name-field" hidden style="display:none">Имя в AurumAscend
           <input id="display-name" type="text" maxlength="60" autocomplete="nickname">
         </label>
         <label>Email
-          <input id="auth-email" type="email" autocomplete="email" required maxlength="254">
+          <input id="auth-email" type="email" autocomplete="email" required maxlength="254" inputmode="email">
         </label>
-        <label>Пароль
-          <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
-        </label>
-        <label id="confirm-password-field" hidden style="display:none">Повтори пароль
-          <input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128">
-        </label>
-        <button class="my-primary-button account-submit" id="auth-submit" type="submit">Войти</button>
-        <button class="account-text-button" id="password-reset-button" type="button">Забыли пароль?</button>
+        <button class="my-primary-button account-submit" id="auth-submit" type="submit">Получить код</button>
       </form>
-      <form id="recovery-form" hidden style="display:none">
-        <h2 id="recovery-form-title">Новый пароль</h2>
-        <label>Новый пароль
-          <input id="recovery-password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+
+      <form id="otp-form" hidden style="display:none">
+        <div class="account-form-heading">
+          <h2>Проверь почту</h2>
+        </div>
+        <p class="account-otp-copy" id="otp-copy">Введи шестизначный код из письма.</p>
+        <label for="otp-code">Код из письма
+          <input class="account-code-input" id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" required>
         </label>
-        <label>Повтори пароль
-          <input id="recovery-password-confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
-        </label>
-        <button class="my-primary-button" type="submit">Сохранить пароль</button>
-        <button class="account-text-button" id="recovery-cancel-button" type="button" hidden>Отмена</button>
+        <button class="my-primary-button" id="otp-submit" type="submit">Подтвердить код</button>
+        <button class="account-text-button" id="otp-resend-button" type="button">Отправить код повторно</button>
+        <button class="account-text-button" id="otp-change-email" type="button">Изменить почту</button>
       </form>
+
       <p class="account-status" id="account-status" role="status" aria-live="polite"></p>
     </section>
-
     <section class="account-card account-session-card" id="account-session" hidden>
       <p class="eyebrow">ACCOUNT CONNECTED</p>
       <h2>Ты вошёл в AurumAscend</h2>
@@ -80,7 +76,6 @@
       <p>Коллекция и цели синхронизируются с твоим аккаунтом, когда есть интернет. Локальная копия остаётся на устройстве для офлайн-доступа.</p>
       <div class="account-session-actions">
         <a class="my-primary-button" href="my-teyvat.html">Открыть «Мой Тейват»</a>
-        <button class="my-secondary-button" id="change-password-button" type="button">Сменить пароль</button>
         <button class="my-secondary-button" id="sign-out-button" type="button">Выйти</button>
       </div>
     </section>
