@@ -125,7 +125,7 @@ self.addEventListener('fetch', event => {
   const isProjectStorageImage =
     url.hostname === 'wbovmojglwjwfabejpxg.supabase.co' &&
     url.pathname.startsWith('/storage/v1/object/public/aurum-assets/');
-  const isGameCdnImage = /(^|\.)((gi\.deve\.sh)|(gachabase\.net)|(hoyobuild\.com)|(enka\.network))$/i.test(url.hostname);
+  const isGameCdnImage = /(^|\\.)((gi\\.deve\\.sh)|(gachabase\\.net)|(hoyobuild\\.com)|(enka\\.network)|(gi\\.yatta\\.moe)|(static\\.nanoka\\.cc)|(upload-os-bbs\\.mihoyo\\.com))$/i.test(url.hostname);
 
   if (request.destination === 'image' && (isProjectStorageImage || isGameCdnImage)) {
     event.respondWith(cachedGameImage(request));
