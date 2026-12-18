@@ -220,50 +220,50 @@ jobs:
           # These remote repositories supply runtime data, not static build inputs.
           # Keep the probes visible, but do not block publishing when they are down.
           node --input-type=module - <<'NODE'
-                    const checks = [];
-                    for (const locale of ['Russian', 'English']) {
-                      for (const folder of ['characters', 'talents', 'constellations']) {
-                        checks.push({
-                          label: locale + ' localized ' + folder + ' game data',
-                          url: 'https://raw.githubusercontent.com/theBowja/genshin-db/main/src/data/' + locale + '/' + folder + '/nahida.json'
-                        });
-                      }
-                    }
-                    for (const locale of ['ru', 'en']) {
-                      checks.push({
-                        label: locale + ' build note dictionary',
-                        url: 'https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/' + locale + '/notes.json'
-                      });
-                    }
-          
-                    async function verify({ label, url }) {
-                      let lastError;
-                      for (let attempt = 1; attempt <= 3; attempt += 1) {
-                        try {
-                          const response = await fetch(url, {
-                            headers: { 'User-Agent': 'AurumAscend-Pages-Source-Check' },
-                            signal: AbortSignal.timeout(12000)
-                          });
-                          if (!response.ok) throw new Error('HTTP ' + response.status);
-                          await response.json();
-                          return null;
-                        } catch (error) {
-                          lastError = error;
-                          if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 1000));
-                        }
-                      }
-                      return label + ': ' + (lastError?.message || 'unknown error');
-                    }
-          
-                    const results = await Promise.all(checks.map(verify));
-                    const failures = results.filter(Boolean);
-                    if (failures.length) {
-                      console.warn('Optional upstream data health checks did not all pass. Publishing continues because these remote repositories are not build inputs:');
-                      failures.forEach(failure => console.warn(' - ' + failure));
-                    } else {
-                      console.log('All optional upstream data health checks passed.');
-                    }
-                    NODE
+          const checks = [];
+          for (const locale of ['Russian', 'English']) {
+            for (const folder of ['characters', 'talents', 'constellations']) {
+              checks.push({
+                label: locale + ' localized ' + folder + ' game data',
+                url: 'https://raw.githubusercontent.com/theBowja/genshin-db/main/src/data/' + locale + '/' + folder + '/nahida.json'
+              });
+            }
+          }
+          for (const locale of ['ru', 'en']) {
+            checks.push({
+              label: locale + ' build note dictionary',
+              url: 'https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/' + locale + '/notes.json'
+            });
+          }
+
+          async function verify({ label, url }) {
+            let lastError;
+            for (let attempt = 1; attempt <= 3; attempt += 1) {
+              try {
+                const response = await fetch(url, {
+                  headers: { 'User-Agent': 'AurumAscend-Pages-Source-Check' },
+                  signal: AbortSignal.timeout(12000)
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                await response.json();
+                return null;
+              } catch (error) {
+                lastError = error;
+                if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+              }
+            }
+            return label + ': ' + (lastError?.message || 'unknown error');
+          }
+
+          const results = await Promise.all(checks.map(verify));
+          const failures = results.filter(Boolean);
+          if (failures.length) {
+            console.warn('Optional upstream data health checks did not all pass. Publishing continues because these remote repositories are not build inputs:');
+            failures.forEach(failure => console.warn(' - ' + failure));
+          } else {
+            console.log('All optional upstream data health checks passed.');
+          }
+          NODE
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
