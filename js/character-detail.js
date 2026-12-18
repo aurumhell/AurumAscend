@@ -422,7 +422,7 @@ function weaponComparisonMarkup(item){
  if(!Number.isFinite(value)||value<=0||value>100||!Number.isInteger(refinement)||refinement<1||refinement>5)return '';
  const deficit=Math.max(0,100-value).toFixed(1);
  const result=value>=99.95?(lang==='en'?'100% · reference':'100% · эталон'):(lang==='en'?'−'+deficit+'% vs reference':'−'+deficit+'% к эталону');
- return '<small class="detail-weapon-comparison">R'+refinement+' · '+result+'</small>';
+ return '<small class="detail-weapon-comparison">'+result+'</small>';
 }
 function weaponComparisonNote(items){
  const has=items.some(item=>item&&typeof item==='object'&&Number.isFinite(Number(item.relativeDamagePercent))&&Number(item.relativeDamagePercent)>0&&Number.isInteger(Number(item.refinement))&&Number(item.refinement)>=1&&Number(item.refinement)<=5);
@@ -443,7 +443,7 @@ function renderRankedItems(groups,kind){
     const id=typeof item==='string'?item:(item.name||item.key||'');
     const note=typeof item==='object'?cleanNote(item.note):'';
     const pieces=typeof item==='object'&&item.pieces?'<small>'+esc(String(item.pieces))+' '+t('piece')+'</small>':'';
-    const refinement=typeof item==='object'&&item.refinement&&!Number.isInteger(Number(item.refinement))?'<small>R'+esc(String(item.refinement))+'</small>':'';
+    const refinement=typeof item==='object'&&item.refinement?'<small>R'+esc(String(item.refinement))+'</small>':'';
     const comparison=kind==='weapons'&&typeof item==='object'?weaponComparisonMarkup(item):'';
     const stars=kind==='weapons'?weaponStars(weaponRarity(item,id)):'';
     return '<article class="detail-ranked-item"><div class="detail-item-image" data-item-kind="'+kind+'" data-item-id="'+esc(id)+'">'+imageTag('','')+'</div><div><b>'+esc(local(id,kind==='weapons'?'weapons':'artifact-sets'))+'</b>'+stars+pieces+refinement+comparison+(note?'<p>'+note+'</p>':'')+'</div></article>';
@@ -877,7 +877,7 @@ async function renderMaterials(){
    '<div class="detail-material-summary"><div><small>'+t('materialsCount')+'</small><b>'+count+'</b></div><div><small>'+t('materialsMora')+'</small><b>'+Number(plan.mora||0).toLocaleString(lang==='ru'?'ru-RU':'en-US')+'</b></div><div><small>'+t('materialsTarget')+'</small><b>90 · 10/10/10</b></div></div>'+
    (plan.partial?'<p class="detail-material-note">'+t('materialsPartial')+'</p>':'')+
    renderMaterialSections(plan.materials)+
-   '<p class="detail-material-note">'+(lang==='ru'?'Источник: ':'Source: ')+esc(plan.source||'Planner')+'. '+(lang==='ru'?'Количество зависит от выбранной цели прокачки; расчёт не включает случайные затраты на улучшение артефактов.':'Quantities follow the selected upgrade target and do not include random artifact enhancement costs.')+'</p>';
+   '<p class="detail-material-note">'+(lang==='ru'?'Количество зависит от выбранной цели прокачки; расчёт не включает случайные затраты на улучшение артефактов.':'Quantities follow the selected upgrade target and do not include random artifact enhancement costs.')+'</p>';
   content.querySelectorAll('.detail-material-item img').forEach(image=>image.addEventListener('error',()=>{const fallback=document.createElement('span');fallback.className='detail-material-placeholder';fallback.textContent='✦';image.replaceWith(fallback);},{once:true}));
  }catch(error){
   if(token!==materialsRequestToken||activeTab!=='materials')return;
