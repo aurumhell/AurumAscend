@@ -417,23 +417,35 @@ function topWeaponGroups(groups,limit=5){
  }
  return result;
 }
-// relativeDamagePercent is the signed damage delta versus the selected reference weapon.
-// 0 = equal, +8 = 8% stronger, -8 = 8% weaker. Every value is tied to one refinement (R1-R5).
+// relativeDamagePercent is the signed damage delta versus relativeDamageReference.
+// Both the recommended weapon refinement and referenceRefinement must be explicit (R1-R5).
 function weaponComparisonMarkup(item){
- const value=Number(item?.relativeDamagePercent),refinement=Number(item?.refinement);
- if(!Number.isFinite(value)||value < -100||value>300||!Number.isInteger(refinement)||refinement<1||refinement>5)return '';
+ const value=Number(item?.relativeDamagePercent);
+ const refinement=Number(item?.refinement);
+ const referenceRefinement=Number(item?.referenceRefinement);
+ const referenceId=String(item?.relativeDamageReference||'').trim();
+ if(!Number.isFinite(value)||value < -100||value>300||
+    !Number.isInteger(refinement)||refinement<1||refinement>5||
+    !Number.isInteger(referenceRefinement)||referenceRefinement<1||referenceRefinement>5||
+    !referenceId)return '';
  const amount=Math.abs(value);
  const formatted=new Intl.NumberFormat(lang==='en'?'en-US':'ru-RU',{minimumFractionDigits:amount%1?1:0,maximumFractionDigits:1}).format(amount);
+ const referenceName=local(referenceId,'weapons')||referenceId;
+ const referenceLabel=referenceName+' (R'+referenceRefinement+')';
  let result;
- if(Math.abs(value)<0.05)result=lang==='en'?'0% · reference':'0% · эталон';
- else if(value>0)result=lang==='en'?'+'+formatted+'% stronger':'на '+formatted+'% сильнее';
- else result=lang==='en'?'−'+formatted+'% weaker':'на '+formatted+'% слабее';
+ if(Math.abs(value)<0.05)result=lang==='en'?'Equal to '+referenceLabel:'на уровне '+referenceLabel;
+ else if(value>0)result=lang==='en'?'+'+formatted+'% vs '+referenceLabel:'на '+formatted+'% сильнее, чем '+referenceLabel;
+ else result=lang==='en'?'−'+formatted+'% vs '+referenceLabel:'на '+formatted+'% слабее, чем '+referenceLabel;
  return '<small class="detail-weapon-comparison">'+result+'</small>';
 }
 function weaponComparisonNote(items){
- const has=items.some(item=>item&&typeof item==='object'&&Number.isFinite(Number(item.relativeDamagePercent))&&Number(item.relativeDamagePercent)>=-100&&Number(item.relativeDamagePercent)<=300&&Number.isInteger(Number(item.refinement))&&Number(item.refinement)>=1&&Number(item.refinement)<=5);
+ const has=items.some(item=>item&&typeof item==='object'&&
+  Number.isFinite(Number(item.relativeDamagePercent))&&Number(item.relativeDamagePercent)>=-100&&Number(item.relativeDamagePercent)<=300&&
+  Number.isInteger(Number(item.refinement))&&Number(item.refinement)>=1&&Number(item.refinement)<=5&&
+  Number.isInteger(Number(item.referenceRefinement))&&Number(item.referenceRefinement)>=1&&Number(item.referenceRefinement)<=5&&
+  String(item.relativeDamageReference||'').trim());
  if(has)return '';
- return '<p class="detail-weapon-comparison-note">'+(lang==='en'?'No verified weapon DPS comparison is available for this role yet. Refinement is shown only when the build data specifies it; unsupported percentages are not inferred.':'Для этой роли пока нет подтверждённых сравнительных DPS-расчётов. Пробуждение указывается по данным сборки; неподтверждённые проценты не подставляются.')+'</p>';
+ return '<p class="detail-weapon-comparison-note">'+(lang==='en'?'No verified weapon DPS comparison is available for this role yet. A comparison is shown only when the build data names both weapons and both refinement levels (R1–R5).':'Для этой роли пока нет подтверждённых сравнительных DPS-расчётов. Процент появится только когда указаны оба оружия и оба уровня пробуждения (R1–R5).')+'</p>';
 }
 function renderRankedItems(groups,kind){
  if(!groups?.length)return '<p class="detail-muted">'+t('noList')+'</p>';
