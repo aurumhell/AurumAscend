@@ -2440,3 +2440,8 @@ body[data-page="weapons"] .weapons-shell {
   .weapon-card-content h2 { font-size: 10px; }
   .weapon-compatible-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Build weapon comparison: show percentages only when the source includes a refinement-specific calculation. */
+.detail-weapon-comparison { display: inline-flex; margin: 5px 5px 2px 0; padding: 4px 7px; border: 1px solid rgba(216,189,131,.3); border-radius: 999px; color: #e8d39e; background: rgba(216,189,131,.08); font-size: 10px; font-weight: 800; line-height: 1.35; }
+.detail-weapon-comparison-note { margin: 8px 0 0; color: #9eacc5; font-size: 11px; line-height: 1.65; }
