@@ -520,12 +520,14 @@ function translatedEditorialRole(slug,role){
 }
 function renderGuideReferencePanel(){
  const modes=character?.buildGuideReferences?.buildModes||[];
- if(!modes.length)return '';
  const labels=modes.map(mode=>lang==='en'?(mode.en||mode.id):(mode.ru||mode.id)).filter(Boolean);
- if(!labels.length)return '';
- return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel">'+
-  '<p class="detail-build-note"><b>'+(lang==='en'?'Separate build paths: ':'Отдельные варианты экипировки: ')+'</b>'+labels.map(esc).join(' · ')+'</p>'+
- '</section>';
+ const checkedAt=character?.buildSourceCheckedAt||'';
+ const checkedLabel=checkedAt?new Intl.DateTimeFormat(lang==='en'?'en-GB':'ru-RU').format(new Date(checkedAt+'T12:00:00Z')):'';
+ const details=[];
+ if(labels.length)details.push('<p class="detail-build-note"><b>'+(lang==='en'?'Separate build paths: ':'Отдельные варианты экипировки: ')+'</b>'+labels.map(esc).join(' · ')+'</p>');
+ if(checkedLabel)details.push('<p class="detail-build-note">'+(lang==='en'?'Build data review date: ':'Актуальность билд-базы проверена: ')+esc(checkedLabel)+'</p>');
+ if(!details.length)return '';
+ return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel">'+details.join('')+'</section>';
 }
 function renderEditorialBuild(){
  const person=window.AURUM_EDITORIAL_BUILDS[key];
