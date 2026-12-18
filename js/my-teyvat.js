@@ -109,7 +109,7 @@
       const rarity = Math.max(1, Math.min(5, Number(character.rarity) || 4));
       return '<article class="my-char-card" data-character-card="' + esc(id) + '">' +
         '<div class="my-char-art">' +
-          (image ? '<img src="' + esc(image) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '<span class="my-char-art-fallback">' + esc(characterName(character).slice(0,1)) + '</span>') +
+          (image ? '<img src="' + esc(image) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="my-char-art-fallback" hidden>' + esc(characterName(character).slice(0,1)) + '</span>' : '<span class="my-char-art-fallback">' + esc(characterName(character).slice(0,1)) + '</span>') +
         '</div>' +
         '<div class="my-char-copy">' +
           '<h3>' + esc(characterName(character)) + '</h3>' +
