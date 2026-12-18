@@ -112,7 +112,7 @@ assert.match(setup, /shouldCreateUser: false/);
 assert.match(setup, /\{\{ \.Token \}\}/);
 assert.match(styles, /my-char-grid/);
 assert.match(styles, /my-import-box/);
-assert.match(worker, /aurumascend-shell-v7/);
+assert.match(worker, /aurumascend-shell-v8/);
 
 
 const importCatalog = [
