@@ -434,6 +434,15 @@
     });
   }
 
+  function inferServerFromUid(uid) {
+    const first = String(uid || '').trim().charAt(0);
+    if (first === '6') return 'America';
+    if (first === '7') return 'Europe';
+    if (first === '8') return 'Asia';
+    if (first === '9' || first === '1' || first === '2') return 'China';
+    return '';
+  }
+
   async function importRawRows(rows,uid,label) {
     const incoming = Core.normalizeRows(rows,uid);
     if (!incoming.pulls.length) throw new Error('Не найдено записей с распознаваемыми датой и названием предмета.');
@@ -444,8 +453,13 @@
     }
     const merged = Core.mergeRows(current.pulls,rows,nextUid);
     if (!merged.length) throw new Error('После объединения не осталось корректных записей.');
+    const inferredServer = inferServerFromUid(nextUid);
+    const server = current.uid && current.uid === nextUid
+      ? (current.server || inferredServer || ui.server.value)
+      : (inferredServer || current.server || ui.server.value);
+    ui.server.value = server;
     saved = await persistHistory({
-      ...current, uid:nextUid, server:current.server || ui.server.value,
+      ...current, uid:nextUid, server,
       pulls:merged
     });
     updateResults();
