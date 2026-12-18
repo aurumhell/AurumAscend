@@ -2459,3 +2459,36 @@ body[data-page="weapons"] .weapons-shell {
 .banner-weapon-chip img{display:block;flex:0 0 38px;width:38px;height:38px;object-fit:contain;padding:2px}
 .banner-weapon-chip span{min-width:0;overflow-wrap:anywhere}
 @media(max-width:520px){.banner-weapon-featured-list{gap:7px}.banner-weapon-featured-item{flex-direction:column;align-items:center;text-align:center;padding:7px;gap:5px}.banner-weapon-featured-item>img{flex-basis:60px;width:60px;height:60px}.banner-weapon-featured-item strong{font-size:10px}.banner-weapon-four-stars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Readable typography and larger weapon art on current wish banners. */
+.banner-card-body{padding:22px}
+.banner-kind{font-size:11px;letter-spacing:.08em}
+.banner-card h2{font-size:22px;line-height:1.4}
+.banner-card-body p{font-size:13px;line-height:1.7}
+.banner-four-stars{font-size:13px;line-height:1.65;gap:8px}
+.banner-four-stars span{font-size:12px}
+.banner-four-stars b{font-size:13px}
+.banner-weapon-featured-list{gap:16px}
+.banner-weapon-featured-item{gap:14px;padding:12px}
+.banner-weapon-featured-item>img{flex-basis:104px;width:104px;height:104px}
+.banner-weapon-featured-item strong{font-size:15px;line-height:1.5}
+.banner-weapon-featured-item small{font-size:12px}
+.banner-weapon-four-stars{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.banner-weapon-chip{gap:10px;padding:9px;font-size:12px;line-height:1.5}
+.banner-weapon-chip img{flex-basis:60px;width:60px;height:60px}
+@media(max-width:700px){
+ .banner-card-body{padding:18px}
+ .banner-card h2{font-size:20px}
+ .banner-card-body p{font-size:13px}
+ .banner-weapon-featured-item>img{flex-basis:88px;width:88px;height:88px}
+ .banner-weapon-featured-item strong{font-size:13px}
+ .banner-weapon-four-stars{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .banner-weapon-chip{flex-direction:column;justify-content:center;text-align:center;gap:5px;min-height:112px;font-size:11px}
+ .banner-weapon-chip img{flex-basis:58px;width:58px;height:58px}
+}
+@media(max-width:380px){
+ .banner-weapon-featured-item>img{flex-basis:76px;width:76px;height:76px}
+ .banner-weapon-featured-item strong{font-size:12px}
+ .banner-weapon-chip{font-size:10px}
+}
