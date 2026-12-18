@@ -96,7 +96,7 @@ try {
                 $cacheFile.FullName,
                 [System.IO.FileMode]::Open,
                 [System.IO.FileAccess]::Read,
-                ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete)
+                ([System.IO.FileShare]([int][System.IO.FileShare]::ReadWrite -bor [int][System.IO.FileShare]::Delete))
             )
             $cacheReader = [System.IO.StreamReader]::new($cacheStream, [System.Text.Encoding]::UTF8, $true)
             $cacheText = $cacheReader.ReadToEnd()
