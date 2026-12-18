@@ -1,4 +1,4 @@
-/* Shared Supabase Auth client for the website and future mobile-facing APIs. */
+/* Shared Supabase Auth client: passwordless six-digit email OTP. */
 (() => {
   'use strict';
 
@@ -7,7 +7,7 @@
   if (!config?.url || !config?.publishableKey || typeof sdk?.createClient !== 'function') {
     window.AurumAuth = {
       available: false,
-      ready: Promise.resolve({ session: null, error: new Error('Supabase Auth SDK is unavailable.') })
+      ready: Promise.resolve({ data: { session: null }, error: new Error('Supabase Auth SDK is unavailable.') })
     };
     return;
   }
@@ -20,36 +20,33 @@
     }
   });
 
-  function accountRedirect() {
-    return new URL('account.html', document.baseURI).href;
-  }
-
   window.AurumAuth = {
     available: true,
     client,
     ready: client.auth.getSession(),
-    signUp(email, password, displayName) {
-      return client.auth.signUp({
+
+    sendEmailOtp(email, { shouldCreateUser = false, displayName = '' } = {}) {
+      const options = { shouldCreateUser: Boolean(shouldCreateUser) };
+      if (shouldCreateUser) {
+        options.data = {
+          display_name: String(displayName || '').trim().slice(0, 60)
+        };
+      }
+      return client.auth.signInWithOtp({ email, options });
+    },
+
+    verifyEmailOtp(email, token) {
+      return client.auth.verifyOtp({
         email,
-        password,
-        options: {
-          data: { display_name: String(displayName || '').trim().slice(0, 60) },
-          emailRedirectTo: accountRedirect()
-        }
+        token,
+        type: 'email'
       });
     },
-    signIn(email, password) {
-      return client.auth.signInWithPassword({ email, password });
-    },
+
     signOut() {
       return client.auth.signOut();
     },
-    sendPasswordReset(email) {
-      return client.auth.resetPasswordForEmail(email, { redirectTo: accountRedirect() + '?mode=recovery' });
-    },
-    updatePassword(password) {
-      return client.auth.updateUser({ password });
-    },
+
     onChange(callback) {
       return client.auth.onAuthStateChange(callback);
     }
