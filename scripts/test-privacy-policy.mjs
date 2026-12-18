@@ -21,6 +21,10 @@ assert(policy.includes('pestnik9@gmail.com'), 'Policy must provide the configure
 assert(policy.includes('IndexedDB') && policy.includes('localStorage'), 'Policy must describe local browser storage.');
 assert(policy.includes('Supabase') && policy.includes('HoYoverse'), 'Policy must describe automatic-import data handling.');
 assert(policy.includes('Google Drive') && policy.includes('AurumAscend-Wish-History-UIGF-v4.2.json'), 'Policy must describe the Drive backup file.');
+assert(policy.includes('Supabase Auth') && policy.includes('my_teyvat_state'), 'Policy must disclose account registration and synced My Teyvat data.');
+assert(policy.includes('Row Level Security'), 'Policy must disclose row-level access protection.');
+assert(policy.includes('IndexedDB'), 'Policy must describe offline local profile storage.');
+assert(policy.includes('Self-service account deletion is not yet available') && policy.includes('Автоматическое удаление аккаунта'), 'Policy must explain the current account deletion process.');
 assert(workflow.includes('privacy-policy.html'), 'Pages workflow must publish the privacy policy.');
 assert(!policy.includes('YOUR_EMAIL') && !policy.includes('TODO'), 'Policy must not contain placeholders.');
 
