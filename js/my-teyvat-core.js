@@ -94,9 +94,9 @@
 
   function normalizeCharacterLookupKey(value) {
     return String(value ?? '').trim().toLowerCase().normalize('NFKD')
-      .replace(/\\p{M}/gu, '')
+      .replace(/\p{M}/gu, '')
       .replace(/ё/g, 'е')
-      .replace(/[^\\p{L}\\p{N}]/gu, '');
+      .replace(/[^\p{L}\p{N}]/gu, '');
   }
 
   function applyWishHistoryToRoster(state, characters, pulls, timestamp = isoNow()) {
