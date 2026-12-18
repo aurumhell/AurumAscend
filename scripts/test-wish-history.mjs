@@ -125,7 +125,7 @@ assert.equal(paimonAccount.uid,'700000001');
 assert.equal(paimonAccount.rows.length,4);
 assert.equal(paimonAccount.rows[0].gacha_type,'301');
 assert.equal(paimonAccount.rows[0].name,'Furina');
-assert.equal(paimonAccount.rows[0].rank_type,5);
+assert.equal(paimonAccount.rows[0].rank_type,'5');
 assert.equal(paimonAccount.rows[0].item_id,'10000089');
 assert.equal(paimonAccount.rows[2].name,'Нёвиллет','The local wish asset catalog should resolve a Paimon slug even when the Paimon dictionary lacks the character.');
 assert.equal(paimonAccount.rows[2].rank_type,'5','The local wish asset catalog should supply the character rarity.');
