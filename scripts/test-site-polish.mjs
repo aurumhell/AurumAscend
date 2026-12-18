@@ -49,7 +49,7 @@ assert(drive.includes("prompt:'select_account'"), 'Google account selection must
 assert(drive.includes("'me' in owners"), 'Existing Drive copies must belong to the selected account.');
 assert(drive.includes("corpora: 'user'"), 'Drive lookup must be scoped to the current user.');
 assert(drive.includes("https://www.googleapis.com/auth/drive.file"));
-assert(!drive.includes('drive.readonly') && !drive.includes('drive'));
+assert(!drive.includes('drive.readonly'));
 
 assert(wishPage.includes('/scripts/get-genshin-wish-url.ps1'));
 assert(!wishPage.includes('gist.github.com/MadeBaruna'));
