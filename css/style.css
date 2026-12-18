@@ -2445,3 +2445,17 @@ body[data-page="weapons"] .weapons-shell {
 /* Build weapon comparison: show percentages only when the source includes a refinement-specific calculation. */
 .detail-weapon-comparison { display: inline-flex; margin: 5px 5px 2px 0; padding: 4px 7px; border: 1px solid rgba(216,189,131,.3); border-radius: 999px; color: #e8d39e; background: rgba(216,189,131,.08); font-size: 10px; font-weight: 800; line-height: 1.35; }
 .detail-weapon-comparison-note { margin: 8px 0 0; color: #9eacc5; font-size: 11px; line-height: 1.65; }
+
+
+/* Featured weapon icons on the live weapon wish card. */
+.banner-weapon-featured-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 16px}
+.banner-weapon-featured-item{display:flex;align-items:center;gap:12px;min-width:0;padding:10px;border:1px solid rgba(216,189,131,.18);border-radius:11px;background:rgba(255,255,255,.025)}
+.banner-weapon-featured-item>img{display:block;flex:0 0 76px;width:76px;height:76px;object-fit:contain;padding:3px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28))}
+.banner-weapon-featured-item>span{display:grid;gap:5px;min-width:0}
+.banner-weapon-featured-item strong{color:#f2e7ce;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.banner-weapon-featured-item small{color:#e4c987;font-size:10px;letter-spacing:.08em}
+.banner-weapon-four-stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px}
+.banner-weapon-chip{display:flex;align-items:center;gap:7px;min-width:0;padding:6px;border:1px solid rgba(216,189,131,.13);border-radius:8px;background:rgba(216,189,131,.035);color:#dce4f2;font-size:9px;line-height:1.4}
+.banner-weapon-chip img{display:block;flex:0 0 38px;width:38px;height:38px;object-fit:contain;padding:2px}
+.banner-weapon-chip span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){.banner-weapon-featured-list{gap:7px}.banner-weapon-featured-item{flex-direction:column;align-items:center;text-align:center;padding:7px;gap:5px}.banner-weapon-featured-item>img{flex-basis:60px;width:60px;height:60px}.banner-weapon-featured-item strong{font-size:10px}.banner-weapon-four-stars{grid-template-columns:repeat(2,minmax(0,1fr))}}
