@@ -92,6 +92,80 @@
     return next;
   }
 
+  function normalizeCharacterLookupKey(value) {
+    return String(value ?? '').trim().toLowerCase().normalize('NFKD')
+      .replace(/\\p{M}/gu, '')
+      .replace(/ё/g, 'е')
+      .replace(/[^\\p{L}\\p{N}]/gu, '');
+  }
+
+  function applyWishHistoryToRoster(state, characters, pulls, timestamp = isoNow()) {
+    const nextState = normalizeState(clone(state));
+    if (!Array.isArray(characters) || !Array.isArray(pulls) || !pulls.length) {
+      return { state: nextState, changed: [], matched: 0 };
+    }
+
+    const idByName = new Map();
+    for (const character of characters) {
+      const id = String(character?.key || character?.id || '')
+        .toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!id) continue;
+      const aliases = [
+        character.key, character.id, character.name, character.nameRu,
+        character.nameEn, character.name_ru, character.name_en
+      ];
+      for (const alias of aliases) {
+        const key = normalizeCharacterLookupKey(alias);
+        if (key && !idByName.has(key)) idByName.set(key, id);
+      }
+    }
+
+    const counts = new Map();
+    for (const pull of pulls) {
+      if (!pull || typeof pull !== 'object') continue;
+      const itemType = String(pull.item_type || pull.itemType || pull.type || '').toLowerCase();
+      if (/weapon|оруж|武器/.test(itemType)) continue;
+
+      const rarityRaw = pull.rank_type ?? pull.rarity ?? pull.stars ?? pull.star;
+      const rarity = Number(rarityRaw);
+      if (Number.isFinite(rarity) && rarity > 0 && rarity < 4) continue;
+
+      const name = pull.name || pull.item_name || pull.itemName || pull.title;
+      const key = normalizeCharacterLookupKey(name);
+      const id = key ? idByName.get(key) : '';
+      if (!id) continue;
+      counts.set(id, (counts.get(id) || 0) + 1);
+    }
+
+    const changed = [];
+    for (const [id, copies] of counts) {
+      const current = nextState.roster[id] || {
+        owned: false, planned: false, level: 1, targetLevel: 90, constellation: 0
+      };
+      const historyConstellation = Math.min(6, Math.max(0, copies - 1));
+      const currentConstellation = Math.min(6, Math.max(0, Number(current.constellation) || 0));
+      const constellation = Math.max(currentConstellation, historyConstellation);
+      const alreadyApplied = Boolean(current.owned) && !current.planned &&
+        currentConstellation === constellation &&
+        Number(current.wishHistoryCopies) === copies &&
+        Number(current.wishHistoryConstellation) === historyConstellation;
+      if (alreadyApplied) continue;
+
+      const updated = updateCharacter(nextState, id, {
+        owned: true,
+        planned: false,
+        constellation,
+        wishHistoryCopies: copies,
+        wishHistoryConstellation: historyConstellation,
+        wishHistoryUpdatedAt: timestamp
+      }, timestamp);
+      Object.assign(nextState, updated);
+      changed.push({ id, copies, constellation, historyConstellation });
+    }
+
+    return { state: nextState, changed, matched: counts.size };
+  }
+
   function summary(state) {
     const normalized = normalizeState(state);
     const entries = Object.values(normalized.roster);
@@ -122,6 +196,7 @@
     mergeState,
     updateCharacter,
     updateProfile,
+    applyWishHistoryToRoster,
     summary,
     hasUserData
   };
