@@ -107,4 +107,60 @@ assert.match(setup, /shouldCreateUser: false/);
 assert.match(setup, /\{\{ \.Token \}\}/);
 assert.match(styles, /my-char-grid/);
 
+
+const importCatalog = [
+  {key:'nefer', id:10000122, name:'Nefer', nameRu:'Нефер', nameEn:'Nefer'},
+  {key:'furina', id:10000089, name:'Furina', nameRu:'Фурина', nameEn:'Furina'},
+  {key:'kazuha', id:10000047, name:'Kaedehara Kazuha', nameRu:'Кадзуха', nameEn:'Kaedehara Kazuha'}
+];
+const goodRoster = core.parseCharacterRosterImport({
+  format:'GOOD', version:3,
+  characters:[
+    {key:'Nefer', level:90, constellation:1, ascension:6},
+    {key:'Furina', level:80, constellation:2, ascension:6}
+  ]
+}, importCatalog);
+assert.equal(goodRoster.entries.length, 2, 'GOOD v3 characters must be recognized.');
+assert.deepEqual(JSON.parse(JSON.stringify(goodRoster.entries)), [
+  {id:'nefer', level:90, constellation:1},
+  {id:'furina', level:80, constellation:2}
+]);
+
+const extractorRoster = core.parseCharacterRosterImport({
+  uid:'865142777',
+  characters:[
+    {id:10000122, name:'Nefer', level:'90', actived_constellation_num:1},
+    {character:{name:'Фурина'}, level:'80/90', constellation:'C2'}
+  ]
+}, importCatalog);
+assert.equal(extractorRoster.entries.length, 2, 'HoYoLAB extractor JSON rows and nested character fields must be recognized.');
+
+const csvRoster = core.parseCharacterRosterCsv(
+  'Character,Level,Constellation\\nNefer,90,1\\nFurina,80,2',
+  importCatalog
+);
+assert.equal(csvRoster.entries.length, 2, 'English extractor CSV must be recognized.');
+const localizedCsvRoster = core.parseCharacterRosterCsv(
+  '角色名称,等级,命座\\nNefer,90,1\\nФурина,80,2',
+  importCatalog
+);
+assert.equal(localizedCsvRoster.entries.length, 2, 'Localized extractor CSV headers must be recognized.');
+
+const plannedState = core.updateCharacter(core.defaultState(), 'furina', {
+  planned:true, level:40, targetLevel:80, constellation:0
+}, '2026-12-18T10:00:00.000Z');
+const appliedRoster = core.applyCharacterRosterImport(plannedState, goodRoster.entries, '2026-12-18T12:00:00.000Z');
+assert.equal(appliedRoster.changed.length, 2);
+assert.equal(appliedRoster.state.roster.nefer.owned, true);
+assert.equal(appliedRoster.state.roster.nefer.level, 90);
+assert.equal(appliedRoster.state.roster.nefer.constellation, 1);
+assert.equal(appliedRoster.state.roster.furina.owned, true);
+assert.equal(appliedRoster.state.roster.furina.planned, false);
+assert.equal(appliedRoster.state.roster.furina.level, 80);
+assert.equal(appliedRoster.state.roster.furina.constellation, 2);
+assert.equal(appliedRoster.state.roster.furina.targetLevel, 80, 'Roster import must preserve target levels.');
+const repeatedRoster = core.applyCharacterRosterImport(appliedRoster.state, goodRoster.entries, '2026-12-18T13:00:00.000Z');
+assert.equal(repeatedRoster.changed.length, 0, 'Repeating an identical roster import must be a no-op.');
+assert.equal(repeatedRoster.state.roster.kazuha, undefined, 'Characters absent from the source file must not be changed.');
+
 console.log('My Teyvat state, sync, account, RLS, privacy, and PWA regression checks passed.');
