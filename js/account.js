@@ -7,6 +7,8 @@
   const recoveryForm = $('recovery-form');
   let mode = 'login';
   let recoveryActive = new URLSearchParams(location.search).get('mode') === 'recovery';
+  let currentUser = null;
+  let passwordChangeFromSettings = false;
 
   function setStatus(message, kind = 'info') {
     const node = $('account-status');
@@ -34,13 +36,39 @@
   }
 
   function showSession(user) {
+    currentUser = user || null;
     $('auth-card').hidden = Boolean(user) || recoveryActive;
     $('account-session').hidden = !user || recoveryActive;
     if (user) $('account-user-email').textContent = user.email || 'Аккаунт подтверждён';
   }
 
+  function showPasswordForm(fromSettings = false) {
+    recoveryActive = true;
+    passwordChangeFromSettings = Boolean(fromSettings);
+    $('auth-card').hidden = true;
+    $('account-session').hidden = true;
+    recoveryForm.hidden = false;
+    $('recovery-form-title').textContent = 'Новый пароль';
+    $('recovery-form-copy').textContent = fromSettings
+      ? 'Введи и подтверди новый пароль для своего аккаунта.'
+      : 'Введи новый пароль для аккаунта AurumAscend.';
+    $('recovery-cancel-button').hidden = !fromSettings;
+    setStatus('');
+  }
+
   document.querySelectorAll('[data-auth-mode]').forEach(button => {
     button.addEventListener('click', () => setMode(button.dataset.authMode));
+  });
+
+  $('change-password-button').addEventListener('click', () => showPasswordForm(true));
+  $('recovery-cancel-button').addEventListener('click', () => {
+    if (!passwordChangeFromSettings) return;
+    recoveryActive = false;
+    passwordChangeFromSettings = false;
+    recoveryForm.hidden = true;
+    $('recovery-cancel-button').hidden = true;
+    showSession(currentUser);
+    setStatus('');
   });
 
   form.addEventListener('submit', async event => {
@@ -125,6 +153,8 @@
       const { error } = await auth.updatePassword(password);
       if (error) throw error;
       recoveryActive = false;
+      passwordChangeFromSettings = false;
+      $('recovery-cancel-button').hidden = true;
       recoveryForm.hidden = true;
       showSession((await auth.client.auth.getSession()).data.session?.user || null);
       setStatus('Пароль изменён. Теперь можно пользоваться аккаунтом.', 'success');
@@ -159,10 +189,7 @@
     }
     auth.onChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') {
-        recoveryActive = true;
-        $('auth-card').hidden = true;
-        $('account-session').hidden = true;
-        recoveryForm.hidden = false;
+        showPasswordForm(false);
       } else if (session?.user && !recoveryActive) {
         showSession(session.user);
       } else if (!session?.user && !recoveryActive) {
@@ -172,11 +199,7 @@
     const { data, error } = await auth.ready;
     if (!error && data?.session?.user) showSession(data.session.user);
     else showSession(null);
-    if (recoveryActive) {
-      $('auth-card').hidden = true;
-      $('account-session').hidden = true;
-      recoveryForm.hidden = false;
-    }
+    if (recoveryActive) showPasswordForm(false);
   }
 
   setMode('login');

@@ -56,3 +56,23 @@
 @media(prefers-reduced-motion:reduce){.account-shell *,.my-teyvat-shell *{scroll-behavior:auto!important;transition:none!important}}
 
 .my-char-art-fallback[hidden]{display:none}
+
+
+/* Respect the hidden attribute even where the account forms use CSS grid. */
+#auth-form[hidden],
+#recovery-form[hidden],
+#auth-form label[hidden],
+#recovery-form label[hidden] {
+  display: none !important;
+}
+
+#recovery-form > p {
+  margin: 0;
+  color: #9eafca;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#recovery-form .account-text-button {
+  justify-self: center;
+}
