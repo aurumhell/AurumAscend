@@ -44,9 +44,9 @@
       <p>Локальная история не отправляется на сервер AurumAscend для построения статистики или отображения графиков. Она остаётся в браузере, пока пользователь сам не очистит её или данные сайта. Некоторые другие функции могут сохранять на устройстве язык интерфейса, недавно открытые записи и загруженные пользователем изображения карточек — в localStorage или IndexedDB.</p>
 
       <h3>Аккаунт AurumAscend и «Мой Тейват»</h3>
-      <p>Регистрация необязательна: каталог и локальный режим доступны без аккаунта. При создании аккаунта Supabase Auth обрабатывает адрес электронной почты и пароль, подтверждение email и сессию входа. Пароль не записывается в прикладную таблицу AurumAscend и не доступен разработчику. Для регистрации используется подтверждение электронной почты.</p>
+      <p>Регистрация необязательна: каталог и локальный режим доступны без аккаунта. При создании аккаунта Supabase Auth обрабатывает адрес электронной почты, одноразовый код подтверждения/входа из письма (OTP) и сессию. AurumAscend не запрашивает и не хранит пароль пользователя; код подтверждения обрабатывается Supabase Auth.</p>
       <p>В «Моём Тейвате» пользователь может сохранить отображаемое имя, игровой сервер, список персонажей, отметки «получен» и «в планах», текущий и целевой уровень, созвездие, а в дальнейшем — инвентарь материалов. Данные профиля хранятся локально в IndexedDB устройства для офлайн-доступа. После входа и при наличии сети профиль синхронизируется с Supabase в таблице <code>my_teyvat_state</code>, связанной с идентификатором пользователя Supabase. Правила Row Level Security ограничивают чтение и изменение записи её владельцем.</p>
-      <p>При первом онлайн-открытии «Моего Тейвата» каталог персонажей кешируется на устройстве. После этого сохранённую коллекцию и доступные ранее страницы можно открыть без интернета. Регистрация, подтверждение email, сброс пароля и облачная синхронизация требуют подключения к сети. Изображения и внешние игровые данные кешируются по мере посещения страниц и не гарантируются офлайн до первого успешного открытия.</p>
+      <p>При первом онлайн-открытии «Моего Тейвата» каталог персонажей кешируется на устройстве. После этого сохранённую коллекцию и доступные ранее страницы можно открыть без интернета. Регистрация, получение кода для входа и облачная синхронизация требуют подключения к сети. Изображения и внешние игровые данные кешируются по мере посещения страниц и не гарантируются офлайн до первого успешного открытия.</p>
 
       <h3>Импорт из HoYoverse</h3>
       <p>При выборе автоматического импорта пользователь вставляет временную HTTPS-ссылку истории молитв. Браузер передаёт эту ссылку в серверную функцию Supabase, размещённую для проекта. Функция извлекает из неё временный параметр authkey и использует его для запроса соответствующей страницы официального API HoYoverse. Произвольный адрес, переданный в ссылке, не открывается.</p>
@@ -59,7 +59,7 @@
       <p>OAuth access token используется в памяти текущей вкладки браузера для запросов к Google Drive API. Код AurumAscend не сохраняет этот токен в localStorage или IndexedDB и не отправляет его на сервер AurumAscend или Supabase. Пароль Google приложение не получает. Авторизация и хранение файла регулируются также политиками Google.</p>
 
       <h2>3. Для чего используются данные</h2>
-      <p>Данные истории используются только для показа журнала молитв, расчёта pity и статистики, объединения импортированных записей и формирования резервного файла по стандарту UIGF. Google Drive используется только для функции резервного копирования, которую пользователь запускает сам. Данные «Моего Тейвата» используются для личной коллекции, списка целей и прогресса прокачки, а регистрационные данные Supabase Auth — для входа, подтверждения адреса и восстановления доступа.</p>
+      <p>Данные истории используются только для показа журнала молитв, расчёта pity и статистики, объединения импортированных записей и формирования резервного файла по стандарту UIGF. Google Drive используется только для функции резервного копирования, которую пользователь запускает сам. Данные «Моего Тейвата» используются для личной коллекции, списка целей и прогресса прокачки, а данные Supabase Auth — для отправки одноразовых кодов и входа в аккаунт.</p>
 
       <h2>4. Передача третьим сторонам</h2>
       <p>AurumAscend не продаёт персональные данные и не использует данные Google Drive для рекламы. В зависимости от выбранных функций запросы обрабатывают следующие поставщики:</p>
@@ -80,7 +80,7 @@
       <p>Разработчик не имеет доступа к Google Drive пользователя и не может удалить файл из его аккаунта от имени пользователя.</p>
 
       <h2>6. Безопасность</h2>
-      <p>Сайт работает по HTTPS. Доступ к Google Drive ограничен разрешением <code>drive.file</code>; токен Google не сохраняется в постоянном хранилище сайта. Пароли обрабатываются Supabase Auth. Данные пользовательского профиля защищаются Row Level Security, а локальные копии и кеш хранятся в IndexedDB браузера. Пользователь сам решает, регистрироваться ли, импортировать ли историю и создавать ли резервную копию.</p>
+      <p>Сайт работает по HTTPS. Доступ к Google Drive ограничен разрешением <code>drive.file</code>; токен Google не сохраняется в постоянном хранилище сайта. Одноразовые коды входа и сессии обрабатываются Supabase Auth; сайт не запрашивает и не хранит пароль. Данные пользовательского профиля защищаются Row Level Security, а локальные копии и кеш хранятся в IndexedDB браузера. Пользователь сам решает, регистрироваться ли, импортировать ли историю и создавать ли резервную копию.</p>
 
       <h2>7. Изменения политики и связь</h2>
       <p>Текст может обновляться при изменении функций или способов обработки данных. Актуальная версия всегда доступна на этой странице. Вопросы и запросы по конфиденциальности: <a href="mailto:pestnik9@gmail.com">pestnik9@gmail.com</a>.</p>
@@ -100,9 +100,9 @@
       <p>Imported history is not sent to AurumAscend's application server for statistics or charts. It remains in the browser until the user clears it or removes the website's browser data. Other features may also store the interface language, recently viewed entries, and user-uploaded card images locally in localStorage or IndexedDB.</p>
 
       <h3>AurumAscend account and My Teyvat</h3>
-      <p>Registration is optional: the public catalog and local mode remain available without an account. When a user creates an account, Supabase Auth processes the email address, password, email confirmation, and sign-in session. The password is not written to an AurumAscend application table and is not accessible to the developer. Email confirmation is required for registration. Supabase Auth persists the sign-in session in browser storage; the password itself is not stored there.</p>
+      <p>Registration is optional: the public catalog and local mode remain available without an account. When a user creates an account or signs in, Supabase Auth processes the email address, a one-time email verification/sign-in code (OTP), and the authentication session. AurumAscend does not request or store the user's password; Supabase Auth processes the email code. Supabase Auth persists the sign-in session in browser storage.</p>
       <p>My Teyvat can store a display name, game server, character roster, owned and wishlist flags, current and target levels, constellations, and, in a future iteration, a materials inventory. The profile is stored locally in device IndexedDB for offline access. After sign-in, and when a network connection is available, the profile syncs with Supabase in the <code>my_teyvat_state</code> table, linked to the Supabase user ID. Row Level Security limits each user to their own row.</p>
-      <p>On the first online visit to My Teyvat, the character catalog is cached on the device. The saved roster and previously available pages can then be opened offline. Registration, email confirmation, password recovery, and cloud synchronization require an internet connection. Images and external game data are cached as pages are visited and are not guaranteed to be available offline before they have loaded successfully once.</p>
+      <p>On the first online visit to My Teyvat, the character catalog is cached on the device. The saved roster and previously available pages can then be opened offline. Registration, receiving an email sign-in code, and cloud synchronization require an internet connection. Images and external game data are cached as pages are visited and are not guaranteed to be available offline before they have loaded successfully once.</p>
 
       <h3>HoYoverse automatic import</h3>
       <p>For automatic import, the user pastes a temporary HTTPS wish-history URL. The browser sends that URL to the project's Supabase Edge Function. The function extracts the temporary authkey parameter and uses it to request the relevant page from the official HoYoverse wish-history API. The function does not fetch an arbitrary URL supplied by the user.</p>
@@ -115,7 +115,7 @@
       <p>The OAuth access token is used in the current browser tab's memory for requests to the Google Drive API. AurumAscend code does not store the token in localStorage or IndexedDB and does not send it to the AurumAscend or Supabase server. The app does not receive the user's Google password. Google authorization and file storage are also subject to Google's policies.</p>
 
       <h2>3. Purposes of use</h2>
-      <p>Wish-history data is used only to display the wish log, calculate pity and statistics, merge imported records, and generate a backup in the UIGF format. Google Drive is used only for the backup feature initiated by the user. My Teyvat data is used for the user's private collection, wishlist, and progression tracking; Supabase Auth data is used for sign-in, email confirmation, and account recovery.</p>
+      <p>Wish-history data is used only to display the wish log, calculate pity and statistics, merge imported records, and generate a backup in the UIGF format. Google Drive is used only for the backup feature initiated by the user. My Teyvat data is used for the user's private collection, wishlist, and progression tracking; Supabase Auth data is used to send one-time email codes and authenticate the account.</p>
 
       <h2>4. Third-party services</h2>
       <p>AurumAscend does not sell personal data or use Google Drive data for advertising. Depending on the features used, requests may be processed by:</p>
@@ -136,7 +136,7 @@
       <p>The developer does not have access to a user's Google Drive and cannot delete files from that account on the user's behalf.</p>
 
       <h2>6. Security</h2>
-      <p>The website uses HTTPS. Google Drive access is limited to the <code>drive.file</code> permission, and the Google authorization token is not stored in the website's persistent browser storage. Passwords are processed by Supabase Auth. User profile rows are protected with Row Level Security, while local copies and cached data are stored in browser IndexedDB. Users choose whether to register, import history, and create a backup.</p>
+      <p>The website uses HTTPS. Google Drive access is limited to the <code>drive.file</code> permission, and the Google authorization token is not stored in the website's persistent browser storage. One-time sign-in codes and sessions are processed by Supabase Auth; the website does not request or store a password. User profile rows are protected with Row Level Security, while local copies and cached data are stored in browser IndexedDB. Users choose whether to register, import history, and create a backup.</p>
 
       <h2>7. Changes and contact</h2>
       <p>This policy may be updated when website features or data practices change. The current version is always available on this page. Privacy contact: <a href="mailto:pestnik9@gmail.com">pestnik9@gmail.com</a>.</p>
