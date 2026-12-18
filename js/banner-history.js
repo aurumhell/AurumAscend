@@ -106,10 +106,10 @@
     if (!source) return [];
     try {
       const fileName = decodeURIComponent(new URL(source).pathname.split('/').pop() || '');
-      if (!/^UI_AvatarIcon_(?:Side_)?[A-Za-z0-9_]+\\.png$/i.test(fileName)) return [];
+      if (!/^UI_AvatarIcon_(?:Side_)?[A-Za-z0-9_]+\.png$/i.test(fileName)) return [];
       const standardName = fileName.replace(/^UI_AvatarIcon_Side_/i, 'UI_AvatarIcon_');
-      const standardStem = standardName.replace(/\\.png$/i, '');
-      const sideStem = fileName.replace(/\\.png$/i, '');
+      const standardStem = standardName.replace(/\.png$/i, '');
+      const sideStem = fileName.replace(/\.png$/i, '');
       return [
         'https://gi.yatta.moe/assets/UI/' + fileName,
         'https://static.nanoka.cc/gi/UI/' + sideStem + '.webp',
