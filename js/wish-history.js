@@ -732,7 +732,7 @@
 
   function updateResults() {
     const hasSavedPulls = saved.pulls.length > 0;
-    ['export-button','save-google-drive-button','clear-history-button'].forEach(id => {
+    ['export-button','export-native-json-button','save-google-drive-button','clear-history-button'].forEach(id => {
       const button = $(id);
       if (!button) return;
       const driveNeedsSetup = id === 'save-google-drive-button' &&
@@ -1031,6 +1031,35 @@
     }
   }
 
+  async function exportNativeHistory() {
+    if (!saved.pulls.length) return;
+    const button = $('export-native-json-button');
+    button.disabled = true;
+    try {
+      const payload = {
+        format:'AurumAscend-Wish-History',
+        schemaVersion:1,
+        exportedAt:new Date().toISOString(),
+        uid:saved.uid,
+        server:saved.server,
+        version:saved.version,
+        pulls:saved.pulls
+      };
+      const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'aurumascend-wish-history-' + (saved.uid || 'backup') + '.json';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      showMessage(ui.importMessage,'Полная копия AurumAscend JSON скачана. В неё включены все сохранённые поля записей.','success');
+    } catch (error) {
+      showMessage(ui.importMessage,error.message || 'Не удалось сформировать JSON-файл.','error');
+    } finally {
+      button.disabled = saved.pulls.length === 0;
+    }
+  }
+
   function showDriveMessage(message,kind,fileUrl = '') {
     const node = $('google-drive-message');
     if (!node) return;
@@ -1138,6 +1167,7 @@
       showMessage(ui.importMessage,'Поле ввода очищено.');
     });
     $('export-button').addEventListener('click',exportHistory);
+    $('export-native-json-button').addEventListener('click',exportNativeHistory);
     $('save-google-drive-button').addEventListener('click',saveToGoogleDrive);
     $('clear-history-button').addEventListener('click',clearHistory);
     ui.tabImport.addEventListener('click',()=>activateMainTab('import'));
