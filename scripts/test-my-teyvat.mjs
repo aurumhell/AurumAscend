@@ -143,12 +143,12 @@ const extractorRoster = core.parseCharacterRosterImport({
 assert.equal(extractorRoster.entries.length, 2, 'HoYoLAB extractor JSON rows and nested character fields must be recognized.');
 
 const csvRoster = core.parseCharacterRosterCsv(
-  'Character,Level,Constellation\\nNefer,90,1\\nFurina,80,2',
+  'Character,Level,Constellation\nNefer,90,1\nFurina,80,2',
   importCatalog
 );
 assert.equal(csvRoster.entries.length, 2, 'English extractor CSV must be recognized.');
 const localizedCsvRoster = core.parseCharacterRosterCsv(
-  '角色名称,等级,命座\\nNefer,90,1\\nФурина,80,2',
+  '角色名称,等级,命座\nNefer,90,1\nФурина,80,2',
   importCatalog
 );
 assert.equal(localizedCsvRoster.entries.length, 2, 'Localized extractor CSV headers must be recognized.');
