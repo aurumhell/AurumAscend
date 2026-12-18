@@ -62,8 +62,8 @@
         <button class="account-text-button" id="password-reset-button" type="button">Забыли пароль?</button>
       </form>
       <form id="recovery-form" hidden>
-        <h2>Новый пароль</h2>
-        <p>Введи новый пароль для аккаунта AurumAscend.</p>
+        <h2 id="recovery-form-title">Новый пароль</h2>
+        <p id="recovery-form-copy">Введи новый пароль для аккаунта AurumAscend.</p>
         <label>Новый пароль
           <input id="recovery-password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
         </label>
@@ -71,6 +71,7 @@
           <input id="recovery-password-confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
         </label>
         <button class="my-primary-button" type="submit">Сохранить пароль</button>
+        <button class="account-text-button" id="recovery-cancel-button" type="button" hidden>Отмена</button>
       </form>
       <p class="account-status" id="account-status" role="status" aria-live="polite"></p>
       <p class="account-privacy-note">Пароль обрабатывает Supabase Auth — AurumAscend не получает и не хранит его. Пользовательские данные закрыты от других аккаунтов правилами базы данных.</p>
@@ -83,6 +84,7 @@
       <p>Коллекция и цели синхронизируются с твоим аккаунтом, когда есть интернет. Локальная копия остаётся на устройстве для офлайн-доступа.</p>
       <div class="account-session-actions">
         <a class="my-primary-button" href="my-teyvat.html">Открыть «Мой Тейват»</a>
+        <button class="my-secondary-button" id="change-password-button" type="button">Сменить пароль</button>
         <button class="my-secondary-button" id="sign-out-button" type="button">Выйти</button>
       </div>
     </section>
