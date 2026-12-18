@@ -68,8 +68,13 @@ assert.match(app, /\.eq\('user_id', userId\)/);
 assert.match(app, /\.eq\('revision', remoteRevision\)/);
 assert.match(app, /navigator\.onLine/);
 assert.match(app, /AurumMyTeyvatStore/);
+assert.match(app, /readRosterZip/);
+assert.match(app, /parseCharacterRosterImport/);
+assert.match(app, /applyCharacterRosterImport/);
 assert.match(app, /user:'\s*\+/);
 assert.match(page, /my-character-grid/);
+assert.match(page, /my-roster-import-file/);
+assert.match(page, /my-roster-import-apply/);
 assert.match(page, /my-character-search/);
 assert.match(page, /my-export-data/);
 assert.match(page, /service-worker|pwa\.js/);
@@ -106,6 +111,8 @@ assert.match(setup, /my_teyvat_state/);
 assert.match(setup, /shouldCreateUser: false/);
 assert.match(setup, /\{\{ \.Token \}\}/);
 assert.match(styles, /my-char-grid/);
+assert.match(styles, /my-import-box/);
+assert.match(worker, /aurumascend-shell-v7/);
 
 
 const importCatalog = [
