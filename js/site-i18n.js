@@ -456,8 +456,15 @@
 
   function translateFor(text, targetLanguage) {
     if (!text) return text;
-    const exact = targetLanguage === 'en' ? ruToEn.get(text) : enToRu.get(text);
-    if (exact) return exact;
+    const direct = targetLanguage === 'en' ? ruToEn.get(text) : enToRu.get(text);
+    if (direct) return direct;
+    const leading = (text.match(/^\\s*/) || [''])[0];
+    const trailing = (text.match(/\\s*$/) || [''])[0];
+    const trimmed = text.trim();
+    if (trimmed) {
+      const exact = targetLanguage === 'en' ? ruToEn.get(trimmed) : enToRu.get(trimmed);
+      if (exact) return leading + exact + trailing;
+    }
     let result = text;
     const replacements = targetLanguage === 'en' ? replacementsRuToEn : replacementsEnToRu;
     for (const [from,to] of replacements) {
