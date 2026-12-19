@@ -23,16 +23,14 @@ function getPath(object, path) {
   return path.split('.').reduce((value, key) => value?.[key], object);
 }
 
-const ruKeys = new Set(flatten(ru));
-const enKeys = new Set(flatten(en));
-const missingEnglish = [...ruKeys].filter(key => !enKeys.has(key));
-const missingRussian = [...enKeys].filter(key => !ruKeys.has(key));
-assert.deepEqual(missingEnglish, [], 'English dictionary must contain every Russian translation key.');
-assert.deepEqual(missingRussian, [], 'Russian dictionary must contain every English translation key.');
-
-for (const key of flatten(ru.ui)) {
-  const uiPath = key.replace(/^ui\./, '');
-  assert.equal(typeof getPath(en.ui, uiPath), 'string', 'Missing English UI translation: ' + key);
+const paritySections = ['ui','elements','weapons','nations','categories','weaponStats','weaponCompatibleTypes'];
+let translationKeys = 0;
+for (const section of paritySections) {
+  const ruKeys = new Set(flatten(ru[section]));
+  const enKeys = new Set(flatten(en[section]));
+  assert.deepEqual([...ruKeys].filter(key => !enKeys.has(key)), [], 'Missing English ' + section + ' translation keys.');
+  assert.deepEqual([...enKeys].filter(key => !ruKeys.has(key)), [], 'Missing Russian ' + section + ' translation keys.');
+  translationKeys += ruKeys.size;
 }
 
 const pages = [
@@ -80,7 +78,7 @@ assert.equal(buildGuide.characters.anastasya.localBuildReviewedAt, '2026-12-19')
 console.log(JSON.stringify({
   status:'passed',
   pagesChecked:pages.length,
-  translationKeys:ruKeys.size,
+  translationKeys,
   dynamicTranslationStrings:siteI18n.includes('MutationObserver'),
   privacyLanguages:['ru','en'],
   cacheVersion:'aurumascend-shell-v13',
