@@ -57,8 +57,8 @@
           substats:['Energy Recharge to team requirements','CRIT Rate','CRIT DMG','ATK%'],
           targets:'Support targets: 130–150% ER with Silverdawn and 150–165% with other weapons. 2,000 ATK already caps the +14% Stellar Jubilee bonus. Use remaining substats for CRIT; add more ER if Burst is not ready every rotation.',
           teams:[
-            {name:'Stellar-Conduct · off-field support',note:'Sandrone stays on field while Anastasya buffs Stellar-Conduct and deals periodic Cryo damage from off-field.'},
-            {name:'Stellar-Swirl · example team',note:'Sandrone is the on-field damage dealer; Odette and Yae Miko support Stellar reactions. Adjust the last slot for the reaction the team needs.'}
+            {name:'Stellar-Conduct · Mitya carry',note:'Anastasya supports Mitya from off-field: the Palestar Crown adds Cryo and damage, while her Love Burst boosts the team’s Stellar Glimmer reactions. Valeriy shields and buffs Stellar-Conduct; Danica or Yae Miko can replace him.'},
+            {name:'Stellar-Swirl · Vesna carry',note:'Anastasya supports Vesna from off-field. Vesna swirls Cryo from Anastasya and Odette into Stellar Swirl, while Vodyanitsa buffs the party; Faruzan is an alternative.'}
           ],
           rotation:[
             'Tap Elemental Skill to enter Love and summon the Palestar Crown.',
