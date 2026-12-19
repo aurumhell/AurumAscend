@@ -54,7 +54,7 @@
     ["История круток — AurumAscend","Wish History — AurumAscend"],
     ["AURUMASCEND · ИНСТРУМЕНТ","AURUMASCEND · TOOL"],
     ["История","History"],
-    ["круток","of Wishes"],
+    ["круток","pulls"],
     ["Сохраняй историю молитв, считай pity, отслеживай гарантии и выпадения 5★, сравнивай свою удачу по фактической истории.","Save your Wish history, track pity and guarantees, review 5-star drops, and explore statistics based on your actual pulls."],
     ["ИСТОРИЯ ХРАНИТСЯ ЛОКАЛЬНО · БЕЗ АККАУНТА","HISTORY STORED LOCALLY · NO ACCOUNT REQUIRED"],
     ["Импорт и резервная копия","Import and backup"],
@@ -453,6 +453,19 @@
       current === translateFor(source,'en');
   }
 
+  function translateNodeText(source,node) {
+    if (language === 'en' &&
+        document.body?.dataset.page === 'wish-history' &&
+        node.parentElement?.closest('h1')) {
+      const leading = (source.match(/^\\s*/) || [''])[0];
+      const trailing = (source.match(/\\s*$/) || [''])[0];
+      const word = source.trim();
+      if (word === 'История') return leading + 'Wish' + trailing;
+      if (word === 'круток') return leading + 'History' + trailing;
+    }
+    return translateText(source);
+  }
+
   function processTextNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const parent = node.parentElement;
@@ -464,7 +477,7 @@
       source = current;
       sourceByNode.set(node,source);
     }
-    const translated = translateText(source);
+    const translated = translateNodeText(source,node);
     renderedByNode.set(node,translated);
     if (translated !== current) node.nodeValue = translated;
   }
