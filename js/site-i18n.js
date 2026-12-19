@@ -423,6 +423,8 @@
     apply();
   }
 
+  document.addEventListener('aurum-language-change',event=>setLanguage(event.detail?.language));
+
   async function init() {
     await loadPairs();
     language = readLanguage();
@@ -431,18 +433,16 @@
       observer = new MutationObserver(records => {
         for (const record of records) {
           if (record.type === 'characterData') processTextNode(record.target);
-          else {
+          else if (record.type === 'childList') {
             record.addedNodes.forEach(visit);
-            if (record.type === 'attributes' && record.target.nodeType === Node.ELEMENT_NODE) {
-              processAttribute(record.target,record.attributeName);
-            }
+          } else if (record.type === 'attributes' && record.target.nodeType === Node.ELEMENT_NODE) {
+            processAttribute(record.target,record.attributeName);
           }
         }
         syncDocumentMeta();
       });
       observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt','value']});
     }
-    document.addEventListener('aurum-language-change',event=>setLanguage(event.detail?.language));
     document.querySelectorAll('.policy-language-links a').forEach(link=>{
       link.addEventListener('click',event=>{
         const next=link.hash==='#english'?'en':'ru';
