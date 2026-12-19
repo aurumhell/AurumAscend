@@ -456,9 +456,11 @@
     const leading = (source.match(/^\\s*/) || [''])[0];
     const trailing = (source.match(/\\s*$/) || [''])[0];
     const word = source.trim();
-    if (targetLanguage !== 'en') return source;
-    if (word === 'История') return leading + 'Wish' + trailing;
-    if (word === 'круток') return leading + 'History' + trailing;
+    if (word === 'История') {
+      const separator = trailing ? '\\u00a0' : '';
+      return leading + (targetLanguage === 'en' ? 'Wish' : 'История') + separator;
+    }
+    if (word === 'круток' && targetLanguage === 'en') return leading + 'History' + trailing;
     return null;
   }
 
