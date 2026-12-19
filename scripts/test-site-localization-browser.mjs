@@ -103,7 +103,7 @@ try {
 
   await open('my-teyvat.html');
   await setLanguage('en');
-  assert.match(await page.locator('h1').innerText(),/My[\\s\\u00a0]Teyvat/i);
+  assert.match(await page.locator('h1').innerText(),/My[\s\u00a0]Teyvat/i);
   assert.equal(await page.locator('#my-account-link').innerText(),'Sign in / Register');
   await setLanguage('ru');
   assert.match(await page.locator('h1').innerText(),/Мой\s*Тейват/);
