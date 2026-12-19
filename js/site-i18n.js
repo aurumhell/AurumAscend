@@ -447,21 +447,37 @@
     return translateFor(text, language);
   }
 
-  function isKnownTranslationVariant(source, current) {
+  function isWishHistoryHeadingNode(node) {
+    return document.body?.dataset.page === 'wish-history' &&
+      Boolean(node?.parentElement?.closest('h1'));
+  }
+
+  function wishHistoryHeadingVariant(source,targetLanguage) {
+    const leading = (source.match(/^\\s*/) || [''])[0];
+    const trailing = (source.match(/\\s*$/) || [''])[0];
+    const word = source.trim();
+    if (targetLanguage !== 'en') return source;
+    if (word === 'История') return leading + 'Wish' + trailing;
+    if (word === 'круток') return leading + 'History' + trailing;
+    return null;
+  }
+
+  function isKnownTranslationVariant(source,current,node) {
+    if (isWishHistoryHeadingNode(node)) {
+      return [
+        source,
+        wishHistoryHeadingVariant(source,'ru'),
+        wishHistoryHeadingVariant(source,'en')
+      ].includes(current);
+    }
     return current === source ||
       current === translateFor(source,'ru') ||
       current === translateFor(source,'en');
   }
 
   function translateNodeText(source,node) {
-    if (language === 'en' &&
-        document.body?.dataset.page === 'wish-history' &&
-        node.parentElement?.closest('h1')) {
-      const leading = (source.match(/^\\s*/) || [''])[0];
-      const trailing = (source.match(/\\s*$/) || [''])[0];
-      const word = source.trim();
-      if (word === 'История') return leading + 'Wish' + trailing;
-      if (word === 'круток') return leading + 'History' + trailing;
+    if (isWishHistoryHeadingNode(node)) {
+      return wishHistoryHeadingVariant(source,language) ?? source;
     }
     return translateText(source);
   }
@@ -473,7 +489,7 @@
     if (parent.closest('[data-i18n], [data-i18n-placeholder], [data-i18n-title], [data-i18n-aria], [data-i18n-alt]')) return;
     const current = node.nodeValue;
     let source = sourceByNode.get(node);
-    if (!source || (renderedByNode.get(node) !== current && !isKnownTranslationVariant(source,current))) {
+    if (!source || (renderedByNode.get(node) !== current && !isKnownTranslationVariant(source,current,node))) {
       source = current;
       sourceByNode.set(node,source);
     }
