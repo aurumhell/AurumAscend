@@ -103,7 +103,17 @@ try {
 
   await open('my-teyvat.html');
   await setLanguage('en');
-  assert.match(await page.locator('h1').innerText(),/My[\s\u00a0]Teyvat/i);
+const myTeyvatHeading = page.locator('.my-teyvat-hero h1');
+  assert.equal(await myTeyvatHeading.getAttribute('aria-label'),'My Teyvat');
+  const titleGap = await myTeyvatHeading.evaluate(node => {
+    const textNode = [...node.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
+    const range = document.createRange();
+    range.selectNodeContents(textNode);
+    const firstWord = range.getBoundingClientRect();
+    const secondWord = node.querySelector('em').getBoundingClientRect();
+    return secondWord.left - firstWord.right;
+  });
+  assert.ok(titleGap > 2, 'The highlighted Teyvat word must have a visible gap after My.');
   assert.equal(await page.locator('#my-account-link').innerText(),'Sign in / Register');
   await setLanguage('ru');
   assert.match(await page.locator('h1').innerText(),/Мой\s*Тейват/);
