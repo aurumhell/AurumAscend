@@ -121,8 +121,7 @@ if (sourceRegistry.characters?.anastasya?.localBuildBaseline !== '7.3' || !sourc
 if (!buildsSource.includes('Митя') || !buildsSource.includes('Весна') || !buildsSource.includes('Водяница')) {
   failures.push('Anastasya support teams must include the current Mitya and Vesna 7.3 team archetypes.');
 }
-}
-if (!buildsSource.includes('обновлён 16.12.2026') || !buildsSource.includes('предрелизный справочник')) failures.push('The Anastasya/Danica fallback sources must show their checked dates and pre-release status.');
+if (!buildsSource.includes('проверено 19.12.2026') || !buildsSource.includes('предрелизный справочник')) failures.push('The Anastasya/Danica fallback sources must show their checked dates and pre-release status.');
 if (!detailSource.includes('notes.last_updated||meta.last_updated') || !detailSource.includes("toUpperCase()!=='WIP'")) failures.push('Build pages must use per-role update versions and hide unfinished WIP roles.');
 if (!detailSource.includes('src/assets/item-assets/weapons/') || !detailSource.includes('src/assets/item-assets/artifacts/')) failures.push('Character builds must use canonical weapon and artifact artwork.');
 if (!tierSource.includes('src/assets/character-assets/') || !tierSource.includes('portrait.webp')) failures.push('Tier cards must have a canonical character portrait fallback.');
