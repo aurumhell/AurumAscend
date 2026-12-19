@@ -71,7 +71,7 @@ try {
 
   await open('wish-history.html');
   await setLanguage('en');
-  assert.match(await page.locator('h1').innerText(),/Wish[\\s\\u00a0]+History/i);
+  assert.match(await page.locator('h1').innerText(),/Wish[\s\u00a0]+History/i);
   assert.match(await page.getByText('Automatic import',{exact:true}).first().innerText(),/Automatic import/);
   assert.match(await page.getByText('Current pity and guarantees',{exact:true}).innerText(),/Current pity/);
   assert.equal(await page.locator('#wish-history-url').getAttribute('placeholder'),'Paste the full URL containing authkey…');
