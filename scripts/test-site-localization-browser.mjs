@@ -55,7 +55,7 @@ try {
   }
   async function setLanguage(language) {
     await page.locator('#language-select').selectOption(language);
-    await page.waitForFunction(value => document.documentElement.lang === value,value);
+    await page.waitForFunction(expected => document.documentElement.lang === expected,language);
     await page.waitForTimeout(60);
   }
 
