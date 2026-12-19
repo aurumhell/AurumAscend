@@ -172,6 +172,8 @@
     ["Выбрать файл истории молитв","Choose Wish History file"],
     ["Показать или скрыть ссылку","Show or hide URL"],
     ["Вставь полный URL, содержащий authkey…","Paste the full URL containing authkey…"],
+    ['Вставь UIGF JSON или объект истории с полем "list" / "pulls"…','Paste a UIGF JSON or a Wish History object with a "list" / "pulls" field…'],
+    ["Имя персонажа или оружия…","Character or weapon name…"],
 
     ["Похоже, Тейват подождёт","Looks like Teyvat can wait"],
     ["Интернет сейчас недоступен. Открой «Мой Тейват», чтобы посмотреть сохранённую коллекцию и продолжить менять локальные данные. Синхронизация возобновится после подключения.","The internet is unavailable. Open My Teyvat to view your saved collection and continue editing local data. Sync will resume when you reconnect."],
@@ -429,41 +431,53 @@
     ].sort((a,b)=>b[0].length-a[0].length);
   }
 
-  function translateText(text) {
+  function translateFor(text, targetLanguage) {
     if (!text) return text;
-    const exact = language === 'en' ? ruToEn.get(text) : enToRu.get(text);
+    const exact = targetLanguage === 'en' ? ruToEn.get(text) : enToRu.get(text);
     if (exact) return exact;
     let result = text;
-    const replacements = language === 'en' ? replacementsRuToEn : replacementsEnToRu;
+    const replacements = targetLanguage === 'en' ? replacementsRuToEn : replacementsEnToRu;
     for (const [from,to] of replacements) {
       if (result.includes(from)) result = result.split(from).join(to);
     }
     return result;
   }
 
+  function translateText(text) {
+    return translateFor(text, language);
+  }
+
+  function isKnownTranslationVariant(source, current) {
+    return current === source ||
+      current === translateFor(source,'ru') ||
+      current === translateFor(source,'en');
+  }
+
   function processTextNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const parent = node.parentElement;
     if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|CODE|PRE|TEXTAREA)$/i.test(parent.tagName)) return;
+    if (parent.closest('[data-i18n], [data-i18n-placeholder], [data-i18n-title], [data-i18n-aria], [data-i18n-alt]')) return;
     const current = node.nodeValue;
     let source = sourceByNode.get(node);
-    if (renderedByNode.get(node) !== current) {
+    if (!source || (renderedByNode.get(node) !== current && !isKnownTranslationVariant(source,current))) {
       source = current;
-      sourceByNode.set(node, source);
+      sourceByNode.set(node,source);
     }
     const translated = translateText(source);
-    renderedByNode.set(node, translated);
+    renderedByNode.set(node,translated);
     if (translated !== current) node.nodeValue = translated;
   }
 
   function processAttribute(node, attribute) {
+    if (node.hasAttribute('data-i18n-' + attribute)) return;
     const current = node.getAttribute(attribute);
     if (current === null) return;
     let state = attrState.get(node);
     if (!state) { state = new Map(); attrState.set(node,state); }
     let record = state.get(attribute);
-    if (!record || record.output !== current) {
-      record = { source: current, output: current };
+    if (!record || (record.output !== current && !isKnownTranslationVariant(record.source,current))) {
+      record = { source:current, output:current };
       state.set(attribute,record);
     }
     const translated = translateText(record.source);
