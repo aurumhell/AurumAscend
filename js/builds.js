@@ -81,7 +81,7 @@
         }
       },
       sources: [
-        {name:'HoyoBuild · сборка Анастасии версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/anastasya',date:'версия 7.3 · игра обновлена 17.12.2026'},
+        {name:'HoyoBuild · сборка Анастасии версии 7.3',url:'https://hoyobuild.com/en/genshin/characters/anastasya',date:'версия 7.3 · проверено 19.12.2026'},
         {name:'Icy Veins · Anastasya Guide',url:'https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds',date:'обновлён 28.11.2026 · предрелизный справочник'}
       ]
     },
