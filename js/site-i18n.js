@@ -305,11 +305,12 @@
     if (!enToRu.has(en)) enToRu.set(en, ru);
   }
 
-  function flatten(value, target = []) {
+  function flatten(value, prefix = '', target = []) {
     if (!value || typeof value !== 'object') return target;
     for (const [key, child] of Object.entries(value)) {
-      if (typeof child === 'string') target.push([key, child]);
-      else if (child && typeof child === 'object' && !Array.isArray(child)) flatten(child, target);
+      const path = prefix ? prefix + '.' + key : key;
+      if (typeof child === 'string') target.push([path, child]);
+      else if (child && typeof child === 'object' && !Array.isArray(child)) flatten(child, path, target);
     }
     return target;
   }
@@ -328,8 +329,16 @@
     }
     EXTRA.forEach(([ruText,enText]) => addPair(ruText,enText));
     PARTIAL.forEach(([ruText,enText]) => addPair(ruText,enText));
-    replacementsRuToEn = [...ruToEn.entries()].filter(([from]) => from.length > 10).sort((a,b)=>b[0].length-a[0].length);
-    replacementsEnToRu = [...enToRu.entries()].filter(([from]) => from.length > 10).sort((a,b)=>b[0].length-a[0].length);
+    const explicitRuToEn = PARTIAL.filter(pair => Array.isArray(pair) && pair.length === 2);
+    const explicitEnToRu = explicitRuToEn.map(([ruText,enText]) => [enText,ruText]);
+    replacementsRuToEn = [
+      ...[...ruToEn.entries()].filter(([from]) => from.length > 10),
+      ...explicitRuToEn
+    ].sort((a,b)=>b[0].length-a[0].length);
+    replacementsEnToRu = [
+      ...[...enToRu.entries()].filter(([from]) => from.length > 10),
+      ...explicitEnToRu
+    ].sort((a,b)=>b[0].length-a[0].length);
   }
 
   function translateText(text) {
