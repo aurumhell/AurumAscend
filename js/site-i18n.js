@@ -246,7 +246,6 @@
     ["легендарных / редких выпадений","legendary / rare drops"],
     [" выпадений"," drops"],
     ["5 звёзд: ","5 stars: "],
-    ", 4 звезды: " + "",
     ["4 звезды: ","4 stars: "],
     ["3 звезды и другие: ","3 stars and other: "],
     [" точных интервалов"," confirmed intervals"],
@@ -379,9 +378,12 @@
     if (!root) return;
     if (root.nodeType === Node.TEXT_NODE) { processTextNode(root); return; }
     if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_NODE) return;
-    if (root.nodeType === Node.ELEMENT_NODE) {
-      for (const attribute of ['placeholder','title','aria-label','alt']) processAttribute(root,attribute);
-      if (root.matches?.('input[type="submit"],input[type="button"]')) processAttribute(root,'value');
+    const elements = root.nodeType === Node.ELEMENT_NODE
+      ? [root, ...Array.from(root.querySelectorAll('*'))]
+      : Array.from(document.querySelectorAll('body *'));
+    for (const element of elements) {
+      for (const attribute of ['placeholder','title','aria-label','alt']) processAttribute(element,attribute);
+      if (element.matches?.('input[type="submit"],input[type="button"]')) processAttribute(element,'value');
     }
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let node;
