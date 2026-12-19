@@ -74,7 +74,7 @@ try {
   assert.match(await page.locator('h1').innerText(),/Wish History/i);
   assert.match(await page.getByText('Automatic import',{exact:true}).first().innerText(),/Automatic import/);
   assert.match(await page.getByText('Current pity and guarantees',{exact:true}).innerText(),/Current pity/);
-  assert.equal(await page.locator('#wish-url').getAttribute('placeholder'),'Paste the full URL containing authkey…');
+  assert.equal(await page.locator('#wish-history-url').getAttribute('placeholder'),'Paste the full URL containing authkey…');
   await page.evaluate(() => {
     const target = document.createElement('p');
     target.id = 'dynamic-translation-test';
