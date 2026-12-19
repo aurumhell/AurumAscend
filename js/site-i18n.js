@@ -516,13 +516,16 @@
     syncDocumentMeta();
   }
 
-  function setLanguage(next) {
+  function setLanguage(next, fromEvent = false) {
     language = next === 'en' ? 'en' : 'ru';
     try { localStorage.setItem('aurumascend-language',language); } catch {}
     apply();
+    if (!fromEvent) {
+      document.dispatchEvent(new CustomEvent('aurum-language-change',{detail:{language}}));
+    }
   }
 
-  document.addEventListener('aurum-language-change',event=>setLanguage(event.detail?.language));
+  document.addEventListener('aurum-language-change',event=>setLanguage(event.detail?.language,true));
 
   async function init() {
     await loadPairs();
@@ -547,10 +550,7 @@
         const next=link.hash==='#english'?'en':'ru';
         event.preventDefault();
         if (window.AurumI18n?.setLanguage) window.AurumI18n.setLanguage(next);
-        else {
-          setLanguage(next);
-          document.dispatchEvent(new CustomEvent('aurum-language-change',{detail:{language:next}}));
-        }
+        else setLanguage(next);
       });
     });
     syncPrivacyArticles();
