@@ -35,6 +35,7 @@ jobs:
           node --check js/wish-history-core.js
           node --check js/supabase-client.js
           node --check js/site-nav.js
+          node --check js/site-i18n.js
           node --check js/supabase-auth.js
           node --check js/my-teyvat-core.js
           node --check js/my-teyvat-store.js
@@ -45,6 +46,8 @@ jobs:
           node --check scripts/test-my-teyvat.mjs
           node --check scripts/test-my-teyvat-browser.mjs
           node --check scripts/test-my-teyvat-wish-import.mjs
+          node --check scripts/test-site-localization.mjs
+          node --check scripts/test-site-localization-browser.mjs
           node --check js/characters.js
           node --check js/tier-list.js
           node --check js/character-detail.js
@@ -87,6 +90,9 @@ jobs:
 
       - name: Verify wish history import into My Teyvat
         run: node scripts/test-my-teyvat-wish-import.mjs
+
+      - name: Check site-wide localization coverage
+        run: node scripts/test-site-localization.mjs
 
       - name: Check historical banner data coverage
         run: node scripts/test-banner-history.mjs

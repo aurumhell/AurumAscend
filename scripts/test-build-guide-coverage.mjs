@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises';
 const readJson = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const readText = path => readFile(new URL(path, import.meta.url), 'utf8');
 const failures = [];
-const [tier, roles, index, sourceRegistry, buildsSource, detailSource, tierSource] = await Promise.all([
+const [tier, roles, index, sourceRegistry, buildsSource, customKitsSource, detailSource, tierSource] = await Promise.all([
   readJson('../data/character-tier-list.json'),
   readJson('../data/character-roles-7.3.json'),
   readJson('../data/character-build-index.json'),
   readJson('../data/build-guide-sources-7.3.json'),
   readText('../js/builds.js'),
+  readText('../js/custom-character-kits.js'),
   readText('../js/character-detail.js'),
   readText('../js/tier-list.js')
 ]);
@@ -81,7 +82,7 @@ if (index.version !== '7.2') failures.push('The external guide repository versio
 if (index.sourceCheckedAt !== '2026-12-17' || index.sourceLatestChangelogDate !== '2026-12-13') failures.push('Build-source audit dates must be refreshed from the upstream changelog.');
 if (tier.version !== '7.3' || tier.updatedAt !== '2026-12-14') failures.push('Tier-list source version/date changed; review the data and source before updating the snapshot.');
 if (roles.version !== '7.3' || roles.verifiedAt !== '2026-12-17') failures.push('Role guide version/verification date changed; review the role data.');
-if (sourceRegistry.gameVersion !== '7.3' || sourceRegistry.verifiedAt !== '2026-12-17') failures.push('The external 7.3 guide-source registry needs a fresh review.');
+if (sourceRegistry.gameVersion !== '7.3' || sourceRegistry.verifiedAt !== '2026-12-19') failures.push('The external 7.3 guide-source registry needs a fresh review.');
 if (sourceRegistry.characterCount !== Object.keys(sourceRegistry.characters || {}).length || sourceRegistry.characterCount !== roster.length) failures.push('The guide-source registry does not match the full 7.3 character roster.');
 if (missingSourceEntries.length) failures.push('Characters without a curated 7.3 source route: ' + missingSourceEntries.join(', '));
 if (malformedSourceEntries.length) failures.push('Malformed or missing HoyoBuild guide entries: ' + malformedSourceEntries.map(([key])=>key).join(', '));
@@ -101,7 +102,26 @@ if (!detailSource.includes("teamHtml+sourcesHtml+renderGuideReferencePanel()") |
 for (const key of editorialFallbacks) {
   if (!buildsSource.includes(key + ': {')) failures.push('Missing editorial fallback for ' + key + '.');
 }
-if (!buildsSource.includes('обновлён 16.12.2026') || !buildsSource.includes('предрелизный справочник')) failures.push('The Anastasya/Danica fallback sources must show their checked dates and pre-release status.');
+const anastasyaKitStart = customKitsSource.indexOf('anastasya: {');
+const anastasyaKitEnd = customKitsSource.indexOf('danica: {', anastasyaKitStart);
+const anastasyaKit = anastasyaKitStart >= 0 && anastasyaKitEnd > anastasyaKitStart
+  ? customKitsSource.slice(anastasyaKitStart, anastasyaKitEnd) : '';
+if (!anastasyaKit.includes('Звёздного вихря повышается на 10%') || anastasyaKit.includes('Звёздного вихря повышается на 15%')) {
+  failures.push('Anastasya passive must use the Version 7.3 Stellar Swirl +10% multiplier.');
+}
+if (!anastasyaKit.includes('повышается на 50% на 30 сек') || !anastasyaKit.includes('наносят 130% исходного урона')) {
+  failures.push('Anastasya C2 must use the Version 7.3 +50% reaction CRIT DMG and 130% Honor damage values.');
+}
+if (!anastasyaKit.includes('«Триумф», нанося 200% исходного урона') || !anastasyaKit.includes('третьей атаки «Рока», нанося 250% исходного урона')) {
+  failures.push('Anastasya C6 Love/Honor follow-up multipliers must be 200%/250%.');
+}
+if (sourceRegistry.characters?.anastasya?.localBuildBaseline !== '7.3' || !sourceRegistry.characters?.anastasya?.verifiedRoles?.includes('Enabler')) {
+  failures.push('Anastasya local build baseline and role coverage must be aligned with Version 7.3.');
+}
+if (!buildsSource.includes('Митя') || !buildsSource.includes('Весна') || !buildsSource.includes('Водяница')) {
+  failures.push('Anastasya support teams must include the current Mitya and Vesna 7.3 team archetypes.');
+}
+if (!buildsSource.includes('проверено 19.12.2026') || !buildsSource.includes('предрелизный справочник')) failures.push('The Anastasya/Danica fallback sources must show their checked dates and pre-release status.');
 if (!detailSource.includes('notes.last_updated||meta.last_updated') || !detailSource.includes("toUpperCase()!=='WIP'")) failures.push('Build pages must use per-role update versions and hide unfinished WIP roles.');
 if (!detailSource.includes('src/assets/item-assets/weapons/') || !detailSource.includes('src/assets/item-assets/artifacts/')) failures.push('Character builds must use canonical weapon and artifact artwork.');
 if (!tierSource.includes('src/assets/character-assets/') || !tierSource.includes('portrait.webp')) failures.push('Tier cards must have a canonical character portrait fallback.');

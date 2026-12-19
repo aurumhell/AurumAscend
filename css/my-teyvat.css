@@ -1,7 +1,7 @@
 .account-shell,.my-teyvat-shell{width:min(1180px,calc(100% - 36px));margin:0 auto;padding:46px 0 76px;min-height:calc(100vh - 150px)}
 .account-hero,.my-teyvat-hero{position:relative;overflow:hidden;padding:32px 0 28px}
 .account-hero h1,.my-teyvat-hero h1{margin:8px 0 14px;color:#f0eadc;font:700 clamp(34px,6vw,58px) Cinzel,serif;line-height:1.08}
-.account-hero h1 em,.my-teyvat-hero h1 em{color:#d8bd83;font-style:normal}
+.account-hero h1 em,.my-teyvat-hero h1 em{color:#d8bd83;font-style:normal}.my-teyvat-hero h1 em{margin-left:.22em}
 .account-hero>p:last-child,.my-teyvat-hero>p:last-child{max-width:760px;color:#aebbd2;font-size:14px;line-height:1.85}
 .account-card{width:min(530px,100%);margin:18px auto;padding:26px;border:1px solid rgba(216,189,131,.24);border-radius:18px;background:linear-gradient(145deg,rgba(23,35,67,.94),rgba(7,14,32,.92));box-shadow:0 20px 55px #0003}
 .account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;border:1px solid #fff1;border-radius:12px;background:#050e20}

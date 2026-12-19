@@ -1,7 +1,7 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v12';
+const CACHE_VERSION = 'aurumascend-shell-v13';
 const IMAGE_CACHE = 'aurumascend-images-v4';
 const BASE = new URL('./', self.location.href);
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';
@@ -32,6 +32,7 @@ const SHELL_FILES = [
   'js/google-drive-config.js',
   'js/wish-history.js',
   'js/i18n.js',
+  'js/site-i18n.js',
   'js/site-nav.js',
   'js/supabase-config.js',
   'js/supabase-client.js',

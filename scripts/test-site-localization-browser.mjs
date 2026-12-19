@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = resolve(process.cwd());
+const port = Number(process.env.PORT || 4181);
+const mime = {
+  '.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
+  '.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8',
+  '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp',
+  '.jpg':'image/jpeg','.jpeg':'image/jpeg'
+};
+const server = createServer(async (req,res) => {
+  try {
+    const url = new URL(req.url || '/', 'http://127.0.0.1:' + port);
+    const requested = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
+    const file = resolve(root, '.' + requested);
+    if (file !== root && !file.startsWith(root + sep)) {
+      res.writeHead(403).end('Forbidden'); return;
+    }
+    const data = await readFile(file);
+    res.writeHead(200, {
+      'Content-Type': mime[extname(file).toLowerCase()] || 'application/octet-stream',
+      'Cache-Control':'no-store'
+    });
+    res.end(data);
+  } catch {
+    res.writeHead(404).end('Not found');
+  }
+});
+
+const failures = [];
+const browser = await chromium.launch({headless:true});
+let serverStarted = false;
+try {
+  await new Promise((resolveListen,reject) => {
+    server.once('error',reject);
+    server.listen(port,'127.0.0.1',resolveListen);
+  });
+  serverStarted = true;
+  const page = await browser.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',error=>failures.push(error.message));
+  await page.route('**/*',route=>{
+    const url = route.request().url();
+    if (url.startsWith('http://127.0.0.1:' + port) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
+    return route.abort();
+  });
+
+  async function open(path) {
+    await page.goto('http://127.0.0.1:' + port + '/' + path,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(() => window.AurumSiteI18n?.ready && document.querySelector('#language-select'));
+    await page.evaluate(() => window.AurumSiteI18n.ready);
+  }
+  async function setLanguage(language) {
+    await page.locator('#language-select').selectOption(language);
+    await page.waitForFunction(expected => document.documentElement.lang === expected,language);
+    await page.waitForTimeout(60);
+  }
+
+  await open('account.html');
+  await setLanguage('en');
+  assert.match(await page.locator('h1').innerText(),/Your Teyvat/i);
+  assert.match(await page.locator('#account-form-title').innerText(),/Sign in to AurumAscend/i);
+  assert.match(await page.locator('[data-auth-mode="signup"]').innerText(),/Create account/i);
+  assert.equal(await page.locator('#auth-submit').innerText(),'Get sign-in code');
+  await setLanguage('ru');
+  assert.match(await page.locator('h1').innerText(),/Твой Тейват/i);
+  assert.equal(await page.locator('#account-form-title').innerText(),'Вход в AurumAscend');
+
+  await open('wish-history.html');
+  await setLanguage('en');
+  assert.match(await page.locator('h1').innerText(),/Wish[\s\u00a0]+History/i);
+  assert.match(await page.getByText('Automatic import',{exact:true}).first().innerText(),/Automatic import/);
+  assert.match(await page.getByText('Current pity and guarantees',{exact:true}).innerText(),/Current pity/);
+  assert.equal(await page.locator('#wish-history-url').getAttribute('placeholder'),'Paste the full URL containing authkey…');
+  await page.evaluate(() => {
+    const target = document.createElement('p');
+    target.id = 'dynamic-translation-test';
+    target.textContent = 'Импорт остановлен.';
+    document.querySelector('main').append(target);
+  });
+  await page.waitForFunction(() => document.querySelector('#dynamic-translation-test')?.textContent === 'Import stopped.');
+  await setLanguage('ru');
+  await page.waitForFunction(() => document.querySelector('#dynamic-translation-test')?.textContent === 'Импорт остановлен.');
+  assert.match(await page.locator('h1').innerText(),/История\s*круток/);
+
+  await open('privacy-policy.html');
+  await setLanguage('en');
+  assert.equal(await page.locator('#english').isVisible(),true);
+  assert.equal(await page.locator('#russian').isVisible(),false);
+  assert.match(await page.locator('h1').innerText(),/Privacy Policy/);
+  await setLanguage('ru');
+  assert.equal(await page.locator('#russian').isVisible(),true);
+  assert.equal(await page.locator('#english').isVisible(),false);
+
+  await open('offline.html');
+  await setLanguage('en');
+  assert.equal(await page.locator('h1').innerText(),'Looks like Teyvat can wait');
+  assert.equal(await page.locator('main a[href="my-teyvat.html"]').innerText(),'Open My Teyvat');
+  assert.equal(await page.locator('#language-select').inputValue(),'en');
+
+  await open('my-teyvat.html');
+  await setLanguage('en');
+const myTeyvatHeading = page.locator('.my-teyvat-hero h1');
+  assert.equal(await myTeyvatHeading.getAttribute('aria-label'),'My Teyvat');
+  const titleGap = await myTeyvatHeading.evaluate(node => {
+    const textNode = [...node.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
+    const range = document.createRange();
+    range.selectNodeContents(textNode);
+    const firstWord = range.getBoundingClientRect();
+    const secondWord = node.querySelector('em').getBoundingClientRect();
+    return secondWord.left - firstWord.right;
+  });
+  assert.ok(titleGap > 2, 'The highlighted Teyvat word must have a visible gap after My.');
+  assert.equal(await page.locator('#my-account-link').innerText(),'Sign in / Register');
+  await setLanguage('ru');
+  assert.match(await page.locator('h1').innerText(),/Мой\s*Тейват/);
+
+  await open('character.html');
+  await setLanguage('en');
+  assert.equal(await page.locator('.character-detail-back a').innerText(),'← All characters');
+  assert.equal(await page.locator('[data-tab="overview"]').innerText(),'Overview and abilities');
+  await setLanguage('ru');
+  assert.equal(await page.locator('[data-tab="overview"]').innerText(),'Обзор и навыки');
+
+  if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
+  console.log('Site-wide localization browser checks passed: account, Wish History, dynamic status, privacy policy, offline page, My Teyvat, and character profile.');
+} finally {
+  await browser.close();
+  if (serverStarted) await new Promise(resolveClose=>server.close(resolveClose));
+}

@@ -44,6 +44,7 @@ jobs:
           node --check scripts/test-tier-data.mjs
           node --check js/data.js
           node --check js/i18n.js
+          node --check js/site-i18n.js
           node --check js/weapons.js
           node --check js/weapon.js
           node --check js/extra-weapons.js
@@ -56,6 +57,8 @@ jobs:
           node --check js/my-teyvat.js
           node --check js/my-teyvat-core.js
           node --check scripts/test-my-teyvat-wish-import.mjs
+          node --check scripts/test-site-localization.mjs
+          node --check scripts/test-site-localization-browser.mjs
           node --check js/google-drive-config.js
           node --check js/wish-history-drive.js
           node --check scripts/test-wish-history.mjs
@@ -76,6 +79,12 @@ jobs:
 
       - name: Test banner archive search, filters, language and mobile layout
         run: node scripts/test-banner-history-browser.mjs
+
+      - name: Test full-site translation switching on desktop browser
+        run: node scripts/test-site-localization-browser.mjs
+
+      - name: Check site-wide localization dictionaries and page coverage
+        run: node scripts/test-site-localization.mjs
 
       - name: Verify wish history and UIGF calculations
         run: node scripts/test-wish-history.mjs
