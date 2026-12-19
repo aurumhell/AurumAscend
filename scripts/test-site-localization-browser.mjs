@@ -120,7 +120,7 @@ const myTeyvatHeading = page.locator('.my-teyvat-hero h1');
 
   await open('character.html');
   await setLanguage('en');
-  assert.equal(await page.locator('.directory-quiet-link').innerText(),'← Catalogue');
+  assert.equal(await page.locator('.character-detail-back a').innerText(),'← All characters');
   assert.equal(await page.locator('[data-tab="overview"]').innerText(),'Overview and abilities');
   await setLanguage('ru');
   assert.equal(await page.locator('[data-tab="overview"]').innerText(),'Обзор и навыки');
