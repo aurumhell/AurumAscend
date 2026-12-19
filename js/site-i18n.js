@@ -365,6 +365,10 @@
     "privacy-policy": {
       title: ["Политика конфиденциальности — AurumAscend","Privacy Policy — AurumAscend"],
       description: ["Политика конфиденциальности AurumAscend: хранение истории молитв, профиль и резервные копии Google Drive.","AurumAscend privacy policy: Wish History storage, user profiles, and Google Drive backups."]
+    },
+    offline: {
+      title: ["Нет соединения — AurumAscend","Offline — AurumAscend"],
+      description: ["Офлайн-режим AurumAscend: открой сохранённую коллекцию Тейвата и продолжай работу без интернета.","AurumAscend offline mode: open your saved Teyvat collection and continue working without an internet connection."]
     }
   };
 
@@ -552,6 +556,6 @@
     syncPrivacyArticles();
   }
 
-  window.AurumSiteI18n = { ready: init(), apply, setLanguage, getLanguage:()=>language };
+  window.AurumSiteI18n = { ready: init(), apply, setLanguage, getLanguage:()=>language, translate:translateText };
   window.addEventListener('pageshow',()=>{ language=readLanguage(); apply(); });
 })();
