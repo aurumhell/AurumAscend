@@ -180,6 +180,7 @@
     ["Открыть «Мой Тейват»","Open My Teyvat"],
     ["На главную","Home"],
 
+    ["Мой Тейват","My Teyvat"],
     ["Мой","My"],
     ["Тейват","Teyvat"],
     ["Отмечай полученных персонажей, записывай текущие уровни и планируй следующие цели. Изменения сохраняются на устройстве сразу, а после входа синхронизируются с аккаунтом.","Track your owned characters, record their current levels, and plan your next goals. Changes are saved on this device immediately and sync with your account after sign-in."],
