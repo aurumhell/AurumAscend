@@ -98,7 +98,7 @@ try {
   await open('offline.html');
   await setLanguage('en');
   assert.equal(await page.locator('h1').innerText(),'Looks like Teyvat can wait');
-  assert.equal(await page.locator('a[href="my-teyvat.html"]').innerText(),'Open My Teyvat');
+  assert.equal(await page.locator('main a[href="my-teyvat.html"]').innerText(),'Open My Teyvat');
   assert.equal(await page.locator('#language-select').inputValue(),'en');
 
   await open('my-teyvat.html');
