@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gameVersion": "7.3",
-  "verifiedAt": "2026-12-17",
+  "verifiedAt": "2026-12-19",
   "rosterSource": "data/character-tier-list.json",
   "rosterVersion": "7.3",
   "rosterUpdatedAt": "2026-12-14",
@@ -44,11 +44,13 @@
       "name": "Anastasya",
       "aliases": [
         "anastasya",
-        "anastasya"
+        "анастасия",
+        "tsaritsa",
+        "царица"
       ],
       "characterPage": "character.html?name=anastasya",
       "reviewStatus": "external-guides-mapped",
-      "localBuildBaseline": "7.2",
+      "localBuildBaseline": "7.3",
       "sources": [
         {
           "id": "hoyobuild",
@@ -58,8 +60,8 @@
           "url": "https://hoyobuild.com/en/genshin/characters/anastasya",
           "kind": "primary-multi-role",
           "versionPolicy": "verified-7.3",
-          "noteRu": "Страница версии 7.3 разделяет атакующий режим и поддержку вне поля.",
-          "noteEn": "The 7.3 page separates on-field damage and off-field support."
+          "noteRu": "Сверено 19.12.2026 с живой страницей версии 7.3: два режима, оружие/артефакты, ротации и точные значения C2/C6.",
+          "noteEn": "Checked on 2026-12-19 against the live 7.3 page: both modes, weapons/artifacts, rotations, and exact C2/C6 values."
         },
         {
           "id": "genshinguide",
@@ -72,6 +74,13 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "localBuildReviewedAt": "2026-12-19",
+      "verifiedRoles": [
+        "Main DPS",
+        "Sub DPS",
+        "Support",
+        "Enabler"
       ]
     },
     "danica": {
