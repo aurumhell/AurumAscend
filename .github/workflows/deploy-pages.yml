@@ -75,6 +75,7 @@ jobs:
           node scripts/test-privacy-policy.mjs
           node scripts/test-my-teyvat.mjs
           node scripts/test-my-teyvat-wish-import.mjs
+          node scripts/test-site-localization.mjs
           node scripts/test-site-polish.mjs
           test -s _site/card.html
           test -s _site/weapons.html
