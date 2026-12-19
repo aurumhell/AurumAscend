@@ -457,8 +457,7 @@
     const trailing = (source.match(/\\s*$/) || [''])[0];
     const word = source.trim();
     if (word === 'История') {
-      const separator = trailing ? '\\u00a0' : '';
-      return leading + (targetLanguage === 'en' ? 'Wish' : 'История') + separator;
+      return leading + (targetLanguage === 'en' ? 'Wish' : 'История') + '\\u00a0';
     }
     if (word === 'круток' && targetLanguage === 'en') return leading + 'History' + trailing;
     return null;
