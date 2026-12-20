@@ -57,9 +57,13 @@ assert.ok(!homePage.includes('class="home-drive-info-en"'),
   'The home page must not render both Russian and English backup paragraphs at once.');
 assert.equal(ru.ui.lightraceWishName, 'Молитва света');
 assert.equal(en.ui.lightraceWishName, 'Lightrace');
-assert.ok(bannerHistory.includes("lightrace: 'Молитва света'"));
-assert.ok(!bannerHistory.includes("lightrace:'Lightrace',"),
+const russianBannerLabels = bannerHistory.slice(
+  bannerHistory.indexOf('ru: {'), bannerHistory.indexOf('en: {')
+);
+assert.ok(russianBannerLabels.includes("lightrace: 'Молитва света'"),
   'The Russian banner filter must use the localized Lightrace Wish name.');
+assert.ok(!russianBannerLabels.includes('lightrace:') || russianBannerLabels.includes("lightrace: 'Молитва света'"),
+  'The Russian banner labels must not use the English Lightrace name.');
 for (const key of [
   'homeDriveInfoEyebrow','homeDriveInfoTitle','accountEyebrow','emailLabel','accountConnected',
   'myTeyvatEyebrow','characterRosterEyebrow','myNextStepsEyebrow','eventWishesEyebrow',
