@@ -147,7 +147,7 @@
     const next = {
       version:2, uid:String(value.uid || ''), region:String(value.region || ''),
       server:String(value.server || 'Europe'), updatedAt:new Date().toISOString(),
-      pulls:Array.isArray(value.pulls) ? value.pulls : []
+      pulls:Core.mergeRows([],Array.isArray(value.pulls) ? value.pulls : [],value.uid)
     };
     try {
       await idbPut(next);
@@ -253,7 +253,25 @@
   }
 
   function knownKeys(rows,uid) {
-    return new Set(rows.map(row => Core.recordKey(row,uid)));
+    const index = { byId:new Set(), byBase:new Map() };
+    for (const row of rows || []) rememberKnownRecord(index,row,uid);
+    return index;
+  }
+
+  function hasKnownRecord(index,row,uid) {
+    const id = String(row?.id || row?.wish_id || '').trim();
+    if (id && index.byId.has(String(uid || row.uid || '') + ':' + id)) return true;
+    const base = Core.naturalBaseKey(row,uid);
+    return (index.byBase.get(base) || []).some(previous => Core.isDuplicateRecord(previous,row,uid));
+  }
+
+  function rememberKnownRecord(index,row,uid) {
+    if (!row || typeof row !== 'object') return;
+    const id = String(row.id || row.wish_id || '').trim();
+    if (id) index.byId.add(String(uid || row.uid || '') + ':' + id);
+    const base = Core.naturalBaseKey(row,uid);
+    if (!index.byBase.has(base)) index.byBase.set(base,[]);
+    index.byBase.get(base).push(row);
   }
 
   function sleep(ms,signal) {
@@ -302,7 +320,7 @@
         let endId = '0';
         let finished = false;
         let pagesForType = 0;
-        const keys = knownKeys(working.pulls,detectedUid);
+        let keys = knownKeys(working.pulls,detectedUid);
 
         while (page <= MAX_PAGES_PER_TYPE) {
           if (signal.aborted) throw new DOMException('Импорт остановлен.','AbortError');
@@ -320,17 +338,18 @@
             if (detectedUid && detectedUid !== pageUid) {
               throw new Error('Ссылка принадлежит UID ' + pageUid + ', а в локальной базе сохранён другой аккаунт (' + detectedUid + '). Сначала экспортируй и очисти историю или используй ссылку нужного аккаунта.');
             }
+            const uidChanged = detectedUid !== pageUid;
             detectedUid = pageUid;
+            if (uidChanged) keys = knownKeys(working.pulls,detectedUid);
           }
 
-          const pageAlreadyKnown = pageRows.every(row => keys.has(Core.recordKey(row,detectedUid)));
+          const pageAlreadyKnown = pageRows.every(row => hasKnownRecord(keys,row,detectedUid));
           if (pageAlreadyKnown) { finished = true; break; }
 
           let pageAdded = 0;
           for (const row of pageRows) {
-            const key = Core.recordKey(row,detectedUid);
-            if (keys.has(key)) continue;
-            keys.add(key);
+            if (hasKnownRecord(keys,row,detectedUid)) continue;
+            rememberKnownRecord(keys,row,detectedUid);
             working.pulls.push(row);
             pageAdded++;
           }
@@ -464,7 +483,7 @@
     });
     updateResults();
     activateMainTab('pulls');
-    showMessage(ui.importMessage,'Добавлено ' + (merged.length-current.pulls.length).toLocaleString('ru-RU') +
+    showMessage(ui.importMessage,'Добавлено ' + Math.max(0,merged.length-current.pulls.length).toLocaleString('ru-RU') +
       ' новых записей из «' + label + '». Всего сохранено: ' + merged.length.toLocaleString('ru-RU') +
       '. Пропущено строк: ' + incoming.skipped + '.','success');
     ui.json.value = '';
