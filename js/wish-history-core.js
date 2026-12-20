@@ -178,13 +178,23 @@
         const metadata = character || weapon || {};
         let rawName = text(pull.name || pull.itemName || pull.item_name || metadata.name || humanizePaimonId(itemKey));
         const normalizedItemName = normalizeName(rawName);
+        const rawSourceType = text(pull.type || pull.item_type || pull.itemType || metadata.type).toLowerCase();
+        const expectedKind = /weapon|оруж|武器/.test(rawSourceType) || group.poolType === 'weapon'
+          ? 'weapon'
+          : /character|персонаж|角色/.test(rawSourceType) || group.poolType === 'character'
+            ? 'character' : '';
+        const localAssetEntry = Object.entries(dictionaries.itemAssets || {}).find(([id, candidate]) =>
+          candidate && normalizeName(candidate.name) === normalizedItemName &&
+          (!expectedKind || candidate.kind === expectedKind)
+        );
         const itemId = text(
           pull.item_id || pull.itemId ||
           itemIds[normalizedItemName] ||
           itemIds[rawName] ||
+          localAssetEntry?.[0] ||
           ''
         );
-        const asset = dictionaries.itemAssets?.[itemId] || {};
+        const asset = dictionaries.itemAssets?.[itemId] || localAssetEntry?.[1] || {};
         if (!pull.name && !pull.itemName && !pull.item_name && !metadata.name && asset.name) {
           rawName = text(asset.name);
         }
@@ -298,12 +308,22 @@
     return [recordUid, code, time, name].join(':');
   }
 
-  function naturalRecordKey(row, uid = '') {
-    const recordUid = text(uid || row.uid);
-    const code = gachaType(row);
-    const time = normalizeTime(row.time || row.date);
+  function naturalRecordKeys(row, uid = '') {
+    const prefix = [
+      text(uid || row.uid),
+      gachaType(row),
+      normalizeTime(row.time || row.date)
+    ];
+    const keys = [];
+    const itemId = text(row.item_id || row.itemId);
     const name = normalizeName(row.name || row.item_name);
-    return [recordUid, code, time, name].join(':');
+    if (itemId && itemId !== '0') keys.push(prefix.concat(['item',itemId]).join(':'));
+    if (name) keys.push(prefix.concat(['name',name]).join(':'));
+    return keys.length ? keys : prefix.concat(['unknown']).join(':');
+  }
+
+  function naturalRecordKey(row, uid = '') {
+    return naturalRecordKeys(row,uid)[0];
   }
 
   function mergeRows(existing, incoming, uid = '') {
@@ -314,10 +334,10 @@
       if (!row || typeof row !== 'object') return;
       const id = text(row.id || row.wish_id);
       const identity = id ? text(uid || row.uid) + ':' + id : '';
-      const natural = naturalRecordKey(row, uid);
+      const naturalKeys = naturalRecordKeys(row,uid);
       let index = identity ? byId.get(identity) : undefined;
       if (index === undefined) {
-        const candidates = byNatural.get(natural) || [];
+        const candidates = [...new Set(naturalKeys.flatMap(key => byNatural.get(key) || []))];
         index = candidates.find(candidate => {
           const previous = merged[candidate] || {};
           const previousId = text(previous.id || previous.wish_id);
@@ -330,21 +350,30 @@
 
       if (index !== undefined) {
         const previous = merged[index];
-        const combined = {...previous, ...row};
-        if (!id && text(previous.id || previous.wish_id)) {
+        const combined = {...previous};
+        Object.entries(row).forEach(([key,value]) => {
+          if (value !== undefined && value !== null && value !== '') combined[key] = value;
+        });
+        if (!text(combined.id || combined.wish_id) && text(previous.id || previous.wish_id)) {
           combined.id = text(previous.id || previous.wish_id);
         }
         merged[index] = combined;
         const combinedId = text(combined.id || combined.wish_id);
         if (combinedId) byId.set(text(uid || combined.uid) + ':' + combinedId, index);
+        naturalRecordKeys(combined,uid).forEach(key => {
+          if (!byNatural.has(key)) byNatural.set(key,[]);
+          if (!byNatural.get(key).includes(index)) byNatural.get(key).push(index);
+        });
         return;
       }
 
       const nextIndex = merged.length;
       merged.push(row);
-      if (identity) byId.set(identity, nextIndex);
-      if (!byNatural.has(natural)) byNatural.set(natural, []);
-      byNatural.get(natural).push(nextIndex);
+      if (identity) byId.set(identity,nextIndex);
+      naturalKeys.forEach(key => {
+        if (!byNatural.has(key)) byNatural.set(key,[]);
+        byNatural.get(key).push(nextIndex);
+      });
     };
 
     for (const row of existing || []) add(row);
