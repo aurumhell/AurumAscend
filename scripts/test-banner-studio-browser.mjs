@@ -43,6 +43,7 @@ const server = createServer(async (req,res) => {
 const failures = [];
 let corsImageRequests = 0;
 let corsCharacterImageRequests = 0;
+let corsMaterialImageRequests = 0;
 const browser = await chromium.launch({ headless:true });
 const context = await browser.newContext({
   viewport:{width:1280,height:950},
@@ -64,6 +65,7 @@ try {
         if (route.request().headers().origin) {
           corsImageRequests += 1;
           if (url.pathname.includes('/characters/')) corsCharacterImageRequests += 1;
+          if (url.pathname.includes('/materials/')) corsMaterialImageRequests += 1;
         }
         return route.fulfill({
           status:200,
@@ -112,6 +114,14 @@ try {
   });
 
   await page.addInitScript(() => {
+    window.__bannerCanvasTextSamples = [];
+    const originalFillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function(text,...args) {
+      if (typeof text === 'string' && text !== '✧') {
+        window.__bannerCanvasTextSamples.push({text,font:this.font});
+      }
+      return originalFillText.call(this,text,...args);
+    };
     localStorage.setItem('aurumascend-banner-studio-v1',JSON.stringify({
       slots:Array.from({length:4},() => ({characterKey:'',zoom:1,position:50,positionY:52,decorationIds:[]}))
     }));
@@ -201,6 +211,12 @@ try {
   await page.waitForFunction(() => document.querySelector('#banner-studio-result')?.textContent.includes('PNG-композиция скачана'));
   assert.ok(corsImageRequests > 0,'PNG export must load Supabase images using anonymous CORS.');
   assert.ok(corsCharacterImageRequests > 0,'PNG export must load the selected character artwork using anonymous CORS.');
+  assert.ok(corsMaterialImageRequests > 0,'PNG export must load material icons using anonymous CORS.');
+  const canvasText = await page.evaluate(() => window.__bannerCanvasTextSamples);
+  const characterNameFont = canvasText.find(item => item.text === 'Нахида')?.font || '';
+  assert.match(characterNameFont,/25px Cinzel/i,'Character names in the PNG must use compact 25px typography.');
+  const largestTextSize = Math.max(...canvasText.map(item => Number(item.font.match(/(\\d+(?:\\.\\d+)?)px/)?.[1] || 0)));
+  assert.ok(largestTextSize <= 32,'PNG headings and names must not exceed 32px: ' + largestTextSize);
 
   await page.locator('#banner-background-reset').click();
   assert.equal(await page.locator('#banner-studio-preview').evaluate(node => node.classList.contains('has-custom-background')),false);
