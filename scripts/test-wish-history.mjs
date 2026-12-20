@@ -91,6 +91,22 @@ assert.deepEqual(crossBannerStatus.pulls.map(p=>p.featuredStatus),
   ['featured','featured','off-banner'],
   'Both simultaneous event characters are UP regardless of 301/400 code; standard characters remain off-banner.');
 
+// An event 5-star with a name the archive cannot match (for example, an
+// untranslated/alternate-language name) must not be mistaken for a standard loss.
+const unrecognisedLimitedName = Core.summarize([
+  {id:'304',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:05:00',
+    name:'未知角色',item_type:'Character',rank_type:'5',item_id:'10000999'}
+],archive);
+assert.equal(unrecognisedLimitedName.pulls[0].featuredStatus,'featured',
+  'An unrecognised non-standard 5-star character on an event wish must not be counted as a 50/50 loss.');
+
+const unknownNonCharacter = Core.summarize([
+  {id:'305',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:06:00',
+    name:'Unknown item',item_type:'Weapon',rank_type:'5',item_id:'20000999'}
+],archive);
+assert.equal(unknownNonCharacter.pulls[0].featuredStatus,'unknown',
+  'An incorrectly typed non-character item must not be assigned a character 50/50 result.');
+
  // Historical limited 5-stars in a character-event record cannot be off-banner.
  // This fallback covers one-day timestamp shifts and date gaps in the banner archive.
  const fallbackArchive = archive.concat([
