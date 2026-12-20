@@ -335,7 +335,8 @@
     "bannerStudioExporting": "Rendering PNG…",
     "bannerStudioDefaultTitle": "Banner composition",
     "bannerStudioExportSuccess": "PNG composition downloaded.",
-    "bannerStudioExportFailed": "Could not create the PNG composition. Please try again."
+    "bannerStudioExportFailed": "Could not create the PNG composition. Please try again.",
+    "bannerStudioCta": "Open Banner Studio"
   },
   "elements": {
     "Anemo": "Anemo",
