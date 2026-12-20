@@ -165,7 +165,7 @@ jobs:
           grep -Fq 'for(const name of candidates)' _site/js/character-detail.js
           grep -Fq "'notes'" _site/js/character-detail.js
           grep -Fq 'characters.html' _site/builds.html
-          grep -Fq 'CHARACTER DATABASE' _site/characters.html
+          grep -Fq 'КАТАЛОГ ПЕРСОНАЖЕЙ' _site/characters.html
           grep -Fq 'src="./avatar.png"' _site/index.html
           grep -Fq 'src="js/weapon-recommendations.js"' _site/weapon.html
           grep -Fq 'UI_ItemIcon_202.png' _site/weapon.html
