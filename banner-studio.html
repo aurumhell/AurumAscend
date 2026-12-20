@@ -69,11 +69,17 @@
           <option value="aurora" data-i18n="ui.bannerStudioBackgroundAurora">Северное сияние</option>
         </select>
       </div>
+      <div class="banner-studio-upload-field">
+        <label for="banner-background-upload" data-i18n="ui.bannerStudioUploadBackground">Загрузить свой фон</label>
+        <input id="banner-background-upload" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="banner-background-upload-hint">
+        <small id="banner-background-upload-hint" data-i18n="ui.bannerStudioUploadHint">PNG, JPG или WebP · до 12 МБ</small>
+        <button id="banner-background-reset" class="banner-studio-background-reset" type="button" data-i18n="ui.bannerStudioResetBackground" hidden>Сбросить фон</button>
+      </div>
       <div class="banner-studio-export-control">
         <button id="banner-studio-export" class="banner-studio-export-button" type="button" disabled>
           <span aria-hidden="true">✦</span><span data-i18n="ui.bannerStudioExport">Скачать композицию PNG</span>
         </button>
-        <small data-i18n="ui.bannerStudioExportSize">2400 × 1680 px · высокое разрешение</small>
+        <small data-i18n="ui.bannerStudioExportSize">3200 × 1280 px · высокое разрешение</small>
       </div>
     </section>
 
@@ -83,14 +89,24 @@
     </div>
 
     <div class="banner-studio-preview" id="banner-studio-preview" data-frame-style="ornate" data-background-style="midnight">
-      <section class="banner-studio-half" aria-labelledby="banner-half-one-title">
-        <div class="banner-studio-half-heading">
+      <div class="banner-studio-layout">
+        <div class="banner-studio-halves">
+          <div class="banner-studio-half-heading">
           <span class="banner-studio-half-index">01</span>
           <div>
             <p class="eyebrow" data-i18n="ui.bannerStudioHalfEyebrow">БАННЕРНАЯ КОМПОЗИЦИЯ</p>
             <h2 id="banner-half-one-title" data-i18n="ui.bannerStudioFirstHalf">Первая половина</h2>
           </div>
           <span class="banner-studio-half-rule" aria-hidden="true"></span>
+        </div>
+          <div class="banner-studio-half-heading">
+          <span class="banner-studio-half-index">02</span>
+          <div>
+            <p class="eyebrow" data-i18n="ui.bannerStudioHalfEyebrow">БАННЕРНАЯ КОМПОЗИЦИЯ</p>
+            <h2 id="banner-half-two-title" data-i18n="ui.bannerStudioSecondHalf">Вторая половина</h2>
+          </div>
+          <span class="banner-studio-half-rule" aria-hidden="true"></span>
+        </div>
         </div>
         <div class="banner-studio-slot-grid">
           <article class="banner-studio-slot" data-slot="0">
@@ -130,7 +146,6 @@
               </label>
             </div>
           </article>
-
           <article class="banner-studio-slot" data-slot="1">
             <div class="banner-studio-slot-topline">
               <span class="banner-studio-slot-number">02</span>
@@ -168,19 +183,6 @@
               </label>
             </div>
           </article>
-        </div>
-      </section>
-
-      <section class="banner-studio-half" aria-labelledby="banner-half-two-title">
-        <div class="banner-studio-half-heading">
-          <span class="banner-studio-half-index">02</span>
-          <div>
-            <p class="eyebrow" data-i18n="ui.bannerStudioHalfEyebrow">БАННЕРНАЯ КОМПОЗИЦИЯ</p>
-            <h2 id="banner-half-two-title" data-i18n="ui.bannerStudioSecondHalf">Вторая половина</h2>
-          </div>
-          <span class="banner-studio-half-rule" aria-hidden="true"></span>
-        </div>
-        <div class="banner-studio-slot-grid">
           <article class="banner-studio-slot" data-slot="2">
             <div class="banner-studio-slot-topline">
               <span class="banner-studio-slot-number">03</span>
@@ -218,7 +220,6 @@
               </label>
             </div>
           </article>
-
           <article class="banner-studio-slot" data-slot="3">
             <div class="banner-studio-slot-topline">
               <span class="banner-studio-slot-number">04</span>
@@ -257,7 +258,7 @@
             </div>
           </article>
         </div>
-      </section>
+      </div>
     </div>
 
     <div class="banner-studio-footer-note">
