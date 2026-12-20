@@ -66,7 +66,7 @@ console.log(JSON.stringify({
   status:'passed',
   frames:4,
   halves:2,
-  bilingualKeys:53,
+  bilingualKeys:54,
   characterSource:'Supabase character_catalog + aa_assets',
   export:'PNG 2400×1680',
   responsive:true
