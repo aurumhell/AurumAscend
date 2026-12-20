@@ -651,3 +651,6 @@
   .wish-lab-five-star-name{max-width:125px;font-size:11px}
   .wish-lab-five-star-icon,.wish-lab-five-star-icon-placeholder{width:26px;height:26px;flex-basis:26px}
 }
+
+/* Each banner category gets the full row width for its horizontal drop ribbon. */
+.wish-lab-five-star-summary{grid-template-columns:minmax(0,1fr)}
