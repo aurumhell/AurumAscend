@@ -404,31 +404,65 @@
       .replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/gi,'');
   }
 
+  const STANDARD_FIVE_STAR_CHARACTER_IDS = new Set([
+    '10000003', // Jean
+    '10000016', // Diluc
+    '10000035', // Qiqi
+    '10000041', // Mona
+    '10000042', // Keqing (had a limited banner, but remains in the standard pool)
+    '10000069', // Tighnari
+    '10000079'  // Dehya
+  ]);
+  const STANDARD_FIVE_STAR_CHARACTER_NAMES = new Set([
+    'джинн','jean','дилюк','diluc','цици','qiqi','мона','mona',
+    'кэцин','keqing','тигнари','tighnari','дэхья','dehya'
+  ].map(normalizeName));
+
   function featuredStatus(pull, archive) {
     if (pull.rarity !== 5) return '';
     const type = pull.poolType;
     if (type !== 'character' && type !== 'weapon') return 'unknown';
-    const date = text(pull.time).slice(0,10);
-    if (!date || !Array.isArray(archive)) return 'unknown';
-    const records = archive.filter(record =>
-      record.type === type && record.startDate <= date && record.endDate >= date
-    );
-    if (!records.length) return 'unknown';
 
+    const records = Array.isArray(archive) ? archive.filter(record =>
+      record.type === type &&
+      pull.time &&
+      record.startDate <= text(pull.time).slice(0,10) &&
+      record.endDate >= text(pull.time).slice(0,10)
+    ) : [];
     const pulled = normalizeName(pull.name);
+
     if (type === 'character') {
-      // Two character event wishes run simultaneously and share the same 50/50 state.
-      // A limited character is featured if it belongs to EITHER active character banner,
-      // regardless of whether an imported row carries gacha_type 301 or 400.
-      const activeFeaturedCharacters = records.flatMap(record=>
-        (record.featured || []).filter(item=>item.kind === 'character')
+      const isActiveFeatured = records.some(record =>
+        (record.featured || []).some(item =>
+          item.kind === 'character' &&
+          (pulled === normalizeName(item.name) || pulled === normalizeName(item.nameRu))
+        )
       );
-      if (!activeFeaturedCharacters.length) return 'unknown';
-      return activeFeaturedCharacters.some(item =>
-        pulled === normalizeName(item.name) || pulled === normalizeName(item.nameRu)
-      ) ? 'featured' : 'off-banner';
+      // The exact active-banner match takes priority, including Keqing's historical
+      // limited banner. Both simultaneous character banners count as UP.
+      if (isActiveFeatured) return 'featured';
+
+      const itemId = text(pull.itemId);
+      const isStandardCharacter = STANDARD_FIVE_STAR_CHARACTER_IDS.has(itemId) ||
+        STANDARD_FIVE_STAR_CHARACTER_NAMES.has(pulled);
+      if (isStandardCharacter) return 'off-banner';
+
+      // In a character event wish, an archived limited 5-star character cannot be
+      // an off-banner result: only the current featured character(s) can be limited.
+      // This fallback also survives one-day timestamp shifts and incomplete date
+      // coverage in the banner archive. Standard characters are excluded above.
+      const wasLimitedEventCharacter = Array.isArray(archive) && archive.some(record =>
+        record.type === 'character' &&
+        (record.featured || []).some(item =>
+          item.kind === 'character' &&
+          (pulled === normalizeName(item.name) || pulled === normalizeName(item.nameRu))
+        )
+      );
+      if (wasLimitedEventCharacter) return 'featured';
+      return records.length ? 'off-banner' : 'unknown';
     }
 
+    if (!records.length) return 'unknown';
     const featured = (records[0].featured || []).filter(item=>item.kind === 'weapon');
     if (!featured.length) return 'unknown';
     return featured.some(item =>
