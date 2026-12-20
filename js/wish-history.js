@@ -334,13 +334,14 @@
             working.pulls.push(row);
             pageAdded++;
           }
-          totalAdded += pageAdded;
+          const previousPullCount = working.pulls.length;
           pagesForType++;
           requestCount++;
           working.uid = detectedUid;
           working.region = detectedRegion;
           working.server = server;
           working.pulls = Core.mergeRows([],working.pulls,detectedUid);
+          totalAdded += Math.max(0,working.pulls.length-previousPullCount);
 
           // Checkpoint every few pages so a long first import can be resumed safely.
           if (pageAdded && (pagesForType % 5 === 0 || apiRows.length < API_PAGE_SIZE)) {
