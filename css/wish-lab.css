@@ -630,14 +630,6 @@
 .wish-lab-five-star-fate-marker.is-guaranteed{color:#f0d28b;background:rgba(185,146,69,.17)}
 .wish-lab-five-star-fate-marker.is-unknown{color:#b6c1d5;background:rgba(145,163,193,.14)}
 .wish-lab-five-star-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px}
-.wish-lab-five-star-legend-item{display:inline-flex;align-items:center;gap:5px;color:#aab8d2;font-size:10px;white-space:nowrap}
-.wish-lab-five-star-legend-item i{width:7px;height:7px;border-radius:50%;background:var(--pity-color)}
-.wish-lab-five-star-legend-item.is-pity-very-early{--pity-color:#63e69a}
-.wish-lab-five-star-legend-item.is-pity-early{--pity-color:#77d9d0}
-.wish-lab-five-star-legend-item.is-pity-mid{--pity-color:#e8c85e}
-.wish-lab-five-star-legend-item.is-pity-late{--pity-color:#f0a04f}
-.wish-lab-five-star-legend-item.is-pity-very-late{--pity-color:#f07883}
-.wish-lab-five-star-legend-item b{color:var(--pity-color);font-variant-numeric:tabular-nums}
 .wish-lab-five-star-fate-legend{display:inline-flex;align-items:center;gap:4px;color:#aab8d2;font-size:10px}
 .wish-lab-five-star-fate-legend span{font-weight:900}
 .wish-lab-five-star-fate-legend .is-win{color:#69e8a4}
