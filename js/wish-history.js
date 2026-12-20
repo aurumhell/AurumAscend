@@ -1387,7 +1387,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'aurumascend-wish-history-uigf-v4.2.json';
+      link.download = 'aurumascend-wish-history-' + (saved.uid || 'backup') + '-uigf-v4.2.json';
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
       const unresolved = payload.hk4e[0].list.filter(row => row.item_id === '0').length;
@@ -1617,8 +1617,9 @@
       console.warn('Wish item artwork manifest unavailable; cards will use fallback glyphs.',error);
     }
 
-    try { await loadUigfItemIdMap(); }
-    catch (error) { console.warn('Russian item dictionary unavailable; local asset IDs will still be used.',error); }
+    const itemDictionaryPromise = loadUigfItemIdMap().catch(error=>{
+      console.warn('Russian item dictionary unavailable; local asset IDs will still be used.',error);
+    });
 
     saved = await loadSavedHistory();
     await renderAccountSelector();
@@ -1636,6 +1637,12 @@
       activateMainTab('import');
       showMessage(ui.autoMessage,'Открой историю молитв в игре, получи временный URL и вставь его сюда.');
     }
+    void itemDictionaryPromise.then(()=>{
+      if (!currentSummary || !saved.pulls.length) return;
+      renderFiveStarSummary(currentSummary);
+      renderDropCards();
+      renderTable(true);
+    });
   }
 
   void init().catch(error=>{
