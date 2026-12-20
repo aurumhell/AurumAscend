@@ -414,18 +414,23 @@
       record.type === type && record.startDate <= date && record.endDate >= date
     );
     if (!records.length) return 'unknown';
-    // HoYoverse exposes the two simultaneous character wishes as 301 and 400.
-    // 301 maps to the first wish in the archive and 400 to the second; the pity pool is shared.
-    if (type === 'character' && pull.gachaType === '400' && records.length < 2) return 'unknown';
-    const selected = type === 'character'
-      ? records[pull.gachaType === '400' ? 1 : 0]
-      : records[0];
-    const featured = (selected.featured || []).filter(item =>
-      item.kind === type || (type === 'character' && item.kind === 'character') ||
-      (type === 'weapon' && item.kind === 'weapon')
-    );
-    if (!featured.length) return 'unknown';
+
     const pulled = normalizeName(pull.name);
+    if (type === 'character') {
+      // Two character event wishes run simultaneously and share the same 50/50 state.
+      // A limited character is featured if it belongs to EITHER active character banner,
+      // regardless of whether an imported row carries gacha_type 301 or 400.
+      const activeFeaturedCharacters = records.flatMap(record=>
+        (record.featured || []).filter(item=>item.kind === 'character')
+      );
+      if (!activeFeaturedCharacters.length) return 'unknown';
+      return activeFeaturedCharacters.some(item =>
+        pulled === normalizeName(item.name) || pulled === normalizeName(item.nameRu)
+      ) ? 'featured' : 'off-banner';
+    }
+
+    const featured = (records[0].featured || []).filter(item=>item.kind === 'weapon');
+    if (!featured.length) return 'unknown';
     return featured.some(item =>
       pulled === normalizeName(item.name) || pulled === normalizeName(item.nameRu)
     ) ? 'featured' : 'off-banner';
@@ -434,7 +439,7 @@
   function reclassifyFeaturedEventCharacters(pulls, archive = []) {
     if (!Array.isArray(archive) || !archive.length) return pulls;
     pulls.forEach(pull=>{
-      if (pull.rarity !== 5 || pull.itemType !== 'character' || pull.poolType === 'character') return;
+      if (pull.rarity !== 5) return;
       const date = text(pull.time).slice(0,10);
       if (!date) return;
       const activeCharacterBanners = archive.filter(record =>
@@ -451,11 +456,10 @@
       );
       if (matchingIndex < 0) return;
 
-      // Some imported histories incorrectly label a limited character as a standard
-      // wish. The active event lineup is authoritative for that exact date and item.
-      // Codes 301 and 400 share one character pity counter; their banner identity
-      // still distinguishes the first and second simultaneous event wishes.
+      // Trust the dated event lineup over a possibly incorrect pool code or banner slot.
+      // This also corrects the 301/400 slot without changing their shared pity counter.
       pull.poolType = 'character';
+      pull.itemType = 'character';
       pull.gachaType = matchingIndex === 1 ? '400' : '301';
       pull.banner = bannerLabel(pull.gachaType);
     });
