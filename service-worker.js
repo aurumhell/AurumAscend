@@ -1,8 +1,9 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v38';
-const IMAGE_CACHE = 'aurumascend-images-v4';
+const CACHE_VERSION = 'aurumascend-shell-v39';
+const IMAGE_CACHE = 'aurumascend-images-v5';
+const CORS_IMAGE_CACHE = 'aurumascend-images-cors-v1';
 const BASE = new URL('./', self.location.href);
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';
 const SHELL_FILES = [
@@ -69,7 +70,8 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter(name =>
-      name.startsWith('aurumascend-') && name !== CACHE_VERSION && name !== IMAGE_CACHE
+      name.startsWith('aurumascend-') && name !== CACHE_VERSION &&
+      name !== IMAGE_CACHE && name !== CORS_IMAGE_CACHE
     ).map(name => caches.delete(name)));
     await self.clients.claim();
   })());
@@ -102,17 +104,24 @@ async function staleWhileRevalidate(request) {
 }
 
 async function cachedGameImage(request) {
-  const cached = await caches.match(request);
-  if (cached) return cached;
+  // no-cors <img> responses may be opaque. They must never be reused by an
+  // anonymous-CORS Image() request used for canvas/PNG export.
+  const corsRequest = request.mode === 'cors';
+  const cacheName = corsRequest ? CORS_IMAGE_CACHE : IMAGE_CACHE;
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  if (cached && (!corsRequest || cached.type !== 'opaque')) return cached;
   try {
     const response = await fetch(request);
-    if (response && (response.ok || response.type === 'opaque')) {
-      const cache = await caches.open(IMAGE_CACHE);
-      cache.put(request, response.clone()).catch(() => {});
+    const cacheableCorsResponse = corsRequest && response && response.ok && response.type !== 'opaque';
+    const cacheableImageResponse = !corsRequest && response && (response.ok || response.type === 'opaque');
+    if (cacheableCorsResponse || cacheableImageResponse) {
+      cache.put(request,response.clone()).catch(() => {});
     }
     return response;
   } catch {
-    return new Response('', { status: 504, statusText: 'Image unavailable offline' });
+    if (cached && (!corsRequest || cached.type !== 'opaque')) return cached;
+    return new Response('', { status:504, statusText:'Image unavailable offline' });
   }
 }
 
