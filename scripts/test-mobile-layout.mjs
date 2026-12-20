@@ -96,6 +96,18 @@ try {
         storage_path:`weapons/${key}/artwork.webp`,
         public_url:`https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/weapons/${key}/artwork.webp`
       })),
+      ...['nahida','furina','amber'].flatMap(key => [
+        {
+          owner_type:'character', owner_id:key, asset_type:'splash-art',
+          storage_path:`characters/${key}/splash-art.webp`,
+          public_url:`https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/characters/${key}/splash-art.webp`
+        },
+        ...(key==='amber'?[]:[{
+          owner_type:'character', owner_id:key, asset_type:'namecard-background',
+          storage_path:`characters/${key}/namecard-background.webp`,
+          public_url:`https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/characters/${key}/namecard-background.webp`
+        }])
+      ]),
       ...['anemo', 'cryo', 'dendro', 'electro', 'geo', 'hydro', 'pyro'].map(key => ({
         owner_type: 'element',
         owner_id: key,
@@ -653,7 +665,8 @@ try {
 
     const recentCharacterFixtures = [
       {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,img:{}},
-      {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,img:{}}
+      {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,img:{}},
+      {key:'amber',name:'Amber',nameRu:'Эмбер',vision:'Pyro',weapon:'Bow',rarity:4,img:{}}
     ];
     await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/character_catalog**', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify([{characters:recentCharacterFixtures,asset_catalog:{}}])
@@ -671,16 +684,37 @@ try {
     await page.goto(`http://127.0.0.1:${port}/characters.html`, { waitUntil:'domcontentloaded' });
     await page.waitForFunction(() =>
       !document.querySelector('#recently-viewed-characters')?.hidden &&
-      document.querySelectorAll('#recent-characters .directory-recent-card').length === 2
+      document.querySelectorAll('#recent-characters .directory-recent-card').length === 2 &&
+      document.querySelectorAll('#characters-grid .directory-character-card').length === 3
     , null, { timeout:15000 });
     const recentHistoryValid = await page.locator('#recent-characters .directory-recent-card').count() === 2;
+    const splashComposition = await page.locator('#characters-grid .directory-character-art').evaluateAll(nodes =>
+      nodes.map(node => ({
+        element:node.dataset.element,
+        hasNamecard:node.classList.contains('has-namecard-background'),
+        background:node.querySelector('.directory-character-background')?.getAttribute('src') || '',
+        atmosphere:node.querySelector('.directory-character-atmosphere')?.getAttribute('src') || '',
+        splash:node.querySelector('.directory-character-splash')?.getAttribute('src') || '',
+        foregroundFit:getComputedStyle(node.querySelector('.directory-character-splash')).objectFit
+      }))
+    );
+    const namecardCompositionValid =
+      splashComposition[0]?.hasNamecard &&
+      splashComposition[0]?.background.includes('/characters/nahida/namecard-background.webp') &&
+      splashComposition[0]?.atmosphere.includes('/characters/nahida/splash-art.webp') &&
+      splashComposition[0]?.splash.includes('/characters/nahida/splash-art.webp') &&
+      splashComposition[0]?.foregroundFit === 'contain' &&
+      splashComposition[2]?.hasNamecard === false &&
+      splashComposition[2]?.atmosphere.includes('/characters/amber/splash-art.webp') &&
+      splashComposition[2]?.splash.includes('/characters/amber/splash-art.webp');
     await page.locator('#clear-recent-characters').click();
     await page.waitForFunction(() => document.querySelector('#recently-viewed-characters')?.hidden === true);
     const recentHistoryClearValid = await page.evaluate(() => localStorage.getItem('aurumascend-character-recent') === null);
 
-    console.log(JSON.stringify({ width, ok, recentHistoryValid, recentHistoryClearValid, registryAudit, homePageValid, uploadedPortraitValid, uploadedBackgroundValid, localImagesRestoreValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
+    console.log(JSON.stringify({ width, ok, recentHistoryValid, recentHistoryClearValid, namecardCompositionValid, splashComposition, registryAudit, homePageValid, uploadedPortraitValid, uploadedBackgroundValid, localImagesRestoreValid, targetCharactersPresent, travelerOptions, travelerDialogOpened, travelerPlannerTargets: [...travelerPlannerTargets], travelerPlannerKeyValid, travelerDialogResponsive, ...result }));
     if (!ok) failures.push(`[${width}px] mobile layout assertions failed`);
     if (!recentHistoryValid || !recentHistoryClearValid) failures.push(`[${width}px] recently viewed character history failed`);
+    if (!namecardCompositionValid) failures.push(`[${width}px] character splash background composition failed`);
     if (width === 360 && (!registryAudit || registryAudit.total < 1100 || registryAudit.materialIcons < 900 || registryAudit.elementIcons !== 7 || registryAudit.uniqueMaterialIds < 900)) {
       failures.push('[asset registry] paginated Supabase asset catalog is incomplete');
     }
