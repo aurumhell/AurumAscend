@@ -319,6 +319,8 @@
     ["Не удалось сохранить резервную копию на Google Drive.","Could not save the backup to Google Drive."],
     ["Удалить всю сохранённую историю круток из этого браузера? Сначала скачай резервную копию, если хочешь сохранить записи.","Delete all saved Wish History from this browser? Download a backup first if you want to keep your records."],
     ["История удалена из локального хранилища этого браузера.","History has been deleted from this browser's local storage."],
+    ["Сводка легендарных выпадений","5-star Drop Summary"],
+    ["Все 5★ сгруппированы по общему пулу. Два ивентовых баннера персонажей объединены в одну историю pity.","All 5-star drops are grouped by shared pity pool. Both character event banners are combined into one pity history."],
     ["Команда скопирована. Перед запуском ознакомься с исходником скрипта.","Command copied. Review the script source before running it."],
     ["Не удалось скопировать автоматически. Выдели команду вручную.","Automatic copy failed. Select and copy the command manually."],
     ["Импорт Paimon.moe отменён.","Paimon.moe import cancelled."],
