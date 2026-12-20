@@ -91,6 +91,51 @@ assert.deepEqual(crossBannerStatus.pulls.map(p=>p.featuredStatus),
   ['featured','featured','off-banner'],
   'Both simultaneous event characters are UP regardless of 301/400 code; standard characters remain off-banner.');
 
+ // Historical limited 5-stars in a character-event record cannot be off-banner.
+ // This fallback covers one-day timestamp shifts and date gaps in the banner archive.
+ const fallbackArchive = archive.concat([
+   {
+     type:'character', version:'5.3', phase:1,
+     startDate:'2025-01-01', endDate:'2025-01-21',
+     featured:[{kind:'character',name:'Mavuika',nameRu:'Мавуика'}]
+   },
+   {
+     type:'character', version:'5.3', phase:1,
+     startDate:'2025-01-01', endDate:'2025-01-21',
+     featured:[{kind:'character',name:'Citlali',nameRu:'Ситлали'}]
+   },
+   {
+     type:'character', version:'5.4', phase:1,
+     startDate:'2025-02-12', endDate:'2025-03-04',
+     featured:[{kind:'character',name:'Yumemizuki Mizuki',nameRu:'Мидзуки'}]
+   },
+   {
+     type:'character', version:'1.3', phase:2,
+     startDate:'2021-02-17', endDate:'2021-03-02',
+     featured:[{kind:'character',name:'Keqing',nameRu:'Кэ Цин'}]
+   }
+ ]);
+ const legacyLimitedStatus = Core.summarize([
+   {id:'401',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:00:00',
+     name:'Mavuika',item_type:'Character',rank_type:'5',item_id:'10000106'},
+   {id:'402',uid:'700000001',gacha_type:'400',time:'2026-12-20 12:01:00',
+     name:'Citlali',item_type:'Character',rank_type:'5',item_id:'10000107'},
+   {id:'403',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:02:00',
+     name:'Yumemizuki Mizuki',item_type:'Character',rank_type:'5',item_id:'10000109'},
+   {id:'404',uid:'700000001',gacha_type:'301',time:'2026-12-15 23:59:00',
+     name:'Danica',item_type:'Character',rank_type:'5',item_id:'10000147'},
+   {id:'405',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:03:00',
+     name:'Keqing',item_type:'Character',rank_type:'5',item_id:'10000042'},
+   {id:'406',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:04:00',
+     name:'Qiqi',item_type:'Character',rank_type:'5',item_id:'10000035'},
+   {id:'407',uid:'700000001',gacha_type:'301',time:'2021-02-20 12:00:00',
+     name:'Keqing',item_type:'Character',rank_type:'5',item_id:'10000042'}
+ ],fallbackArchive);
+ assert.deepEqual(legacyLimitedStatus.pulls.map(p=>p.featuredStatus),
+   ['featured','featured','featured','featured','off-banner','off-banner','featured'],
+   'Limited event characters must not be shown as losses; standard 5-stars remain losses except during their own active banner.');
+
+
 
 const normalizedSummary = summary.pulls;
 const firstCharacterFive = normalizedSummary.find(p=>p.id==='100');
