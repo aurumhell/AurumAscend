@@ -191,8 +191,8 @@ try {
     'Both character event banner codes (301 and 400) must be grouped together.');
   assert.equal(await page.locator('#wish-five-star-summary .is-standard .wish-lab-five-star-entry').count(),1);
   assert.equal(await page.locator('#wish-five-star-summary .is-weapon .wish-lab-five-star-entry').count(),1);
-  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Anastasya'));
-  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Danica'));
+  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Анастасия'));
+  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Даника'));
   assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Крутка ~1'));
   assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Крутка 3'));
   assert.equal(await page.locator('#wish-tab-pulls').getAttribute('aria-selected'),'true');
@@ -314,7 +314,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('#import-message')?.textContent.includes('Импорт Paimon.moe завершён'));
   assert.equal(await page.locator('#stat-total').textContent(),'6',
     'Importing the same wish from Paimon.moe must not increase the history total.');
-  assert.equal(await page.locator('#wish-rows .wish-lab-item-name').filter({hasText:'Anastasya'}).count(),1,
+  assert.equal(await page.locator('#wish-rows .wish-lab-item-name').filter({hasText:'Анастасия'}).count(),1,
     'Cross-source duplicate wishes must appear only once in the journal.');
 
   await page.locator('#wish-tab-import').click();
