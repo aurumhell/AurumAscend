@@ -2,7 +2,7 @@
   'use strict';
 
   const DATA_URL = 'data/banner-history.json';
-  const ITEM_ASSETS_URL = 'data/wish-item-assets.json?v=20261218-weapons1';
+  const ITEM_ASSETS_URL = 'data/wish-item-assets.json?v=20261220-banner-fixes';
   const PAGE_SIZE = 36;
   const TYPE_LABELS = {
     ru: { character: 'Молитва события персонажа', weapon: 'Молитва события оружия', chronicled: 'Хроникальное желание', lightrace: 'Lightrace Wish' },
@@ -97,7 +97,17 @@
     'yae-miko':['yae'],
     'kujou-sara':['sara'],
     'kuki-shinobu':['shinobu'],
-    'shikanoin-heizou':['heizo']
+    'shikanoin-heizou':['heizo'],
+    'yumemizuki-mizuki':['mizuki'],
+    'lan-yan':['lanyan'],
+    'ororon':['olorun'],
+    'lynette':['linette'],
+    'yun-jin':['yunjin'],
+    'kirara':['momoka'],
+    'thoma':['tohma'],
+    'yanfei':['feiyan'],
+    'noelle':['noel'],
+    'amber':['ambor']
   };
 
   const CHARACTER_ICON_TOKENS = {
@@ -111,7 +121,17 @@
     'yae-miko':'Yae',
     'kujou-sara':'Sara',
     'kuki-shinobu':'Shinobu',
-    'shikanoin-heizou':'Heizo'
+    'shikanoin-heizou':'Heizo',
+    'yumemizuki-mizuki':'Mizuki',
+    'lan-yan':'Lanyan',
+    'ororon':'Olorun',
+    'lynette':'Linette',
+    'yun-jin':'Yunjin',
+    'kirara':'Momoka',
+    'thoma':'Tohma',
+    'yanfei':'Feiyan',
+    'noelle':'Noel',
+    'amber':'Ambor'
   };
 
   function staticCharacterIconCandidates(value) {
@@ -122,8 +142,10 @@
   }
 
   function safeHttpUrl(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return '';
     try {
-      const url = new URL(String(value || ''), window.location.href);
+      const url = new URL(raw, window.location.href);
       return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
     } catch { return ''; }
   }

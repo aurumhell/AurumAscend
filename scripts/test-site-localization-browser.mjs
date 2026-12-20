@@ -79,12 +79,45 @@ try {
     const target = document.createElement('p');
     target.id = 'dynamic-translation-test';
     target.textContent = 'Импорт остановлен.';
-    document.querySelector('main').append(target);
+    const character = document.createElement('p');
+    character.id = 'dynamic-character-translation-test';
+    character.textContent = 'Мидзуки';
+    const material = document.createElement('p');
+    material.id = 'dynamic-material-translation-test';
+    material.textContent = 'Осколок нефрита Шивада';
+    document.querySelector('main').append(target,character,material);
   });
   await page.waitForFunction(() => document.querySelector('#dynamic-translation-test')?.textContent === 'Import stopped.');
+  await page.waitForFunction(() => document.querySelector('#dynamic-character-translation-test')?.textContent === 'Yumemizuki Mizuki');
+  await page.waitForFunction(() => document.querySelector('#dynamic-material-translation-test')?.textContent === 'Shivada Jade Sliver');
   await setLanguage('ru');
   await page.waitForFunction(() => document.querySelector('#dynamic-translation-test')?.textContent === 'Импорт остановлен.');
+  await page.waitForFunction(() => document.querySelector('#dynamic-character-translation-test')?.textContent === 'Мидзуки');
+  await page.waitForFunction(() => document.querySelector('#dynamic-material-translation-test')?.textContent === 'Осколок нефрита Шивада');
   assert.match(await page.locator('h1').innerText(),/История\s*круток/);
+
+  // Keep the selected language when the user navigates to another site section.
+  await setLanguage('en');
+  await page.locator('.site-nav-link[href="wish-history.html"]').first().click();
+  await page.waitForURL(url => url.pathname.endsWith('/wish-history.html'));
+  await page.waitForFunction(() => document.documentElement.lang === 'en' &&
+    document.querySelector('#language-select')?.value === 'en' &&
+    document.querySelector('h1')?.textContent.includes('Wish'));
+  assert.equal(await page.locator('#language-select').inputValue(),'en');
+  assert.match(await page.locator('h1').innerText(),/Wish.History/);
+
+  await page.locator('.site-nav-link[href="banners.html"]').first().click();
+  await page.waitForURL(url => url.pathname.endsWith('/banners.html'));
+  await page.waitForFunction(() => document.documentElement.lang === 'en' &&
+    document.querySelector('#language-select')?.value === 'en' &&
+    document.querySelector('#banner-history-title')?.textContent === 'Banner History');
+  assert.equal(await page.locator('.banners-intro h1').innerText(),'Version 7.3 Event Wishes');
+  assert.equal(await page.locator('#banner-history-title').innerText(),'Banner History');
+
+  await page.locator('.site-nav-link[href="wish-history.html"]').first().click();
+  await page.waitForURL(url => url.pathname.endsWith('/wish-history.html'));
+  await page.waitForFunction(() => document.documentElement.lang === 'en' &&
+    document.querySelector('#language-select')?.value === 'en');
 
   await open('privacy-policy.html');
   await setLanguage('en');

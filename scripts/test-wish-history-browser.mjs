@@ -108,6 +108,29 @@ try {
       driveCalls.push({method:'PATCH',authorization:route.request().headers().authorization || '',body});
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(driveFile)});
     }
+    if (url.hostname === 'raw.githubusercontent.com' &&
+        url.pathname.endsWith('/src/data/furnishing/en.json')) {
+      return route.fulfill({
+        status:200,contentType:'application/json',
+        body:JSON.stringify({anastasya:{name:'Anastasya',rarity:5,type:'character'}})
+      });
+    }
+    if (url.hostname === 'raw.githubusercontent.com' &&
+        url.pathname.endsWith('/src/data/weapons/en.json')) {
+      return route.fulfill({status:200,contentType:'application/json',body:'{}'});
+    }
+    if (url.hostname === 'api.uigf.org' && url.pathname.endsWith('/en.json')) {
+      return route.fulfill({
+        status:200,contentType:'application/json',
+        body:JSON.stringify({items:{anastasya:{id:'10000149'}}})
+      });
+    }
+    if (url.hostname === 'api.uigf.org' && url.pathname.endsWith('/ru.json')) {
+      return route.fulfill({
+        status:200,contentType:'application/json',
+        body:JSON.stringify({items:{'Анастасия':{id:'10000149'}}})
+      });
+    }
     if (url.hostname === 'enka.network' && url.pathname.startsWith('/ui/')) {
       return route.fulfill({
         status:200,contentType:'image/png',
@@ -162,6 +185,19 @@ try {
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '6',null,{timeout:15000});
   assert.equal(await page.locator('#stat-five').textContent(),'4');
   assert.equal(await page.locator('#stat-four').textContent(),'2');
+  assert.equal(await page.locator('#wish-five-star-summary .wish-lab-five-star-pool').count(),3,
+    'The summary should show combined Character Event, Standard, and Weapon pools.');
+  assert.equal(await page.locator('#wish-five-star-summary .is-character .wish-lab-five-star-entry').count(),2,
+    'Both character event banner codes (301 and 400) must be grouped together.');
+  assert.equal(await page.locator('#wish-five-star-summary .is-standard .wish-lab-five-star-entry').count(),1);
+  assert.equal(await page.locator('#wish-five-star-summary .is-weapon .wish-lab-five-star-entry').count(),1);
+  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Анастасия'));
+  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Даника'));
+  const characterPityLabels = await page.locator('#wish-five-star-summary .is-character .wish-lab-five-star-pity').allTextContents();
+  assert.ok(characterPityLabels.some(value => value.trim().endsWith('~1')),
+    'The first 5-star in a partial history must be marked approximate.');
+  assert.ok(characterPityLabels.some(value => value.trim().endsWith('2')),
+    'The next 5-star must show the two pulls since the previous 5-star, shared across character banners.');
   assert.equal(await page.locator('#wish-tab-pulls').getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('#wish-pulls-view').isVisible(),true);
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-banner-group').count(),4,'Each banner must have its own section');
@@ -258,6 +294,35 @@ try {
        time:'2026-12-16 10:06:00',name:'Меч путешественника',item_type:'Weapon',rank_type:'3'}
     ]}]
   };
+  // Import the same HoYoverse wish from Paimon.moe in English. Its item_id/time/banner
+  // match the saved HoYoverse row, so the history total must not increase.
+  await page.locator('#wish-tab-import').click();
+  const paimonExport = {
+    'main-wish-uid':uid,
+    'main-wish-counter-character-event':{
+      pulls:[{
+        id:'anastasya',
+        time:'2026-12-16 10:00:00',
+        type:'character',
+        pity:1
+      }]
+    }
+  };
+  await page.locator('#file-input').setInputFiles({
+    name:'paimon-export.json',
+    mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(paimonExport))
+  });
+  await page.waitForFunction(()=>document.querySelector('#paimon-account-picker')?.hidden === false);
+  await page.locator('#paimon-import-selected').click();
+  await page.waitForFunction(()=>document.querySelector('#import-message')?.textContent.includes('Импорт Paimon.moe завершён'));
+  assert.ok((await page.locator('#import-message').textContent()).includes('Добавлено записей: 0'),
+    'The Paimon import summary must report zero new wishes when every record is already present.');
+  assert.equal(await page.locator('#stat-total').textContent(),'6',
+    'Importing the same wish from Paimon.moe must not increase the history total.');
+  assert.equal(await page.locator('#wish-rows .wish-lab-item-name').filter({hasText:'Анастасия'}).count(),1,
+    'Cross-source duplicate wishes must appear only once in the journal.');
+
   await page.locator('#wish-tab-import').click();
   await page.locator('#json-input').fill(JSON.stringify(uigf));
   await page.locator('#analyze-button').click();

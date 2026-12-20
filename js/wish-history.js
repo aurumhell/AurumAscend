@@ -120,9 +120,16 @@
       const current = await idbGet();
       if (current && Array.isArray(current.pulls)) {
         indexedDbAvailable = true;
-        return { version:2, uid:String(current.uid || ''), region:String(current.region || ''),
+        const restored = {
+          version:2, uid:String(current.uid || ''), region:String(current.region || ''),
           server:String(current.server || 'Europe'), updatedAt:String(current.updatedAt || ''),
-          pulls:current.pulls };
+          pulls:Core.mergeRows([],current.pulls,String(current.uid || ''))
+        };
+        if (restored.pulls.length !== current.pulls.length) {
+          try { await idbPut(restored); }
+          catch (error) { console.warn('Could not persist de-duplicated wish history.',error); }
+        }
+        return restored;
       }
     } catch (error) {
       indexedDbAvailable = false;
@@ -134,7 +141,7 @@
       const migrated = {
         version:2, uid:String(legacy.uid || ''), region:String(legacy.region || ''),
         server:String(legacy.server || 'Europe'), updatedAt:String(legacy.updatedAt || ''),
-        pulls:Array.isArray(legacy.pulls) ? legacy.pulls : []
+        pulls:Core.mergeRows([],Array.isArray(legacy.pulls) ? legacy.pulls : [],legacy.uid)
       };
       try { await idbPut(migrated); indexedDbAvailable = true; }
       catch { indexedDbAvailable = false; }
@@ -147,7 +154,7 @@
     const next = {
       version:2, uid:String(value.uid || ''), region:String(value.region || ''),
       server:String(value.server || 'Europe'), updatedAt:new Date().toISOString(),
-      pulls:Array.isArray(value.pulls) ? value.pulls : []
+      pulls:Core.mergeRows([],Array.isArray(value.pulls) ? value.pulls : [],value.uid)
     };
     try {
       await idbPut(next);
@@ -253,7 +260,25 @@
   }
 
   function knownKeys(rows,uid) {
-    return new Set(rows.map(row => Core.recordKey(row,uid)));
+    const index = { byId:new Set(), byBase:new Map() };
+    for (const row of rows || []) rememberKnownRecord(index,row,uid);
+    return index;
+  }
+
+  function hasKnownRecord(index,row,uid) {
+    const id = String(row?.id || row?.wish_id || '').trim();
+    if (id && index.byId.has(Core.recordKey(row,uid))) return true;
+    const base = Core.naturalBaseKey(row,uid);
+    return (index.byBase.get(base) || []).some(previous => Core.isDuplicateRecord(previous,row,uid));
+  }
+
+  function rememberKnownRecord(index,row,uid) {
+    if (!row || typeof row !== 'object') return;
+    const id = String(row.id || row.wish_id || '').trim();
+    if (id) index.byId.add(Core.recordKey(row,uid));
+    const base = Core.naturalBaseKey(row,uid);
+    if (!index.byBase.has(base)) index.byBase.set(base,[]);
+    index.byBase.get(base).push(row);
   }
 
   function sleep(ms,signal) {
@@ -302,7 +327,7 @@
         let endId = '0';
         let finished = false;
         let pagesForType = 0;
-        const keys = knownKeys(working.pulls,detectedUid);
+        let keys = knownKeys(working.pulls,detectedUid);
 
         while (page <= MAX_PAGES_PER_TYPE) {
           if (signal.aborted) throw new DOMException('Импорт остановлен.','AbortError');
@@ -320,17 +345,18 @@
             if (detectedUid && detectedUid !== pageUid) {
               throw new Error('Ссылка принадлежит UID ' + pageUid + ', а в локальной базе сохранён другой аккаунт (' + detectedUid + '). Сначала экспортируй и очисти историю или используй ссылку нужного аккаунта.');
             }
+            const uidChanged = detectedUid !== pageUid;
             detectedUid = pageUid;
+            if (uidChanged) keys = knownKeys(working.pulls,detectedUid);
           }
 
-          const pageAlreadyKnown = pageRows.every(row => keys.has(Core.recordKey(row,detectedUid)));
+          const pageAlreadyKnown = pageRows.every(row => hasKnownRecord(keys,row,detectedUid));
           if (pageAlreadyKnown) { finished = true; break; }
 
           let pageAdded = 0;
           for (const row of pageRows) {
-            const key = Core.recordKey(row,detectedUid);
-            if (keys.has(key)) continue;
-            keys.add(key);
+            if (hasKnownRecord(keys,row,detectedUid)) continue;
+            rememberKnownRecord(keys,row,detectedUid);
             working.pulls.push(row);
             pageAdded++;
           }
@@ -464,11 +490,13 @@
     });
     updateResults();
     activateMainTab('pulls');
-    showMessage(ui.importMessage,'Добавлено ' + (merged.length-current.pulls.length).toLocaleString('ru-RU') +
+    const added = Math.max(0,merged.length-current.pulls.length);
+    showMessage(ui.importMessage,'Добавлено ' + added.toLocaleString('ru-RU') +
       ' новых записей из «' + label + '». Всего сохранено: ' + merged.length.toLocaleString('ru-RU') +
       '. Пропущено строк: ' + incoming.skipped + '.','success');
     ui.json.value = '';
     ui.file.value = '';
+    return {added,total:merged.length,skipped:incoming.skipped};
   }
 
   async function loadFile(file) {
@@ -750,6 +778,76 @@
     }).join('');
   }
 
+  function renderFiveStarSummary(summary = currentSummary) {
+    const root = $('wish-five-star-summary');
+    if (!root || !summary) return;
+    const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
+    const labels = language === 'en' ? {
+      character:'Character Event Wish (I + II)',
+      standard:'Standard Wish',
+      weapon:'Weapon Event Wish',
+      chronicled:'Chronicled / Special Wish',
+      none:'No 5-star drops recorded yet',
+      pulls:'Pull',
+      count:'5-star drops'
+    } : {
+      character:'Ивентовый баннер персонажа I + II',
+      standard:'Стандартный баннер',
+      weapon:'Оружейный баннер',
+      chronicled:'Хроникальный / специальный баннер',
+      none:'В истории пока нет выпадений 5★',
+      pulls:'Крутка',
+      count:'выпадений 5★'
+    };
+    const groups = [
+      {key:'character',label:labels.character,rows:summary.fiveStarDrops?.character || []},
+      {key:'standard',label:labels.standard,rows:summary.fiveStarDrops?.standard || []},
+      {key:'weapon',label:labels.weapon,rows:summary.fiveStarDrops?.weapon || []}
+    ];
+    const chronicled = summary.fiveStarDrops?.chronicled || [];
+    if (chronicled.length) groups.push({key:'chronicled',label:labels.chronicled,rows:chronicled});
+    root.replaceChildren();
+    groups.forEach(group => {
+      const section = document.createElement('section');
+      section.className = 'wish-lab-five-star-pool is-' + group.key;
+      const heading = document.createElement('div');
+      heading.className = 'wish-lab-five-star-pool-heading';
+      const title = document.createElement('h4');
+      title.textContent = group.label;
+      const count = document.createElement('span');
+      count.className = 'wish-lab-five-star-pool-count';
+      count.textContent = group.rows.length.toLocaleString(language === 'en' ? 'en-US' : 'ru-RU') + ' ' + labels.count;
+      heading.append(title,count);
+      section.append(heading);
+      if (!group.rows.length) {
+        const empty = document.createElement('p');
+        empty.className = 'wish-lab-five-star-empty';
+        empty.textContent = labels.none;
+        section.append(empty);
+      } else {
+        const entries = document.createElement('div');
+        entries.className = 'wish-lab-five-star-entries';
+        group.rows.forEach(pull => {
+          const entry = document.createElement('article');
+          entry.className = 'wish-lab-five-star-entry';
+          const name = document.createElement('strong');
+          name.className = 'wish-lab-five-star-name';
+          name.textContent = pull.name;
+          const date = document.createElement('time');
+          date.className = 'wish-lab-five-star-date';
+          date.textContent = formatTime(pull.time);
+          const pity = document.createElement('span');
+          pity.className = 'wish-lab-five-star-pity';
+          pity.textContent = labels.pulls + ' ' + (pull.pity5Partial ? '~' : '') + (pull.pity5 ?? '—');
+          entry.append(name,date,pity);
+          entries.append(entry);
+        });
+        section.append(entries);
+      }
+      root.append(section);
+    });
+  }
+
   function updateResults() {
     const hasSavedPulls = saved.pulls.length > 0;
     ['export-button','export-native-json-button','save-google-drive-button','clear-history-button'].forEach(id => {
@@ -778,6 +876,7 @@
     $('stat-four-rate').textContent = formatNumber(summary.four / summary.total * 100) + '% от всех круток';
     $('stat-average-pity').textContent = summary.avgFivePity == null ? '—' : formatNumber(summary.avgFivePity);
     $('stat-average-pity-note').textContent = summary.five ? 'среднее число круток до 5★' : '5★ ещё не было в архиве';
+    renderFiveStarSummary(summary);
 
     $('luck-best-pity').textContent = summary.bestFivePity == null ? '—' : summary.bestFivePity;
     $('luck-worst-pity').textContent = summary.worstFivePity == null ? '—' : summary.worstFivePity;
@@ -1022,7 +1121,7 @@
         pendingPaimonImport.source, account, pendingPaimonImport.lookups
       );
       if (!converted.rows.length) throw new Error('В выбранном аккаунте не найдено корректных записей о молитвах.');
-      await importRawRows(
+      const result = await importRawRows(
         converted.rows,
         converted.uid,
         'Paimon.moe · UID ' + converted.uid
@@ -1031,8 +1130,9 @@
       pendingPaimonImport = null;
       showMessage(ui.importMessage,
         'Импорт Paimon.moe завершён. Добавлено записей: ' +
-        converted.rows.length.toLocaleString('ru-RU') + '. Пропущено: ' +
-        converted.skipped.toLocaleString('ru-RU') + '.',
+        result.added.toLocaleString('ru-RU') + ' · Всего: ' +
+        result.total.toLocaleString('ru-RU') + '. Пропущено: ' +
+        result.skipped.toLocaleString('ru-RU') + '.',
         'success');
     } catch (error) {
       showMessage(ui.importMessage,error.message || 'Не удалось импортировать аккаунт Paimon.moe.','error');
@@ -1095,7 +1195,7 @@
         uid:saved.uid,
         server:saved.server,
         version:saved.version,
-        pulls:saved.pulls
+        pulls:Core.mergeRows([],saved.pulls,saved.uid)
       };
       const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
       const url = URL.createObjectURL(blob);
@@ -1176,6 +1276,7 @@
   }
 
   function setupEvents() {
+    document.addEventListener('aurum-language-change',()=>renderFiveStarSummary());
     ui.autoButton.addEventListener('click',runAutomaticImport);
     ui.cancelButton.addEventListener('click',()=>importController?.abort());
     $('toggle-wish-url').addEventListener('click',()=>{

@@ -119,6 +119,8 @@
     ["301 + 400 имеют общий счётчик","301 + 400 share a pity counter"],
     ["«Текущий pity» — количество круток после последнего выпадения 5★ в этом типе молитвы. Счётчик 4★ сбрасывается при выпадении любого предмета 4★ или выше. Значение с «~» приблизительное: доступная история могла начаться после предыдущего гаранта. Среднее и лучший/худший pity учитывают только интервалы, где начало подтверждено известным выпадением.","Current pity is the number of pulls since the last 5-star drop for that Wish type. The 4-star counter resets whenever a 4-star or higher item appears. A value marked “~” is an estimate because the available history may start after the previous drop. Average, best, and worst pity include only intervals whose start is confirmed by a known drop."],
     ["Выпадения по баннерам","Drops by banner"],
+    ["Легендарные выпадения по типам баннеров","5-star drops by Wish type"],
+    ["Сводная история 5★: оба ивентовых баннера объединены; оружейный и стандартный считаются отдельно.","Combined 5-star history: both Character Event Wishes are grouped together, while Weapon and Standard Wishes are shown separately."],
     ["Каждый баннер отдельно. Для ивентовых, оружейного и стандартного показаны только 5★; 4★ и 3★ остаются в полном журнале.","Each banner is shown separately. Event, weapon, and standard banners show only 5-star drops here; 4-star and 3-star drops remain in the full log."],
     ["0 выпадений","0 drops"],
     ["Показать ещё выпадения","Show more drops"],
@@ -436,7 +438,7 @@
     ]);
     if (!ruResponse.ok || !enResponse.ok) throw new Error('Could not load site language dictionaries.');
     const [ru, en] = await Promise.all([ruResponse.json(), enResponse.json()]);
-    for (const section of ['ui','elements','weapons','nations','categories','materials','weaponStats','weaponCompatibleTypes']) {
+    for (const section of ['ui','elements','weapons','nations','categories','characters','materials','weaponStats','weaponCompatibleTypes']) {
       const ruValues = new Map(flatten(ru[section]).map(([key,value]) => [key,value]));
       const enValues = new Map(flatten(en[section]).map(([key,value]) => [key,value]));
       for (const [key,ruText] of ruValues) addPair(ruText, enValues.get(key));

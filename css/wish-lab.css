@@ -542,3 +542,30 @@
   .wish-lab-paimon-picker .wish-lab-actions { display: grid; }
   .wish-lab-paimon-picker .wish-lab-button { width: 100%; }
 }
+
+
+/* Consolidated 5-star report: Character Event I + II share one group. */
+.wish-lab-five-star-report{margin:0 0 14px;padding:22px}
+.wish-lab-five-star-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wish-lab-five-star-pool{min-width:0;padding:15px;border:1px solid rgba(183,197,238,.14);border-radius:12px;background:rgba(7,14,34,.34)}
+.wish-lab-five-star-pool-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+.wish-lab-five-star-pool-heading h4{margin:0;color:#ead7a6;font:700 13px Manrope,sans-serif;line-height:1.45}
+.wish-lab-five-star-pool-count{flex:0 0 auto;color:#d9c18c;font-size:11px;font-weight:800;white-space:nowrap}
+.wish-lab-five-star-entries{display:grid;gap:8px}
+.wish-lab-five-star-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:9px 0;border-top:1px solid rgba(183,197,238,.09)}
+.wish-lab-five-star-entry:first-child{border-top:0;padding-top:0}
+.wish-lab-five-star-name{min-width:0;color:#f0d99e;font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.wish-lab-five-star-date{grid-column:1;color:#9eaccb;font-size:11px}
+.wish-lab-five-star-pity{grid-column:2;grid-row:1 / span 2;align-self:center;color:#e3cf9b;font-size:13px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wish-lab-five-star-empty{color:#8798ba;font-size:12px;line-height:1.6}
+.wish-lab-five-star-pool.is-weapon .wish-lab-five-star-pool-heading h4,
+.wish-lab-five-star-pool.is-weapon .wish-lab-five-star-pity{color:#a7e0e6}
+.wish-lab-five-star-pool.is-standard .wish-lab-five-star-pool-heading h4{color:#c6d4ee}
+.wish-lab-five-star-pool.is-chronicled .wish-lab-five-star-pool-heading h4{color:#d9b8ed}
+@media(max-width:900px){.wish-lab-five-star-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .wish-lab-five-star-report{padding:15px}
+ .wish-lab-five-star-summary{grid-template-columns:1fr}
+ .wish-lab-five-star-pool{padding:13px}
+ .wish-lab-five-star-pool-heading h4{font-size:12px}
+}

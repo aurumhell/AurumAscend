@@ -6,6 +6,7 @@ const data = JSON.parse(await readFile(file, 'utf8'));
 const records = data.records;
 const iconCatalog = JSON.parse(await readFile(new URL('../data/wish-item-assets.json', import.meta.url), 'utf8'));
 const bannersHtml = await readFile(new URL('../banners.html', import.meta.url), 'utf8');
+const bannerHistorySource = await readFile(new URL('../js/banner-history.js', import.meta.url), 'utf8');
 const normalizeIconKey = value => String(value || '').toLowerCase()
   .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/_/g, '-')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -67,6 +68,37 @@ assert.ok(chronicled72, 'Version 7.2 Chronicled Wish should be included');
 assert.equal(chronicled72.featured.filter(item => item.kind === 'character').length, 5);
 assert.equal(chronicled72.featured.filter(item => item.kind === 'weapon').length, 5);
 assert.ok(records.some(record => record.version === '6.7' && record.type === 'lightrace'), 'Lightrace Wish should be included');
+
+const requestedBannerCharacters = [
+  {name:'Yumemizuki Mizuki',nameRu:'Мидзуки',token:'Mizuki',key:'yumemizuki-mizuki',rarity:5},
+  {name:'Lan Yan',nameRu:'Лань Янь',token:'Lanyan',key:'lan-yan',rarity:4},
+  {name:'Ororon',nameRu:'Оророн',token:'Olorun',key:'ororon',rarity:4},
+  {name:'Lynette',nameRu:'Линетт',token:'Linette',key:'lynette',rarity:4},
+  {name:'Yun Jin',nameRu:'Юнь Цзинь',token:'Yunjin',key:'yun-jin',rarity:4},
+  {name:'Kirara',nameRu:'Кирара',token:'Momoka',key:'kirara',rarity:4},
+  {name:'Thoma',nameRu:'Тома',token:'Tohma',key:'thoma',rarity:4},
+  {name:'Yanfei',nameRu:'Янь Фэй',token:'Feiyan',key:'yanfei',rarity:4},
+  {name:'Noelle',nameRu:'Ноэлль',token:'Noel',key:'noelle',rarity:4},
+  {name:'Amber',nameRu:'Эмбер',token:'Ambor',key:'amber',rarity:4}
+];
+for (const character of requestedBannerCharacters) {
+  const appears = records.some(record => {
+    const list = character.rarity === 5 ? record.featured : record.fourStar;
+    return list.some(item => item.name === character.name && item.nameRu === character.nameRu &&
+      item.kind === 'character' && item.rarity === character.rarity);
+  });
+  assert.ok(appears, 'Missing requested banner lineup entry: ' + character.name);
+  const asset = Object.values(iconCatalog.items || {}).find(item =>
+    item.kind === 'character' && item.name === character.nameRu
+  );
+  assert.ok(asset?.image?.includes('UI_AvatarIcon_Side_' + character.token + '.png'),
+    'Missing canonical image asset for ' + character.name);
+  assert.ok(bannerHistorySource.includes("'" + character.key + "':'" + character.token + "'"),
+    'Missing historical banner icon token mapping for ' + character.name);
+}
+assert.ok(records.some(record => record.version === '5.4' && record.type === 'character' &&
+  record.featured.some(item => item.name === 'Yumemizuki Mizuki' && item.rarity === 5)),
+  'Yumemizuki Mizuki must appear as a limited 5-star in the Version 5.4 character wish.');
 assert.equal(records.find(record => record.version === '1.0' && record.phase === 1 && record.type === 'character')?.startDate, '2020-09-28');
 assert.ok(records.some(record => record.version === '1.3' && record.phase === 3), 'Version 1.3 third banner phase should be retained');
 for (const source of data.sources) assert.ok(source.name && /^https:\/\//.test(source.url), 'Every source needs an HTTPS link');

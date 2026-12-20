@@ -23,7 +23,7 @@ function getPath(object, path) {
   return path.split('.').reduce((value, key) => value?.[key], object);
 }
 
-const paritySections = ['ui','elements','weapons','nations','categories','weaponStats','weaponCompatibleTypes'];
+const paritySections = ['ui','elements','weapons','nations','categories','characters','materials','weaponStats','weaponCompatibleTypes'];
 let translationKeys = 0;
 for (const section of paritySections) {
   const ruKeys = new Set(flatten(ru[section]));
@@ -47,18 +47,21 @@ const privacy = await read('privacy-policy.html');
 assert.match(privacy, /id="russian" lang="ru"/);
 assert.match(privacy, /id="english" lang="en"/);
 
-assert.match(serviceWorker, /aurumascend-shell-v13/);
+assert.match(serviceWorker, /aurumascend-shell-v14/);
 assert.match(serviceWorker, /'js\/site-i18n\.js'/);
 assert.match(siteI18n, /new MutationObserver/);
 assert.match(siteI18n, /aurum-language-change/);
 assert.match(siteI18n, /AurumSiteI18n/);
 assert.match(siteI18n, /translate:translateText/);
+assert.match(siteI18n, /'characters'/, 'Character names must participate in global RU/EN translation lookup.');
 for (const phrase of [
   'Импорт остановлен.',
   'Мы отправили шестизначный код на ',
   'Очистить локальную историю',
   'Загружаем локальный профиль…',
-  'Похоже, Тейват подождёт'
+  'Похоже, Тейват подождёт',
+  'Легендарные выпадения по типам баннеров',
+  'Сводная история 5★: оба ивентовых баннера объединены; оружейный и стандартный считаются отдельно.'
 ]) assert.ok(siteI18n.includes(phrase), 'Missing global translation for: ' + phrase);
 
 const kits = await read('js/custom-character-kits.js');
@@ -81,7 +84,7 @@ console.log(JSON.stringify({
   translationKeys,
   dynamicTranslationStrings:siteI18n.includes('MutationObserver'),
   privacyLanguages:['ru','en'],
-  cacheVersion:'aurumascend-shell-v13',
+  cacheVersion:'aurumascend-shell-v14',
   anastasyaGuideBaseline:buildGuide.characters.anastasya.localBuildBaseline,
   guideReviewDate:buildGuide.characters.anastasya.localBuildReviewedAt
 }, null, 2));
