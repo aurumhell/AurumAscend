@@ -157,3 +157,27 @@
 @media(max-width:520px){.banner-studio-frame{aspect-ratio:.65/1;min-height:340px}.banner-studio-toolbar{grid-template-columns:1fr 1fr}.banner-studio-upload-field,.banner-studio-export-control{grid-column:span 2}}
 
 @media(max-width:1100px){.banner-studio-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Item art is placed directly over the frame: no extra rings, plates, or capsules. */
+.banner-studio-frame-character{left:var(--slot-position-x,50%);top:var(--slot-position-y,52%);bottom:auto;width:86%;height:94%;object-fit:contain;object-position:center center;transform:translate(-50%,-50%) scale(var(--slot-scale,1));transform-origin:center center}
+.banner-studio-material-token,.banner-studio-material-token:last-child{display:none}
+.banner-studio-frame-materials{position:absolute;z-index:5;inset:0;pointer-events:none}
+.banner-studio-material-art{position:absolute;width:15%;max-width:48px;height:auto;object-fit:contain;filter:drop-shadow(0 0 7px #e6d39a9c) drop-shadow(0 3px 4px #000b)}
+.banner-studio-material-art[data-side="left"]{left:5%;top:13%;transform:rotate(-7deg)}
+.banner-studio-material-art[data-side="right"]{right:5%;top:29%;transform:rotate(7deg)}
+.banner-studio-items-button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;padding:8px 10px;border:1px solid #d6bd8140;border-radius:9px;background:linear-gradient(115deg,#152b45,#0b1930);color:#e6d8b8;font:800 9px Manrope,sans-serif;letter-spacing:.04em;cursor:pointer;transition:border-color .15s,background .15s}
+.banner-studio-items-button:hover,.banner-studio-items-button:focus-visible{border-color:#e4cc90;background:#1a3652;outline:none}
+.banner-studio-items-button b{color:#a7e4df;font-size:10px;font-variant-numeric:tabular-nums}
+.banner-material-picker-panel{width:min(920px,calc(100vw - 28px))}
+.banner-material-picker-hint{margin:6px 0 0;color:#91a7c3;font-size:11px;line-height:1.5}
+.banner-material-picker-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;max-height:min(56vh,520px);overflow:auto;padding:3px 3px 8px}
+.banner-material-picker-card{display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;min-height:116px;padding:10px 7px;border:1px solid #ffffff14;border-radius:11px;background:#0b1a31;color:#c5d2e3;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.banner-material-picker-card:hover{transform:translateY(-2px);border-color:#d6bd8170}
+.banner-material-picker-card.is-selected{border-color:#a6e3dd;background:#17334b;box-shadow:0 0 0 1px #a6e3dd35}
+.banner-material-picker-card img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 4px 5px #0009)}
+.banner-material-picker-card b{width:100%;font-size:9px;line-height:1.35;overflow-wrap:anywhere}
+.banner-material-picker-card small{color:#92acc3;font-size:8px}
+.banner-material-picker-empty{grid-column:1/-1}
+.banner-material-picker-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #ffffff12}
+#banner-material-selected-count{color:#a6e3dd;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.banner-material-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.banner-material-picker-card{min-height:105px;padding:8px 5px}.banner-material-picker-card img{width:50px;height:50px}}
