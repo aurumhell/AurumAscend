@@ -1180,8 +1180,8 @@
 
     (decorations || []).forEach((decoration,itemIndex) => {
       if (!decoration?.image) return;
-      const centerX = itemIndex === 0 ? x+width*.15 : x+width*.85;
-      drawMaterialArt(ctx,decoration.image,centerX,y+height*.22,54,palette);
+      const decorationX = centerX + (itemIndex === 0 ? -1 : 1)*height*.108;
+      drawMaterialArt(ctx,decoration.image,decorationX,y+height*.22,48,palette);
     });
 
     if (frameArtImage) {
