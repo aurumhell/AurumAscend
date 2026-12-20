@@ -51,7 +51,7 @@ try {
   async function open(path) {
     await page.goto('http://127.0.0.1:' + port + '/' + path,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(() => window.AurumSiteI18n?.ready && document.querySelector('#language-select'));
-    await page.evaluate(() => window.AurumSiteI18n.ready);
+    await page.evaluate(async () => { await window.AurumI18n?.ready; await window.AurumSiteI18n?.ready; });
   }
   async function setLanguage(language) {
     await page.locator('#language-select').selectOption(language);
@@ -65,6 +65,22 @@ try {
   assert.match(await page.locator('#account-form-title').innerText(),/Sign in to AurumAscend/i);
   assert.match(await page.locator('[data-auth-mode="signup"]').innerText(),/Create account/i);
   assert.equal(await page.locator('#auth-submit').innerText(),'Get sign-in code');
+
+  // A saved English selection must survive navigation to pages with different language modules.
+  for (const path of [
+    'index.html','card.html','characters.html','weapons.html','weapon.html',
+    'tier-list.html','banners.html','wish-history.html','my-teyvat.html',
+    'character.html','privacy-policy.html','offline.html'
+  ]) {
+    await open(path);
+    assert.equal(await page.locator('#language-select').inputValue(),'en',path + ' must keep English selected');
+    assert.equal(await page.evaluate(()=>document.documentElement.lang),'en',path + ' must render the English document language');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('aurumascend-language')),'en',path + ' must preserve the saved English preference');
+    const pageLanguage = await page.evaluate(()=>window.AurumI18n?.getLanguage?.());
+    if (pageLanguage) assert.equal(pageLanguage,'en',path + ' must initialize the shared dictionary in English');
+  }
+
+  await open('account.html');
   await setLanguage('ru');
   assert.match(await page.locator('h1').innerText(),/Твой Тейват/i);
   assert.equal(await page.locator('#account-form-title').innerText(),'Вход в AurumAscend');
