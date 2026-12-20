@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 
 const root = resolve(process.cwd());
 const port = Number(process.env.BANNER_STUDIO_TEST_PORT || 4192);
-const artUrl = 'http://127.0.0.1:' + port + '/banner-studio-test-art.svg';
+const artUrl = 'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/test-art.webp';
 const mime = {
   '.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8',
@@ -40,6 +40,7 @@ const server = createServer(async (req,res) => {
 });
 
 const failures = [];
+let corsImageRequests = 0;
 const browser = await chromium.launch({ headless:true });
 try {
   await new Promise((resolveListen,reject) => {
@@ -55,6 +56,15 @@ try {
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue();
     if (url.hostname === 'wbovmojglwjwfabejpxg.supabase.co') {
+      if (url.pathname.startsWith('/storage/v1/object/public/aurum-assets/')) {
+        if (route.request().headers().origin) corsImageRequests += 1;
+        return route.fulfill({
+          status:200,
+          contentType:'image/svg+xml',
+          headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'},
+          body:art
+        });
+      }
       if (url.pathname.endsWith('/rest/v1/character_catalog')) {
         const payload = [{
           characters:[
@@ -94,6 +104,11 @@ try {
     return route.abort();
   });
 
+  await page.addInitScript(() => {
+    localStorage.setItem('aurumascend-banner-studio-v1',JSON.stringify({
+      slots:Array.from({length:4},() => ({characterKey:'',zoom:1,position:50,positionY:52,decorationIds:[]}))
+    }));
+  });
   await page.goto('http://127.0.0.1:' + port + '/banner-studio.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(() =>
     window.AurumI18n?.ready && document.querySelector('#language-select') &&
@@ -107,7 +122,9 @@ try {
   assert.equal(await page.locator('#banner-half-two-title').innerText(),'Вторая половина');
   await page.waitForFunction(() => document.querySelectorAll('.banner-studio-frame-materials img').length === 8);
   assert.equal(await page.locator('#banner-studio-export').isEnabled(),true);
-  assert.equal(await page.locator('.banner-studio-material-art').count(),8,'The frames must use transparent item art from the Supabase material catalog.');
+  assert.equal(await page.locator('.banner-studio-material-art').count(),8,'Legacy empty selections must migrate to the automatic items from Supabase.');
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('aurumascend-banner-studio-v1'))).decorationsVersion,2,
+    'The migrated material settings must be persisted.');
   assert.equal(await page.locator('.banner-studio-material-token').count(),0,'Item medallion borders and backing plates must be removed.');
 
   await page.locator('[data-choose-slot="0"]').click();
@@ -152,6 +169,9 @@ try {
   assert.equal(await page.locator('[data-slot="0"] .banner-studio-material-art').count(),0,
     'A frame must allow removing all decorations.');
   await page.locator('#banner-material-grid [data-material-id="guide-to-charity"]').click();
+  await page.locator('#banner-material-auto').click();
+  assert.equal(await page.locator('[data-slot="0"] .banner-studio-material-art').count(),2,
+    'The automatic selection button must restore default frame items.');
   await page.locator('#banner-material-picker-close').click();
   await page.locator('#banner-decoration-style').selectOption('flowers');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-decoration-style'),'flowers');
@@ -172,6 +192,7 @@ try {
   const download = await downloadPromise;
   assert.equal(download.suggestedFilename(),'aurumascend-banner-composition.png');
   await page.waitForFunction(() => document.querySelector('#banner-studio-result')?.textContent.includes('PNG-композиция скачана'));
+  assert.ok(corsImageRequests > 0,'PNG export must load at least one Supabase image using anonymous CORS.');
 
   await page.locator('#banner-background-reset').click();
   assert.equal(await page.locator('#banner-studio-preview').evaluate(node => node.classList.contains('has-custom-background')),false);
