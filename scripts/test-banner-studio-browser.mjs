@@ -148,6 +148,7 @@ try {
   assert.equal(columns,4,'The four banner frames must be laid out in one horizontal row.');
   assert.equal(await page.locator('#banner-half-one-title').innerText(),'Первая половина');
   assert.equal(await page.locator('#banner-half-two-title').innerText(),'Вторая половина');
+  assert.equal(await page.locator('[data-slot-elemental-art]').count(),4,'Each preview must render the shared ornamental SVG layer.');
   await page.waitForFunction(() => document.querySelectorAll('.banner-studio-frame-materials img').length === 8);
   assert.equal(await page.locator('#banner-studio-export').isEnabled(),true);
   assert.equal(await page.locator('.banner-studio-material-art').count(),8,'Legacy empty selections must migrate to the automatic items from Supabase.');
@@ -192,18 +193,26 @@ try {
   assert.equal(await page.locator('[data-scale-slot="0"]').getAttribute('max'),'240');
 
   await page.locator('#banner-frame-style').selectOption('elemental');
-  const elementalPreview = await page.locator('[data-slot="0"] .banner-studio-frame').evaluate(node => ({
-    clipPath:getComputedStyle(node).clipPath,
-    elementColor:getComputedStyle(node).getPropertyValue('--element-color').trim(),
-    element:node.dataset.element,
-    stars:node.querySelector('[data-slot-elemental-stars]')?.textContent,
-    icon:node.querySelector('[data-slot-elemental-icon]')?.getAttribute('src')
-  }));
-  assert.match(elementalPreview.clipPath,/polygon/,'Elemental frames must have the tapered arch silhouette.');
-  assert.equal(elementalPreview.elementColor,'#9aca78','Frame tint must follow the selected character element.');
+  const elementalPreview = await page.locator('[data-slot="0"] .banner-studio-frame').evaluate(node => {
+    const art = node.querySelector('[data-slot-elemental-art]');
+    const background = art?.style.backgroundImage || '';
+    const match = background.match(/data:image\/svg\+xml;charset=utf-8,([^"]+)/);
+    return {
+      clipPath:getComputedStyle(node).clipPath,
+      elementColor:getComputedStyle(node).getPropertyValue('--element-color').trim(),
+      element:node.dataset.element,
+      stars:node.querySelector('[data-slot-elemental-stars]')?.textContent,
+      icon:node.querySelector('[data-slot-elemental-icon]')?.getAttribute('src'),
+      svg:match ? decodeURIComponent(match[1]) : ''
+    };
+  });
+  assert.equal(elementalPreview.clipPath,'none','The refined frame must not use a polygon clip mask.');
+  assert.equal(elementalPreview.elementColor,'#91d05e','Frame tint must follow the selected character element.');
   assert.equal(elementalPreview.element,'dendro');
   assert.equal(elementalPreview.stars,'★★★★★');
   assert.ok(elementalPreview.icon?.includes('/elements/dendro.webp'),'The elemental tip must use the registered Dendro icon.');
+  assert.ok(elementalPreview.svg.includes('M200 22 C216 50'),'The preview must use the smooth arched SVG silhouette.');
+  assert.ok(elementalPreview.svg.includes('stroke-width="8.5"'),'The SVG must preserve its double metallic border.');
   await page.locator('#banner-background-style').selectOption('aurora');
   await page.locator('[data-choose-materials="0"]').click();
   assert.equal(await page.locator('#banner-material-picker').isVisible(),true);
@@ -253,7 +262,7 @@ try {
   const titleSample = canvasText.find(item => item.text === 'Композиция баннеров');
   assert.ok(titleSample && titleSample.textAlign === 'center','The main composition title must be centered.');
   const starsSample = canvasText.find(item => item.text === '★★★★★');
-  assert.match(starsSample?.font || '',/30px Manrope/i,'The rarity stars must be larger in the PNG.');
+  assert.match(starsSample?.font || '',/44px Manrope/i,'The elemental frame stars must be prominent in the PNG.');
   const wideCanvas = await page.evaluate(() => window.__bannerCanvasSizes.at(-1));
   assert.deepEqual(wideCanvas,{width:3200,height:1600},'The default export remains a high-resolution wide composition.');
   const largestTextSize = Math.max(...canvasText.map(item => Number(item.font.match(/([0-9]+)px/)?.[1] || 0)));
