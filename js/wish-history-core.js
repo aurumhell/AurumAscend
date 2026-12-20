@@ -294,57 +294,102 @@
     if (id) return recordUid + ':' + id;
     const code = gachaType(row);
     const time = normalizeTime(row.time || row.date);
-    const name = text(row.name || row.item_name);
-    return [recordUid, code, time, name].join(':');
+    const itemId = normalizeItemId(row);
+    const name = normalizeName(row.name || row.item_name);
+    return [recordUid, code, time, itemId || name].join(':');
   }
 
-  function naturalRecordKey(row, uid = '') {
+  function normalizeItemId(row) {
+    const value = text(row?.item_id || row?.itemId || row?.itemID);
+    return value && !/^0+$/.test(value) ? value : '';
+  }
+
+  function naturalBaseKey(row, uid = '') {
     const recordUid = text(uid || row.uid);
     const code = gachaType(row);
     const time = normalizeTime(row.time || row.date);
+    return [recordUid, code, time].join(':');
+  }
+
+  function naturalRecordKey(row, uid = '') {
+    const itemId = normalizeItemId(row);
     const name = normalizeName(row.name || row.item_name);
-    return [recordUid, code, time, name].join(':');
+    return naturalBaseKey(row, uid) + ':' + (itemId || name);
+  }
+
+  function isDuplicateRecord(previous, incoming, uid = '') {
+    if (!previous || !incoming || typeof previous !== 'object' || typeof incoming !== 'object') return false;
+    const previousUid = text(uid || previous.uid);
+    const incomingUid = text(uid || incoming.uid);
+    const previousCode = gachaType(previous);
+    const incomingCode = gachaType(incoming);
+    const previousTime = normalizeTime(previous.time || previous.date);
+    const incomingTime = normalizeTime(incoming.time || incoming.date);
+    if (!previousUid || previousUid !== incomingUid || !previousCode ||
+        previousCode !== incomingCode || !previousTime || previousTime !== incomingTime) return false;
+
+    const previousId = text(previous.id || previous.wish_id);
+    const incomingId = text(incoming.id || incoming.wish_id);
+    if (previousId && incomingId && previousId === incomingId) return true;
+
+    const previousPity = text(previous.pity ?? previous.pityCounter ?? '');
+    const incomingPity = text(incoming.pity ?? incoming.pityCounter ?? '');
+    if (previousPity && incomingPity && previousPity !== incomingPity) return false;
+
+    const previousItemId = normalizeItemId(previous);
+    const incomingItemId = normalizeItemId(incoming);
+    if (previousItemId && incomingItemId) {
+      if (previousItemId !== incomingItemId) return false;
+      // Distinct pulls of the same item can share a second; keep them separate when
+      // both sources expose different record IDs and no matching pity position.
+      if (previousId && incomingId && previousId !== incomingId &&
+          !(previousPity && incomingPity && previousPity === incomingPity)) return false;
+      return true;
+    }
+
+    const previousName = normalizeName(previous.name || previous.item_name);
+    const incomingName = normalizeName(incoming.name || incoming.item_name);
+    if (!previousName || !incomingName || previousName !== incomingName) return false;
+    // Two different source record IDs are distinct unless the pity position confirms
+    // that the records describe the same pull. An ID-less Paimon row can still match
+    // the corresponding HoYoverse/UIGF row by name and timestamp.
+    if (previousId && incomingId && previousId !== incomingId) {
+      return Boolean(previousPity && incomingPity && previousPity === incomingPity);
+    }
+    return true;
   }
 
   function mergeRows(existing, incoming, uid = '') {
     const merged = [];
     const byId = new Map();
-    const byNatural = new Map();
+    const byBase = new Map();
     const add = row => {
       if (!row || typeof row !== 'object') return;
       const id = text(row.id || row.wish_id);
       const identity = id ? text(uid || row.uid) + ':' + id : '';
-      const natural = naturalRecordKey(row, uid);
+      const base = naturalBaseKey(row, uid);
       let index = identity ? byId.get(identity) : undefined;
       if (index === undefined) {
-        const candidates = byNatural.get(natural) || [];
-        index = candidates.find(candidate => {
-          const previous = merged[candidate] || {};
-          const previousId = text(previous.id || previous.wish_id);
-          const previousPity = text(previous.pity ?? previous.pityCounter ?? '');
-          const incomingPity = text(row.pity ?? row.pityCounter ?? '');
-          if (previousPity && incomingPity && previousPity !== incomingPity) return false;
-          return !id || !previousId || (previousPity && previousPity === incomingPity);
-        });
+        const candidates = byBase.get(base) || [];
+        index = candidates.find(candidate => isDuplicateRecord(merged[candidate], row, uid));
       }
 
       if (index !== undefined) {
         const previous = merged[index];
+        const previousId = text(previous.id || previous.wish_id);
         const combined = {...previous, ...row};
-        if (!id && text(previous.id || previous.wish_id)) {
-          combined.id = text(previous.id || previous.wish_id);
-        }
+        if (previousId) combined.id = previousId;
         merged[index] = combined;
-        const combinedId = text(combined.id || combined.wish_id);
-        if (combinedId) byId.set(text(uid || combined.uid) + ':' + combinedId, index);
+        if (previousId) byId.set(text(uid || combined.uid) + ':' + previousId, index);
+        if (id) byId.set(identity, index);
         return;
       }
 
       const nextIndex = merged.length;
       merged.push(row);
       if (identity) byId.set(identity, nextIndex);
-      if (!byNatural.has(natural)) byNatural.set(natural, []);
-      byNatural.get(natural).push(nextIndex);
+      if (!byBase.has(base)) byBase.set(base, []);
+      byBase.get(base).push(nextIndex);
     };
 
     for (const row of existing || []) add(row);
@@ -456,6 +501,10 @@
     });
 
     const fivePulls = normalized.filter(p => p.rarity === 5);
+    const fiveStarDrops = { character:[], weapon:[], standard:[], beginner:[], chronicled:[] };
+    fivePulls.forEach(pull => {
+      if (fiveStarDrops[pull.poolType]) fiveStarDrops[pull.poolType].push(pull);
+    });
     // The first visible record can start mid-pity because HoYoverse exposes only a
     // limited history window. Only pity intervals anchored by a known 5-star are
     // included in averages and best/worst comparisons.
@@ -463,6 +512,7 @@
     const knownBanner5 = featured + offBanner;
     return {
       pulls:normalized,
+      fiveStarDrops,
       unknown,
       total:normalized.length,
       five:fivePulls.length,
@@ -483,7 +533,7 @@
   }
 
   function exportUigf(rows, uid = '', timezone = 1, language = 'ru-ru', itemIdByName = {}) {
-    const ordered = [...(rows || [])].sort((a,b) =>
+    const ordered = mergeRows([], rows || [], uid).sort((a,b) =>
       timestamp(a.time || a.date) - timestamp(b.time || b.date) ||
       text(a.name || a.item_name).localeCompare(text(b.name || b.item_name))
     );
@@ -560,7 +610,7 @@
   return {
     POOLS, field, normalizeTime, timestamp, gachaType, poolType, bannerLabel,
     extractRows, extractPaimonAccounts, normalizePaimonAccount, normalizeRows,
-    recordKey, mergeRows, summarize, exportUigf,
+    recordKey, naturalBaseKey, isDuplicateRecord, mergeRows, summarize, exportUigf,
     featuredStatus, normalizeName
   };
 });
