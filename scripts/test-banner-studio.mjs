@@ -74,6 +74,10 @@ assert.ok(script.includes('drawHeight/2'));
 assert.match(styles, /banner-studio-material-art/);
 assert.match(styles, /banner-material-picker-card/);
 assert.ok(script.includes('getDecorationsForSlot'));
+assert.ok(script.includes('decorationsVersion:2'), 'Saved settings must carry the item-selection migration version.');
+assert.ok(script.includes('restoreAutomaticMaterials'), 'Users must be able to restore automatic material selection.');
+assert.ok(script.includes('slot.decorationIds = null'), 'Legacy empty item selections must migrate back to automatic decoration.');
+assert.ok(ru.ui.bannerStudioAutoMaterials && en.ui.bannerStudioAutoMaterials);
 assert.ok(script.includes("loadCanvasImage(material.imageUrl)"));
 assert.ok(ru.ui.bannerStudioPositionVertical && en.ui.bannerStudioPositionVertical);
 assert.ok(ru.ui.bannerStudioDecorGems && en.ui.bannerStudioDecorGems);
@@ -102,6 +106,11 @@ assert.ok(ru.ui.bannerStudioBackgroundLoaded && en.ui.bannerStudioBackgroundLoad
 assert.match(serviceWorker, /'banner-studio\.html'/);
 assert.match(serviceWorker, /'css\/banner-studio\.css'/);
 assert.match(serviceWorker, /'js\/banner-studio\.js'/);
+assert.match(serviceWorker, /aurumascend-shell-v39/);
+assert.match(serviceWorker, /aurumascend-images-v5/);
+assert.match(serviceWorker, /aurumascend-images-cors-v1/);
+assert.match(serviceWorker, /request\.mode === 'cors'/);
+assert.match(serviceWorker, /cached\.type !== 'opaque'/);
 
 console.log(JSON.stringify({
   status:'passed',
