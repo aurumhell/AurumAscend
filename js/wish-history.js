@@ -5,10 +5,11 @@
   if (!Core) throw new Error('Wish history core is not loaded.');
 
   const $ = id => document.getElementById(id);
-  const STORE_KEY = 'active';
   const DB_NAME = 'aurumascend-wish-history';
   const DB_VERSION = 1;
   const LEGACY_KEY = 'aurumascend.wish-history.v1';
+  const ACTIVE_PROFILE_KEY = 'aurumascend.wish-history.active-profile';
+  const PROFILE_STORAGE_PREFIX = 'aurumascend.wish-history.profile.'
   const PAGE_SIZE = 50;
   const API_PAGE_SIZE = 20;
   const MAX_PAGES_PER_TYPE = 500;
@@ -23,7 +24,7 @@
   const SERVER_TIMEZONES = { Europe:1, America:-5, Asia:8, China:8 };
 
   const ui = {
-    file:$('file-input'), drop:$('drop-zone'), json:$('json-input'),
+    file:$('file-input'), drop:$('drop-zone'),
     importMessage:$('import-message'), autoMessage:$('auto-import-message'),
     results:$('results-section'), empty:$('wish-empty-state'),
     importView:$('wish-import-view'), pullsView:$('wish-pulls-view'),
@@ -53,6 +54,44 @@
   let paimonLookupsPromise = null;
   let uigfItemIdByName = null;
   let uigfItemIdPromise = null;
+  let uigfRussianNamesById = {};
+  let selectedProfileUid = null;
+
+  function profileStoreKey(uid) {
+    return uid ? 'uid:' + String(uid) : 'active';
+  }
+
+  function profileStorageKey(uid) {
+    return uid ? PROFILE_STORAGE_PREFIX + String(uid) : LEGACY_KEY;
+  }
+
+  function setSelectedProfileUid(uid) {
+    selectedProfileUid = String(uid || '');
+    try { localStorage.setItem(ACTIVE_PROFILE_KEY,selectedProfileUid || '__new__'); } catch {}
+  }
+
+  function getSelectedProfileUid() {
+    if (selectedProfileUid !== null) return selectedProfileUid;
+    try {
+      const value = localStorage.getItem(ACTIVE_PROFILE_KEY);
+      if (value === '__new__') return '';
+      if (value) return value;
+    } catch {}
+    return null;
+  }
+
+  function emptyHistory(uid = '') {
+    return {version:2,uid:String(uid || ''),region:'',server:'Europe',updatedAt:'',pulls:[]};
+  }
+
+  function normalizeStoredHistory(value,uid = '') {
+    const recordUid = String(value?.uid || uid || '');
+    return {
+      version:2, uid:recordUid, region:String(value?.region || ''),
+      server:String(value?.server || 'Europe'), updatedAt:String(value?.updatedAt || ''),
+      pulls:Core.mergeRows([],Array.isArray(value?.pulls) ? value.pulls : [],recordUid)
+    };
+  }
 
   function openDatabase() {
     return new Promise((resolve,reject) => {
@@ -68,13 +107,13 @@
     });
   }
 
-  async function idbGet() {
+  async function idbGetAll() {
     const db = await openDatabase();
     try {
       return await new Promise((resolve,reject) => {
         const tx = db.transaction('histories','readonly');
-        const request = tx.objectStore('histories').get(STORE_KEY);
-        request.onsuccess = () => resolve(request.result || null);
+        const request = tx.objectStore('histories').getAll();
+        request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
         request.onerror = () => reject(request.error || new Error('Ошибка чтения IndexedDB.'));
       });
     } finally { db.close(); }
@@ -85,7 +124,7 @@
     try {
       return await new Promise((resolve,reject) => {
         const tx = db.transaction('histories','readwrite');
-        tx.objectStore('histories').put({ ...value, profileId:STORE_KEY });
+        tx.objectStore('histories').put({ ...value, profileId:profileStoreKey(value.uid) });
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => reject(tx.error || new Error('Ошибка записи IndexedDB.'));
         tx.onabort = () => reject(tx.error || new Error('Запись IndexedDB отменена.'));
@@ -93,61 +132,101 @@
     } finally { db.close(); }
   }
 
-  async function idbDelete() {
+  async function idbDelete(uid = '') {
     const db = await openDatabase();
     try {
       return await new Promise((resolve,reject) => {
         const tx = db.transaction('histories','readwrite');
-        tx.objectStore('histories').delete(STORE_KEY);
+        tx.objectStore('histories').delete(profileStoreKey(uid));
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => reject(tx.error || new Error('Ошибка очистки IndexedDB.'));
       });
     } finally { db.close(); }
   }
 
-  function readLegacyHistory() {
-    try {
-      const value = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
-      if (value && Array.isArray(value.pulls)) return value;
-    } catch (error) {
-      console.warn('Legacy wish history could not be read.');
+  function readLegacyHistory(uid = '',allowOtherProfiles = false) {
+    const keys = [profileStorageKey(uid)];
+    if (uid) keys.push(LEGACY_KEY);
+    if (allowOtherProfiles) {
+      try {
+        for (let index=0; index<localStorage.length; index++) {
+          const key = localStorage.key(index);
+          if (key && key.startsWith(PROFILE_STORAGE_PREFIX) && !keys.includes(key)) keys.push(key);
+        }
+      } catch {}
     }
-    return null;
+    const records = [];
+    for (const key of keys) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || 'null');
+        if (!value || !Array.isArray(value.pulls)) continue;
+        if (uid && String(value.uid || '') !== uid) continue;
+        if (!uid && key === LEGACY_KEY && value.uid && !allowOtherProfiles) continue;
+        records.push(value);
+      } catch {}
+    }
+    return records.sort((a,b)=>String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0] || null;
   }
 
-  async function loadSavedHistory() {
+  async function loadSavedHistory(uid) {
+    const explicit = arguments.length > 0;
+    const preference = explicit ? String(uid || '') : getSelectedProfileUid();
+    let targetUid = preference == null ? '' : preference;
+    let current = null;
+
     try {
-      const current = await idbGet();
-      if (current && Array.isArray(current.pulls)) {
-        indexedDbAvailable = true;
-        const restored = {
-          version:2, uid:String(current.uid || ''), region:String(current.region || ''),
-          server:String(current.server || 'Europe'), updatedAt:String(current.updatedAt || ''),
-          pulls:Core.mergeRows([],current.pulls,String(current.uid || ''))
-        };
-        if (restored.pulls.length !== current.pulls.length) {
-          try { await idbPut(restored); }
-          catch (error) { console.warn('Could not persist de-duplicated wish history.',error); }
+      const records = await idbGetAll();
+      if (preference === null) {
+        current = records.find(record => record.profileId === 'active') ||
+          records.filter(record => Array.isArray(record.pulls) && record.pulls.length)
+            .sort((a,b)=>String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0] || null;
+        targetUid = String(current?.uid || '');
+      } else {
+        current = records.find(record => record.profileId === profileStoreKey(targetUid)) || null;
+        if (!current && targetUid) {
+          current = records.find(record => record.profileId === 'active' && String(record.uid || '') === targetUid) || null;
         }
+        if (!current && !targetUid) {
+          current = records.find(record => record.profileId === 'active' && !record.uid) || null;
+        }
+      }
+
+      if (current) {
+        indexedDbAvailable = true;
+        const restored = normalizeStoredHistory(current,targetUid);
+        if (current.profileId !== profileStoreKey(restored.uid)) {
+          try {
+            await idbPut(restored);
+            if (current.profileId === 'active') await idbDelete('');
+          } catch (error) {
+            console.warn('Could not migrate wish history to its UID profile.',error);
+          }
+        }
+        if (!explicit) setSelectedProfileUid(restored.uid);
         return restored;
       }
+      indexedDbAvailable = true;
     } catch (error) {
       indexedDbAvailable = false;
       console.warn('IndexedDB unavailable; using localStorage fallback.',error);
     }
 
-    const legacy = readLegacyHistory();
+    const legacy = readLegacyHistory(targetUid,!explicit && preference === null);
     if (legacy) {
-      const migrated = {
-        version:2, uid:String(legacy.uid || ''), region:String(legacy.region || ''),
-        server:String(legacy.server || 'Europe'), updatedAt:String(legacy.updatedAt || ''),
-        pulls:Core.mergeRows([],Array.isArray(legacy.pulls) ? legacy.pulls : [],legacy.uid)
-      };
-      try { await idbPut(migrated); indexedDbAvailable = true; }
-      catch { indexedDbAvailable = false; }
+      targetUid = String(legacy.uid || targetUid || '');
+      const migrated = normalizeStoredHistory(legacy,targetUid);
+      try {
+        await idbPut(migrated);
+        indexedDbAvailable = true;
+        try { localStorage.removeItem(profileStorageKey(targetUid)); } catch {}
+        if (targetUid) { try { localStorage.removeItem(LEGACY_KEY); } catch {} }
+      } catch { indexedDbAvailable = false; }
+      if (!explicit) setSelectedProfileUid(targetUid);
       return migrated;
     }
-    return { version:2, uid:'', region:'', server:'Europe', updatedAt:'', pulls:[] };
+
+    if (!explicit) setSelectedProfileUid(targetUid);
+    return emptyHistory(targetUid);
   }
 
   async function persistHistory(value) {
@@ -159,22 +238,86 @@
     try {
       await idbPut(next);
       indexedDbAvailable = true;
+      try { localStorage.removeItem(profileStorageKey(next.uid)); } catch {}
     } catch (error) {
       indexedDbAvailable = false;
-      try {
-        localStorage.setItem(LEGACY_KEY,JSON.stringify(next));
-      } catch {
-        throw new Error('Браузер не смог сохранить историю. Скачай резервную копию и освободи место.');
-      }
+      try { localStorage.setItem(profileStorageKey(next.uid),JSON.stringify(next)); }
+      catch { throw new Error('Браузер не смог сохранить историю. Скачай резервную копию и освободи место.'); }
     }
     saved = next;
-    try {
-      localStorage.setItem('aurumascend.wish-history.updatedAt', next.updatedAt);
-    } catch {}
-    try {
-      if (navigator.storage?.persist) await navigator.storage.persist();
-    } catch {}
+    setSelectedProfileUid(next.uid);
+    try { localStorage.setItem('aurumascend.wish-history.updatedAt',next.updatedAt); } catch {}
+    try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch {}
+    void renderAccountSelector();
     return next;
+  }
+
+  async function getSavedAccountRecords() {
+    const byUid = new Map();
+    let records = [];
+    try { records = await idbGetAll(); } catch {}
+    const remember = record => {
+      const uid = String(record?.uid || '');
+      if (!uid || !Array.isArray(record?.pulls) || !record.pulls.length) return;
+      const previous = byUid.get(uid);
+      if (!previous || String(record.updatedAt || '') > String(previous.updatedAt || '')) {
+        byUid.set(uid,normalizeStoredHistory(record,uid));
+      }
+    };
+    records.forEach(remember);
+    try {
+      for (let index=0; index<localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (!key || !key.startsWith(PROFILE_STORAGE_PREFIX)) continue;
+        try { remember(JSON.parse(localStorage.getItem(key) || 'null')); } catch {}
+      }
+      remember(JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null'));
+    } catch {}
+    return Array.from(byUid.values()).sort((a,b)=>
+      String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))
+    );
+  }
+
+  async function renderAccountSelector() {
+    const select = $('wish-account-select');
+    const switcher = $('wish-account-switcher');
+    if (!select || !switcher) return;
+    const accounts = await getSavedAccountRecords();
+    select.replaceChildren();
+    const addOption = document.createElement('option');
+    addOption.value = '__new__';
+    addOption.textContent = accounts.length ? 'Добавить новый аккаунт…' : 'Новый аккаунт';
+    select.append(addOption);
+    accounts.forEach(account => {
+      const option = document.createElement('option');
+      option.value = account.uid;
+      option.textContent = 'UID ' + account.uid + ' · ' + account.pulls.length.toLocaleString('ru-RU') + ' записей';
+      select.append(option);
+    });
+    const activeUid = saved.uid || getSelectedProfileUid() || '';
+    select.value = activeUid && accounts.some(account => account.uid === activeUid) ? activeUid : '__new__';
+    switcher.hidden = accounts.length === 0 && !saved.uid;
+  }
+
+  async function switchSavedAccount(uid) {
+    if (uid === '__new__') {
+      setSelectedProfileUid('');
+      saved = emptyHistory();
+      ui.server.value = 'Europe';
+      updateResults();
+      activateMainTab('import');
+      showMessage(ui.importMessage,'Загрузи файл истории или выполни автоимпорт — новый UID будет сохранён отдельно.');
+      await renderAccountSelector();
+      return;
+    }
+    const restored = await loadSavedHistory(uid);
+    saved = restored;
+    setSelectedProfileUid(uid);
+    ui.server.value = restored.server || inferServerFromUid(uid) || 'Europe';
+    updateResults();
+    activateMainTab(restored.pulls.length ? 'pulls' : 'import');
+    showMessage(ui.importMessage,'Открыта история UID ' + uid + '. Новые записи будут объединены только с этим аккаунтом.','success');
+    await renderAccountSelector();
   }
 
   function showMessage(node,text,kind) {
@@ -341,13 +484,12 @@
 
           const pageRows = addUidToRows(apiRows,detectedUid,type.code);
           const pageUid = pageRows.map(row => String(row.uid || '')).find(Boolean) || '';
-          if (pageUid) {
-            if (detectedUid && detectedUid !== pageUid) {
-              throw new Error('Ссылка принадлежит UID ' + pageUid + ', а в локальной базе сохранён другой аккаунт (' + detectedUid + '). Сначала экспортируй и очисти историю или используй ссылку нужного аккаунта.');
-            }
-            const uidChanged = detectedUid !== pageUid;
+          if (pageUid && detectedUid !== pageUid) {
             detectedUid = pageUid;
-            if (uidChanged) keys = knownKeys(working.pulls,detectedUid);
+            working = await loadSavedHistory(pageUid);
+            setSelectedProfileUid(pageUid);
+            saved = working;
+            keys = knownKeys(working.pulls,detectedUid);
           }
 
           const pageAlreadyKnown = pageRows.every(row => hasKnownRecord(keys,row,detectedUid));
@@ -472,29 +614,27 @@
   async function importRawRows(rows,uid,label) {
     const incoming = Core.normalizeRows(rows,uid);
     if (!incoming.pulls.length) throw new Error('Не найдено записей с распознаваемыми датой и названием предмета.');
-    const current = await loadSavedHistory();
-    const nextUid = uid || current.uid || incoming.pulls.map(p=>p.uid).find(Boolean) || '';
-    if (current.uid && nextUid && current.uid !== nextUid) {
-      throw new Error('В файле другой UID аккаунта. Скачай резервную копию текущей истории перед переключением аккаунта.');
+    const incomingUids = Array.from(new Set(incoming.pulls.map(pull=>String(pull.uid || '')).filter(Boolean)));
+    if (incomingUids.length > 1) {
+      throw new Error('В файле найдены записи нескольких UID. Выбери один аккаунт при импорте или раздели файл на отдельные UID.');
     }
-    const merged = Core.mergeRows(current.pulls,rows,nextUid);
+    const activeUid = getSelectedProfileUid();
+    const nextUid = incomingUids[0] || String(uid || (activeUid == null ? saved.uid : activeUid) || '');
+    const current = await loadSavedHistory(nextUid);
+    const merged = Core.mergeRows(current.pulls,incoming.pulls,nextUid);
     if (!merged.length) throw new Error('После объединения не осталось корректных записей.');
     const inferredServer = inferServerFromUid(nextUid);
     const server = current.uid && current.uid === nextUid
       ? (current.server || inferredServer || ui.server.value)
       : (inferredServer || current.server || ui.server.value);
     ui.server.value = server;
-    saved = await persistHistory({
-      ...current, uid:nextUid, server,
-      pulls:merged
-    });
+    saved = await persistHistory({...current,uid:nextUid,server,pulls:merged});
     updateResults();
     activateMainTab('pulls');
     const added = Math.max(0,merged.length-current.pulls.length);
     showMessage(ui.importMessage,'Добавлено ' + added.toLocaleString('ru-RU') +
       ' новых записей из «' + label + '». Всего сохранено: ' + merged.length.toLocaleString('ru-RU') +
       '. Пропущено строк: ' + incoming.skipped + '.','success');
-    ui.json.value = '';
     ui.file.value = '';
     return {added,total:merged.length,skipped:incoming.skipped};
   }
@@ -533,21 +673,6 @@
       showMessage(ui.importMessage,error.message || 'Не удалось прочитать файл.','error');
     } finally {
       ui.file.value = '';
-    }
-  }
-
-  async function analyzeText() {
-    pendingPaimonImport = null;
-    $('paimon-account-picker').hidden = true;
-    const value = ui.json.value.trim();
-    if (!value) { showMessage(ui.importMessage,'Сначала выбери файл или вставь JSON.','error'); return; }
-    try {
-      const source = JSON.parse(value);
-      if (await preparePaimonImport(source,'вставленного JSON')) { ui.json.value = ''; return; }
-      const extracted = Core.extractRows(source);
-      await importRawRows(extracted.rows,extracted.uid,'вставленного JSON');
-    } catch (error) {
-      showMessage(ui.importMessage,error.message || 'Не удалось разобрать JSON.','error');
     }
   }
 
@@ -631,10 +756,21 @@
 
   function pullItemAsset(pull) {
     const expectedKind = pullKind(pull);
-    const byId = wishItemAssets[String(pull.itemId || '')];
+    const directId = String(pull.itemId || pull.item_id || '');
+    const mappedId = directId || uigfItemIdByName?.[Core.normalizeName(pull.name)] ||
+      uigfItemIdByName?.[String(pull.name || '')] || '';
+    const byId = wishItemAssets[String(mappedId)];
     if (byId && (!byId.kind || byId.kind === expectedKind)) return byId;
     const matches = wishAssetsByName.get(Core.normalizeName(pull.name)) || [];
     return matches.find(asset=>asset.kind === expectedKind) || matches[0] || null;
+  }
+
+  function pullDisplayName(pull) {
+    const asset = pullItemAsset(pull);
+    if (asset?.name) return asset.name;
+    const itemId = String(pull.itemId || pull.item_id ||
+      uigfItemIdByName?.[Core.normalizeName(pull.name)] || '');
+    return uigfRussianNamesById[itemId] || pull.name || 'Неизвестный предмет';
   }
 
   function createDropCard(pull) {
@@ -659,15 +795,14 @@
         '<span class="wish-lab-drop-art-rarity">' + rarity + '★</span>' +
         '<span class="wish-lab-drop-art-symbol" aria-hidden="true">' + symbol + '</span>' +
         (asset?.image ? '<img class="wish-lab-drop-image" src="' + escapeHtml(asset.image) +
-          '" alt="' + escapeHtml(pull.name) + '" loading="lazy" decoding="async">' : '') +
+          '" alt="' + escapeHtml(pullDisplayName(pull)) + '" loading="lazy" decoding="async">' : '') +
         '<span class="wish-lab-drop-art-type">' + itemLabel + '</span>' +
       '</div>' +
       '<div class="wish-lab-drop-info">' +
-        '<h4 class="wish-lab-drop-name is-' + kind + ' ' + rarityClass + '">' + escapeHtml(pull.name) + '</h4>' +
+        '<h4 class="wish-lab-drop-name is-' + kind + ' ' + rarityClass + '">' + escapeHtml(pullDisplayName(pull)) + '</h4>' +
         '<p class="wish-lab-drop-banner">' + escapeHtml(pullBannerLabel(pull)) + '</p>' +
         '<div class="wish-lab-drop-meta">' +
-          '<span><small>Дата</small><b>' + escapeHtml(formatTime(pull.time)) + '</b></span>' +
-          '<span><small>Крутка в пуле</small><b>№ ' + pullNumber + '</b></span>' +
+          '<span class="wish-lab-drop-number"><b>' + pullNumber + '</b></span>' +
           '<span><small>Pity до ' + rarity + '★</small><b>' + pityLabel + '</b></span>' +
           (featuredLabel ? '<span><small>Статус</small><b class="wish-lab-drop-status ' +
             (featuredLabel === 'UP' ? 'is-up' : '') + '">' + escapeHtml(featuredLabel) + '</b></span>' : '') +
@@ -683,7 +818,7 @@
     const eligiblePulls = currentSummary.pulls.filter(pull =>
       pull.rarity === 5 ||
       (pull.rarity === 4 && !['character','weapon','standard'].includes(pull.poolType))
-    ).slice().reverse();
+    ).slice();
     ui.dropCount.textContent = eligiblePulls.length.toLocaleString('ru-RU') + ' легендарных / редких выпадений';
     ui.dropCards.replaceChildren();
 
@@ -699,14 +834,14 @@
     const groups = new Map();
     eligiblePulls.forEach(pull=>{
       const banner = pullBannerInfo(pull);
-      if (!groups.has(banner.key)) groups.set(banner.key,{banner,pulls:[],latest:0});
+      if (!groups.has(banner.key)) groups.set(banner.key,{banner,pulls:[],earliest:Infinity});
       const group = groups.get(banner.key);
       group.pulls.push(pull);
-      group.latest = Math.max(group.latest,pull.timestamp || 0);
+      group.earliest = Math.min(group.earliest,pull.timestamp || 0);
     });
 
     const orderedGroups = Array.from(groups.values()).sort((a,b)=>
-      b.latest-a.latest || String(b.banner.sortDate).localeCompare(String(a.banner.sortDate))
+      a.earliest-b.earliest || String(a.banner.sortDate).localeCompare(String(b.banner.sortDate))
     );
     orderedGroups.forEach(group=>{
       const section = document.createElement('section');
@@ -721,7 +856,7 @@
         group.pulls.length.toLocaleString('ru-RU') + ' выпадений</span>';
       const cards = document.createElement('div');
       cards.className = 'wish-lab-banner-group-cards';
-      group.pulls.sort((a,b)=>b.timestamp-a.timestamp).forEach(pull=>cards.append(createDropCard(pull)));
+      group.pulls.sort((a,b)=>a.timestamp-b.timestamp).forEach(pull=>cards.append(createDropCard(pull)));
       section.append(heading,cards);
       ui.dropCards.append(section);
     });
@@ -832,7 +967,7 @@
           entry.className = 'wish-lab-five-star-entry';
           const name = document.createElement('strong');
           name.className = 'wish-lab-five-star-name';
-          name.textContent = pull.name;
+          name.textContent = pullDisplayName(pull);
           const date = document.createElement('time');
           date.className = 'wish-lab-five-star-date';
           date.textContent = formatTime(pull.time);
@@ -929,7 +1064,7 @@
     return currentSummary.pulls.filter(pull => {
       if (banner !== 'all' && pull.poolType !== banner) return false;
       if (rarity !== 'all' && String(pull.rarity || '') !== rarity) return false;
-      if (query && !pull.name.toLocaleLowerCase('ru-RU').includes(query)) return false;
+      if (query && !pullDisplayName(pull).toLocaleLowerCase('ru-RU').includes(query)) return false;
       return true;
     });
   }
@@ -938,7 +1073,7 @@
     if (!currentSummary) return;
     if (reset) visibleRows = PAGE_SIZE;
     const filtered = filteredPulls();
-    const visible = filtered.slice(0,visibleRows).reverse();
+    const visible = filtered.slice(0,visibleRows);
     ui.rows.replaceChildren();
     visible.forEach((pull,index) => {
       const tr = document.createElement('tr');
@@ -952,10 +1087,9 @@
         up = pull.featuredStatus === 'featured' ? 'UP' : 'Не-UP';
       }
       const cells = [
-        String(filtered.length - index),
-        formatTime(pull.time),
+        String(index + 1),
         Core.bannerLabel(pull.gachaType),
-        pull.name,
+        pullDisplayName(pull),
         pull.rarity ? pull.rarity + '★' : '—',
         pity == null ? '—' : pity,
         up
@@ -963,13 +1097,18 @@
       cells.forEach((value,i) => {
         const td = document.createElement('td');
         td.textContent = value;
-        if (i === 3) {
+        if (i === 2) {
           const kind = pullKind(pull);
           const rarity = pull.rarity === 5 ? 'is-five' : pull.rarity === 4 ? 'is-four' : 'is-other';
+          const asset = pullItemAsset(pull);
           td.className = 'wish-lab-item-name is-' + kind + ' ' + rarity;
+          td.innerHTML = '<div class="wish-lab-table-item">' +
+            (asset?.image ? '<img class="wish-lab-table-item-icon" src="' + escapeHtml(asset.image) +
+              '" alt="" loading="lazy" decoding="async">' : '') +
+            '<span>' + escapeHtml(pullDisplayName(pull)) + '</span></div>';
         }
-        if (i === 4) td.className = rarityClass;
-        if (i === 6 && up === 'UP') td.className = 'wish-lab-rarity-5';
+        if (i === 3) td.className = rarityClass;
+        if (i === 5 && up === 'UP') td.className = 'wish-lab-rarity-5';
         tr.append(td);
       });
       ui.rows.append(tr);
@@ -994,7 +1133,9 @@
           return response.json();
         }));
         const result = {};
-        for (const dictionary of dictionaries) {
+        for (let index=0; index<dictionaries.length; index++) {
+          const dictionary = dictionaries[index];
+          const language = languageCodes[index];
           if (dictionary.status !== 'fulfilled') continue;
           const source = dictionary.value?.items || dictionary.value?.genshin || dictionary.value;
           if (!source || typeof source !== 'object') continue;
@@ -1005,9 +1146,11 @@
             if (/^\d+$/.test(String(id ?? ''))) {
               result[Core.normalizeName(name)] = String(id);
               result[name] = String(id);
+              if (language === 'ru') uigfRussianNamesById[String(id)] = name;
             } else if (/^\d+$/.test(name) && typeof value === 'string') {
               result[Core.normalizeName(value)] = name;
               result[value] = name;
+              if (language === 'ru') uigfRussianNamesById[name] = value;
             }
           }
         }
@@ -1266,13 +1409,28 @@
 
   async function clearHistory() {
     if (!saved.pulls.length) return;
-    if (!window.confirm('Удалить всю сохранённую историю круток из этого браузера? Сначала скачай резервную копию, если хочешь сохранить записи.')) return;
-    try { await idbDelete(); }
+    if (!window.confirm('Удалить историю выбранного UID из этого браузера? Остальные аккаунты останутся нетронутыми.')) return;
+    const removedUid = String(saved.uid || '');
+    try { await idbDelete(removedUid); }
     catch (error) { console.warn('IndexedDB clear failed.',error); }
-    try { localStorage.removeItem(LEGACY_KEY); } catch {}
-    saved = {version:2,uid:'',region:'',server:'Europe',updatedAt:'',pulls:[]};
-    updateResults();
-    showMessage(ui.autoMessage,'История удалена из локального хранилища этого браузера.','success');
+    try { localStorage.removeItem(profileStorageKey(removedUid)); } catch {}
+    if (removedUid) {
+      try {
+        const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+        if (legacy && String(legacy.uid || '') === removedUid) localStorage.removeItem(LEGACY_KEY);
+      } catch {}
+    }
+    setSelectedProfileUid('');
+    saved = emptyHistory();
+    const remaining = await getSavedAccountRecords();
+    if (remaining.length) {
+      await switchSavedAccount(remaining[0].uid);
+      showMessage(ui.autoMessage,'История UID ' + removedUid + ' удалена. Остальные аккаунты сохранены.','success');
+    } else {
+      updateResults();
+      await renderAccountSelector();
+      showMessage(ui.autoMessage,'История UID ' + removedUid + ' удалена из локального хранилища.','success');
+    }
   }
 
   function setupEvents() {
@@ -1304,7 +1462,6 @@
       event.preventDefault(); ui.drop.classList.remove('is-dragging');
     }));
     ui.drop.addEventListener('drop',event=>loadFile(event.dataTransfer?.files?.[0]));
-    $('analyze-button').addEventListener('click',analyzeText);
     $('paimon-import-selected').addEventListener('click',importSelectedPaimonAccount);
     $('paimon-cancel-import').addEventListener('click',()=>{
       pendingPaimonImport = null;
@@ -1319,12 +1476,12 @@
         ' · ' + account.total.toLocaleString('ru-RU') + ' записей. Другие UID не будут объединены с этой историей.';
       $('paimon-import-selected').disabled = !account.total;
     });
-    $('clear-input-button').addEventListener('click',()=>{
-      ui.json.value=''; ui.file.value='';
-      pendingPaimonImport = null;
-      $('paimon-account-picker').hidden = true;
-      showMessage(ui.importMessage,'Поле ввода очищено.');
-    });
+    $('wish-account-select').addEventListener('change',()=>switchSavedAccount($('wish-account-select').value).catch(error=>
+      showMessage(ui.importMessage,error.message || 'Не удалось переключить аккаунт.','error')
+    ));
+    $('wish-add-account').addEventListener('click',()=>switchSavedAccount('__new__').catch(error=>
+      showMessage(ui.importMessage,error.message || 'Не удалось создать профиль аккаунта.','error')
+    ));
     $('export-button').addEventListener('click',exportHistory);
     $('export-native-json-button').addEventListener('click',exportNativeHistory);
     $('save-google-drive-button').addEventListener('click',saveToGoogleDrive);
@@ -1370,7 +1527,11 @@
       console.warn('Wish item artwork manifest unavailable; cards will use fallback glyphs.',error);
     }
 
+    try { await loadUigfItemIdMap(); }
+    catch (error) { console.warn('Russian item dictionary unavailable; local asset IDs will still be used.',error); }
+
     saved = await loadSavedHistory();
+    await renderAccountSelector();
     if (saved.pulls.length) {
       const summary = updateResults();
       activateMainTab('pulls');
