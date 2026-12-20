@@ -1052,14 +1052,12 @@
           entry.className = 'wish-lab-five-star-entry is-pity-' + pityBand +
             (fateOutcome ? ' is-fate-' + fateOutcome : '');
 
-          const pityRange = labels.pityBands.find(([, ,band])=>band === pityBand);
-          const rangeLabel = pityRange ? pityRange[0] + ' · ' + pityRange[1] : '';
           const fateLabel = fateOutcome === 'win' ? labels.won
             : fateOutcome === 'loss' ? labels.lost
             : fateOutcome === 'guaranteed' ? labels.guaranteed
             : fateOutcome === 'unknown' && group.key === 'character' ? labels.unknown : '';
           const pityValue = (pull.pity5Partial ? '~' : '') + (pull.pity5 ?? '—');
-          entry.title = [rangeLabel,fateLabel].filter(Boolean).join(' · ');
+          entry.title = fateLabel;
           entry.setAttribute('aria-label',pullDisplayName(pull) + ', ' + pityValue +
             (fateLabel ? ', ' + fateLabel : ''));
 
