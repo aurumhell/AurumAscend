@@ -725,6 +725,7 @@
 
   function pullBannerInfo(pull) {
     const date = String(pull.time || '').slice(0,10);
+    const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
     const matches = archiveRecords.filter(record =>
       record.startDate <= date && record.endDate >= date &&
       (record.type === pull.poolType ||
@@ -740,18 +741,22 @@
         .map(item => item.nameRu || item.name).filter(Boolean)
       : [];
     const fallback = TYPES.find(entry=>entry.code === String(pull.gachaType))?.label || Core.bannerLabel(pull.gachaType);
-    const typeLabel = pull.poolType === 'character'
-      ? 'Ивентовый баннер персонажа ' + (pull.gachaType === '400' ? 'II' : 'I')
-      : pull.poolType === 'weapon' ? 'Ивентовый баннер оружия'
-      : pull.poolType === 'standard' ? 'Стандартный баннер'
-      : pull.poolType === 'beginner' ? 'Молитва новичка'
-      : pull.poolType === 'chronicled' ? 'Хроникальный / специальный баннер'
-      : fallback;
+    const typeLabel = selected?.type === 'lightrace'
+      ? (language === 'en' ? 'Lightrace Wish' : 'Молитва света')
+      : pull.poolType === 'character'
+        ? 'Ивентовый баннер персонажа ' + (pull.gachaType === '400' ? 'II' : 'I')
+        : pull.poolType === 'weapon' ? 'Ивентовый баннер оружия'
+        : pull.poolType === 'standard' ? 'Стандартный баннер'
+        : pull.poolType === 'beginner' ? 'Молитва новичка'
+        : pull.poolType === 'chronicled' ? (language === 'en' ? 'Chronicled Wish' : 'Хроникальная молитва')
+        : fallback;
     if (selected) {
       const key = 'archive:' + String(selected.id || [selected.type,selected.startDate,selected.endDate,selected.title].join(':')) +
         ':' + String(pull.gachaType);
       const featuredTitle = featuredNames.join(' / ');
-      const title = featuredTitle || selected.title || typeLabel;
+      const title = selected.type === 'lightrace'
+        ? (language === 'en' ? (selected.title || 'Heavenlit Prophecy') : (selected.titleRu || 'Небесное пророчество'))
+        : (featuredTitle || (language !== 'en' && selected.titleRu) || selected.title || typeLabel);
       const dateRange = selected.startDate && selected.endDate
         ? formatTime(selected.startDate + ' 00:00:00').split(' · ')[0] + ' — ' +
           formatTime(selected.endDate + ' 00:00:00').split(' · ')[0]
@@ -985,13 +990,6 @@
       chronicled:'Chronicled / Special Wish',
       none:'No 5-star drops recorded yet',
       count:'5-star drops',
-      pityBands:[
-        ['1–20','Very early','very-early'],
-        ['21–40','Early','early'],
-        ['41–64','Mid','mid'],
-        ['65–79','Late','late'],
-        ['80–90','Very late','very-late']
-      ],
       won:'50/50 won',
       lost:'50/50 lost',
       guaranteed:'Guaranteed featured',
@@ -1003,13 +1001,6 @@
       chronicled:'Хроникальный / специальный баннер',
       none:'В истории пока нет выпадений 5★',
       count:'выпадений 5★',
-      pityBands:[
-        ['1–20','Очень рано','very-early'],
-        ['21–40','Чуть позже','early'],
-        ['41–64','Позже','mid'],
-        ['65–79','Почти поздно','late'],
-        ['80–90','Поздно','very-late']
-      ],
       won:'Выигрыш 50/50',
       lost:'Проигрыш 50/50',
       guaranteed:'Выпало по гарантии',
@@ -1019,18 +1010,6 @@
     root.replaceChildren();
     const legend = document.createElement('div');
     legend.className = 'wish-lab-five-star-legend';
-    labels.pityBands.forEach(([range,label,band])=>{
-      const item = document.createElement('span');
-      item.className = 'wish-lab-five-star-legend-item is-pity-' + band;
-      const dot = document.createElement('i');
-      dot.setAttribute('aria-hidden','true');
-      const text = document.createElement('b');
-      text.textContent = range;
-      const caption = document.createElement('small');
-      caption.textContent = label;
-      item.append(dot,text,caption);
-      legend.append(item);
-    });
     const fateLegend = document.createElement('span');
     fateLegend.className = 'wish-lab-five-star-fate-legend';
     fateLegend.innerHTML = '<span class="is-win">✓</span> ' + escapeHtml(labels.won) +
