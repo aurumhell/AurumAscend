@@ -274,6 +274,7 @@
       const payload = {
         frameStyle:state.frameStyle,
         backgroundStyle:state.backgroundStyle,
+        title:el.title.value,
         slots:state.slots.map(slot => ({
           characterKey:slot.characterKey,
           zoom:slot.zoom,
@@ -288,6 +289,7 @@
       const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       if (['ornate','minimal','crystal'].includes(payload.frameStyle)) state.frameStyle = payload.frameStyle;
       if (['midnight','dawn','aurora'].includes(payload.backgroundStyle)) state.backgroundStyle = payload.backgroundStyle;
+      if (typeof payload.title === 'string') el.title.value = payload.title.slice(0,64);
       if (Array.isArray(payload.slots) && payload.slots.length === SLOT_COUNT) {
         state.slots = payload.slots.map(slot => ({
           characterKey:String(slot?.characterKey || ''),
@@ -393,7 +395,7 @@
       const selected = state.slots[state.activeSlot]?.characterKey === character.key;
       const rarity = Math.max(1,Math.min(5,Number(character.rarity) || 4));
       return '<button type="button" class="banner-picker-card' + (selected ? ' is-selected' : '') +
-        '" data-character-key="' + escapeHtml(character.key) + '" aria-pressed="' + String(selected) + '">' +
+        '" data-character-key="' + escapeHtml(character.key) + '" data-element="' + escapeHtml(character.vision || '') + '" aria-pressed="' + String(selected) + '">' +
         '<span class="banner-picker-art">' + visual + '</span>' +
         '<span class="banner-picker-card-copy"><b>' + escapeHtml(characterName(character)) + '</b>' +
         '<small>' + escapeHtml(elementLabel(character.vision)) + '</small>' +
