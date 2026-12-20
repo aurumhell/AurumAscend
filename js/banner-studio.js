@@ -1,0 +1,773 @@
+(() => {
+  'use strict';
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const I = window.AurumI18n;
+  const SLOT_COUNT = 4;
+  const STORAGE_KEY = 'aurumascend-banner-studio-v1';
+  const fallbackSlots = () => Array.from({ length:SLOT_COUNT }, () => ({ characterKey:'', zoom:1, position:50 }));
+  const state = {
+    characters:[],
+    assets:{ characters:{} },
+    slots:fallbackSlots(),
+    activeSlot:0,
+    frameStyle:'ornate',
+    backgroundStyle:'midnight',
+    source:'supabase',
+    loaded:false,
+    exporting:false
+  };
+
+  const el = {
+    preview:$('#banner-studio-preview'),
+    catalogStatus:$('#banner-studio-catalog-status'),
+    statusOrbit:$('.banner-studio-status-orbit'),
+    result:$('#banner-studio-result'),
+    exportButton:$('#banner-studio-export'),
+    title:$('#banner-composition-title'),
+    frameStyle:$('#banner-frame-style'),
+    backgroundStyle:$('#banner-background-style'),
+    picker:$('#banner-character-picker'),
+    pickerClose:$('#banner-picker-close'),
+    pickerSearch:$('#banner-picker-search'),
+    pickerElement:$('#banner-picker-element'),
+    pickerGrid:$('#banner-picker-grid'),
+    pickerCount:$('#banner-picker-count')
+  };
+
+  const BACKGROUNDS = {
+    midnight:{ top:'#0b1830', middle:'#173d59', bottom:'#071329', glow:'#7edce8', text:'#f1e4c5' },
+    dawn:{ top:'#382a4d', middle:'#936047', bottom:'#211b38', glow:'#f3c28d', text:'#fff0df' },
+    aurora:{ top:'#0c2343', middle:'#22616b', bottom:'#101e3b', glow:'#9cf2df', text:'#e8fff3' }
+  };
+  const FRAME_STYLES = {
+    ornate:{ border:'#e7d09a', inner:'#f4dfb2', accent:'#e5c987' },
+    minimal:{ border:'#d7e4eb', inner:'#a8c9d5', accent:'#d3e2e8' },
+    crystal:{ border:'#9be2e8', inner:'#caf9f1', accent:'#9be2e8' }
+  };
+
+  function t(key, vars) {
+    const value = I?.t ? I.t('ui.' + key, vars) : '';
+    return value && !String(value).startsWith('ui.') ? String(value) : key;
+  }
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[char]);
+  }
+  function slug(value) {
+    return String(value || '').toLowerCase().trim().replace(/[’']/g,'').replace(/[^a-z0-9а-яё]+/gi,'-').replace(/^-|-$/g,'');
+  }
+  function isSafeCanvasImageUrl(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return false;
+    try {
+      const url = new URL(raw, window.location.href);
+      if (!['https:','http:'].includes(url.protocol)) return false;
+      if (url.origin === window.location.origin) return true;
+      if (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.url) {
+        const supabaseOrigin = new URL(SUPABASE_CONFIG.url).origin;
+        return url.origin === supabaseOrigin &&
+          url.pathname.startsWith('/storage/v1/object/public/aurum-assets/');
+      }
+    } catch { /* Invalid image URL. */ }
+    return false;
+  }
+  function assetUrl(asset) {
+    if (typeof asset === 'string') return asset;
+    if (!asset || typeof asset !== 'object') return '';
+    return asset.public_url || asset.publicUrl || asset.image || asset.portrait ||
+      asset.splash || asset.icon || asset.url || asset.src || '';
+  }
+  function imageCandidates(value) {
+    if (!value) return [];
+    if (typeof value === 'string') return [value];
+    if (Array.isArray(value)) return value.flatMap(imageCandidates);
+    if (typeof value !== 'object') return [];
+    return [
+      value.splashArt,value['splash-art'],value.splash,value.full,value.portrait,
+      value.banner,value.gacha,value.card,value['icon-big'],value.icon,
+      value.image,value.url,value.src,value.public_url,value.publicUrl
+    ].flatMap(imageCandidates);
+  }
+  function getCharacterAssets(character) {
+    const candidates = [
+      character?.key,
+      slug(character?.key),
+      character?.gachabaseId,
+      String(character?.gachabaseId || '')
+    ].filter(Boolean);
+    for (const key of candidates) {
+      const record = state.assets.characters[key] || state.assets.characters[String(key).toLowerCase()];
+      if (record) return record;
+    }
+    return {};
+  }
+  function resolveArtwork(character) {
+    const registered = getCharacterAssets(character);
+    const images = character?.img || character?.images || {};
+    const candidates = [
+      registered.splashArt,registered['splash-art'],registered.splash,
+      registered.image,registered.portrait,registered.banner,registered.card,
+      images.splashArt,images['splash-art'],images.splash,images.full,
+      images.banner,images.card,images.portrait,images['icon-big'],images.icon,
+      character?.image,character?.portrait
+    ].flatMap(imageCandidates);
+    return candidates.find(isSafeCanvasImageUrl) || '';
+  }
+  function resolveThumbnail(character) {
+    const registered = getCharacterAssets(character);
+    const images = character?.img || character?.images || {};
+    const candidates = [
+      registered.icon,registered.card,registered.portrait,registered.image,
+      images.icon,images['icon-big'],images.card,images.portrait,images.banner,
+      resolveArtwork(character)
+    ].flatMap(imageCandidates);
+    return candidates.find(isSafeCanvasImageUrl) || '';
+  }
+  function elementLabel(value) {
+    if (!value) return t('bannerStudioUnknownElement');
+    const key = 'elements.' + value;
+    const label = I?.t ? I.t(key) : '';
+    return label && !String(label).startsWith('elements.') ? label : value;
+  }
+  function elementGlyph(value) {
+    return ({Pyro:'♨',Hydro:'◇',Electro:'ϟ',Cryo:'❄',Anemo:'〰',Geo:'⬟',Dendro:'❧'})[value] || '✦';
+  }
+  function characterName(character) {
+    if (I?.characterName) return I.characterName(character);
+    if (I?.getLanguage?.() === 'en') return character?.name || character?.nameRu || '';
+    return character?.nameRu || character?.name || '';
+  }
+  function normalizeCharacter(record) {
+    const character = { ...record };
+    character.key = character.key || slug(character.name);
+    character.name = character.name || character.key;
+    character.apiName = character.apiName || character.name;
+    character.vision = character.vision || character.element || null;
+    character.rarity = Number(character.rarity) || null;
+    character.img = character.img || character.images || {};
+    return character.key && character.name ? character : null;
+  }
+  function mergeCharacterRows(rows) {
+    const map = new Map();
+    (Array.isArray(rows) ? rows : []).forEach(record => {
+      const normalized = normalizeCharacter(record);
+      if (normalized) map.set(normalized.key, normalized);
+    });
+    const supplemental = [
+      ...(typeof APP_CONFIG !== 'undefined' ? (APP_CONFIG.fallbackCharacters || []) : []),
+      ...(typeof APP_CONFIG !== 'undefined' ? (APP_CONFIG.additionalCharacters || []) : [])
+    ];
+    supplemental.forEach(local => {
+      const current = map.get(local.key) || {};
+      map.set(local.key, {
+        ...current,
+        ...local,
+        img:{ ...(current.img || {}), ...(local.img || {}) }
+      });
+    });
+    return Array.from(map.values()).map(character => ({
+      ...character,
+      artwork:resolveArtwork(character),
+      thumbnail:resolveThumbnail(character)
+    })).sort((a,b) => characterName(a).localeCompare(characterName(b), I?.getLanguage?.() === 'en' ? 'en' : 'ru'));
+  }
+  function setCatalogStatus(message, kind = '') {
+    el.catalogStatus.className = 'banner-studio-catalog-status' + (kind ? ' is-' + kind : '');
+    el.catalogStatus.innerHTML = '';
+    const dot = document.createElement('span');
+    dot.className = 'banner-studio-status-orbit';
+    dot.setAttribute('aria-hidden','true');
+    const text = document.createElement('span');
+    text.textContent = message;
+    el.catalogStatus.append(dot,text);
+  }
+  function mergeRegisteredAssets(rows) {
+    (Array.isArray(rows) ? rows : []).forEach(row => {
+      if (row?.owner_type !== 'character' || !row.owner_id || !row.asset_type) return;
+      const url = assetUrl(row);
+      if (!url) return;
+      const owner = String(row.owner_id);
+      const ownerSlug = slug(owner);
+      const type = String(row.asset_type).toLowerCase();
+      const record = state.assets.characters[ownerSlug] || state.assets.characters[owner] || {};
+      record[type] = url;
+      if (type === 'splash-art') record.splashArt = url;
+      state.assets.characters[ownerSlug] = record;
+      state.assets.characters[owner] = record;
+    });
+  }
+  async function fetchApiRoster() {
+    const base = typeof APP_CONFIG !== 'undefined' ? String(APP_CONFIG.apiBase || '').replace(/\/$/,'') : '';
+    if (!base) return [];
+    const response = await fetch(base + '/characters?details=true&sort=name&order=asc', {
+      headers:{ Accept:'application/json' },
+      signal:AbortSignal.timeout(18000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.message || 'HTTP ' + response.status);
+    return Array.isArray(payload.characters) ? payload.characters : [];
+  }
+  async function loadCharacters() {
+    let source = 'supabase';
+    let supabaseError = null;
+    const client = window.GenshinSupabase;
+    if (client?.isConfigured?.()) {
+      try {
+        const row = await client.getCharacterCatalog();
+        state.assets = { ...(row.asset_catalog || {}), characters:{ ...((row.asset_catalog || {}).characters || {}) } };
+        try {
+          const registered = await client.getRegisteredAssets('character');
+          mergeRegisteredAssets(registered);
+        } catch (error) {
+          console.warn('Registered character assets could not be loaded:', error);
+        }
+        const records = Array.isArray(row.characters) ? row.characters : [];
+        if (records.length) {
+          state.characters = mergeCharacterRows(records);
+          state.source = 'supabase';
+          state.loaded = true;
+          return;
+        }
+        throw new Error('Supabase character catalog is empty.');
+      } catch (error) {
+        supabaseError = error;
+      }
+    } else {
+      supabaseError = new Error('Supabase is not configured.');
+    }
+
+    try {
+      const records = await fetchApiRoster();
+      if (records.length) {
+        source = 'api';
+        state.characters = mergeCharacterRows(records);
+        state.source = source;
+        state.loaded = true;
+        setCatalogStatus(t('bannerStudioFallbackApi') + ' ' + (supabaseError?.message || ''), 'fallback');
+        return;
+      }
+    } catch (error) {
+      console.warn('The public character API could not be loaded:', error);
+    }
+
+    const localRecords = typeof APP_CONFIG !== 'undefined'
+      ? [ ...(APP_CONFIG.fallbackCharacters || []), ...(APP_CONFIG.additionalCharacters || []) ]
+      : [];
+    state.characters = mergeCharacterRows(localRecords);
+    state.source = 'local';
+    state.loaded = true;
+    if (state.characters.length) {
+      setCatalogStatus(t('bannerStudioFallbackLocal'), 'fallback');
+    } else {
+      setCatalogStatus(t('bannerStudioLoadFailed'), 'error');
+    }
+  }
+  function selectedCharacter(index) {
+    const key = state.slots[index]?.characterKey;
+    return state.characters.find(character => character.key === key) || null;
+  }
+  function saveSettings() {
+    try {
+      const payload = {
+        frameStyle:state.frameStyle,
+        backgroundStyle:state.backgroundStyle,
+        slots:state.slots.map(slot => ({
+          characterKey:slot.characterKey,
+          zoom:slot.zoom,
+          position:slot.position
+        }))
+      };
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(payload));
+    } catch { /* Settings are optional. */ }
+  }
+  function loadSettings() {
+    try {
+      const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (['ornate','minimal','crystal'].includes(payload.frameStyle)) state.frameStyle = payload.frameStyle;
+      if (['midnight','dawn','aurora'].includes(payload.backgroundStyle)) state.backgroundStyle = payload.backgroundStyle;
+      if (Array.isArray(payload.slots) && payload.slots.length === SLOT_COUNT) {
+        state.slots = payload.slots.map(slot => ({
+          characterKey:String(slot?.characterKey || ''),
+          zoom:Math.min(1.5,Math.max(.8,Number(slot?.zoom) || 1)),
+          position:Math.min(90,Math.max(10,Number(slot?.position) || 50))
+        }));
+      }
+    } catch { /* Saved settings may be unavailable or malformed. */ }
+    el.frameStyle.value = state.frameStyle;
+    el.backgroundStyle.value = state.backgroundStyle;
+  }
+  function slotNode(index) {
+    return $('.banner-studio-slot[data-slot="' + index + '"]');
+  }
+  function renderSlot(index) {
+    const slot = state.slots[index];
+    const character = selectedCharacter(index);
+    const card = slotNode(index);
+    if (!card || !slot) return;
+    const frame = $('.banner-studio-frame',card);
+    const image = $('[data-slot-image]',card);
+    const empty = $('[data-slot-empty]',card);
+    const name = $('[data-slot-name]',card);
+    const element = $('[data-slot-element]',card);
+    const stars = $('[data-slot-stars]',card);
+    const choose = $('[data-choose-slot]',card);
+    const clear = $('[data-clear-slot]',card);
+    const scale = $('[data-scale-slot]',card);
+    const position = $('[data-position-slot]',card);
+    if (character) {
+      card.classList.add('has-character');
+      empty.hidden = true;
+      name.textContent = characterName(character);
+      element.textContent = elementLabel(character.vision);
+      stars.textContent = '★'.repeat(Math.max(1,Math.min(5,Number(character.rarity) || 4)));
+      image.alt = characterName(character);
+      if (character.artwork) {
+        image.src = character.artwork;
+        image.hidden = false;
+      } else {
+        image.removeAttribute('src');
+        image.hidden = true;
+        empty.hidden = false;
+        empty.querySelector('b').textContent = t('bannerStudioImageMissing');
+      }
+      choose.querySelector('span:last-child').textContent = t('bannerStudioChangeCharacter');
+      clear.hidden = false;
+    } else {
+      card.classList.remove('has-character');
+      image.removeAttribute('src');
+      image.hidden = true;
+      empty.hidden = false;
+      empty.querySelector('b').textContent = t('bannerStudioEmptySlot');
+      name.textContent = t('bannerStudioCharacterPlaceholder');
+      element.textContent = '';
+      stars.textContent = '';
+      choose.querySelector('span:last-child').textContent = t('bannerStudioChooseCharacter');
+      clear.hidden = true;
+    }
+    frame.style.setProperty('--slot-scale',String(slot.zoom));
+    frame.style.setProperty('--slot-position',String(slot.position) + '%');
+    if (scale) scale.value = String(Math.round(slot.zoom * 100));
+    if (position) position.value = String(slot.position);
+    const scaleValue = $('[data-scale-value]',card);
+    const positionValue = $('[data-position-value]',card);
+    if (scaleValue) scaleValue.textContent = Math.round(slot.zoom * 100) + '%';
+    if (positionValue) positionValue.textContent = slot.position + '%';
+  }
+  function renderAllSlots() {
+    for (let index = 0; index < SLOT_COUNT; index += 1) renderSlot(index);
+    el.preview.dataset.frameStyle = state.frameStyle;
+    el.preview.dataset.backgroundStyle = state.backgroundStyle;
+    updateExportButton();
+  }
+  function updateExportButton() {
+    el.exportButton.disabled = !state.loaded || state.exporting;
+  }
+  function renderPicker() {
+    const query = el.pickerSearch.value.trim().toLocaleLowerCase();
+    const vision = el.pickerElement.value;
+    const list = state.characters.filter(character => {
+      const name = characterName(character);
+      const matchesName = !query || [name,character.name,character.nameRu,character.key]
+        .filter(Boolean).some(value => String(value).toLocaleLowerCase().includes(query));
+      return matchesName && (vision === 'all' || character.vision === vision);
+    });
+    el.pickerCount.textContent = t('bannerStudioPickerCount',{ count:list.length });
+    if (!list.length) {
+      el.pickerGrid.innerHTML = '<div class="banner-picker-empty">' + escapeHtml(t('bannerStudioNoResults')) + '</div>';
+      return;
+    }
+    el.pickerGrid.innerHTML = list.map(character => {
+      const visual = character.thumbnail
+        ? '<img src="' + escapeHtml(character.thumbnail) + '" alt="" loading="lazy" decoding="async"><span class="banner-picker-art-placeholder" hidden></span>'
+        : '<span class="banner-picker-art-placeholder">' + escapeHtml(elementGlyph(character.vision)) + '</span>';
+      const selected = state.slots[state.activeSlot]?.characterKey === character.key;
+      const rarity = Math.max(1,Math.min(5,Number(character.rarity) || 4));
+      return '<button type="button" class="banner-picker-card' + (selected ? ' is-selected' : '') +
+        '" data-character-key="' + escapeHtml(character.key) + '" aria-pressed="' + String(selected) + '">' +
+        '<span class="banner-picker-art">' + visual + '</span>' +
+        '<span class="banner-picker-card-copy"><b>' + escapeHtml(characterName(character)) + '</b>' +
+        '<small>' + escapeHtml(elementLabel(character.vision)) + '</small>' +
+        '<span class="banner-picker-card-stars">' + '★'.repeat(rarity) + '</span></span></button>';
+    }).join('');
+  }
+  function setCharacter(index, key) {
+    if (!state.characters.some(character => character.key === key)) return;
+    state.slots[index].characterKey = key;
+    renderSlot(index);
+    saveSettings();
+    if (el.picker.open) renderPicker();
+    el.result.textContent = '';
+  }
+  function setStatus(message, kind = '') {
+    el.result.textContent = message;
+    el.result.className = 'banner-studio-result' + (kind ? ' is-' + kind : '');
+  }
+
+  function roundedRect(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius,width / 2,height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r,y);
+    ctx.arcTo(x + width,y,x + width,y + height,r);
+    ctx.arcTo(x + width,y + height,x,y + height,r);
+    ctx.arcTo(x,y + height,x,y,r);
+    ctx.arcTo(x,y,x + width,y,r);
+    ctx.closePath();
+  }
+  function drawTextFit(ctx, text, x, y, maxWidth, font, minFont = 15) {
+    let size = parseInt(font,10) || 32;
+    while (size > minFont) {
+      ctx.font = font.replace(/\d+px/,size + 'px');
+      if (ctx.measureText(text).width <= maxWidth) break;
+      size -= 1;
+    }
+    ctx.fillText(text,x,y,maxWidth);
+  }
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 2) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = '';
+    words.forEach(word => {
+      const next = line ? line + ' ' + word : word;
+      if (ctx.measureText(next).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else line = next;
+    });
+    if (line) lines.push(line);
+    if (lines.length > maxLines) {
+      lines.length = maxLines;
+      const last = lines[maxLines - 1];
+      while (last && ctx.measureText(last + '…').width > maxWidth) lines[maxLines - 1] = lines[maxLines - 1].slice(0,-1);
+      lines[maxLines - 1] += '…';
+    }
+    lines.forEach((value,index) => ctx.fillText(value,x,y + index * lineHeight,maxWidth));
+  }
+  function drawBackground(ctx,width,height,palette) {
+    const gradient = ctx.createLinearGradient(0,0,width,height);
+    gradient.addColorStop(0,palette.top);
+    gradient.addColorStop(.52,palette.middle);
+    gradient.addColorStop(1,palette.bottom);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,width,height);
+    const glow = ctx.createRadialGradient(width*.78,height*.05,20,width*.78,height*.05,width*.68);
+    glow.addColorStop(0,palette.glow + '28');
+    glow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,width,height);
+    ctx.save();
+    ctx.globalAlpha = .12;
+    ctx.strokeStyle = palette.glow;
+    ctx.lineWidth = 2;
+    for (let index=0;index<10;index+=1) {
+      const x = (index * 271 + 130) % width;
+      const y = (index * 193 + 70) % height;
+      ctx.beginPath();
+      ctx.arc(x,y,18 + (index%4)*8,0,Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawFrame(ctx, slot, character, image, x, y, width, height, index, palette, frameStyle) {
+    ctx.save();
+    roundedRect(ctx,x,y,width,height,25);
+    ctx.clip();
+    const gradient = ctx.createLinearGradient(x,y,x + width,y + height);
+    gradient.addColorStop(0,palette.top);
+    gradient.addColorStop(.55,palette.middle);
+    gradient.addColorStop(1,palette.bottom);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x,y,width,height);
+
+    const orb = ctx.createRadialGradient(x+width*.73,y+height*.30,20,x+width*.73,y+height*.30,height*.72);
+    orb.addColorStop(0,palette.glow + '66');
+    orb.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = orb;
+    ctx.fillRect(x,y,width,height);
+
+    ctx.save();
+    ctx.globalAlpha = .14;
+    ctx.strokeStyle = palette.glow;
+    ctx.lineWidth = 2;
+    for (let circle=0;circle<5;circle+=1) {
+      ctx.beginPath();
+      ctx.arc(x+width*.74,y+height*.43,90+circle*46,0,Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (image) {
+      const artBox = { x:x+width*.10, y:y+height*.04, width:width*.86, height:height*.94 };
+      const fit = Math.min(artBox.width/image.width,artBox.height/image.height);
+      const scale = fit * slot.zoom;
+      const drawWidth = image.width * scale;
+      const drawHeight = image.height * scale;
+      const position = Math.min(.9,Math.max(.1,slot.position/100));
+      const drawX = artBox.x + (artBox.width-drawWidth)*position;
+      const drawY = artBox.y + artBox.height-drawHeight + 8;
+      ctx.drawImage(image,drawX,drawY,drawWidth,drawHeight);
+    } else {
+      const placeholder = ctx.createRadialGradient(x+width*.54,y+height*.38,10,x+width*.54,y+height*.38,height*.35);
+      placeholder.addColorStop(0,palette.glow + '55');
+      placeholder.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = placeholder;
+      ctx.fillRect(x,y,width,height);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = palette.text;
+      ctx.font = '600 104px Cinzel, Georgia, serif';
+      ctx.fillText('✧',x+width*.55,y+height*.52);
+    }
+
+    const shade = ctx.createLinearGradient(0,y+height*.50,0,y+height);
+    shade.addColorStop(0,'rgba(4,13,31,0)');
+    shade.addColorStop(.36,'rgba(4,13,31,.56)');
+    shade.addColorStop(1,'rgba(4,13,31,.95)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(x,y+height*.50,width,height*.50);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = palette.glow;
+    ctx.font = '800 18px Manrope, sans-serif';
+    ctx.fillText(t('bannerStudioFrameKind') + ' · ' + String(index+1).padStart(2,'0'),x+40,y+height-118);
+    const name = character ? characterName(character) : t('bannerStudioEmptySlot');
+    ctx.fillStyle = palette.text;
+    drawTextFit(ctx,name,x+40,y+height-70,width-80,'600 43px Cinzel, Georgia, serif',22);
+    if (character?.vision) {
+      ctx.fillStyle = '#b7e5e6';
+      ctx.font = '700 17px Manrope, sans-serif';
+      ctx.fillText(elementLabel(character.vision),x+40,y+height-37);
+    }
+    if (character) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#f2d394';
+      ctx.font = '700 20px Manrope, sans-serif';
+      ctx.fillText('★'.repeat(Math.max(1,Math.min(5,Number(character.rarity)||4))),x+width-36,y+height-34);
+    }
+
+    ctx.restore();
+
+    ctx.save();
+    roundedRect(ctx,x,y,width,height,25);
+    ctx.strokeStyle = frameStyle.border;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    roundedRect(ctx,x+12,y+12,width-24,height-24,18);
+    ctx.strokeStyle = frameStyle.inner;
+    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = .72;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (state.frameStyle === 'ornate') {
+      ctx.strokeStyle = frameStyle.accent;
+      ctx.lineWidth = 2;
+      [[x+36,y+36],[x+width-36,y+36],[x+36,y+height-36],[x+width-36,y+height-36]].forEach(([cx,cy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx-13,cy);ctx.lineTo(cx+13,cy);
+        ctx.moveTo(cx,cy-13);ctx.lineTo(cx,cy+13);
+        ctx.stroke();
+      });
+    } else if (state.frameStyle === 'crystal') {
+      ctx.strokeStyle = frameStyle.accent;
+      ctx.lineWidth = 3;
+      [[x+32,y+32],[x+width-32,y+32],[x+32,y+height-32],[x+width-32,y+height-32]].forEach(([cx,cy]) => {
+        ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.PI/4);ctx.strokeRect(-10,-10,20,20);ctx.restore();
+      });
+    } else {
+      ctx.fillStyle = frameStyle.accent;
+      ctx.fillRect(x+32,y+32,70,3);
+      ctx.fillRect(x+width-102,y+height-35,70,3);
+    }
+    ctx.restore();
+  }
+  async function loadCanvasImage(url) {
+    if (!url || !isSafeCanvasImageUrl(url)) return null;
+    return new Promise((resolve,reject) => {
+      const image = new Image();
+      const timer = window.setTimeout(() => reject(new Error(t('bannerStudioImageLoadError'))),10000);
+      image.crossOrigin = 'anonymous';
+      image.onload = () => { window.clearTimeout(timer); resolve(image); };
+      image.onerror = () => { window.clearTimeout(timer); reject(new Error(t('bannerStudioImageLoadError'))); };
+      image.src = url;
+    });
+  }
+  async function drawComposition() {
+    await document.fonts?.ready;
+    const width = 2400;
+    const height = 1680;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d',{ alpha:false });
+    if (!ctx) throw new Error(t('bannerStudioCanvasError'));
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    const palette = BACKGROUNDS[state.backgroundStyle] || BACKGROUNDS.midnight;
+    const frameStyle = FRAME_STYLES[state.frameStyle] || FRAME_STYLES.ornate;
+    drawBackground(ctx,width,height,palette);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = frameStyle.accent;
+    ctx.font = '800 17px Manrope, sans-serif';
+    ctx.fillText('AURUMASCEND  ·  CHARACTER BANNER STUDIO',82,66);
+    ctx.fillStyle = palette.text;
+    drawTextFit(ctx,el.title.value.trim() || t('bannerStudioDefaultTitle'),82,125,width-164,'600 58px Cinzel, Georgia, serif',30);
+    ctx.fillStyle = palette.glow;
+    ctx.fillRect(82,160,width-164,2);
+
+    const cardWidth = 1082;
+    const cardHeight = 540;
+    const leftX = 82;
+    const rightX = 1236;
+    const rowOneY = 270;
+    const rowTwoY = 965;
+    ctx.fillStyle = palette.glow;
+    ctx.font = '800 22px Manrope, sans-serif';
+    ctx.fillText(t('bannerStudioFirstHalf').toLocaleUpperCase(),82,225);
+    ctx.fillText(t('bannerStudioSecondHalf').toLocaleUpperCase(),82,920);
+
+    const frames = [];
+    for (let index=0;index<SLOT_COUNT;index+=1) {
+      const character = selectedCharacter(index);
+      const image = character?.artwork ? await loadCanvasImage(character.artwork) : null;
+      frames.push({ character,image,slot:state.slots[index] });
+    }
+    drawFrame(ctx,frames[0].slot,frames[0].character,frames[0].image,leftX,rowOneY,cardWidth,cardHeight,0,palette,frameStyle);
+    drawFrame(ctx,frames[1].slot,frames[1].character,frames[1].image,rightX,rowOneY,cardWidth,cardHeight,1,palette,frameStyle);
+    drawFrame(ctx,frames[2].slot,frames[2].character,frames[2].image,leftX,rowTwoY,cardWidth,cardHeight,2,palette,frameStyle);
+    drawFrame(ctx,frames[3].slot,frames[3].character,frames[3].image,rightX,rowTwoY,cardWidth,cardHeight,3,palette,frameStyle);
+
+    ctx.fillStyle = '#a4b8cb';
+    ctx.font = '600 15px Manrope, sans-serif';
+    ctx.fillText('AURUMASCEND  ·  @AURUMHELL',82,1617);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = palette.glow;
+    ctx.fillText('GENSHIN IMPACT',width-82,1617);
+    return canvas;
+  }
+  async function downloadComposition() {
+    if (state.exporting || !state.loaded) return;
+    state.exporting = true;
+    updateExportButton();
+    el.exportButton.querySelector('span:last-child').textContent = t('bannerStudioExporting');
+    setStatus(t('bannerStudioExporting'));
+    try {
+      const canvas = await drawComposition();
+      const blob = await new Promise((resolve,reject) => {
+        canvas.toBlob(value => value ? resolve(value) : reject(new Error(t('bannerStudioCanvasError'))),'image/png');
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'aurumascend-banner-composition.png';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url),2000);
+      setStatus(t('bannerStudioExportSuccess'),'success');
+    } catch (error) {
+      console.error('Banner composition export failed:',error);
+      setStatus((error?.message || t('bannerStudioExportFailed')),'error');
+    } finally {
+      state.exporting = false;
+      el.exportButton.querySelector('span:last-child').textContent = t('bannerStudioExport');
+      updateExportButton();
+    }
+  }
+  function openPicker(index) {
+    state.activeSlot = index;
+    el.pickerSearch.value = '';
+    el.pickerElement.value = 'all';
+    renderPicker();
+    if (!el.picker.open) el.picker.showModal();
+    el.pickerSearch.focus();
+  }
+  function closePicker() {
+    if (el.picker.open) el.picker.close();
+  }
+  function onPickerClick(event) {
+    const card = event.target.closest('[data-character-key]');
+    if (!card) return;
+    setCharacter(state.activeSlot,card.dataset.characterKey);
+    closePicker();
+  }
+  function onSlotClick(event) {
+    const choose = event.target.closest('[data-choose-slot]');
+    const clear = event.target.closest('[data-clear-slot]');
+    if (choose) openPicker(Number(choose.dataset.chooseSlot));
+    if (clear) {
+      const index = Number(clear.dataset.clearSlot);
+      state.slots[index].characterKey = '';
+      renderSlot(index);
+      saveSettings();
+    }
+  }
+  function onAdjustment(event) {
+    const scale = event.target.closest('[data-scale-slot]');
+    const position = event.target.closest('[data-position-slot]');
+    if (!scale && !position) return;
+    const index = Number((scale || position).dataset.scaleSlot || (scale || position).dataset.positionSlot);
+    if (!Number.isInteger(index) || index < 0 || index >= SLOT_COUNT) return;
+    if (scale) state.slots[index].zoom = Math.min(1.5,Math.max(.8,Number(scale.value)/100));
+    if (position) state.slots[index].position = Math.min(90,Math.max(10,Number(position.value)));
+    renderSlot(index);
+    saveSettings();
+  }
+  function bindEvents() {
+    el.exportButton.addEventListener('click',downloadComposition);
+    el.frameStyle.addEventListener('change',() => {
+      state.frameStyle = el.frameStyle.value;
+      renderAllSlots();
+      saveSettings();
+    });
+    el.backgroundStyle.addEventListener('change',() => {
+      state.backgroundStyle = el.backgroundStyle.value;
+      renderAllSlots();
+      saveSettings();
+    });
+    el.title.addEventListener('input',saveSettings);
+    $$('.banner-studio-slot').forEach(card => {
+      card.addEventListener('click',onSlotClick);
+      card.addEventListener('input',onAdjustment);
+      card.addEventListener('change',onAdjustment);
+    });
+    el.pickerGrid.addEventListener('click',onPickerClick);
+    el.pickerSearch.addEventListener('input',renderPicker);
+    el.pickerElement.addEventListener('change',renderPicker);
+    el.pickerClose.addEventListener('click',closePicker);
+    el.picker.addEventListener('click',event => {
+      if (event.target === el.picker) closePicker();
+    });
+    document.addEventListener('aurum-language-change',() => {
+      renderAllSlots();
+      renderPicker();
+      if (state.source === 'supabase') setCatalogStatus(t('bannerStudioSourceSupabase',{count:state.characters.length}));
+      else if (state.source === 'api') setCatalogStatus(t('bannerStudioFallbackApi'), 'fallback');
+      else if (state.source === 'local') setCatalogStatus(t('bannerStudioFallbackLocal'), 'fallback');
+    });
+  }
+
+  async function init() {
+    if (I?.ready) await I.ready;
+    loadSettings();
+    bindEvents();
+    renderAllSlots();
+    try {
+      await loadCharacters();
+    } catch (error) {
+      console.error('Character catalog loading failed:',error);
+      setCatalogStatus(t('bannerStudioLoadFailed'),'error');
+    }
+    renderAllSlots();
+    renderPicker();
+    if (state.source === 'supabase') {
+      setCatalogStatus(t('bannerStudioSourceSupabase',{count:state.characters.length}));
+    } else if (state.source === 'api') {
+      setCatalogStatus(t('bannerStudioFallbackApi'),'fallback');
+    }
+    updateExportButton();
+  }
+
+  void init();
+})();
