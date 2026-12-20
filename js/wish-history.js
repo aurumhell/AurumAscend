@@ -912,25 +912,104 @@
     }).join('');
   }
 
+  function getCharacterFiveStarOutcomes(summary) {
+    const outcomes = new Map();
+    const characterDrops = (summary.pulls || [])
+      .filter(pull=>pull.poolType === 'character' && pull.rarity === 5)
+      .slice()
+      .sort((a,b)=>(a.timestamp || 0)-(b.timestamp || 0));
+    let previousFeaturedStatus = null;
+
+    characterDrops.forEach(pull=>{
+      let outcome = 'unknown';
+      if (pull.featuredStatus === 'off-banner') {
+        outcome = 'loss';
+      } else if (pull.featuredStatus === 'featured') {
+        if (previousFeaturedStatus === 'off-banner') outcome = 'guaranteed';
+        else if (previousFeaturedStatus === 'featured') outcome = 'win';
+      }
+      outcomes.set(pull,outcome);
+      previousFeaturedStatus = pull.featuredStatus === 'featured' || pull.featuredStatus === 'off-banner'
+        ? pull.featuredStatus : 'unknown';
+    });
+    return outcomes;
+  }
+
+  function getPityBand(pull) {
+    if (pull.pity5Partial || !Number.isFinite(pull.pity5)) return 'partial';
+    if (pull.pity5 >= 1 && pull.pity5 <= 20) return 'very-early';
+    if (pull.pity5 >= 21 && pull.pity5 <= 40) return 'early';
+    if (pull.pity5 >= 41 && pull.pity5 <= 64) return 'mid';
+    if (pull.pity5 >= 65 && pull.pity5 <= 79) return 'late';
+    if (pull.pity5 >= 80 && pull.pity5 <= 90) return 'very-late';
+    return 'partial';
+  }
+
   function renderFiveStarSummary(summary = currentSummary) {
     const root = $('wish-five-star-summary');
     if (!root || !summary) return;
     const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
+    const fateOutcomes = getCharacterFiveStarOutcomes(summary);
     const labels = language === 'en' ? {
       character:'Character Event Wish (I + II)',
       standard:'Standard Wish',
       weapon:'Weapon Event Wish',
       chronicled:'Chronicled / Special Wish',
       none:'No 5-star drops recorded yet',
-      count:'5-star drops'
+      count:'5-star drops',
+      pityBands:[
+        ['1–20','Very early','very-early'],
+        ['21–40','Early','early'],
+        ['41–64','Mid','mid'],
+        ['65–79','Late','late'],
+        ['80–90','Very late','very-late']
+      ],
+      won:'50/50 won',
+      lost:'50/50 lost',
+      guaranteed:'Guaranteed featured',
+      unknown:'50/50 state unknown: previous character 5-star is not available'
     } : {
       character:'Ивентовый баннер персонажа I + II',
       standard:'Стандартный баннер',
       weapon:'Оружейный баннер',
       chronicled:'Хроникальный / специальный баннер',
       none:'В истории пока нет выпадений 5★',
-      count:'выпадений 5★'
+      count:'выпадений 5★',
+      pityBands:[
+        ['1–20','Очень рано','very-early'],
+        ['21–40','Чуть позже','early'],
+        ['41–64','Позже','mid'],
+        ['65–79','Почти поздно','late'],
+        ['80–90','Поздно','very-late']
+      ],
+      won:'Выигрыш 50/50',
+      lost:'Проигрыш 50/50',
+      guaranteed:'Выпало по гарантии',
+      unknown:'50/50 не определён: предыдущей легендарки нет в истории'
     };
+
+    root.replaceChildren();
+    const legend = document.createElement('div');
+    legend.className = 'wish-lab-five-star-legend';
+    labels.pityBands.forEach(([range,label,band])=>{
+      const item = document.createElement('span');
+      item.className = 'wish-lab-five-star-legend-item is-pity-' + band;
+      const dot = document.createElement('i');
+      dot.setAttribute('aria-hidden','true');
+      const text = document.createElement('b');
+      text.textContent = range;
+      const caption = document.createElement('small');
+      caption.textContent = label;
+      item.append(dot,text,caption);
+      legend.append(item);
+    });
+    const fateLegend = document.createElement('span');
+    fateLegend.className = 'wish-lab-five-star-fate-legend';
+    fateLegend.innerHTML = '<span class="is-win">✓</span> ' + escapeHtml(labels.won) +
+      ' <span class="is-loss">×</span> ' + escapeHtml(labels.lost) +
+      ' <span class="is-guaranteed">★</span> ' + escapeHtml(labels.guaranteed);
+    legend.append(fateLegend);
+    root.append(legend);
     const groups = [
       {key:'character',label:labels.character,rows:summary.fiveStarDrops?.character || []},
       {key:'standard',label:labels.standard,rows:summary.fiveStarDrops?.standard || []},
@@ -961,7 +1040,22 @@
         entries.className = 'wish-lab-five-star-entries';
         group.rows.forEach(pull => {
           const entry = document.createElement('article');
-          entry.className = 'wish-lab-five-star-entry';
+          const pityBand = getPityBand(pull);
+          const fateOutcome = group.key === 'character' ? fateOutcomes.get(pull) || 'unknown' : '';
+          entry.className = 'wish-lab-five-star-entry is-pity-' + pityBand +
+            (fateOutcome ? ' is-fate-' + fateOutcome : '');
+
+          const pityRange = labels.pityBands.find(([, ,band])=>band === pityBand);
+          const rangeLabel = pityRange ? pityRange[0] + ' · ' + pityRange[1] : '';
+          const fateLabel = fateOutcome === 'win' ? labels.won
+            : fateOutcome === 'loss' ? labels.lost
+            : fateOutcome === 'guaranteed' ? labels.guaranteed
+            : fateOutcome === 'unknown' && group.key === 'character' ? labels.unknown : '';
+          const pityValue = (pull.pity5Partial ? '~' : '') + (pull.pity5 ?? '—');
+          entry.title = [rangeLabel,fateLabel].filter(Boolean).join(' · ');
+          entry.setAttribute('aria-label',pullDisplayName(pull) + ', ' + pityValue +
+            (fateLabel ? ', ' + fateLabel : ''));
+
           const asset = pullItemAsset(pull);
           if (asset?.image) {
             const image = document.createElement('img');
@@ -978,13 +1072,26 @@
             placeholder.textContent = '✦';
             entry.append(placeholder);
           }
+
           const name = document.createElement('strong');
           name.className = 'wish-lab-five-star-name';
           name.textContent = pullDisplayName(pull);
+          entry.append(name);
+
+          if (fateLabel) {
+            const marker = document.createElement('span');
+            marker.className = 'wish-lab-five-star-fate-marker is-' + fateOutcome;
+            marker.textContent = fateOutcome === 'win' ? '✓'
+              : fateOutcome === 'loss' ? '×'
+              : fateOutcome === 'guaranteed' ? '★' : '?';
+            marker.setAttribute('aria-label',fateLabel);
+            entry.append(marker);
+          }
+
           const pity = document.createElement('span');
           pity.className = 'wish-lab-five-star-pity';
-          pity.textContent = (pull.pity5Partial ? '~' : '') + (pull.pity5 ?? '—');
-          entry.append(name,pity);
+          pity.textContent = pityValue;
+          entry.append(pity);
           entries.append(entry);
         });
         section.append(entries);
