@@ -80,6 +80,13 @@
           <option value="mixed" data-i18n="ui.bannerStudioDecorMixed">Смешанные предметы</option>
         </select>
       </div>
+      <div class="banner-studio-select-field banner-studio-format-field">
+        <label for="banner-composition-format" data-i18n="ui.bannerStudioFormat">Формат экспорта</label>
+        <select id="banner-composition-format">
+          <option value="wide" data-i18n="ui.bannerStudioFormatWide">Широкий · 3200 × 1600</option>
+          <option value="telegram" data-i18n="ui.bannerStudioFormatTelegram">Telegram · 2400 × 3000 · 4:5</option>
+        </select>
+      </div>
       <div class="banner-studio-upload-field">
         <label for="banner-background-upload" data-i18n="ui.bannerStudioUploadBackground">Загрузить свой фон</label>
         <input id="banner-background-upload" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="banner-background-upload-hint">
@@ -90,7 +97,7 @@
         <button id="banner-studio-export" class="banner-studio-export-button" type="button" disabled>
           <span aria-hidden="true">✦</span><span data-i18n="ui.bannerStudioExport">Скачать композицию PNG</span>
         </button>
-        <small data-i18n="ui.bannerStudioExportSize">3200 × 1600 px · высокое разрешение</small>
+        <small id="banner-studio-export-size" data-i18n="ui.bannerStudioExportSize">3200 × 1600 px · высокое разрешение</small>
       </div>
     </section>
 
@@ -136,7 +143,12 @@
               <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
               <div class="banner-studio-frame-copy">
                 <small data-slot-kind>EVENT WISH · 01</small>
-                <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                <div class="banner-studio-character-name-row">
+                  <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                  <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
+                    <img data-slot-element-icon alt="" decoding="async">
+                  </span>
+                </div>
                 <span data-slot-element></span>
                 <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
               </div>
@@ -182,7 +194,12 @@
               <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
               <div class="banner-studio-frame-copy">
                 <small data-slot-kind>EVENT WISH · 02</small>
-                <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                <div class="banner-studio-character-name-row">
+                  <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                  <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
+                    <img data-slot-element-icon alt="" decoding="async">
+                  </span>
+                </div>
                 <span data-slot-element></span>
                 <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
               </div>
@@ -228,7 +245,12 @@
               <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
               <div class="banner-studio-frame-copy">
                 <small data-slot-kind>EVENT WISH · 03</small>
-                <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                <div class="banner-studio-character-name-row">
+                  <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                  <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
+                    <img data-slot-element-icon alt="" decoding="async">
+                  </span>
+                </div>
                 <span data-slot-element></span>
                 <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
               </div>
@@ -274,7 +296,12 @@
               <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
               <div class="banner-studio-frame-copy">
                 <small data-slot-kind>EVENT WISH · 04</small>
-                <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                <div class="banner-studio-character-name-row">
+                  <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                  <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
+                    <img data-slot-element-icon alt="" decoding="async">
+                  </span>
+                </div>
                 <span data-slot-element></span>
                 <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
               </div>
