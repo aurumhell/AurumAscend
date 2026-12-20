@@ -6,13 +6,14 @@
   const I = window.AurumI18n;
   const SLOT_COUNT = 4;
   const STORAGE_KEY = 'aurumascend-banner-studio-v1';
-  const fallbackSlots = () => Array.from({ length:SLOT_COUNT }, () => ({ characterKey:'', zoom:1, position:50, positionY:100 }));
+  const fallbackSlots = () => Array.from({ length:SLOT_COUNT }, () => ({ characterKey:'', zoom:1, position:50, positionY:52, decorationIds:null }));
   const state = {
     characters:[],
     assets:{ characters:{} },
     materials:[],
     slots:fallbackSlots(),
     activeSlot:0,
+    activeDecorationSlot:0,
     frameStyle:'ornate',
     backgroundStyle:'midnight',
     decorationStyle:'gems',
@@ -40,7 +41,15 @@
     pickerSearch:$('#banner-picker-search'),
     pickerElement:$('#banner-picker-element'),
     pickerGrid:$('#banner-picker-grid'),
-    pickerCount:$('#banner-picker-count')
+    pickerCount:$('#banner-picker-count'),
+    materialPicker:$('#banner-material-picker'),
+    materialPickerClose:$('#banner-material-picker-close'),
+    materialSearch:$('#banner-material-search'),
+    materialCategory:$('#banner-material-category'),
+    materialGrid:$('#banner-material-grid'),
+    materialCount:$('#banner-material-count'),
+    materialSelectedCount:$('#banner-material-selected-count'),
+    materialClear:$('#banner-material-clear')
   };
 
   const BACKGROUNDS = {
@@ -309,6 +318,11 @@
     renderAllSlots();
   }
   function getDecorationsForSlot(index) {
+    const slot = state.slots[index];
+    if (Array.isArray(slot?.decorationIds)) {
+      const byId = new Map(state.materials.map(material => [material.id,material]));
+      return slot.decorationIds.slice(0,2).map(id => byId.get(id)).filter(Boolean);
+    }
     const categories = DECORATION_CATEGORIES[state.decorationStyle] || DECORATION_CATEGORIES.gems;
     const available = state.materials.filter(material => categories.includes(material.category));
     if (!available.length) return [];
@@ -319,14 +333,84 @@
   function materialName(material) {
     return I?.getLanguage?.() === 'en' ? material.nameEn : material.nameRu;
   }
+  function renderMaterialPicker() {
+    if (!el.materialGrid) return;
+    const query = el.materialSearch.value.trim().toLocaleLowerCase();
+    const category = el.materialCategory.value;
+    const selected = new Set(getDecorationsForSlot(state.activeDecorationSlot).map(material => material.id));
+    const list = state.materials.filter(material => {
+      const name = materialName(material);
+      const matchesName = !query || [name,material.nameEn,material.nameRu,material.id]
+        .filter(Boolean).some(value => String(value).toLocaleLowerCase().includes(query));
+      return matchesName && (category === 'all' || material.category === category);
+    });
+    const label = t('bannerStudioMaterialsFound',{count:list.length});
+    el.materialCount.textContent = label;
+    el.materialSelectedCount.textContent = t('bannerStudioMaterialsSelected',{count:selected.size});
+    if (!list.length) {
+      el.materialGrid.innerHTML = '<div class="banner-picker-empty banner-material-picker-empty">' +
+        escapeHtml(t('bannerStudioNoMaterials')) + '</div>';
+      return;
+    }
+    el.materialGrid.innerHTML = list.map(material => {
+      const isSelected = selected.has(material.id);
+      return '<button type="button" class="banner-material-picker-card' + (isSelected ? ' is-selected' : '') +
+        '" data-material-id="' + escapeHtml(material.id) + '" aria-pressed="' + String(isSelected) + '">' +
+        '<img src="' + escapeHtml(material.imageUrl) + '" alt="" loading="lazy" decoding="async">' +
+        '<b>' + escapeHtml(materialName(material)) + '</b>' +
+        '<small>' + escapeHtml(material.category) + '</small></button>';
+    }).join('');
+  }
+  function openMaterialPicker(index) {
+    state.activeDecorationSlot = index;
+    if (!Array.isArray(state.slots[index].decorationIds)) {
+      state.slots[index].decorationIds = getDecorationsForSlot(index).map(material => material.id);
+      saveSettings();
+    }
+    el.materialSearch.value = '';
+    el.materialCategory.value = 'all';
+    renderMaterialPicker();
+    if (!el.materialPicker.open) el.materialPicker.showModal();
+    el.materialSearch.focus();
+  }
+  function closeMaterialPicker() {
+    if (el.materialPicker.open) el.materialPicker.close();
+  }
+  function onMaterialPickerClick(event) {
+    const card = event.target.closest('[data-material-id]');
+    if (!card) return;
+    const slot = state.slots[state.activeDecorationSlot];
+    const current = Array.isArray(slot.decorationIds) ? slot.decorationIds : [];
+    const id = card.dataset.materialId;
+    if (current.includes(id)) {
+      slot.decorationIds = current.filter(value => value !== id);
+    } else {
+      if (current.length >= 2) {
+        setStatus(t('bannerStudioMaxMaterials'),'error');
+        return;
+      }
+      slot.decorationIds = [...current,id];
+    }
+    renderSlot(state.activeDecorationSlot);
+    saveSettings();
+    renderMaterialPicker();
+    el.result.textContent = '';
+  }
+  function clearMaterialSelection() {
+    state.slots[state.activeDecorationSlot].decorationIds = [];
+    renderSlot(state.activeDecorationSlot);
+    saveSettings();
+    renderMaterialPicker();
+  }
+
   function renderFrameDecorations(index) {
     const card = slotNode(index);
     const container = $('[data-frame-materials]',card || document);
     if (!container) return;
     container.innerHTML = getDecorationsForSlot(index).map((material,itemIndex) =>
-      '<span class="banner-studio-material-token" data-side="' + (itemIndex ? 'right' : 'left') +
-      '" data-material-id="' + escapeHtml(material.id) + '" title="' + escapeHtml(materialName(material)) + '">' +
-      '<img src="' + escapeHtml(material.imageUrl) + '" alt="" loading="lazy" decoding="async"></span>'
+      '<img class="banner-studio-material-art" data-side="' + (itemIndex ? 'right' : 'left') +
+      '" data-material-id="' + escapeHtml(material.id) + '" src="' + escapeHtml(material.imageUrl) +
+      '" alt="" title="' + escapeHtml(materialName(material)) + '" loading="lazy" decoding="async">'
     ).join('');
   }
 
@@ -341,11 +425,13 @@
         backgroundStyle:state.backgroundStyle,
         title:el.title.value,
         decorationStyle:state.decorationStyle,
+        positionMode:'center',
         slots:state.slots.map(slot => ({
           characterKey:slot.characterKey,
           zoom:slot.zoom,
           position:slot.position,
-          positionY:slot.positionY
+          positionY:slot.positionY,
+          decorationIds:Array.isArray(slot.decorationIds) ? slot.decorationIds : null
         }))
       };
       localStorage.setItem(STORAGE_KEY,JSON.stringify(payload));
@@ -363,7 +449,10 @@
           characterKey:String(slot?.characterKey || ''),
           zoom:Math.min(2.4,Math.max(.8,Number(slot?.zoom) || 1)),
           position:Math.min(90,Math.max(10,Number(slot?.position) || 50)),
-          positionY:Math.min(100,Math.max(0,Number.isFinite(Number(slot?.positionY)) ? Number(slot.positionY) : 100))
+          positionY:payload.positionMode === 'center'
+            ? Math.min(100,Math.max(0,Number.isFinite(Number(slot?.positionY)) ? Number(slot.positionY) : 52))
+            : 52,
+          decorationIds:Array.isArray(slot?.decorationIds) ? slot.decorationIds.filter(id => typeof id === 'string').slice(0,2) : null
         }));
       }
     } catch { /* Saved settings may be unavailable or malformed. */ }
@@ -428,8 +517,8 @@
       clear.hidden = true;
     }
     frame.style.setProperty('--slot-scale',String(slot.zoom));
-    frame.style.setProperty('--slot-position',String(slot.position) + '%');
-    frame.style.setProperty('--slot-position-y',String(slot.positionY) + '%');
+    frame.style.setProperty('--slot-position-x',(7 + slot.position * .86) + '%');
+    frame.style.setProperty('--slot-position-y',(4 + slot.positionY * .94) + '%');
     if (scale) scale.value = String(Math.round(slot.zoom * 100));
     if (position) position.value = String(slot.position);
     if (positionY) positionY.value = String(slot.positionY);
@@ -439,6 +528,8 @@
     if (scaleValue) scaleValue.textContent = Math.round(slot.zoom * 100) + '%';
     if (positionValue) positionValue.textContent = slot.position + '%';
     if (positionYValue) positionYValue.textContent = slot.positionY + '%';
+    const decorationCount = $('[data-decoration-count]',card);
+    if (decorationCount) decorationCount.textContent = getDecorationsForSlot(index).length + '/2';
     renderFrameDecorations(index);
   }
   function renderAllSlots() {
@@ -611,28 +702,12 @@
     }
     ctx.restore();
   }
-  function drawMaterialToken(ctx,image,centerX,centerY,size,frameStyle) {
+  function drawMaterialArt(ctx,image,centerX,centerY,size,palette) {
+    if (!image) return;
     ctx.save();
-    const tokenWidth = size * .62;
-    const tokenHeight = size;
-    const x = centerX - tokenWidth / 2;
-    const y = centerY - tokenHeight / 2;
-    roundedRect(ctx,x,y,tokenWidth,tokenHeight,tokenWidth/2);
-    ctx.fillStyle = 'rgba(5,17,36,.78)';
-    ctx.fill();
-    ctx.strokeStyle = frameStyle.accent;
-    ctx.lineWidth = 3;
-    ctx.globalAlpha = .9;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.arc(centerX,y+tokenWidth*.55,tokenWidth*.28,0,Math.PI*2);
-    ctx.fillStyle = 'rgba(255,255,255,.08)';
-    ctx.fill();
-    if (image) {
-      const imageSize = size * .38;
-      ctx.drawImage(image,centerX-imageSize/2,centerY-imageSize/2,imageSize,imageSize);
-    }
+    ctx.shadowColor = palette.glow;
+    ctx.shadowBlur = 17;
+    ctx.drawImage(image,centerX-size/2,centerY-size/2,size,size);
     ctx.restore();
   }
 
@@ -678,8 +753,8 @@
       const drawHeight = image.height * scale;
       const position = Math.min(.9,Math.max(.1,slot.position/100));
       const positionY = Math.min(1,Math.max(0,slot.positionY/100));
-      const drawX = artBox.x + (artBox.width-drawWidth)*position;
-      const drawY = artBox.y + (artBox.height-drawHeight)*positionY + 8;
+      const drawX = artBox.x + artBox.width*position - drawWidth/2;
+      const drawY = artBox.y + artBox.height*positionY - drawHeight/2;
       ctx.drawImage(image,drawX,drawY,drawWidth,drawHeight);
     } else {
       const placeholder = ctx.createRadialGradient(x+width*.54,y+height*.38,10,x+width*.54,y+height*.38,height*.35);
@@ -697,7 +772,7 @@
       if (!decoration?.image) return;
       const centerX = index === 0 ? x+48 : x+width-48;
       const centerY = y+height*(index === 0 ? .19 : .31);
-      drawMaterialToken(ctx,decoration.image,centerX,centerY,112,frameStyle);
+      drawMaterialArt(ctx,decoration.image,centerX,centerY,82,palette);
     });
 
     const shade = ctx.createLinearGradient(0,y+height*.50,0,y+height);
@@ -878,7 +953,9 @@
   function onSlotClick(event) {
     const choose = event.target.closest('[data-choose-slot]');
     const clear = event.target.closest('[data-clear-slot]');
+    const chooseMaterials = event.target.closest('[data-choose-materials]');
     if (choose) openPicker(Number(choose.dataset.chooseSlot));
+    if (chooseMaterials) openMaterialPicker(Number(chooseMaterials.dataset.chooseMaterials));
     if (clear) {
       const index = Number(clear.dataset.clearSlot);
       state.slots[index].characterKey = '';
@@ -943,9 +1020,22 @@
     el.picker.addEventListener('click',event => {
       if (event.target === el.picker) closePicker();
     });
+    el.materialPickerGrid.addEventListener('click',onMaterialPickerClick);
+    el.materialPickerSearch.addEventListener('input',renderMaterialPicker);
+    el.materialPickerCategory.addEventListener('change',renderMaterialPicker);
+    el.materialPickerClose.addEventListener('click',closeMaterialPicker);
+    el.materialClear.addEventListener('click',clearMaterialSelection);
+    el.materialPickerGrid.addEventListener('error',event => {
+      const image = event.target;
+      if (image instanceof HTMLImageElement) image.hidden = true;
+    },true);
+    el.materialPicker.addEventListener('click',event => {
+      if (event.target === el.materialPicker) closeMaterialPicker();
+    });
     document.addEventListener('aurum-language-change',() => {
       renderAllSlots();
       renderPicker();
+      if (el.materialPicker.open) renderMaterialPicker();
       if (state.source === 'supabase') setCatalogStatus(t('bannerStudioSourceSupabase',{count:state.characters.length}));
       else if (state.source === 'api') setCatalogStatus(t('bannerStudioFallbackApi'), 'fallback');
       else if (state.source === 'local') setCatalogStatus(t('bannerStudioFallbackLocal'), 'fallback');
