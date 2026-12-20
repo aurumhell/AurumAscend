@@ -350,7 +350,17 @@
     "bannerStudioDecorBooks": "Книги талантов",
     "bannerStudioDecorFlowers": "Растения и цветы",
     "bannerStudioDecorTrophies": "Реликвии",
-    "bannerStudioDecorMixed": "Смешанные предметы"
+    "bannerStudioDecorMixed": "Смешанные предметы",
+    "bannerStudioChooseMaterials": "Выбрать предметы",
+    "bannerStudioMaterialPickerTitle": "Украшения рамки",
+    "bannerStudioMaterialPickerHint": "Выбери до двух предметов для этой рамки.",
+    "bannerStudioMaterialSearch": "Найти предмет…",
+    "bannerStudioMaterialAll": "Все предметы",
+    "bannerStudioClearMaterials": "Убрать все предметы",
+    "bannerStudioMaterialsFound": "Найдено предметов: {count}",
+    "bannerStudioMaterialsSelected": "Выбрано: {count}/2",
+    "bannerStudioNoMaterials": "Предметы не найдены.",
+    "bannerStudioMaxMaterials": "Для одной рамки можно выбрать не больше двух предметов."
   },
   "elements": {
     "Anemo": "Анемо",
