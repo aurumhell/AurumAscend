@@ -104,7 +104,7 @@ try {
     document.querySelector('#language-select')?.value === 'en' &&
     document.querySelector('h1')?.textContent.includes('Wish'));
   assert.equal(await page.locator('#language-select').inputValue(),'en');
-  assert.match(await page.locator('h1').innerText(),/Wish History/);
+  assert.match(await page.locator('h1').innerText(),/Wish[\\s\\u00a0]+History/);
 
   await page.locator('.site-nav-link[href="banners.html"]').first().click();
   await page.waitForURL(url => url.pathname.endsWith('/banners.html'));
