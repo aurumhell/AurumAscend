@@ -281,7 +281,8 @@
     "privacyEyebrow": "AURUMASCEND · КОНФИДЕНЦИАЛЬНОСТЬ",
     "offlineEyebrow": "AURUMASCEND · ОФЛАЙН",
     "tierRoleSourceText": "Рейтинг по основному урону (Main DPS), дополнительному урону (Sub DPS) и поддержке (Support)",
-    "tierOverallSourceNoteText": "Это общий рейтинг персонажа, а не отдельная оценка его ролей основного урона / дополнительного урона / поддержки."
+    "tierOverallSourceNoteText": "Это общий рейтинг персонажа, а не отдельная оценка его ролей основного урона / дополнительного урона / поддержки.",
+    "analyticsRegionLabel": "Статистика по истории молитв"
   },
   "elements": {
     "Anemo": "Анемо",
