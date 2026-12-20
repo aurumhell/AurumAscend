@@ -335,7 +335,8 @@
     "bannerStudioExporting": "Собираем изображение PNG…",
     "bannerStudioDefaultTitle": "Композиция баннеров",
     "bannerStudioExportSuccess": "PNG-композиция скачана.",
-    "bannerStudioExportFailed": "Не удалось создать PNG-композицию. Попробуй ещё раз."
+    "bannerStudioExportFailed": "Не удалось создать PNG-композицию. Попробуй ещё раз.",
+    "bannerStudioCta": "Открыть конструктор баннеров"
   },
   "elements": {
     "Anemo": "Анемо",
