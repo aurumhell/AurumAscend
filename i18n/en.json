@@ -357,6 +357,7 @@
     "bannerStudioMaterialSearch": "Search materials…",
     "bannerStudioMaterialAll": "All items",
     "bannerStudioClearMaterials": "Remove all items",
+    "bannerStudioAutoMaterials": "Restore auto selection",
     "bannerStudioMaterialsFound": "Items found: {count}",
     "bannerStudioMaterialsSelected": "Selected: {count}/2",
     "bannerStudioNoMaterials": "No items found.",
