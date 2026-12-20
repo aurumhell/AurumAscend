@@ -120,6 +120,7 @@
 @media(prefers-reduced-motion:reduce){.banner-studio-export-button,.banner-studio-choose,.banner-studio-clear,.banner-picker-card,.banner-studio-frame-character{transition:none!important}.banner-studio-status-orbit{animation:none!important}}
 
 /* Horizontal composition: paired half labels above a single row of four frames. */
+.banner-studio-toolbar{grid-template-columns:minmax(180px,1.25fr) minmax(145px,.8fr) minmax(145px,.8fr) minmax(190px,1fr) minmax(205px,1.1fr)}
 .banner-studio-preview{display:block;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:#ad956b #0b1c35}
 .banner-studio-layout{min-width:1000px}
 .banner-studio-halves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
