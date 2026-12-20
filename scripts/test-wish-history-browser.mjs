@@ -162,6 +162,16 @@ try {
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '6',null,{timeout:15000});
   assert.equal(await page.locator('#stat-five').textContent(),'4');
   assert.equal(await page.locator('#stat-four').textContent(),'2');
+  assert.equal(await page.locator('#wish-five-star-summary .wish-lab-five-star-pool').count(),3,
+    'The summary should show combined Character Event, Standard, and Weapon pools.');
+  assert.equal(await page.locator('#wish-five-star-summary .is-character .wish-lab-five-star-entry').count(),2,
+    'Both character event banner codes (301 and 400) must be grouped together.');
+  assert.equal(await page.locator('#wish-five-star-summary .is-standard .wish-lab-five-star-entry').count(),1);
+  assert.equal(await page.locator('#wish-five-star-summary .is-weapon .wish-lab-five-star-entry').count(),1);
+  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Anastasya'));
+  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Danica'));
+  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Крутка ~1'));
+  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Крутка 3'));
   assert.equal(await page.locator('#wish-tab-pulls').getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('#wish-pulls-view').isVisible(),true);
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-banner-group').count(),4,'Each banner must have its own section');
