@@ -582,3 +582,5 @@
 @media(max-width:600px){.wish-lab-account-switcher{align-items:stretch;flex-direction:column}.wish-lab-account-switcher .wish-lab-field{max-width:none}.wish-lab-account-switcher .wish-lab-button{width:100%}.wish-lab-table-item{gap:7px}.wish-lab-table-item-icon{width:28px;height:28px;flex-basis:28px}}
 
 .wish-lab-five-star-icon{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:9px;background:rgba(122,145,185,.12)}
+
+.wish-lab-drop-number{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:26px;padding:3px 8px;border:1px solid rgba(151,178,225,.2);border-radius:8px;color:#e8d5a5;font-variant-numeric:tabular-nums}
