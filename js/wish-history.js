@@ -1024,7 +1024,21 @@
       {key:'weapon',label:labels.weapon,rows:summary.fiveStarDrops?.weapon || []}
     ];
     const chronicled = summary.fiveStarDrops?.chronicled || [];
-    if (chronicled.length) groups.push({key:'chronicled',label:labels.chronicled,rows:chronicled});
+    const chronicledGroups = new Map();
+    chronicled.forEach(pull=>{
+      const banner = pullBannerInfo(pull);
+      const isLightrace = banner.typeLabel === (language === 'en' ? 'Lightrace Wish' : 'Молитва света');
+      const key = isLightrace ? 'lightrace:' + banner.key : 'chronicled';
+      if (!chronicledGroups.has(key)) {
+        chronicledGroups.set(key,{
+          key:isLightrace ? 'lightrace' : 'chronicled',
+          label:isLightrace ? banner.typeLabel + ': ' + banner.title : labels.chronicled,
+          rows:[]
+        });
+      }
+      chronicledGroups.get(key).rows.push(pull);
+    });
+    groups.push(...chronicledGroups.values());
     groups.forEach(group => {
       const section = document.createElement('section');
       section.className = 'wish-lab-five-star-pool is-' + group.key;
@@ -1210,7 +1224,9 @@
       }
       const cells = [
         String(Number.isFinite(pull.pullNumber) ? pull.pullNumber : index + 1),
-        Core.bannerLabel(pull.gachaType),
+        pull.poolType === 'chronicled' && pullBannerInfo(pull).typeLabel ===
+          (document.documentElement.lang === 'en' ? 'Lightrace Wish' : 'Молитва света')
+          ? pullBannerLabel(pull) : Core.bannerLabel(pull.gachaType),
         pullDisplayName(pull),
         pull.rarity ? pull.rarity + '★' : '—',
         pity == null ? '—' : pity,
