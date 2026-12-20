@@ -803,9 +803,11 @@
     const pityValue = rarity === 5 ? pull.pity5 : pull.pity4;
     const pityPartial = rarity === 5 ? pull.pity5Partial : pull.pity4Partial;
     const pityLabel = pityValue == null ? '—' : (pityPartial ? '~' : '') + pityValue;
-    const featuredLabel = rarity === 5
+    const hasFeaturedStatus = rarity === 5 &&
+      (pull.poolType === 'character' || pull.poolType === 'weapon');
+    const featuredLabel = hasFeaturedStatus
       ? pull.featuredStatus === 'featured' ? 'UP'
-        : pull.featuredStatus === 'off-banner' ? 'Не-UP' : 'Баннер не определён'
+        : pull.featuredStatus === 'off-banner' ? 'Не-UP' : 'Статус не определён'
       : '';
     const itemLabel = kind === 'weapon' ? 'ОРУЖИЕ' : kind === 'character' ? 'ПЕРСОНАЖ' : 'ПРЕДМЕТ';
     const symbol = kind === 'weapon' ? '⚔' : kind === 'character' ? '✦' : '✧';
@@ -825,8 +827,10 @@
         '<h4 class="wish-lab-drop-name is-' + kind + ' ' + rarityClass + '">' + escapeHtml(pullDisplayName(pull)) + '</h4>' +
         '<p class="wish-lab-drop-banner">' + escapeHtml(pullBannerLabel(pull)) + '</p>' +
         '<div class="wish-lab-drop-meta">' +
-          '<span class="wish-lab-drop-number"><b>' + pullNumber + '</b></span>' +
-          '<span><small>Pity до ' + rarity + '★</small><b>' + pityLabel + '</b></span>' +
+          '<span class="wish-lab-drop-number" title="Сквозной порядковый номер крутки в общем счётчике этого типа молитвы. Не сбрасывается после выпадения 5★.">' +
+            '<small>Номер крутки</small><b>' + pullNumber + '</b></span>' +
+          '<span class="wish-lab-drop-pity" title="Количество круток с предыдущей легендарки в этом типе молитвы, включая текущее выпадение.">' +
+            '<small>Пити до ' + rarity + '★</small><b>' + pityLabel + '</b></span>' +
           (featuredLabel ? '<span><small>Статус</small><b class="wish-lab-drop-status ' +
             (featuredLabel === 'UP' ? 'is-up' : '') + '">' + escapeHtml(featuredLabel) + '</b></span>' : '') +
         '</div>' +
@@ -1042,7 +1046,6 @@
     ];
     const chronicled = summary.fiveStarDrops?.chronicled || [];
     if (chronicled.length) groups.push({key:'chronicled',label:labels.chronicled,rows:chronicled});
-    root.replaceChildren();
     groups.forEach(group => {
       const section = document.createElement('section');
       section.className = 'wish-lab-five-star-pool is-' + group.key;
@@ -1229,7 +1232,7 @@
         up = pull.featuredStatus === 'featured' ? 'UP' : 'Не-UP';
       }
       const cells = [
-        String(index + 1),
+        String(Number.isFinite(pull.pullNumber) ? pull.pullNumber : index + 1),
         Core.bannerLabel(pull.gachaType),
         pullDisplayName(pull),
         pull.rarity ? pull.rarity + '★' : '—',
@@ -1239,6 +1242,8 @@
       cells.forEach((value,i) => {
         const td = document.createElement('td');
         td.textContent = value;
+        if (i === 0) td.title = 'Сквозной номер крутки в общем счётчике этого типа молитвы.';
+        if (i === 4) td.title = 'Количество круток с предыдущего выпадения 5★ или 4★, включая текущую запись.';
         if (i === 2) {
           const kind = pullKind(pull);
           const rarity = pull.rarity === 5 ? 'is-five' : pull.rarity === 4 ? 'is-four' : 'is-other';
