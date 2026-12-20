@@ -453,6 +453,7 @@
     }
     const merged = Core.mergeRows(current.pulls,rows,nextUid);
     if (!merged.length) throw new Error('После объединения не осталось корректных записей.');
+    const added = Math.max(0,merged.length-current.pulls.length);
     const inferredServer = inferServerFromUid(nextUid);
     const server = current.uid && current.uid === nextUid
       ? (current.server || inferredServer || ui.server.value)
@@ -464,11 +465,12 @@
     });
     updateResults();
     activateMainTab('pulls');
-    showMessage(ui.importMessage,'Добавлено ' + (merged.length-current.pulls.length).toLocaleString('ru-RU') +
+    showMessage(ui.importMessage,'Добавлено ' + added.toLocaleString('ru-RU') +
       ' новых записей из «' + label + '». Всего сохранено: ' + merged.length.toLocaleString('ru-RU') +
       '. Пропущено строк: ' + incoming.skipped + '.','success');
     ui.json.value = '';
     ui.file.value = '';
+    return {added,total:merged.length,skipped:incoming.skipped};
   }
 
   async function loadFile(file) {
@@ -1126,7 +1128,7 @@
         pendingPaimonImport.source, account, pendingPaimonImport.lookups
       );
       if (!converted.rows.length) throw new Error('В выбранном аккаунте не найдено корректных записей о молитвах.');
-      await importRawRows(
+      const importResult = await importRawRows(
         converted.rows,
         converted.uid,
         'Paimon.moe · UID ' + converted.uid
@@ -1134,9 +1136,10 @@
       $('paimon-account-picker').hidden = true;
       pendingPaimonImport = null;
       showMessage(ui.importMessage,
-        'Импорт Paimon.moe завершён. Добавлено записей: ' +
-        converted.rows.length.toLocaleString('ru-RU') + '. Пропущено: ' +
-        converted.skipped.toLocaleString('ru-RU') + '.',
+        'Импорт Paimon.moe завершён. Добавлено: ' +
+        importResult.added.toLocaleString('ru-RU') + '. Уже было в истории: ' +
+        Math.max(0,converted.rows.length-importResult.added).toLocaleString('ru-RU') +
+        '. Пропущено: ' + converted.skipped.toLocaleString('ru-RU') + '.',
         'success');
     } catch (error) {
       showMessage(ui.importMessage,error.message || 'Не удалось импортировать аккаунт Paimon.moe.','error');
