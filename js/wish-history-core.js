@@ -183,10 +183,23 @@
           ? 'weapon'
           : /character|персонаж|角色/.test(rawSourceType) || group.poolType === 'character'
             ? 'character' : '';
-        const localAssetEntry = Object.entries(dictionaries.itemAssets || {}).find(([id, candidate]) =>
-          candidate && normalizeName(candidate.name) === normalizedItemName &&
-          (!expectedKind || candidate.kind === expectedKind)
-        );
+        const normalizedItemKey = normalizeName(itemKey);
+        const localAssetEntry = Object.entries(dictionaries.itemAssets || {}).find(([id,candidate]) => {
+          if (!candidate || (expectedKind && candidate.kind !== expectedKind)) return false;
+          if (normalizeName(candidate.name) === normalizedItemName) return true;
+          if (!normalizedItemKey || !candidate.image) return false;
+          try {
+            const fileName = decodeURIComponent(new URL(candidate.image).pathname.split('/').pop() || '');
+            const iconToken = fileName
+              .replace(/^UI_AvatarIcon_Side_/i,'')
+              .replace(/^UI_AvatarIcon_/i,'')
+              .replace(/^UI_EquipIcon_/i,'')
+              .replace(/\\.[^.]+$/,'');
+            return normalizeName(iconToken) === normalizedItemKey;
+          } catch {
+            return false;
+          }
+        });
         const itemId = text(
           pull.item_id || pull.itemId ||
           itemIds[normalizedItemName] ||
