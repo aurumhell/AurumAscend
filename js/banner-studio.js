@@ -633,7 +633,8 @@
     const boundCenterX = (bounds.left+bounds.right)*.5*sourceWidth;
     const boundCenterY = (bounds.top+bounds.bottom)*.5*sourceHeight;
     const positionX = Math.min(.9,Math.max(.1,(Number(slot.position)||50)/100));
-    const positionY = Math.min(1,Math.max(0,(Number(slot.positionY)||52)/100));
+    const rawPositionY = Number(slot.positionY);
+    const positionY = Math.min(1,Math.max(0,(Number.isFinite(rawPositionY)?rawPositionY:52)/100));
     const targetX = box.x+box.width*positionX;
     const targetY = box.y+box.height*positionY;
     return {
@@ -672,6 +673,10 @@
     const fit = artworkFit(image,box,slot);
     ctx.drawImage(image,fit.drawX,fit.drawY,fit.width,fit.height);
   }
+
+  window.addEventListener('resize',()=>{
+    for(let index=0;index<SLOT_COUNT;index+=1) fitSlotArtwork(index);
+  },{passive:true});
 
   function renderSlot(index) {
     const slot = state.slots[index];
@@ -745,7 +750,10 @@
         };
         image.onload = () => fitSlotArtwork(index);
         image.crossOrigin = 'anonymous';
-        if (image.getAttribute('src') !== character.artwork) image.src = character.artwork;
+        if (image.getAttribute('src') !== character.artwork) {
+          ARTWORK_BOUNDS_CACHE.delete(image);
+          image.src = character.artwork;
+        }
         image.hidden = false;
         if (image.complete && image.naturalWidth) fitSlotArtwork(index);
       } else {
