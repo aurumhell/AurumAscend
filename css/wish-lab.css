@@ -653,3 +653,8 @@
 .wish-lab-five-star-entry.is-fate-guaranteed{border-color:rgba(223,190,115,.9)}
 .wish-lab-five-star-pool .wish-lab-five-star-entry .wish-lab-five-star-pity{color:var(--pity-color,#aebbd2)}
 .wish-lab-five-star-fate-legend .is-unknown{color:#b6c1d5}
+
+
+/* Keep Wish History analytics grouped above the full pull log on every viewport. */
+.wish-lab-analytics{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;min-width:0;margin:0 0 13px}
+.wish-lab-analytics>.wish-lab-stats,.wish-lab-analytics>.wish-lab-panel,.wish-lab-analytics>.wish-lab-luck-grid{margin:0}
