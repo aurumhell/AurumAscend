@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = resolve(process.cwd());
+const port = Number(process.env.BANNER_STUDIO_TEST_PORT || 4192);
+const artUrl = 'http://127.0.0.1:' + port + '/banner-studio-test-art.svg';
+const mime = {
+  '.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
+  '.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8',
+  '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'
+};
+const art = '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="760" viewBox="0 0 520 760"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#f8dca6"/><stop offset="1" stop-color="#79d5e0"/></linearGradient></defs><rect width="520" height="760" rx="40" fill="#122945"/><circle cx="260" cy="180" r="115" fill="#f3d18e" opacity=".8"/><path d="M75 760c15-210 65-340 185-340s170 130 185 340" fill="url(#a)"/><path d="M190 390h140l50 100H140z" fill="#e7c68c"/></svg>';
+
+const server = createServer(async (req,res) => {
+  try {
+    const url = new URL(req.url || '/', 'http://127.0.0.1:' + port);
+    if (url.pathname === '/banner-studio-test-art.svg') {
+      res.writeHead(200,{'Content-Type':'image/svg+xml','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
+      res.end(art);
+      return;
+    }
+    const requested = decodeURIComponent(url.pathname === '/' ? '/banner-studio.html' : url.pathname);
+    const file = resolve(root,'.' + requested);
+    if (file !== root && !file.startsWith(root + sep)) {
+      res.writeHead(403).end('Forbidden');
+      return;
+    }
+    const body = await readFile(file);
+    res.writeHead(200,{
+      'Content-Type':mime[extname(file).toLowerCase()] || 'application/octet-stream',
+      'Cache-Control':'no-store'
+    });
+    res.end(body);
+  } catch {
+    res.writeHead(404).end('Not found');
+  }
+});
+
+const failures = [];
+const browser = await chromium.launch({ headless:true });
+try {
+  await new Promise((resolveListen,reject) => {
+    server.once('error',reject);
+    server.listen(port,'127.0.0.1',resolveListen);
+  });
+  const page = await browser.newPage({
+    viewport:{width:1280,height:950},
+    acceptDownloads:true
+  });
+  page.on('pageerror',error => failures.push(error.message));
+  await page.route('**/*',route => {
+    const url = new URL(route.request().url());
+    if (url.hostname === '127.0.0.1') return route.continue();
+    if (url.hostname === 'wbovmojglwjwfabejpxg.supabase.co') {
+      if (url.pathname.endsWith('/rest/v1/character_catalog')) {
+        const payload = [{
+          characters:[
+            {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',rarity:5,img:{}},
+            {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',rarity:5,img:{}}
+          ],
+          asset_catalog:{
+            characters:{
+              nahida:{splashArt:artUrl,icon:artUrl},
+              furina:{splashArt:artUrl,icon:artUrl}
+            }
+          }
+        }];
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
+      }
+      if (url.pathname.endsWith('/rest/v1/aa_assets')) {
+        return route.fulfill({status:200,contentType:'application/json',body:'[]'});
+      }
+      return route.fulfill({status:404,contentType:'application/json',body:'[]'});
+    }
+    return route.abort();
+  });
+
+  await page.goto('http://127.0.0.1:' + port + '/banner-studio.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(() =>
+    window.AurumI18n?.ready && document.querySelector('#language-select') &&
+    document.querySelector('#banner-studio-catalog-status')?.textContent.includes('персонажей')
+  );
+  assert.equal(await page.locator('.banner-studio-slot').count(),4,'The editor must keep exactly four slots.');
+  assert.equal(await page.locator('.banner-studio-frame').count(),4,'The editor must render exactly four frames.');
+  assert.equal(await page.locator('#banner-half-one-title').innerText(),'Первая половина');
+  assert.equal(await page.locator('#banner-half-two-title').innerText(),'Вторая половина');
+  assert.equal(await page.locator('#banner-studio-export').isEnabled(),true);
+
+  await page.locator('[data-choose-slot="0"]').click();
+  await page.locator('#banner-picker-grid [data-character-key="nahida"]').click();
+  assert.equal(await page.locator('[data-slot="0"] [data-slot-name]').innerText(),'Нахида');
+  await page.waitForFunction(() => {
+    const image = document.querySelector('[data-slot="0"] [data-slot-image]');
+    return image && !image.hidden && image.complete && image.naturalWidth > 0;
+  });
+  await page.locator('[data-scale-slot="0"]').fill('125');
+  await page.locator('[data-position-slot="0"]').fill('64');
+  const adjustment = await page.locator('[data-slot="0"] .banner-studio-frame').evaluate(node => ({
+    scale:node.style.getPropertyValue('--slot-scale'),
+    position:node.style.getPropertyValue('--slot-position')
+  }));
+  assert.equal(adjustment.scale,'1.25');
+  assert.equal(adjustment.position,'64%');
+
+  await page.locator('#banner-frame-style').selectOption('crystal');
+  await page.locator('#banner-background-style').selectOption('aurora');
+  assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-frame-style'),'crystal');
+  assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-background-style'),'aurora');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#banner-studio-export').click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(),'aurumascend-banner-composition.png');
+  await page.waitForFunction(() => document.querySelector('#banner-studio-result')?.textContent.includes('PNG-композиция скачана'));
+
+  await page.locator('#language-select').selectOption('en');
+  await page.waitForFunction(() => document.documentElement.lang === 'en' &&
+    document.querySelector('#banner-half-one-title')?.textContent === 'First half' &&
+    document.querySelector('#banner-half-two-title')?.textContent === 'Second half');
+  assert.equal(await page.locator('[data-slot="0"] [data-slot-name]').innerText(),'Nahida');
+  assert.equal(await page.locator('[data-choose-slot="1"]').innerText(),'＋ Choose character');
+  assert.equal(await page.locator('#banner-frame-style option[value="minimal"]').innerText(),'Minimal');
+
+  await page.setViewportSize({width:360,height:850});
+  const overflow = await page.evaluate(() => ({
+    page:document.documentElement.scrollWidth,
+    viewport:document.documentElement.clientWidth
+  }));
+  assert.ok(overflow.page <= overflow.viewport,'Banner Studio has horizontal overflow on mobile: ' + JSON.stringify(overflow));
+  assert.deepEqual(failures,[],'Unexpected browser errors: ' + failures.join('; '));
+  console.log('Banner Studio browser test passed: Supabase catalog, thumbnail picker, four frames, adjustments, themes, localization, PNG export, and mobile layout.');
+} finally {
+  await browser.close();
+  await new Promise(resolveClose => server.close(resolveClose));
+}
