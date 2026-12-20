@@ -1179,7 +1179,7 @@
         '<div class="wish-lab-pool-top"><span>' + escapeHtml(pool.label) + '</span><strong>' + pool.pulls.toLocaleString('ru-RU') + '</strong></div>' +
         '<div class="wish-lab-pool-metrics"><div><small>5★ pity</small><b>' + hard + '</b></div><div><small>4★ pity</small><b>' + pool.current4Pity + ' / 10</b></div><div><small>Выпало 5★</small><b>' + pool.five + '</b></div></div>' +
         (pool.hardPity ? '<div class="wish-lab-pool-track"><span style="width:' + pity + '%"></span></div>' : '') +
-        '<small class="wish-lab-pool-foot">Средний pity 5★: ' + (pool.avgFivePity == null ? '—' : formatNumber(pool.avgFivePity)) + '</small>' +
+        '<small class="wish-lab-pool-foot">Среднее пити 5★: ' + (pool.avgFivePity == null ? '—' : formatNumber(pool.avgFivePity)) + '</small>' +
       '</article>';
     }).join('');
 
