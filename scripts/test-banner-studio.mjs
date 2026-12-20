@@ -51,6 +51,21 @@ assert.ok(script.includes('client.getCharacterCatalog()'),
   'The character roster must come from the existing Supabase character catalog.');
 assert.ok(script.includes("client.getRegisteredAssets('character')"),
   'The builder must reuse registered character artwork from Supabase.');
+assert.ok(script.includes("client.getMaterialCatalog()"), 'Frame decoration names must be read from the Supabase material catalog.');
+assert.ok(script.includes("client.getRegisteredAssets('material')"), 'Frame decoration icons must be read from registered material assets.');
+assert.ok(script.includes('positionY'), 'Vertical character positioning must be supported.');
+assert.ok(script.includes('Math.min(2.4'), 'Character zoom must extend to 240%.');
+assert.match(page, /data-position-y-slot="0"/);
+assert.match(page, /max="240"[^>]*data-scale-slot="0"/);
+assert.match(page, /id="banner-decoration-style"/);
+assert.equal((page.match(/data-frame-materials/g)||[]).length,4);
+assert.match(styles, /aspect-ratio:\.65\/1/);
+assert.match(styles, /banner-studio-material-token/);
+assert.ok(script.includes('drawMaterialToken'));
+assert.ok(script.includes('getDecorationsForSlot'));
+assert.ok(script.includes("loadCanvasImage(material.imageUrl)"));
+assert.ok(ru.ui.bannerStudioPositionVertical && en.ui.bannerStudioPositionVertical);
+assert.ok(ru.ui.bannerStudioDecorGems && en.ui.bannerStudioDecorGems);
 assert.ok(script.includes('fetchApiRoster()'), 'The existing public character API should be used as a fallback.');
 assert.ok(script.includes('crossOrigin = \'anonymous\''),
   'Canvas images must request CORS permission before drawing.');
@@ -68,7 +83,7 @@ assert.ok(script.includes('applyCustomBackground'));
 assert.ok(script.includes('state.customBackgroundImage'));
 assert.ok(script.includes('drawImageCover'));
 assert.ok(script.includes('const width = 3200'));
-assert.ok(script.includes('const height = 1280'));
+assert.ok(script.includes('const height = 1600'));
 assert.ok(ru.ui.bannerStudioUploadBackground && en.ui.bannerStudioUploadBackground);
 assert.ok(ru.ui.bannerStudioBackgroundLoaded && en.ui.bannerStudioBackgroundLoaded);
 assert.match(serviceWorker, /'banner-studio\.html'/);
@@ -79,8 +94,8 @@ console.log(JSON.stringify({
   status:'passed',
   frames:4,
   halves:2,
-  bilingualKeys:54,
+  bilingualKeys:Object.keys(ru.ui).filter(key => key.startsWith('bannerStudio')).length,
   characterSource:'Supabase character_catalog + aa_assets',
-  export:'PNG 3200×1280',
+  export:'PNG 3200×1600',
   responsive:true
 }, null, 2));
