@@ -53,7 +53,7 @@
     <div id="wish-import-view" class="wish-lab-tab-panel">
     <section class="wish-lab-panel wish-lab-auto-panel">
       <div class="wish-lab-panel-title">
-        <div><span class="wish-lab-step">LIVE IMPORT / HOYOVERSE</span><h2>Автоматический импорт</h2></div>
+        <div><span class="wish-lab-step">АВТОИМПОРТ / HOYOVERSE</span><h2>Автоматический импорт</h2></div>
         <span class="wish-lab-panel-icon">↻</span>
       </div>
       <p class="wish-lab-auto-copy">Вставь временную ссылку истории молитв из игры. AurumAscend запросит доступные страницы по всем типам баннеров, объединит новые записи со старой историей и пересчитает статистику. Повторный импорт добавляет только отсутствующие крутки.</p>
@@ -104,7 +104,7 @@
 
     <section class="wish-lab-panel wish-lab-import-panel">
       <div class="wish-lab-panel-title">
-        <div><span class="wish-lab-step">BACKUP / RESTORE</span><h2>Импорт файла или резервной копии</h2></div>
+        <div><span class="wish-lab-step">РЕЗЕРВНОЕ КОПИРОВАНИЕ / ВОССТАНОВЛЕНИЕ</span><h2>Импорт файла или резервной копии</h2></div>
         <span class="wish-lab-panel-icon">⇧</span>
       </div>
       <div id="drop-zone" class="wish-lab-dropzone" tabindex="0" role="button" aria-label="Выбрать файл истории молитв">
@@ -146,9 +146,10 @@
     <div id="wish-pulls-view" class="wish-lab-tab-panel" hidden>
     <section id="results-section" class="wish-lab-results" hidden>
       <div class="wish-lab-panel-title wish-lab-results-heading">
-        <div><span class="wish-lab-step">YOUR WISHES / ANALYTICS</span><h2>Моя история молитв</h2><p id="history-account-label" class="wish-lab-account-label"></p></div>
+        <div><span class="wish-lab-step">ТВОИ МОЛИТВЫ / АНАЛИТИКА</span><h2>Моя история молитв</h2><p id="history-account-label" class="wish-lab-account-label"></p></div>
       </div>
 
+      <div id="wish-history-analytics" class="wish-lab-analytics" role="region" aria-label="Статистика по истории молитв">
       <div class="wish-lab-stats">
         <article class="wish-lab-stat"><span>Всего круток</span><strong id="stat-total">0</strong><small>в сохранённой истории</small></article>
         <article class="wish-lab-stat wish-lab-stat-gold"><span>Выпадения 5★</span><strong id="stat-five">0</strong><small id="stat-five-rate">—</small></article>
@@ -195,7 +196,7 @@
           <p>Это фактическая статистика твоих записей, а не глобальный рейтинг игроков.</p>
         </article>
         <article class="wish-lab-panel wish-lab-luck-card">
-          <span class="wish-lab-luck-eyebrow">CHARACTER EVENT · FEATURED</span>
+          <span class="wish-lab-luck-eyebrow">ИВЕНТОВАЯ МОЛИТВА · ПОВЫШЕННЫЙ ШАНС</span>
           <h3>Попадания персонажа в UP</h3>
           <div class="wish-lab-luck-metrics">
             <div><span>UP 5★ персонажа</span><strong id="luck-featured">—</strong></div>
@@ -230,6 +231,8 @@
           </article>
         </div>
       </section>
+
+      </div>
 
       <div class="wish-lab-panel wish-lab-table-panel">
         <div class="wish-lab-subheading"><h3>История выпадений</h3><span id="rows-count">0 записей</span></div>
