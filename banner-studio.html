@@ -70,6 +70,16 @@
           <option value="aurora" data-i18n="ui.bannerStudioBackgroundAurora">Северное сияние</option>
         </select>
       </div>
+      <div class="banner-studio-select-field">
+        <label for="banner-decoration-style" data-i18n="ui.bannerStudioDecorStyle">Предметы для украшения</label>
+        <select id="banner-decoration-style">
+          <option value="gems" data-i18n="ui.bannerStudioDecorGems">Кристаллы</option>
+          <option value="books" data-i18n="ui.bannerStudioDecorBooks">Книги талантов</option>
+          <option value="flowers" data-i18n="ui.bannerStudioDecorFlowers">Растения и цветы</option>
+          <option value="relics" data-i18n="ui.bannerStudioDecorTrophies">Реликвии</option>
+          <option value="mixed" data-i18n="ui.bannerStudioDecorMixed">Смешанные предметы</option>
+        </select>
+      </div>
       <div class="banner-studio-upload-field">
         <label for="banner-background-upload" data-i18n="ui.bannerStudioUploadBackground">Загрузить свой фон</label>
         <input id="banner-background-upload" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="banner-background-upload-hint">
@@ -80,7 +90,7 @@
         <button id="banner-studio-export" class="banner-studio-export-button" type="button" disabled>
           <span aria-hidden="true">✦</span><span data-i18n="ui.bannerStudioExport">Скачать композицию PNG</span>
         </button>
-        <small data-i18n="ui.bannerStudioExportSize">3200 × 1280 px · высокое разрешение</small>
+        <small data-i18n="ui.bannerStudioExportSize">3200 × 1600 px · высокое разрешение</small>
       </div>
     </section>
 
@@ -118,6 +128,7 @@
             <div class="banner-studio-frame" data-frame="0">
               <div class="banner-studio-frame-glow" aria-hidden="true"></div>
               <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+              <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
               <div class="banner-studio-frame-empty" data-slot-empty>
                 <span aria-hidden="true">✧</span>
                 <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
@@ -139,11 +150,15 @@
             <div class="banner-studio-adjustments">
               <label>
                 <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
-                <input type="range" min="80" max="150" step="5" value="100" data-scale-slot="0">
+                <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="0">
               </label>
               <label>
                 <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
                 <input type="range" min="10" max="90" step="2" value="50" data-position-slot="0">
+              </label>
+              <label>
+                <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
+                <input type="range" min="0" max="100" step="2" value="100" data-position-y-slot="0">
               </label>
             </div>
           </article>
@@ -155,6 +170,7 @@
             <div class="banner-studio-frame" data-frame="1">
               <div class="banner-studio-frame-glow" aria-hidden="true"></div>
               <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+              <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
               <div class="banner-studio-frame-empty" data-slot-empty>
                 <span aria-hidden="true">✧</span>
                 <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
@@ -176,11 +192,15 @@
             <div class="banner-studio-adjustments">
               <label>
                 <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
-                <input type="range" min="80" max="150" step="5" value="100" data-scale-slot="1">
+                <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="1">
               </label>
               <label>
                 <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
                 <input type="range" min="10" max="90" step="2" value="50" data-position-slot="1">
+              </label>
+              <label>
+                <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
+                <input type="range" min="0" max="100" step="2" value="100" data-position-y-slot="1">
               </label>
             </div>
           </article>
@@ -192,6 +212,7 @@
             <div class="banner-studio-frame" data-frame="2">
               <div class="banner-studio-frame-glow" aria-hidden="true"></div>
               <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+              <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
               <div class="banner-studio-frame-empty" data-slot-empty>
                 <span aria-hidden="true">✧</span>
                 <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
@@ -213,11 +234,15 @@
             <div class="banner-studio-adjustments">
               <label>
                 <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
-                <input type="range" min="80" max="150" step="5" value="100" data-scale-slot="2">
+                <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="2">
               </label>
               <label>
                 <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
                 <input type="range" min="10" max="90" step="2" value="50" data-position-slot="2">
+              </label>
+              <label>
+                <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
+                <input type="range" min="0" max="100" step="2" value="100" data-position-y-slot="2">
               </label>
             </div>
           </article>
@@ -229,6 +254,7 @@
             <div class="banner-studio-frame" data-frame="3">
               <div class="banner-studio-frame-glow" aria-hidden="true"></div>
               <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+              <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
               <div class="banner-studio-frame-empty" data-slot-empty>
                 <span aria-hidden="true">✧</span>
                 <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
@@ -250,11 +276,15 @@
             <div class="banner-studio-adjustments">
               <label>
                 <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
-                <input type="range" min="80" max="150" step="5" value="100" data-scale-slot="3">
+                <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="3">
               </label>
               <label>
                 <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
                 <input type="range" min="10" max="90" step="2" value="50" data-position-slot="3">
+              </label>
+              <label>
+                <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
+                <input type="range" min="0" max="100" step="2" value="100" data-position-y-slot="3">
               </label>
             </div>
           </article>
