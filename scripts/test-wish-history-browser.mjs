@@ -296,6 +296,7 @@ try {
   };
   // Import the same HoYoverse wish from Paimon.moe in English. Its item_id/time/banner
   // match the saved HoYoverse row, so the history total must not increase.
+  await page.locator('#wish-tab-import').click();
   const paimonExport = {
     'main-wish-uid':uid,
     'main-wish-counter-character-event':{
