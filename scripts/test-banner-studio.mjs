@@ -15,6 +15,9 @@ const [page, script, styles, nav, serviceWorker, ru, en, banners] = await Promis
 ]);
 
 assert.match(page, /<body data-page="banner-studio">/);
+assert.match(page, /data-frame-style="elemental"/);
+assert.ok(script.includes("frameStyle:'elemental'"), 'The elemental arch must be the default frame style.');
+assert.ok(script.includes('frameStyleVersion:2'), 'The frame-style migration must preserve future user selections.');
 assert.match(page, /js\/supabase-config\.js/);
 assert.match(page, /js\/supabase-client\.js/);
 assert.match(page, /js\/data\.js/);
