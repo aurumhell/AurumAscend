@@ -77,6 +77,21 @@ assert.equal(wronglyClassifiedEventPulls.pulls.find(p=>p.name==='Danica').featur
 assert.equal(wronglyClassifiedEventPulls.pulls.find(p=>p.name==='Anastasya').gachaType,'301');
 assert.equal(wronglyClassifiedEventPulls.pulls.find(p=>p.name==='Anastasya').featuredStatus,'featured');
 
+// The 50/50 check must accept either of the simultaneous limited characters even
+// when the API reports the opposite event wish code for that record.
+const crossBannerStatus = Core.summarize([
+  {id:'301',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:00:00',
+    name:'Danica',item_type:'Character',rank_type:'5',item_id:'10000147'},
+  {id:'302',uid:'700000001',gacha_type:'400',time:'2026-12-20 12:01:00',
+    name:'Anastasya',item_type:'Character',rank_type:'5',item_id:'10000149'},
+  {id:'303',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:02:00',
+    name:'Qiqi',item_type:'Character',rank_type:'5',item_id:'10000035'}
+],archive);
+assert.deepEqual(crossBannerStatus.pulls.map(p=>p.featuredStatus),
+  ['featured','featured','off-banner'],
+  'Both simultaneous event characters are UP regardless of 301/400 code; standard characters remain off-banner.');
+
+
 const normalizedSummary = summary.pulls;
 const firstCharacterFive = normalizedSummary.find(p=>p.id==='100');
 const secondCharacterFive = normalizedSummary.find(p=>p.id==='102');
