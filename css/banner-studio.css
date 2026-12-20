@@ -178,6 +178,6 @@
 .banner-material-picker-card b{width:100%;font-size:9px;line-height:1.35;overflow-wrap:anywhere}
 .banner-material-picker-card small{color:#92acc3;font-size:8px}
 .banner-material-picker-empty{grid-column:1/-1}
-.banner-material-picker-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #ffffff12}
+.banner-material-picker-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #ffffff12}.banner-material-picker-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #banner-material-selected-count{color:#a6e3dd;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.banner-material-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.banner-material-picker-card{min-height:105px;padding:8px 5px}.banner-material-picker-card img{width:50px;height:50px}}
