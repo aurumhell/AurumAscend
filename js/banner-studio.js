@@ -246,7 +246,7 @@
         state.characters = mergeCharacterRows(records);
         state.source = source;
         state.loaded = true;
-        setCatalogStatus(t('bannerStudioFallbackApi') + ' ' + (supabaseError?.message || ''), 'fallback');
+        setCatalogStatus(t('bannerStudioFallbackApi'), 'fallback');
         return;
       }
     } catch (error) {
@@ -315,8 +315,10 @@
     const stars = $('[data-slot-stars]',card);
     const choose = $('[data-choose-slot]',card);
     const clear = $('[data-clear-slot]',card);
+    const kind = $('[data-slot-kind]',card);
     const scale = $('[data-scale-slot]',card);
     const position = $('[data-position-slot]',card);
+    if (kind) kind.textContent = t('bannerStudioFrameKind') + ' · ' + String(index + 1).padStart(2,'0');
     if (character) {
       card.classList.add('has-character');
       empty.hidden = true;
@@ -325,6 +327,11 @@
       stars.textContent = '★'.repeat(Math.max(1,Math.min(5,Number(character.rarity) || 4)));
       image.alt = characterName(character);
       if (character.artwork) {
+        image.onerror = () => {
+          image.hidden = true;
+          empty.hidden = false;
+          empty.querySelector('b').textContent = t('bannerStudioImageLoadError');
+        };
         image.src = character.artwork;
         image.hidden = false;
       } else {
@@ -733,6 +740,13 @@
       card.addEventListener('change',onAdjustment);
     });
     el.pickerGrid.addEventListener('click',onPickerClick);
+    el.pickerGrid.addEventListener('error',event => {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement)) return;
+      const placeholder = image.parentElement?.querySelector('.banner-picker-art-placeholder');
+      image.hidden = true;
+      if (placeholder) { placeholder.hidden = false; placeholder.textContent = elementGlyph(image.closest('.banner-picker-card')?.dataset.element); }
+    },true);
     el.pickerSearch.addEventListener('input',renderPicker);
     el.pickerElement.addEventListener('change',renderPicker);
     el.pickerClose.addEventListener('click',closePicker);
