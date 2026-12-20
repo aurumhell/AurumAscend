@@ -96,8 +96,8 @@ try {
     const image = document.querySelector('[data-slot="0"] [data-slot-image]');
     return image && !image.hidden && image.complete && image.naturalWidth > 0;
   });
-  await page.locator('[data-scale-slot="0"]').fill('125');
-  await page.locator('[data-position-slot="0"]').fill('64');
+  await page.locator('[data-scale-slot="0"]').evaluate(node => { node.value = '125'; node.dispatchEvent(new Event('input',{bubbles:true})); });
+  await page.locator('[data-position-slot="0"]').evaluate(node => { node.value = '64'; node.dispatchEvent(new Event('input',{bubbles:true})); });
   const adjustment = await page.locator('[data-slot="0"] .banner-studio-frame').evaluate(node => ({
     scale:node.style.getPropertyValue('--slot-scale'),
     position:node.style.getPropertyValue('--slot-position')
