@@ -53,9 +53,14 @@ assert(characters.includes('directory-character-atmosphere') &&
   characters.includes('directory-character-splash'),
   'Character cards must layer a blurred splash atmosphere, a namecard backdrop, and the sharp splash artwork.');
 assert(experienceCss.includes('.directory-character-art .directory-character-background') &&
-  experienceCss.includes('object-fit:contain') &&
   experienceCss.includes('.directory-character-art .directory-character-atmosphere'),
-  'Character splash layers must use cover for the background and contain for the foreground artwork.');
+  'Character splash layers must retain their individual background and atmosphere layers.');
+assert(characters.includes('function inspectCharacterArtwork(source)') &&
+  characters.includes('function fitDirectoryCharacterImage(image)') &&
+  characters.includes('visibleArtworkBounds'),
+  'The character gallery must detect transparent artwork margins and scale the visible figure to its card.');
+assert(experienceCss.includes('max-width:none') && experienceCss.includes('max-height:none'),
+  'Fitted foreground artwork must be allowed to exceed the source canvas box when transparent margins are removed.');
 
 assert(drive.includes("prompt:'select_account'"), 'Google account selection must be explicit.');
 assert(drive.includes("'me' in owners"), 'Existing Drive copies must belong to the selected account.');
