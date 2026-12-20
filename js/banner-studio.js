@@ -526,6 +526,153 @@
   function slotNode(index) {
     return $('.banner-studio-slot[data-slot="' + index + '"]');
   }
+  const ARTWORK_BOUNDS_CACHE = new WeakMap();
+
+  function artworkBounds(image) {
+    if (!image || typeof image !== 'object') return {left:0,top:0,right:1,bottom:1};
+    const cached = ARTWORK_BOUNDS_CACHE.get(image);
+    if (cached) return cached;
+    const sourceWidth = Math.round(image.naturalWidth || image.width || 0);
+    const sourceHeight = Math.round(image.naturalHeight || image.height || 0);
+    const full = {left:0,top:0,right:1,bottom:1};
+    if (!sourceWidth || !sourceHeight) return full;
+    try {
+      const sampleScale = Math.min(1,192/sourceWidth,320/sourceHeight);
+      const width = Math.max(1,Math.round(sourceWidth*sampleScale));
+      const height = Math.max(1,Math.round(sourceHeight*sampleScale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d',{willReadFrequently:true});
+      if (!context) return full;
+      context.drawImage(image,0,0,width,height);
+      const pixels = context.getImageData(0,0,width,height).data;
+      const pixelCount = width*height;
+      const mask = new Uint8Array(pixelCount);
+      let visiblePixels = 0;
+      for (let index=0;index<pixelCount;index+=1) {
+        if (pixels[index*4+3] >= 56) {
+          mask[index] = 1;
+          visiblePixels += 1;
+        }
+      }
+      if (visiblePixels < pixelCount*.002 || visiblePixels >= pixelCount*.985) {
+        ARTWORK_BOUNDS_CACHE.set(image,full);
+        return full;
+      }
+      const stack = new Int32Array(pixelCount);
+      const components = [];
+      for (let start=0;start<pixelCount;start+=1) {
+        if (!mask[start]) continue;
+        let stackSize = 1;
+        stack[0] = start;
+        mask[start] = 0;
+        let area = 0,minX=width,minY=height,maxX=-1,maxY=-1,sumX=0,sumY=0;
+        while (stackSize) {
+          const index = stack[--stackSize];
+          const x = index%width;
+          const y = Math.floor(index/width);
+          area += 1; sumX += x; sumY += y;
+          minX = Math.min(minX,x); maxX = Math.max(maxX,x);
+          minY = Math.min(minY,y); maxY = Math.max(maxY,y);
+          for (let dy=-1;dy<=1;dy+=1) {
+            const ny = y+dy;
+            if (ny<0 || ny>=height) continue;
+            for (let dx=-1;dx<=1;dx+=1) {
+              if (!dx && !dy) continue;
+              const nx = x+dx;
+              if (nx<0 || nx>=width) continue;
+              const neighbor = ny*width+nx;
+              if (mask[neighbor]) {
+                mask[neighbor] = 0;
+                stack[stackSize++] = neighbor;
+              }
+            }
+          }
+        }
+        components.push({area,minX,minY,maxX,maxY,centerX:sumX/area,centerY:sumY/area});
+      }
+      components.sort((a,b)=>b.area-a.area);
+      const main = components[0];
+      if (!main) return full;
+      const relevant = components.filter(component =>
+        component===main ||
+        (component.area>=main.area*.025 &&
+         component.centerX>=main.minX-width*.16 &&
+         component.centerX<=main.maxX+width*.16 &&
+         component.centerY>=main.minY-height*.18 &&
+         component.centerY<=main.maxY+height*.18)
+      );
+      const minX = Math.min(...relevant.map(component=>component.minX));
+      const minY = Math.min(...relevant.map(component=>component.minY));
+      const maxX = Math.max(...relevant.map(component=>component.maxX));
+      const maxY = Math.max(...relevant.map(component=>component.maxY));
+      const padX = Math.max(1,width*.012);
+      const padY = Math.max(1,height*.012);
+      const bounds = {
+        left:Math.max(0,minX-padX)/width,
+        top:Math.max(0,minY-padY)/height,
+        right:Math.min(width,maxX+1+padX)/width,
+        bottom:Math.min(height,maxY+1+padY)/height
+      };
+      ARTWORK_BOUNDS_CACHE.set(image,bounds);
+      return bounds;
+    } catch {
+      ARTWORK_BOUNDS_CACHE.set(image,full);
+      return full;
+    }
+  }
+
+  function artworkFit(image,box,slot) {
+    const sourceWidth = image.naturalWidth || image.width;
+    const sourceHeight = image.naturalHeight || image.height;
+    const bounds = artworkBounds(image);
+    const visibleWidth = Math.max(.01,bounds.right-bounds.left)*sourceWidth;
+    const visibleHeight = Math.max(.01,bounds.bottom-bounds.top)*sourceHeight;
+    const scale = Math.min(box.width/visibleWidth,box.height/visibleHeight);
+    const boundCenterX = (bounds.left+bounds.right)*.5*sourceWidth;
+    const boundCenterY = (bounds.top+bounds.bottom)*.5*sourceHeight;
+    const positionX = Math.min(.9,Math.max(.1,(Number(slot.position)||50)/100));
+    const positionY = Math.min(1,Math.max(0,(Number(slot.positionY)||52)/100));
+    const targetX = box.x+box.width*positionX;
+    const targetY = box.y+box.height*positionY;
+    return {
+      scale,
+      width:sourceWidth*scale,
+      height:sourceHeight*scale,
+      left:targetX-(boundCenterX-sourceWidth*.5)*scale,
+      top:targetY-(boundCenterY-sourceHeight*.5)*scale,
+      drawX:targetX-boundCenterX*scale,
+      drawY:targetY-boundCenterY*scale
+    };
+  }
+
+  function fitSlotArtwork(index) {
+    const slot = state.slots[index];
+    const card = slotNode(index);
+    const image = card && $('[data-slot-image]',card);
+    const frame = card && $('.banner-studio-frame',card);
+    if (!slot || !image || !frame || image.hidden || !image.naturalWidth || !image.naturalHeight) return;
+    const frameRect = frame.getBoundingClientRect();
+    const frameWidth = frameRect.width || frame.clientWidth;
+    const frameHeight = frameRect.height || frame.clientHeight;
+    if (!frameWidth || !frameHeight) return;
+    const box = state.frameStyle === 'elemental'
+      ? {x:frameWidth*.08,y:frameHeight*.035,width:frameWidth*.84,height:frameHeight*.76}
+      : {x:frameWidth*.04,y:frameHeight*.035,width:frameWidth*.92,height:frameHeight*.82};
+    const fit = artworkFit(image,box,slot);
+    image.style.width = (fit.width/frameWidth*100)+'%';
+    image.style.height = (fit.height/frameHeight*100)+'%';
+    image.style.left = (fit.left/frameWidth*100)+'%';
+    image.style.top = (fit.top/frameHeight*100)+'%';
+    image.dataset.artworkDimensions = image.naturalWidth+'x'+image.naturalHeight;
+  }
+
+  function drawFittedArtwork(ctx,image,box,slot) {
+    const fit = artworkFit(image,box,slot);
+    ctx.drawImage(image,fit.drawX,fit.drawY,fit.width,fit.height);
+  }
+
   function renderSlot(index) {
     const slot = state.slots[index];
     const character = selectedCharacter(index);
@@ -596,8 +743,11 @@
           empty.hidden = false;
           empty.querySelector('b').textContent = t('bannerStudioImageLoadError');
         };
-        image.src = character.artwork;
+        image.onload = () => fitSlotArtwork(index);
+        image.crossOrigin = 'anonymous';
+        if (image.getAttribute('src') !== character.artwork) image.src = character.artwork;
         image.hidden = false;
+        if (image.complete && image.naturalWidth) fitSlotArtwork(index);
       } else {
         image.removeAttribute('src');
         image.hidden = true;
@@ -640,6 +790,7 @@
     const decorationCount = $('[data-decoration-count]',card);
     if (decorationCount) decorationCount.textContent = getDecorationsForSlot(index).length + '/2';
     renderFrameDecorations(index);
+    fitSlotArtwork(index);
   }
   function renderAllSlots() {
     for (let index = 0; index < SLOT_COUNT; index += 1) renderSlot(index);
@@ -1151,20 +1302,11 @@
     ctx.fillRect(x,y,width,height);
 
     if (image) {
-      const apertureWidth = height*.23;
-      const artBox = {x:centerX-apertureWidth/2,y:y+height*.09,width:apertureWidth,height:height*.64};
+      const artBox = {x:x+width*.08,y:y+height*.035,width:width*.84,height:height*.76};
       ctx.save();
-      roundedRect(ctx,artBox.x,artBox.y,artBox.width,artBox.height,Math.min(44,apertureWidth*.15));
+      roundedRect(ctx,artBox.x,artBox.y,artBox.width,artBox.height,Math.min(44,artBox.width*.14));
       ctx.clip();
-      const fit = Math.max(artBox.width/image.width,artBox.height/image.height);
-      const scale = fit*slot.zoom;
-      const drawWidth = image.width*scale;
-      const drawHeight = image.height*scale;
-      const position = Math.min(.9,Math.max(.1,slot.position/100));
-      const positionY = Math.min(1,Math.max(0,slot.positionY/100));
-      const drawX = artBox.x+artBox.width*position-drawWidth/2;
-      const drawY = artBox.y+artBox.height*positionY-drawHeight/2;
-      ctx.drawImage(image,drawX,drawY,drawWidth,drawHeight);
+      drawFittedArtwork(ctx,image,artBox,slot);
       ctx.restore();
     } else {
       const placeholder = ctx.createRadialGradient(centerX,y+height*.39,10,centerX,y+height*.39,height*.34);
@@ -1283,16 +1425,8 @@
     ctx.restore();
 
     if (image) {
-      const artBox = { x:x+width*.04, y:y+height*.035, width:width*.92, height:height*.82 };
-      const fit = Math.min(artBox.width/image.width,artBox.height/image.height);
-      const scale = fit*slot.zoom;
-      const drawWidth = image.width*scale;
-      const drawHeight = image.height*scale;
-      const position = Math.min(.9,Math.max(.1,slot.position/100));
-      const positionY = Math.min(1,Math.max(0,slot.positionY/100));
-      const drawX = artBox.x+artBox.width*position-drawWidth/2;
-      const drawY = artBox.y+artBox.height*positionY-drawHeight/2;
-      ctx.drawImage(image,drawX,drawY,drawWidth,drawHeight);
+      const artBox = {x:x+width*.04,y:y+height*.035,width:width*.92,height:height*.82};
+      drawFittedArtwork(ctx,image,artBox,slot);
     } else {
       const placeholder = ctx.createRadialGradient(x+width*.54,y+height*.38,10,x+width*.54,y+height*.38,height*.35);
       placeholder.addColorStop(0,palette.glow+'55');
