@@ -122,11 +122,11 @@ try {
   await page.locator('[data-position-y-slot="0"]').evaluate(node => { node.value = '32'; node.dispatchEvent(new Event('input',{bubbles:true})); });
   const adjustment = await page.locator('[data-slot="0"] .banner-studio-frame').evaluate(node => ({
     scale:node.style.getPropertyValue('--slot-scale'),
-    position:node.style.getPropertyValue('--slot-position'),
+    position:node.style.getPropertyValue('--slot-position-x'),
     positionY:node.style.getPropertyValue('--slot-position-y')
   }));
   assert.equal(adjustment.scale,'2.25');
-  assert.equal(adjustment.position,'64%');
+  assert.equal(adjustment.position,'62.04%');
   assert.equal(adjustment.positionY,'34.08%');
   const characterPosition = await page.locator('[data-slot="0"] [data-slot-image]').evaluate(node => ({
     left:getComputedStyle(node).left,
