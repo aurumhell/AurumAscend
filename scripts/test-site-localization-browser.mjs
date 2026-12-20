@@ -197,15 +197,15 @@ const myTeyvatHeading = page.locator('.my-teyvat-hero h1');
   await open('tier-list.html');
   await setLanguage('en');
   assert.equal(await page.title(),'AurumAscend — Character Tier List');
-  assert.equal(await page.locator('#tier-role-source').innerText(),'Icy Veins · Version 7.3 role rankings');
+  assert.equal(await page.locator('#tier-role-source').innerText(),'Rankings for Main DPS, Sub DPS, and Support roles');
   await setLanguage('ru');
-  assert.equal(await page.locator('#tier-role-source').innerText(),'Icy Veins · ролевые рейтинги версии 7.3');
+  assert.equal(await page.locator('#tier-role-source').innerText(),'Рейтинг по основному урону (Main DPS), дополнительному урону (Sub DPS) и поддержке (Support)');
 
   await open('weapon.html');
   await setLanguage('en');
-  assert.equal(await page.locator('#weapon-detail-retry').textContent(),'Try again');
+  assert.equal(await page.locator('.weapon-back-link').innerText(),'← Back to weapon catalog');
   await setLanguage('ru');
-  assert.equal(await page.locator('#weapon-detail-retry').textContent(),'Повторить загрузку');
+  assert.equal(await page.locator('.weapon-back-link').innerText(),'← Назад к каталогу оружия');
 
   await open('weapons.html');
   await page.evaluate(() => window.AurumI18n?.ready);
