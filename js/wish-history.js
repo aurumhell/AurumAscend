@@ -9,7 +9,7 @@
   const DB_VERSION = 1;
   const LEGACY_KEY = 'aurumascend.wish-history.v1';
   const ACTIVE_PROFILE_KEY = 'aurumascend.wish-history.active-profile';
-  const PROFILE_STORAGE_PREFIX = 'aurumascend.wish-history.profile.'
+  const PROFILE_STORAGE_PREFIX = 'aurumascend.wish-history.profile.';
   const PAGE_SIZE = 50;
   const API_PAGE_SIZE = 20;
   const MAX_PAGES_PER_TYPE = 500;
@@ -1487,8 +1487,13 @@
     if (!saved.pulls.length) return;
     if (!window.confirm('Удалить историю выбранного UID из этого браузера? Остальные аккаунты останутся нетронутыми.')) return;
     const removedUid = String(saved.uid || '');
-    try { await idbDelete(removedUid); }
-    catch (error) { console.warn('IndexedDB clear failed.',error); }
+    try {
+      await idbDelete(removedUid);
+      const oldRecords = await idbGetAll();
+      if (oldRecords.some(record=>record.profileId === 'active' && String(record.uid || '') === removedUid)) {
+        await idbDelete('');
+      }
+    } catch (error) { console.warn('IndexedDB clear failed.',error); }
     try { localStorage.removeItem(profileStorageKey(removedUid)); } catch {}
     if (removedUid) {
       try {
