@@ -116,6 +116,9 @@ assert.deepEqual(crossBannerStatus.pulls.map(p=>p.featuredStatus),
    }
  ]);
  const legacyLimitedStatus = Core.summarize([
+   // Keqing's own historical limited banner is still a win.
+   {id:'407',uid:'700000001',gacha_type:'301',time:'2021-02-20 12:00:00',
+     name:'Keqing',item_type:'Character',rank_type:'5',item_id:'10000042'},
    {id:'401',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:00:00',
      name:'Mavuika',item_type:'Character',rank_type:'5',item_id:'10000106'},
    {id:'402',uid:'700000001',gacha_type:'400',time:'2026-12-20 12:01:00',
@@ -127,12 +130,10 @@ assert.deepEqual(crossBannerStatus.pulls.map(p=>p.featuredStatus),
    {id:'405',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:03:00',
      name:'Keqing',item_type:'Character',rank_type:'5',item_id:'10000042'},
    {id:'406',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:04:00',
-     name:'Qiqi',item_type:'Character',rank_type:'5',item_id:'10000035'},
-   {id:'407',uid:'700000001',gacha_type:'301',time:'2021-02-20 12:00:00',
-     name:'Keqing',item_type:'Character',rank_type:'5',item_id:'10000042'}
+     name:'Qiqi',item_type:'Character',rank_type:'5',item_id:'10000035'}
  ],fallbackArchive);
  assert.deepEqual(legacyLimitedStatus.pulls.map(p=>p.featuredStatus),
-   ['featured','featured','featured','featured','off-banner','off-banner','featured'],
+   ['featured','featured','featured','featured','featured','off-banner','off-banner'],
    'Limited event characters must not be shown as losses; standard 5-stars remain losses except during their own active banner.');
 
 
