@@ -198,3 +198,33 @@
 .banner-studio-material-art{width:17%;max-width:56px;filter:drop-shadow(0 0 9px #e6d39ab8) drop-shadow(0 3px 5px #000c)}
 @media(max-width:760px){.banner-studio-half-heading h2{font-size:clamp(24px,3.8vw,30px)}.banner-studio-frame-copy h3{font-size:clamp(23px,3.4vw,27px)}}
 @media(max-width:520px){.banner-studio-half-index{width:46px;height:46px;flex-basis:46px}.banner-studio-frame-copy h3{font-size:25px}}
+
+
+/* Astral Archive finish: elemental nameplates, richer corners and export controls. */
+.banner-studio-toolbar{grid-template-columns:minmax(165px,1.1fr) minmax(126px,.78fr) minmax(130px,.82fr) minmax(145px,.88fr) minmax(150px,.9fr) minmax(175px,1.05fr) minmax(190px,1.12fr)}
+.banner-studio-format-field{min-width:0}
+.banner-studio-format-field select{font-size:11px}
+.banner-studio-export-control{min-width:0}
+.banner-studio-half-heading{gap:17px;margin-bottom:16px}
+.banner-studio-half-heading h2{font-size:clamp(28px,3vw,36px);letter-spacing:.015em;text-shadow:0 3px 20px #0009}
+.banner-studio-half-index{width:55px;height:55px;flex-basis:55px;border-radius:17px;font-size:19px}
+.banner-studio-frame{border-radius:17px;box-shadow:inset 0 0 0 5px #06132980,inset 0 0 56px #061329bd,0 15px 34px #0005}
+.banner-studio-frame:before{inset:8px;border-width:1px;box-shadow:inset 0 0 0 3px #ffffff08}
+.banner-studio-preview[data-frame-style="ornate"] .banner-studio-frame-ornament{inset:15px;border-radius:8px;box-shadow:inset 0 0 0 1px #e7d09a22,0 0 16px #e7d09a12}
+.banner-studio-preview[data-frame-style="ornate"] .banner-studio-frame-ornament:before,.banner-studio-preview[data-frame-style="ornate"] .banner-studio-frame-ornament:after{font-size:25px;text-shadow:0 0 15px var(--frame-glow),0 0 28px var(--frame-glow)}
+.banner-studio-preview[data-frame-style="crystal"] .banner-studio-frame-ornament:before,.banner-studio-preview[data-frame-style="crystal"] .banner-studio-frame-ornament:after{width:22px;height:22px;box-shadow:0 0 16px var(--frame-glow),inset 0 0 8px var(--frame-glow)}
+.banner-studio-frame-copy{left:15px;right:13px;bottom:13px;gap:7px;padding:14px 12px 9px 14px;border-left:2px solid #d9c18ac0;border-radius:0 12px 12px 0;background:linear-gradient(90deg,#06142be8,#07152eb8 68%,#07152e40);backdrop-filter:blur(3px)}
+.banner-studio-frame-copy small{font-size:10px;letter-spacing:.18em}
+.banner-studio-character-name-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0}
+.banner-studio-character-name-row h3{flex:1;min-width:0;max-width:none;font-size:clamp(23px,2.1vw,30px);line-height:1.12;overflow-wrap:anywhere}
+.banner-studio-element-icon-wrap{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid var(--element-color,#d9c18a);border-radius:50%;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--element-color,#d9c18a) 24%,transparent),#07152e 76%);box-shadow:0 0 13px color-mix(in srgb,var(--element-color,#d9c18a) 48%,transparent),inset 0 0 0 3px #ffffff0b}
+.banner-studio-element-icon-wrap[hidden]{display:none}
+.banner-studio-element-icon-wrap img{display:block;width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 2px 5px #000b)}
+.banner-studio-frame-copy>[data-slot-element]{color:#b9e8e7;font-size:12px;font-weight:800;letter-spacing:.04em}
+.banner-studio-stars{font-size:18px;line-height:1;letter-spacing:3px;text-shadow:0 0 9px #edcf8790,0 0 18px #edcf8745}
+.banner-studio-material-art{filter:drop-shadow(0 0 12px #e6d39ac4) drop-shadow(0 4px 6px #000c)}
+.banner-studio-preview[data-frame-style="minimal"] .banner-studio-frame:before{border-color:#dbe8ed88}
+.banner-studio-preview[data-frame-style="crystal"] .banner-studio-frame:before{box-shadow:inset 0 0 0 2px #a8e5f024,0 0 18px #a8e5f024}
+@media(max-width:1100px){.banner-studio-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.banner-studio-half-heading h2{font-size:clamp(27px,4vw,34px)}.banner-studio-frame-copy{left:12px;right:11px;padding:11px 9px 7px 10px}.banner-studio-character-name-row h3{font-size:clamp(22px,3.8vw,28px)}.banner-studio-element-icon-wrap{flex-basis:40px;width:40px;height:40px}.banner-studio-stars{font-size:17px}}
+@media(max-width:520px){.banner-studio-toolbar{grid-template-columns:1fr 1fr}.banner-studio-title-field,.banner-studio-upload-field,.banner-studio-format-field,.banner-studio-export-control{grid-column:1/-1}.banner-studio-character-name-row h3{font-size:25px}.banner-studio-element-icon-wrap{flex-basis:42px;width:42px;height:42px}.banner-studio-stars{font-size:19px}}
