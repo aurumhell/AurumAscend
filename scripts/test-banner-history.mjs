@@ -14,7 +14,7 @@ const iconKeys = new Set(Object.values(iconCatalog.items || {})
   .filter(item => item.kind === 'character' && item.image)
   .map(item => {
     const filename = new URL(item.image).pathname.split('/').pop()
-      .replace(/^UI_AvatarIcon_Side_/i, '').replace(/\.[^.]+$/, '');
+      .replace(/^UI_AvatarIcon_(?:Side_)?/i, '').replace(/\.[^.]+$/, '');
     return normalizeIconKey(filename);
   }));
 const currentBannerCharacterKeys = [
@@ -91,7 +91,7 @@ for (const character of requestedBannerCharacters) {
   const asset = Object.values(iconCatalog.items || {}).find(item =>
     item.kind === 'character' && item.name === character.nameRu
   );
-  assert.ok(asset?.image?.includes('UI_AvatarIcon_Side_' + character.token + '.png'),
+  assert.ok(asset?.image?.includes('UI_AvatarIcon_' + character.token + '.png') && !asset.image.includes('UI_AvatarIcon_Side_'),
     'Missing canonical image asset for ' + character.name);
   assert.ok(bannerHistorySource.includes("'" + character.key + "':'" + character.token + "'"),
     'Missing historical banner icon token mapping for ' + character.name);
