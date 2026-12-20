@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08152f">
+  <meta name="description" content="Создай композицию из четырёх баннеров Genshin Impact, выбери персонажей и скачай готовый PNG.">
+  <title>AurumAscend — Конструктор баннеров</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/aurum-experience.css">
+  <link rel="stylesheet" href="css/banner-studio.css">
+</head>
+<body data-page="banner-studio">
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="topbar aurum-topbar">
+    <a class="brand" href="index.html" aria-label="AurumAscend — главная">
+      <span class="brand-mark brand-mark-image"><img src="assets/aurum-symbol.svg" alt="" width="38" height="38"></span>
+      <span>AurumAscend</span><small>проект AurumHell</small>
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация"></nav>
+    <div class="topbar-right">
+      <label class="language-picker" for="language-select">
+        <span class="language-glyph" aria-hidden="true">文</span>
+        <select id="language-select" class="language-select" aria-label="Язык">
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="banner-studio-shell">
+    <section class="banner-studio-hero">
+      <div class="banner-studio-hero-orbit" aria-hidden="true"></div>
+      <p class="eyebrow" data-i18n="ui.bannerStudioEyebrow">AURUMASCEND · ТВОРЧЕСКАЯ МАСТЕРСКАЯ</p>
+      <h1 data-i18n="ui.bannerStudioTitle">Конструктор баннеров</h1>
+      <p data-i18n="ui.bannerStudioIntro">Собери собственную композицию из четырёх персонажей: два баннера первой половины и два — второй. Выбери оформление и скачай результат для своего канала.</p>
+      <div class="banner-studio-hero-meta">
+        <span><b>04</b><span data-i18n="ui.bannerStudioFourFrames">четыре рамки</span></span>
+        <span><b>02</b><span data-i18n="ui.bannerStudioTwoHalves">две половины</span></span>
+        <span><b>PNG</b><span data-i18n="ui.bannerStudioExportFormat">экспорт композиции</span></span>
+      </div>
+    </section>
+
+    <section class="banner-studio-toolbar" aria-label="Настройки композиции">
+      <div class="banner-studio-title-field">
+        <label for="banner-composition-title" data-i18n="ui.bannerStudioCompositionTitle">Заголовок композиции</label>
+        <input id="banner-composition-title" type="text" maxlength="64" data-i18n-placeholder="ui.bannerStudioTitlePlaceholder" placeholder="Например, версия 7.3">
+      </div>
+      <div class="banner-studio-select-field">
+        <label for="banner-frame-style" data-i18n="ui.bannerStudioFrameStyle">Стиль рамки</label>
+        <select id="banner-frame-style">
+          <option value="ornate" data-i18n="ui.bannerStudioFrameOrnate">Золотой орнамент</option>
+          <option value="minimal" data-i18n="ui.bannerStudioFrameMinimal">Минимализм</option>
+          <option value="crystal" data-i18n="ui.bannerStudioFrameCrystal">Кристалл</option>
+        </select>
+      </div>
+      <div class="banner-studio-select-field">
+        <label for="banner-background-style" data-i18n="ui.bannerStudioBackground">Фон баннеров</label>
+        <select id="banner-background-style">
+          <option value="midnight" data-i18n="ui.bannerStudioBackgroundMidnight">Полуночный</option>
+          <option value="dawn" data-i18n="ui.bannerStudioBackgroundDawn">Рассвет</option>
+          <option value="aurora" data-i18n="ui.bannerStudioBackgroundAurora">Северное сияние</option>
+        </select>
+      </div>
+      <div class="banner-studio-export-control">
+        <button id="banner-studio-export" class="banner-studio-export-button" type="button" disabled>
+          <span aria-hidden="true">✦</span><span data-i18n="ui.bannerStudioExport">Скачать композицию PNG</span>
+        </button>
+        <small data-i18n="ui.bannerStudioExportSize">2400 × 1680 px · высокое разрешение</small>
+      </div>
+    </section>
+
+    <div class="banner-studio-catalog-status" id="banner-studio-catalog-status" role="status" aria-live="polite">
+      <span class="banner-studio-status-orbit" aria-hidden="true"></span>
+      <span data-i18n="ui.bannerStudioLoading">Загружаем каталог персонажей и изображения…</span>
+    </div>
+
+    <div class="banner-studio-preview" id="banner-studio-preview" data-frame-style="ornate" data-background-style="midnight">
+      <section class="banner-studio-half" aria-labelledby="banner-half-one-title">
+        <div class="banner-studio-half-heading">
+          <span class="banner-studio-half-index">01</span>
+          <div>
+            <p class="eyebrow" data-i18n="ui.bannerStudioHalfEyebrow">БАННЕРНАЯ КОМПОЗИЦИЯ</p>
+            <h2 id="banner-half-one-title" data-i18n="ui.bannerStudioFirstHalf">Первая половина</h2>
+          </div>
+          <span class="banner-studio-half-rule" aria-hidden="true"></span>
+        </div>
+        <div class="banner-studio-slot-grid">
+          <article class="banner-studio-slot" data-slot="0">
+            <div class="banner-studio-slot-topline">
+              <span class="banner-studio-slot-number">01</span>
+              <span data-i18n="ui.bannerStudioFrameFirst">Первый баннер</span>
+            </div>
+            <div class="banner-studio-frame" data-frame="0">
+              <div class="banner-studio-frame-glow" aria-hidden="true"></div>
+              <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+              <div class="banner-studio-frame-empty" data-slot-empty>
+                <span aria-hidden="true">✧</span>
+                <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+              </div>
+              <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
+              <div class="banner-studio-frame-copy">
+                <small data-slot-kind>EVENT WISH · 01</small>
+                <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                <span data-slot-element></span>
+                <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
+              </div>
+            </div>
+            <div class="banner-studio-slot-actions">
+              <button type="button" class="banner-studio-choose" data-choose-slot="0">
+                <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+              </button>
+              <button type="button" class="banner-studio-clear" data-clear-slot="0" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
+            </div>
+            <div class="banner-studio-adjustments">
+              <label>
+                <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
+                <input type="range" min="80" max="150" step="5" value="100" data-scale-slot="0">
+              </label>
+              <label>
+                <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
+                <input type="range" min="10" max="90" step="2" value="50" data-position-slot="0">
+              </label>
+            </div>
+          </article>
+
+          <article class="banner-studio-slot" data-slot="1">
+            <div class="banner-studio-slot-topline">
+              <span class="banner-studio-slot-number">02</span>
+              <span data-i18n="ui.bannerStudioFrameSecond">Второй баннер</span>
+            </div>
+            <div class="banner-studio-frame" data-frame="1">
+              <div class="banner-studio-frame-glow" aria-hidden="true"></div>
+              <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+              <div class="banner-studio-frame-empty" data-slot-empty>
+                <span aria-hidden="true">✧</span>
+                <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+              </div>
+              <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
+              <div class="banner-studio-frame-copy">
+                <small data-slot-kind>EVENT WISH · 02</small>
+                <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                <span data-slot-element></span>
+                <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
+              </div>
+            </div>
+            <div class="banner-studio-slot-actions">
+              <button type="button" class="banner-studio-choose" data-choose-slot="1">
+                <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+              </button>
+              <button type="button" class="banner-studio-clear" data-clear-slot="1" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
+            </div>
+            <div class="banner-studio-adjustments">
+              <label>
+                <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
+                <input type="range" min="80" max="150" step="5" value="100" data-scale-slot="1">
+              </label>
+              <label>
+                <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
+                <input type="range" min="10" max="90" step="2" value="50" data-position-slot="1">
+              </label>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="banner-studio-half" aria-labelledby="banner-half-two-title">
+        <div class="banner-studio-half-heading">
+          <span class="banner-studio-half-index">02</span>
+          <div>
+            <p class="eyebrow" data-i18n="ui.bannerStudioHalfEyebrow">БАННЕРНАЯ КОМПОЗИЦИЯ</p>
+            <h2 id="banner-half-two-title" data-i18n="ui.bannerStudioSecondHalf">Вторая половина</h2>
+          </div>
+          <span class="banner-studio-half-rule" aria-hidden="true"></span>
+        </div>
+        <div class="banner-studio-slot-grid">
+          <article class="banner-studio-slot" data-slot="2">
+            <div class="banner-studio-slot-topline">
+              <span class="banner-studio-slot-number">03</span>
+              <span data-i18n="ui.bannerStudioFrameThird">Третий баннер</span>
+            </div>
+            <div class="banner-studio-frame" data-frame="2">
+              <div class="banner-studio-frame-glow" aria-hidden="true"></div>
+              <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+              <div class="banner-studio-frame-empty" data-slot-empty>
+                <span aria-hidden="true">✧</span>
+                <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+              </div>
+              <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
+              <div class="banner-studio-frame-copy">
+                <small data-slot-kind>EVENT WISH · 03</small>
+                <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                <span data-slot-element></span>
+                <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
+              </div>
+            </div>
+            <div class="banner-studio-slot-actions">
+              <button type="button" class="banner-studio-choose" data-choose-slot="2">
+                <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+              </button>
+              <button type="button" class="banner-studio-clear" data-clear-slot="2" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
+            </div>
+            <div class="banner-studio-adjustments">
+              <label>
+                <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
+                <input type="range" min="80" max="150" step="5" value="100" data-scale-slot="2">
+              </label>
+              <label>
+                <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
+                <input type="range" min="10" max="90" step="2" value="50" data-position-slot="2">
+              </label>
+            </div>
+          </article>
+
+          <article class="banner-studio-slot" data-slot="3">
+            <div class="banner-studio-slot-topline">
+              <span class="banner-studio-slot-number">04</span>
+              <span data-i18n="ui.bannerStudioFrameFourth">Четвёртый баннер</span>
+            </div>
+            <div class="banner-studio-frame" data-frame="3">
+              <div class="banner-studio-frame-glow" aria-hidden="true"></div>
+              <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+              <div class="banner-studio-frame-empty" data-slot-empty>
+                <span aria-hidden="true">✧</span>
+                <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+              </div>
+              <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
+              <div class="banner-studio-frame-copy">
+                <small data-slot-kind>EVENT WISH · 04</small>
+                <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                <span data-slot-element></span>
+                <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
+              </div>
+            </div>
+            <div class="banner-studio-slot-actions">
+              <button type="button" class="banner-studio-choose" data-choose-slot="3">
+                <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+              </button>
+              <button type="button" class="banner-studio-clear" data-clear-slot="3" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
+            </div>
+            <div class="banner-studio-adjustments">
+              <label>
+                <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
+                <input type="range" min="80" max="150" step="5" value="100" data-scale-slot="3">
+              </label>
+              <label>
+                <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
+                <input type="range" min="10" max="90" step="2" value="50" data-position-slot="3">
+              </label>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <div class="banner-studio-footer-note">
+      <span aria-hidden="true">✧</span>
+      <p data-i18n="ui.bannerStudioExportNote">Скачивается единая композиция из четырёх рамок. PNG готов к публикации на канале.</p>
+    </div>
+    <p class="banner-studio-result" id="banner-studio-result" role="status" aria-live="polite"></p>
+
+    <footer class="site-footer">
+      <span data-i18n="ui.homeFooter">AurumAscend — независимый фанатский проект.</span>
+      <span data-i18n="ui.fanDisclaimer">Фанатский инструмент. Не связан с HoYoverse.</span>
+    </footer>
+  </main>
+
+  <dialog id="banner-character-picker" class="banner-picker-dialog" aria-labelledby="banner-picker-title">
+    <div class="banner-picker-panel">
+      <div class="banner-picker-heading">
+        <div>
+          <p class="eyebrow" data-i18n="ui.bannerStudioPickerEyebrow">КАТАЛОГ ТЕЙВАТА</p>
+          <h2 id="banner-picker-title" data-i18n="ui.bannerStudioPickerTitle">Выбор персонажа</h2>
+        </div>
+        <button type="button" class="banner-picker-close" id="banner-picker-close" data-i18n-aria="ui.closeDialog" aria-label="Закрыть">×</button>
+      </div>
+      <div class="banner-picker-toolbar">
+        <label class="banner-picker-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="banner-picker-search" type="search" data-i18n-placeholder="ui.bannerStudioSearch" placeholder="Найти персонажа…" autocomplete="off">
+        </label>
+        <select id="banner-picker-element" aria-label="Стихия">
+          <option value="all" data-i18n="ui.bannerStudioAllElements">Все стихии</option>
+          <option value="Anemo" data-i18n="elements.Anemo">Анемо</option>
+          <option value="Cryo" data-i18n="elements.Cryo">Крио</option>
+          <option value="Dendro" data-i18n="elements.Dendro">Дендро</option>
+          <option value="Electro" data-i18n="elements.Electro">Электро</option>
+          <option value="Geo" data-i18n="elements.Geo">Гео</option>
+          <option value="Hydro" data-i18n="elements.Hydro">Гидро</option>
+          <option value="Pyro" data-i18n="elements.Pyro">Пиро</option>
+        </select>
+      </div>
+      <p class="banner-picker-count" id="banner-picker-count" aria-live="polite"></p>
+      <div class="banner-picker-grid" id="banner-picker-grid">
+        <div class="banner-picker-empty" data-i18n="ui.bannerStudioLoading">Загружаем каталог персонажей и изображения…</div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/banner-studio.js"></script>
+  <script src="js/site-i18n.js"></script>
+  <script src="js/site-nav.js"></script>
+</body>
+</html>
