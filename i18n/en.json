@@ -281,7 +281,8 @@
     "privacyEyebrow": "AURUMASCEND · PRIVACY",
     "offlineEyebrow": "AURUMASCEND · OFFLINE",
     "tierRoleSourceText": "Rankings for Main DPS, Sub DPS, and Support roles",
-    "tierOverallSourceNoteText": "This is an overall character ranking, not a separate rating for the Main DPS / Sub DPS / Support roles."
+    "tierOverallSourceNoteText": "This is an overall character ranking, not a separate rating for the Main DPS / Sub DPS / Support roles.",
+    "analyticsRegionLabel": "Wish History statistics"
   },
   "elements": {
     "Anemo": "Anemo",
