@@ -950,11 +950,28 @@
     return 'rgba(' + red + ',' + green + ',' + blue + ',' + alpha + ')';
   }
 
+  function elementalFrameMotif(vision, color) {
+    const motifs = {
+      Anemo:'<path d="M57 378 C22 359 25 323 52 317 C78 312 91 341 72 355 C58 365 43 350 52 337 C57 330 67 334 66 342"/><path d="M37 388 C53 378 73 379 89 391 M45 404 C59 395 73 397 83 406"/>',
+      Geo:'<path d="M57 316 L81 350 L57 386 L33 350 Z M57 329 L69 350 L57 373 L45 350 Z"/><path d="M35 397 L57 381 L79 397 M42 405 L57 394 L72 405"/>',
+      Electro:'<path d="M65 314 L40 356 L59 356 L47 398 L84 343 L64 343 Z"/><path d="M37 411 L53 391 M77 411 L61 391"/>',
+      Cryo:'<path d="M57 315 L57 399 M21 357 L93 357 M32 332 L82 382 M82 332 L32 382"/><path d="M57 315 l-7 9 M57 315 l7 9 M57 399 l-7 -9 M57 399 l7 -9 M21 357 l11 -6 M21 357 l11 6 M93 357 l-11 -6 M93 357 l-11 6"/>',
+      Dendro:'<path d="M49 400 C52 367 65 340 84 316 M53 366 C34 362 27 347 33 332 C51 334 62 348 59 363 M64 343 C69 326 84 319 95 324 C91 342 78 351 64 343"/><path d="M39 389 C28 377 29 365 40 356 C52 365 53 378 39 389"/>',
+      Hydro:'<path d="M30 343 C47 323 66 323 83 343 C99 362 111 362 124 345 M30 369 C47 349 66 349 83 369 C99 388 111 388 124 371 M30 395 C47 375 66 375 83 395"/>',
+      Pyro:'<path d="M57 407 C31 386 37 357 57 335 C61 357 80 360 80 381 C80 400 66 414 57 407 Z M57 393 C49 379 58 367 66 361 C72 379 67 390 57 393 Z"/>'
+    };
+    const motif = motifs[vision] || '<path d="M57 378 C27 355 31 324 55 317 C78 311 91 336 76 352 C63 365 45 352 53 338 M35 394 C52 382 72 384 88 397"/>';
+    return '<g fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".92" filter="url(#softGlow)">' + motif + '</g>' +
+      '<g transform="translate(400 0) scale(-1 1)" fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".92" filter="url(#softGlow)">' + motif + '</g>';
+  }
+
   function elementalFrameSvg(vision) {
     const color = elementColor(vision);
-    const cached = ELEMENTAL_FRAME_SVG_CACHE.get(color);
+    const cacheKey = slug(vision || 'neutral');
+    const cached = ELEMENTAL_FRAME_SVG_CACHE.get(cacheKey);
     if (cached) return cached;
 
+    const motif = elementalFrameMotif(vision,color);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="1000" viewBox="0 0 400 1000">
       <defs>
         <linearGradient id="metal" x1="0%" y1="8%" x2="100%" y2="92%">
@@ -1047,6 +1064,8 @@
                  M57 564 C76 558 90 567 94 583 C81 575 72 579 66 592"/>
       </g>
 
+      ${motif}
+
       <path d="M200 8 L230 51 L200 91 L170 51 Z" fill="url(#metal)" stroke="#6e4a22" stroke-width="3"/>
       <path d="M200 20 L218 51 L200 77 L182 51 Z" fill="url(#elementGem)" stroke="#fff2cb" stroke-width="2.1" filter="url(#gemGlow)"/>
       <path d="M200 27 L200 70 M187 51 L213 51" stroke="#ffffff" stroke-width="1.4" opacity=".82"/>
@@ -1069,7 +1088,7 @@
         <circle cx="53" cy="621" r="3.3"/><circle cx="347" cy="621" r="3.3"/>
       </g>
     </svg>`;
-    ELEMENTAL_FRAME_SVG_CACHE.set(color,svg);
+    ELEMENTAL_FRAME_SVG_CACHE.set(cacheKey,svg);
     return svg;
   }
 
