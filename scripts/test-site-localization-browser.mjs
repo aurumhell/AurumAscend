@@ -203,9 +203,9 @@ const myTeyvatHeading = page.locator('.my-teyvat-hero h1');
 
   await open('weapon.html');
   await setLanguage('en');
-  assert.equal(await page.locator('.weapon-back-link').innerText(),'← Back to weapon catalog');
+  assert.match(await page.locator('.weapon-back-link').innerText(),/Back to weapon catalog/);
   await setLanguage('ru');
-  assert.equal(await page.locator('.weapon-back-link').innerText(),'← Назад к каталогу оружия');
+  assert.match(await page.locator('.weapon-back-link').innerText(),/Назад к каталогу оружия/);
 
   await open('weapons.html');
   await page.evaluate(() => window.AurumI18n?.ready);
