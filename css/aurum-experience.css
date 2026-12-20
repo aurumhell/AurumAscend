@@ -638,3 +638,91 @@ body.mobile-menu-open{overflow:hidden}
 /* A discreet personal entry embedded in the banner page footer copy. */
 .banner-studio-secret-link{color:inherit;text-decoration:none}
 .banner-studio-secret-link:hover,.banner-studio-secret-link:focus-visible{color:#e7d09a;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Character directory: compose every tile from its own splash art and matching namecard backdrop. */
+.directory-character-art{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--directory-element-color,#7398c4) 36%,#233d5b),transparent 66%),
+    linear-gradient(180deg,#172e4a,#08152d 88%);
+}
+.directory-character-art .directory-character-atmosphere{
+  position:absolute;
+  z-index:0;
+  inset:-12%;
+  width:124%;
+  height:124%;
+  object-fit:cover;
+  object-position:center 25%;
+  opacity:.46;
+  filter:blur(15px) saturate(1.3) brightness(.53);
+  transform:scale(1.05);
+  transition:transform .35s,opacity .35s;
+}
+.directory-character-art .directory-character-background{
+  position:absolute;
+  z-index:1;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  opacity:.78;
+  filter:brightness(.62) saturate(.95);
+  transition:transform .35s,opacity .35s;
+}
+.directory-character-art .directory-character-splash{
+  position:absolute;
+  z-index:2;
+  inset:0;
+  width:100%;
+  height:100%;
+  padding:4px 3px 0;
+  object-fit:contain;
+  object-position:center bottom;
+  filter:drop-shadow(0 5px 12px #020914a8);
+  transition:transform .35s,filter .35s;
+}
+.directory-character-art:after{
+  z-index:3;
+  inset:42% 0 0;
+  background:linear-gradient(180deg,transparent 0%,#07152e16 35%,#07152eae 100%);
+}
+.directory-character-art .directory-art-shade{
+  z-index:4;
+  background:linear-gradient(135deg,#d9f3f51a,transparent 46%,#e8c98912);
+  pointer-events:none;
+}
+.directory-character-art .directory-rarity{z-index:5}
+.directory-character-card:hover .directory-character-art .directory-character-atmosphere{
+  opacity:.62;
+  transform:scale(1.11);
+}
+.directory-character-card:hover .directory-character-art .directory-character-background{
+  transform:scale(1.05);
+}
+.directory-character-card:hover .directory-character-art .directory-character-splash{
+  transform:translateY(-2px) scale(1.035);
+  filter:drop-shadow(0 8px 18px #020914c8);
+}
+.directory-character-art.no-art .directory-character-atmosphere,
+.directory-character-art.no-art .directory-character-background,
+.directory-character-art.no-art .directory-character-splash{display:none}
+.directory-recent-card .directory-character-art .directory-character-atmosphere,
+.directory-recent-card .directory-character-art .directory-character-background{
+  width:124%;
+  height:124%;
+  object-fit:cover;
+}
+.directory-recent-card .directory-character-art .directory-character-splash{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center bottom;
+  padding:1px;
+}
+@media(max-width:600px){
+  .directory-character-art .directory-character-atmosphere{filter:blur(12px) saturate(1.2) brightness(.56)}
+  .directory-character-art .directory-character-splash{padding:2px 1px 0}
+}
