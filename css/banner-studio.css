@@ -282,7 +282,7 @@
   z-index:6;
   left:15%;
   right:15%;
-  bottom:14.5%;
+  bottom:20%;
   justify-items:center;
   gap:5px;
   padding:7px 5px 5px;
@@ -334,6 +334,6 @@
 .banner-studio-elemental-symbol span{font:600 27px/1 Cinzel,Georgia,serif}
 @media(max-width:760px){
   .banner-studio-preview[data-frame-style="elemental"] .banner-studio-frame{min-height:320px}
-  .banner-studio-preview[data-frame-style="elemental"] .banner-studio-frame-copy{bottom:14.5%}
+  .banner-studio-preview[data-frame-style="elemental"] .banner-studio-frame-copy{bottom:20%}
   .banner-studio-elemental-mark{bottom:4.1%}
 }
