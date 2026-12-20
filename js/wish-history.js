@@ -1189,7 +1189,7 @@
               wishItemAssets = localManifest?.items && typeof localManifest.items === 'object'
                 ? localManifest.items : {};
             }
-          } catch { /* Paimon name dictionaries can still resolve most items. */ }
+          } catch { /* Shared item dictionaries can still resolve most names. */ }
         }
         const fetchJson = async url => {
           const response = await fetch(url, {
@@ -1211,7 +1211,7 @@
           itemAssets:wishItemAssets
         };
         if (!Object.keys(lookups.characters).length && !Object.keys(lookups.weapons).length) {
-          throw new Error('Не удалось загрузить справочники Paimon.moe. Подключись к интернету и повтори импорт.');
+          throw new Error('Не удалось загрузить справочники названий. Подключись к интернету и повтори импорт.');
         }
         paimonLookups = lookups;
         return lookups;
@@ -1244,14 +1244,14 @@
     picker.hidden = false;
     $('paimon-import-selected').disabled = !selected.total;
     showMessage(ui.importMessage,
-      'Экспорт Paimon.moe распознан. Выбери UID и подтверди импорт. Содержимое файла остаётся в браузере.',
+      'Экспорт распознан. Выбери UID и подтверди импорт. Содержимое файла остаётся в браузере.',
       'success');
   }
 
   async function preparePaimonImport(source,fileName) {
     const accounts = Core.extractPaimonAccounts(source);
     if (!accounts.length) return false;
-    showMessage(ui.importMessage,'Найден экспорт Paimon.moe. Загружаем общие справочники названий и ID…');
+    showMessage(ui.importMessage,'Найден файл с несколькими аккаунтами. Загружаем общие справочники названий и ID…');
     const lookups = await loadPaimonLookups();
     showPaimonAccountPicker(source,fileName,accounts,lookups);
     return true;
@@ -1272,18 +1272,18 @@
       const result = await importRawRows(
         converted.rows,
         converted.uid,
-        'Paimon.moe · UID ' + converted.uid
+        'JSON · UID ' + converted.uid
       );
       $('paimon-account-picker').hidden = true;
       pendingPaimonImport = null;
       showMessage(ui.importMessage,
-        'Импорт Paimon.moe завершён. Добавлено записей: ' +
+        'Импорт завершён. Добавлено записей: ' +
         result.added.toLocaleString('ru-RU') + ' · Всего: ' +
         result.total.toLocaleString('ru-RU') + '. Пропущено: ' +
         result.skipped.toLocaleString('ru-RU') + '.',
         'success');
     } catch (error) {
-      showMessage(ui.importMessage,error.message || 'Не удалось импортировать аккаунт Paimon.moe.','error');
+      showMessage(ui.importMessage,error.message || 'Не удалось импортировать выбранный аккаунт.','error');
     } finally {
       button.disabled = false;
     }
@@ -1471,7 +1471,7 @@
     $('paimon-cancel-import').addEventListener('click',()=>{
       pendingPaimonImport = null;
       $('paimon-account-picker').hidden = true;
-      showMessage(ui.importMessage,'Импорт Paimon.moe отменён.');
+      showMessage(ui.importMessage,'Импорт отменён.');
     });
     $('paimon-account-select').addEventListener('change',()=>{
       if (!pendingPaimonImport) return;
