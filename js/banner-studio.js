@@ -463,7 +463,7 @@
           decorationIds:Array.isArray(slot?.decorationIds) ? slot.decorationIds.filter(id => typeof id === 'string').slice(0,2) : null
         }));
       }
-      if (Number(payload.decorationsVersion) < 2) {
+      if (Number(payload.decorationsVersion || 0) < 2) {
         state.slots.forEach(slot => {
           if (Array.isArray(slot.decorationIds) && slot.decorationIds.length === 0) {
             slot.decorationIds = null;
