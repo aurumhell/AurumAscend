@@ -1007,7 +1007,8 @@
     fateLegend.className = 'wish-lab-five-star-fate-legend';
     fateLegend.innerHTML = '<span class="is-win">✓</span> ' + escapeHtml(labels.won) +
       ' <span class="is-loss">×</span> ' + escapeHtml(labels.lost) +
-      ' <span class="is-guaranteed">★</span> ' + escapeHtml(labels.guaranteed);
+      ' <span class="is-guaranteed">★</span> ' + escapeHtml(labels.guaranteed) +
+      ' <span class="is-unknown">?</span> ' + escapeHtml(language === 'en' ? 'Unknown' : 'Неизвестно');
     legend.append(fateLegend);
     root.append(legend);
     const groups = [
