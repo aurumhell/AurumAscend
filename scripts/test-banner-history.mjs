@@ -28,6 +28,24 @@ assert.equal(data.coverage.from, '1.0');
 assert.equal(data.coverage.through, '7.3');
 assert.equal(data.coverage.includesPermanentWishes, false);
 assert.equal(records.length, 311, 'Expected historical event wishes through Version 7.3');
+const requiredHistoricalCharacters = [
+  'Мидзуки','Лань Янь','Оророн','Линетт','Юнь Цзинь',
+  'Кирара','Тома','Янь Фэй','Ноэлль','Эмбер'
+];
+for (const name of requiredHistoricalCharacters) {
+  assert.ok(Object.values(iconCatalog.items || {}).some(item =>
+    item.kind === 'character' && item.name === name && item.image
+  ), 'Missing local portrait asset for historical character: ' + name);
+}
+const mizukiWish = records.find(record => record.featured?.some(item =>
+  item.name === 'Yumemizuki Mizuki' && item.rarity === 5 && item.kind === 'character'
+));
+assert.ok(mizukiWish, 'Yumemizuki Mizuki must appear as a limited 5-star in the historical banner archive.');
+assert.equal(mizukiWish.version,'5.4');
+const bannerHistoryScript = await readFile(new URL('../js/banner-history.js', import.meta.url), 'utf8');
+assert.match(bannerHistoryScript,/buildCharacterIconIndex/);
+assert.match(bannerHistoryScript,/characterIconIndex\\.get\\(normalizeAssetName\\(name\\)\\)/);
+
 assert.deepEqual(data.counts, { character:194, weapon:109, chronicled:7, lightrace:1 });
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Banner record IDs must be unique');
 
