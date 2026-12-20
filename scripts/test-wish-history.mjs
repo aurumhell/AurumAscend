@@ -133,7 +133,7 @@ assert.deepEqual(crossBannerStatus.pulls.map(p=>p.featuredStatus),
      name:'Qiqi',item_type:'Character',rank_type:'5',item_id:'10000035'}
  ],fallbackArchive);
  assert.deepEqual(legacyLimitedStatus.pulls.map(p=>p.featuredStatus),
-   ['featured','featured','featured','off-banner','featured','off-banner','off-banner'],
+   ['featured','featured','featured','featured','off-banner','off-banner','off-banner'],
    'Limited event characters must not be shown as losses; standard 5-stars remain losses except during their own active banner.');
  
  // Mizuki was limited on her own Version 5.4 banner, then entered the standard pool
