@@ -57,6 +57,20 @@
     }).join('');
     if (mobile) target.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
   }
+  function renderProjectFooter() {
+    const existing = document.querySelector('.site-footer, .home-footer');
+    const footer = existing || document.createElement('footer');
+    footer.className = 'site-footer site-footer-project';
+    const english = language === 'en';
+    footer.innerHTML = '<span>' + (english ? 'AurumAscend — independent fan project.' : 'AurumAscend — независимый фанатский проект.') + '</span>' +
+      '<nav aria-label="' + (english ? 'Project links' : 'Ссылки проекта') + '">' +
+      '<a href="https://github.com/aurumhell" target="_blank" rel="noopener noreferrer">' + (english ? 'Author' : 'Автор') + ': AurumHell</a>' +
+      '<a href="https://github.com/aurumhell/AurumAscend" target="_blank" rel="noopener noreferrer">' + (english ? 'Repository' : 'Репозиторий') + '</a>' +
+      '<a href="https://www.donationalerts.com/r/aurumhell" target="_blank" rel="noopener noreferrer">' + (english ? 'Support the project' : 'Поддержать проект') + '</a>' +
+      '</nav><span>' + (english ? 'Not affiliated with HoYoverse.' : 'Не связан с HoYoverse.') + '</span>';
+    if (!existing) document.body.append(footer);
+  }
+
   function renderNav() {
     renderLinks(desktopNav);
     picker.value = language;
@@ -64,6 +78,7 @@
     document.documentElement.lang = language;
     const sub = header.querySelector('.brand small');
     if (sub) sub.textContent = language === 'en' ? 'AurumHell project' : 'проект AurumHell';
+    renderProjectFooter();
     if (mobileLinks) renderLinks(mobileLinks, true);
   }
 
