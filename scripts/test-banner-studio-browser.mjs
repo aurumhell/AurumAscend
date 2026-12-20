@@ -107,7 +107,8 @@ try {
   assert.equal(await page.locator('#banner-half-two-title').innerText(),'Вторая половина');
   assert.equal(await page.locator('#banner-studio-export').isEnabled(),true);
   await page.waitForFunction(() => document.querySelectorAll('.banner-studio-frame-materials img').length === 8);
-  assert.equal(await page.locator('.banner-studio-material-token').count(),8,'The frames must use item icons from the Supabase material catalog.');
+  assert.equal(await page.locator('.banner-studio-material-art').count(),8,'The frames must use transparent item art from the Supabase material catalog.');
+  assert.equal(await page.locator('.banner-studio-material-token').count(),0,'Item medallion borders and backing plates must be removed.');
 
   await page.locator('[data-choose-slot="0"]').click();
   await page.locator('#banner-picker-grid [data-character-key="nahida"]').click();
@@ -126,11 +127,32 @@ try {
   }));
   assert.equal(adjustment.scale,'2.25');
   assert.equal(adjustment.position,'64%');
-  assert.equal(adjustment.positionY,'32%');
+  assert.equal(adjustment.positionY,'33.28%');
+  const characterPosition = await page.locator('[data-slot="0"] [data-slot-image]').evaluate(node => ({
+    left:getComputedStyle(node).left,
+    top:getComputedStyle(node).top,
+    transform:getComputedStyle(node).transform,
+    width:getComputedStyle(node).width,
+    height:getComputedStyle(node).height
+  }));
+  assert.ok(characterPosition.left !== '50%' && characterPosition.top !== '100%',
+    'X/Y sliders must move the entire character image, not only its object-position.');
   assert.equal(await page.locator('[data-scale-slot="0"]').getAttribute('max'),'240');
 
   await page.locator('#banner-frame-style').selectOption('crystal');
   await page.locator('#banner-background-style').selectOption('aurora');
+  await page.locator('[data-choose-materials="0"]').click();
+  assert.equal(await page.locator('#banner-material-picker').isVisible(),true);
+  await page.locator('#banner-material-grid [data-material-id="shivada-jade-chunk"]').click();
+  await page.locator('#banner-material-grid [data-material-id="guide-to-charity"]').click();
+  assert.equal(await page.locator('[data-slot="0"] .banner-studio-material-art').count(),2);
+  assert.equal(await page.locator('[data-slot="0"] .banner-studio-material-art[data-material-id="guide-to-charity"]').count(),1,
+    'The chosen material must replace the default item in this frame.');
+  await page.locator('#banner-material-clear').click();
+  assert.equal(await page.locator('[data-slot="0"] .banner-studio-material-art').count(),0,
+    'A frame must allow removing all decorations.');
+  await page.locator('#banner-material-grid [data-material-id="guide-to-charity"]').click();
+  await page.locator('#banner-material-picker-close').click();
   await page.locator('#banner-decoration-style').selectOption('flowers');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-decoration-style'),'flowers');
   assert.equal(await page.locator('.banner-studio-slot-grid [data-slot="0"] .banner-studio-material-token').first().getAttribute('data-material-id'),'clearwater-jade');
@@ -170,7 +192,7 @@ try {
   }));
   assert.ok(overflow.page <= overflow.viewport,'Banner Studio has horizontal overflow on mobile: ' + JSON.stringify(overflow));
   assert.deepEqual(failures,[],'Unexpected browser errors: ' + failures.join('; '));
-  console.log('Banner Studio browser test passed: Supabase catalog, thumbnail picker, four frames, adjustments, themes, localization, PNG export, material decorations, vertical positioning, 240% zoom, custom background upload/reset, and mobile layout.');
+  console.log('Banner Studio browser test passed: Supabase catalog, thumbnail picker, four frames, adjustments, themes, localization, PNG export, manual material selection, clean item art, vertical/horizontal positioning, 240% zoom, custom background upload/reset, and mobile layout.');
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
