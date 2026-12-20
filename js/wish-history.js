@@ -923,7 +923,6 @@
       weapon:'Weapon Event Wish',
       chronicled:'Chronicled / Special Wish',
       none:'No 5-star drops recorded yet',
-      pulls:'Pull',
       count:'5-star drops'
     } : {
       character:'Ивентовый баннер персонажа I + II',
@@ -931,7 +930,6 @@
       weapon:'Оружейный баннер',
       chronicled:'Хроникальный / специальный баннер',
       none:'В истории пока нет выпадений 5★',
-      pulls:'Крутка',
       count:'выпадений 5★'
     };
     const groups = [
@@ -965,16 +963,23 @@
         group.rows.forEach(pull => {
           const entry = document.createElement('article');
           entry.className = 'wish-lab-five-star-entry';
+          const asset = pullItemAsset(pull);
+          if (asset?.image) {
+            const image = document.createElement('img');
+            image.className = 'wish-lab-five-star-icon';
+            image.src = asset.image;
+            image.alt = '';
+            image.loading = 'lazy';
+            image.decoding = 'async';
+            entry.append(image);
+          }
           const name = document.createElement('strong');
           name.className = 'wish-lab-five-star-name';
           name.textContent = pullDisplayName(pull);
-          const date = document.createElement('time');
-          date.className = 'wish-lab-five-star-date';
-          date.textContent = formatTime(pull.time);
           const pity = document.createElement('span');
           pity.className = 'wish-lab-five-star-pity';
-          pity.textContent = labels.pulls + ' ' + (pull.pity5Partial ? '~' : '') + (pull.pity5 ?? '—');
-          entry.append(name,date,pity);
+          pity.textContent = (pull.pity5Partial ? '~' : '') + (pull.pity5 ?? '—');
+          entry.append(name,pity);
           entries.append(entry);
         });
         section.append(entries);
