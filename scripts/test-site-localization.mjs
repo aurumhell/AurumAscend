@@ -62,7 +62,7 @@ const russianBannerLabels = bannerHistory.slice(
 );
 assert.ok(russianBannerLabels.includes("lightrace: 'Молитва света'"),
   'The Russian banner filter must use the localized Lightrace Wish name.');
-assert.ok(!russianBannerLabels.includes('lightrace:') || russianBannerLabels.includes("lightrace: 'Молитва света'"),
+assert.ok(!russianBannerLabels.includes("lightrace: 'Lightrace'"),
   'The Russian banner labels must not use the English Lightrace name.');
 for (const key of [
   'homeDriveInfoEyebrow','homeDriveInfoTitle','accountEyebrow','emailLabel','accountConnected',
