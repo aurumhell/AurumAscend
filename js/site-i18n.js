@@ -436,7 +436,7 @@
     ]);
     if (!ruResponse.ok || !enResponse.ok) throw new Error('Could not load site language dictionaries.');
     const [ru, en] = await Promise.all([ruResponse.json(), enResponse.json()]);
-    for (const section of ['ui','elements','weapons','nations','categories','materials','weaponStats','weaponCompatibleTypes']) {
+    for (const section of Object.keys(ru).filter(key => Object.prototype.hasOwnProperty.call(en,key))) {
       const ruValues = new Map(flatten(ru[section]).map(([key,value]) => [key,value]));
       const enValues = new Map(flatten(en[section]).map(([key,value]) => [key,value]));
       for (const [key,ruText] of ruValues) addPair(ruText, enValues.get(key));
