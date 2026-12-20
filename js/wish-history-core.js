@@ -411,11 +411,13 @@
     '10000041', // Mona
     '10000042', // Keqing (had a limited banner, but remains in the standard pool)
     '10000069', // Tighnari
-    '10000079'  // Dehya
+    '10000079', // Dehya
+    '10000109'  // Yumemizuki Mizuki (standard since Version 5.5; also appears on Lightrace Wish)
   ]);
   const STANDARD_FIVE_STAR_CHARACTER_NAMES = new Set([
     'джинн','jean','дилюк','diluc','цици','qiqi','мона','mona',
-    'кэцин','keqing','тигнари','tighnari','дэхья','dehya'
+    'кэцин','keqing','тигнари','tighnari','дэхья','dehya',
+    'мидзуки','yumemizuki mizuki','юмэмидзуки мидзуки'
   ].map(normalizeName));
 
   function featuredStatus(pull, archive) {
