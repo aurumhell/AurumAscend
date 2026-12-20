@@ -112,9 +112,18 @@
     const srcs=imageSources(row);
     const image=srcs[0]||'';
     const fallback=srcs.slice(1).join('|');
+    const registered=registeredCharacterAssets[slugKey(row.key)]||registeredCharacterAssets[row.key]||{};
+    const namecard=registered['namecard-background']||registered.namecardBackground||'';
+    const elementColors={Pyro:'#e8755e',Hydro:'#59bfe5',Electro:'#b58be9',Cryo:'#a6dfea',Anemo:'#69cdb5',Geo:'#dcb56c',Dendro:'#8fbe63'};
+    const color=elementColors[row.vision]||'#7398c4';
     const glyph={Pyro:'♨',Hydro:'◇',Electro:'ϟ',Cryo:'❄',Anemo:'〰',Geo:'⬟',Dendro:'❧'}[row.vision]||'✦';
-    return '<div class="directory-character-art" data-fallback="' + esc(fallback) + '" data-glyph="' + glyph + '">' +
-      (image?'<img src="'+esc(image)+'" alt="" loading="lazy" decoding="async">':'<span class="directory-art-glyph">'+glyph+'</span>')+
+    const artClass=namecard?'directory-character-art has-namecard-background':'directory-character-art';
+    return '<div class="'+artClass+'" data-element="'+esc(String(row.vision||'').toLowerCase())+'" style="--directory-element-color:'+color+'" data-fallback="' + esc(fallback) + '" data-glyph="' + glyph + '">' +
+      (image
+        ? '<img class="directory-character-atmosphere" src="'+esc(image)+'" alt="" aria-hidden="true" loading="lazy" decoding="async">'+
+          (namecard?'<img class="directory-character-background" src="'+esc(namecard)+'" alt="" aria-hidden="true" loading="lazy" decoding="async">':'')+
+          '<img class="directory-character-splash" src="'+esc(image)+'" alt="" aria-hidden="true" loading="lazy" decoding="async">'
+        : '<span class="directory-art-glyph">'+glyph+'</span>')+
       '<span class="directory-art-shade"></span><span class="directory-rarity">'+('★'.repeat(Number(row.rarity)||4))+'</span></div>';
   }
   function renderRecent(){
@@ -136,10 +145,30 @@
     root.querySelectorAll('.directory-character-art img').forEach(img=>{
       img.addEventListener('error',()=>{
         const host=img.closest('.directory-character-art');
+        if(!host)return;
+        if(img.classList.contains('directory-character-background')){
+          img.remove();
+          host.classList.remove('has-namecard-background');
+          return;
+        }
+        if(img.classList.contains('directory-character-atmosphere')){
+          img.remove();
+          return;
+        }
         const next=(host.dataset.fallback||'').split('|').filter(Boolean);
-        if(next.length){img.src=next.shift();host.dataset.fallback=next.join('|');}
-        else {img.remove();host.classList.add('no-art');host.insertAdjacentHTML('afterbegin','<span class="directory-art-glyph">'+esc(host.dataset.glyph||'✦')+'</span>');}
-      });
+        if(next.length){
+          const url=next.shift();
+          host.dataset.fallback=next.join('|');
+          img.src=url;
+          const atmosphere=host.querySelector('.directory-character-atmosphere');
+          if(atmosphere)atmosphere.src=url;
+        }else{
+          host.querySelectorAll('.directory-character-atmosphere').forEach(layer=>layer.remove());
+          img.remove();
+          host.classList.add('no-art');
+          host.insertAdjacentHTML('afterbegin','<span class="directory-art-glyph">'+esc(host.dataset.glyph||'✦')+'</span>');
+        }
+      },{once:true});
     });
   }
   function match(row){
