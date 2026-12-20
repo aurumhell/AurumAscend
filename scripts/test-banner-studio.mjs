@@ -33,8 +33,10 @@ for (const value of ['ornate','minimal','crystal','midnight','dawn','aurora']) {
 }
 assert.match(page, /banner-studio-export/);
 assert.match(page, /banner-character-picker/);
-assert.ok(nav.includes("href:'banner-studio.html'"));
-assert.ok(banners.includes('href="banner-studio.html"'));
+assert.ok(!nav.includes("href:'banner-studio.html'"), 'Banner Studio must not appear in shared navigation.');
+assert.ok(!banners.includes('banner-studio-promo'), 'The prominent Banner Studio promotion must stay removed.');
+assert.match(banners, /<a class="banner-studio-secret-link" href="banner-studio\.html">Фанатский инструмент<\/a>/);
+assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
 
 for (const key of [
   'bannerStudioTitle','bannerStudioIntro','bannerStudioFirstHalf','bannerStudioSecondHalf',
