@@ -654,3 +654,10 @@
 
 /* Each banner category gets the full row width for its horizontal drop ribbon. */
 .wish-lab-five-star-summary{grid-template-columns:minmax(0,1fr)}
+
+/* Fate highlights remain visible on top of the pity-range color. */
+.wish-lab-five-star-entry.is-fate-win{border-color:rgba(85,226,151,.9)}
+.wish-lab-five-star-entry.is-fate-loss{border-color:rgba(255,104,132,.92)}
+.wish-lab-five-star-entry.is-fate-guaranteed{border-color:rgba(223,190,115,.9)}
+.wish-lab-five-star-pool .wish-lab-five-star-entry .wish-lab-five-star-pity{color:var(--pity-color,#aebbd2)}
+.wish-lab-five-star-fate-legend .is-unknown{color:#b6c1d5}
