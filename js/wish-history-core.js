@@ -194,7 +194,7 @@
               .replace(/^UI_AvatarIcon_Side_/i,'')
               .replace(/^UI_AvatarIcon_/i,'')
               .replace(/^UI_EquipIcon_/i,'')
-              .replace(/\\.[^.]+$/,'');
+              .split('.')[0];
             return normalizeName(iconToken) === normalizedItemKey;
           } catch {
             return false;
