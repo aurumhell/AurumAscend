@@ -42,15 +42,17 @@ const server = createServer(async (req,res) => {
 const failures = [];
 let corsImageRequests = 0;
 const browser = await chromium.launch({ headless:true });
+const context = await browser.newContext({
+  viewport:{width:1280,height:950},
+  acceptDownloads:true,
+  serviceWorkers:'block'
+});
 try {
   await new Promise((resolveListen,reject) => {
     server.once('error',reject);
     server.listen(port,'127.0.0.1',resolveListen);
   });
-  const page = await browser.newPage({
-    viewport:{width:1280,height:950},
-    acceptDownloads:true
-  });
+  const page = await context.newPage();
   page.on('pageerror',error => failures.push(error.message));
   await page.route('**/*',route => {
     const url = new URL(route.request().url());
@@ -215,6 +217,7 @@ try {
   assert.deepEqual(failures,[],'Unexpected browser errors: ' + failures.join('; '));
   console.log('Banner Studio browser test passed: Supabase catalog, thumbnail picker, four frames, adjustments, themes, localization, PNG export, manual material selection, clean item art, vertical/horizontal positioning, 240% zoom, custom background upload/reset, and mobile layout.');
 } finally {
+  await context.close();
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
 }
