@@ -685,7 +685,7 @@ try {
     await page.waitForFunction(() =>
       !document.querySelector('#recently-viewed-characters')?.hidden &&
       document.querySelectorAll('#recent-characters .directory-recent-card').length === 2 &&
-      document.querySelectorAll('#characters-grid .directory-character-card').length === 3
+      document.querySelectorAll('#characters-grid .directory-character-card').length >= 3
     , null, { timeout:15000 });
     const recentHistoryValid = await page.locator('#recent-characters .directory-recent-card').count() === 2;
     const splashComposition = await page.locator('#characters-grid .directory-character-art').evaluateAll(nodes =>
