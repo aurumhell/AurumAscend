@@ -307,7 +307,7 @@
     "bannerStudioBackgroundInvalid": "Выбери корректное изображение PNG, JPG или WebP.",
     "bannerStudioBackgroundTooLarge": "Размер изображения не должен превышать 12 МБ.",
     "bannerStudioExport": "Скачать композицию PNG",
-    "bannerStudioExportSize": "3200 × 1280 px · высокое разрешение",
+    "bannerStudioExportSize": "3200 × 1600 px · высокое разрешение",
     "bannerStudioLoading": "Загружаем каталог персонажей и изображения…",
     "bannerStudioSourceSupabase": "Каталог Supabase подключён · персонажей: {count}",
     "bannerStudioFallbackApi": "Supabase недоступен. Используется резервный каталог API.",
@@ -343,7 +343,14 @@
     "bannerStudioDefaultTitle": "Композиция баннеров",
     "bannerStudioExportSuccess": "PNG-композиция скачана.",
     "bannerStudioExportFailed": "Не удалось создать PNG-композицию. Попробуй ещё раз.",
-    "bannerStudioCta": "Открыть конструктор баннеров"
+    "bannerStudioCta": "Открыть конструктор баннеров",
+    "bannerStudioPositionVertical": "Положение по вертикали",
+    "bannerStudioDecorStyle": "Предметы для украшения",
+    "bannerStudioDecorGems": "Кристаллы",
+    "bannerStudioDecorBooks": "Книги талантов",
+    "bannerStudioDecorFlowers": "Растения и цветы",
+    "bannerStudioDecorTrophies": "Реликвии",
+    "bannerStudioDecorMixed": "Смешанные предметы"
   },
   "elements": {
     "Anemo": "Анемо",
