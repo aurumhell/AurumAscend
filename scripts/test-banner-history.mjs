@@ -44,7 +44,8 @@ assert.ok(mizukiWish, 'Yumemizuki Mizuki must appear as a limited 5-star in the 
 assert.equal(mizukiWish.version,'5.4');
 const bannerHistoryScript = await readFile(new URL('../js/banner-history.js', import.meta.url), 'utf8');
 assert.match(bannerHistoryScript,/buildCharacterIconIndex/);
-assert.match(bannerHistoryScript,/characterIconIndex\\.get\\(normalizeAssetName\\(name\\)\\)/);
+assert.ok(bannerHistoryScript.includes("characterIconIndex.get(normalizeAssetName(name))"),
+  'Historical character names must resolve to their local catalogue portraits.');
 
 assert.deepEqual(data.counts, { character:194, weapon:109, chronicled:7, lightrace:1 });
 assert.equal(new Set(records.map(record => record.id)).size, records.length, 'Banner record IDs must be unique');
