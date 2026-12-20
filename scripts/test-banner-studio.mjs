@@ -103,9 +103,14 @@ assert.ok(script.includes("'600 58px Cinzel, Georgia, serif'"), 'The composition
 assert.ok(script.includes("ctx.fillText('@aurumhell',width/2"), 'The centered creator signature must be @aurumhell.');
 assert.ok(script.includes('drawElementMedallion'), 'Element icons must appear next to each character name in classic exports.');
 assert.ok(script.includes('drawElementalFrame'), 'The elemental arch style must render its own tapered frame and element emblem.');
+assert.ok(script.includes('function elementalFrameSvg'), 'The detailed ornamental frame must use a reusable vector template.');
+assert.ok(script.includes('loadElementalFrameImage'), 'PNG export must use the same SVG frame artwork as the live preview.');
+assert.ok(page.includes('data-slot-elemental-art'), 'Each live frame must have the shared SVG artwork layer.');
+assert.ok(!styles.includes('clip-path:polygon('), 'The elemental arch must not fall back to a polygon mask.');
 assert.ok(script.includes('★★★★★'), 'The elemental arch style must include five gold rarity stars.');
 assert.ok(script.includes("font.match(/([0-9]+)px/i)"), 'Canvas text fitting must parse pixel size, not the font weight.');
 assert.ok(script.includes("'600 28px Cinzel, Georgia, serif'"), 'Half headings must be larger and readable.');
+assert.ok(script.includes("'800 44px Manrope, sans-serif'"), 'The new frame must render five large stars in PNG.');
 assert.ok(script.includes("const telegram = el.exportFormat.value === 'telegram'"), 'The editor must expose a dedicated Telegram portrait export.');
 assert.ok(script.includes('const width = telegram ? 2400 : 3200'));
 assert.ok(script.includes('const height = telegram ? 3000 : 1600'));
