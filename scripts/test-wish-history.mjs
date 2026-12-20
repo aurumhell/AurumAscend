@@ -133,8 +133,37 @@ assert.deepEqual(crossBannerStatus.pulls.map(p=>p.featuredStatus),
      name:'Qiqi',item_type:'Character',rank_type:'5',item_id:'10000035'}
  ],fallbackArchive);
  assert.deepEqual(legacyLimitedStatus.pulls.map(p=>p.featuredStatus),
-   ['featured','featured','featured','featured','featured','off-banner','off-banner'],
+   ['featured','featured','featured','off-banner','featured','off-banner','off-banner'],
    'Limited event characters must not be shown as losses; standard 5-stars remain losses except during their own active banner.');
+ 
+ // Mizuki was limited on her own Version 5.4 banner, then entered the standard pool
+ // from Version 5.5 onward. The active 5.4 banner takes priority over her standard ID.
+ const mizukiDebutBanner = Core.summarize([
+   {id:'408',uid:'700000001',gacha_type:'301',time:'2025-02-20 12:00:00',
+     name:'Yumemizuki Mizuki',item_type:'Character',rank_type:'5',item_id:'10000109'}
+ ],fallbackArchive);
+ assert.equal(mizukiDebutBanner.pulls[0].featuredStatus,'featured',
+   'Mizuki is featured on her own Version 5.4 character banner.');
+
+ const mizukiAfter54 = Core.summarize([
+   {id:'409',uid:'700000001',gacha_type:'301',time:'2026-12-20 12:00:00',
+     name:'Yumemizuki Mizuki',item_type:'Character',rank_type:'5',item_id:'10000109'}
+ ],fallbackArchive);
+ assert.equal(mizukiAfter54.pulls[0].featuredStatus,'off-banner',
+   'Mizuki must be treated as a standard character on character-event wishes after Version 5.4.');
+
+ // Lightrace Wish shares the Chronicled Wish pity pool; Mizuki remains an eligible
+ // Lightrace item rather than being pulled into the ordinary character-event group.
+ const mizukiLightrace = Core.summarize([
+   {id:'410',uid:'700000001',gacha_type:'500',time:'2026-07-10 12:00:00',
+     name:'Yumemizuki Mizuki',item_type:'Character',rank_type:'5',item_id:'10000109'}
+ ],fallbackArchive);
+ assert.equal(mizukiLightrace.pulls[0].poolType,'chronicled',
+   'Mizuki on Lightrace Wish must use the shared Chronicled/Lightrace pity pool.');
+ assert.equal(mizukiLightrace.pulls[0].featuredStatus,'unknown',
+   'Lightrace Wish must not be interpreted as a character-event 50/50.');
+ assert.equal(mizukiLightrace.fiveStarDrops.chronicled.length,1);
+
 
 
 
