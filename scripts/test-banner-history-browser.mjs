@@ -57,6 +57,12 @@ try {
         body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#263e61"/><path d="M14 48 47 15l4 4-33 33z" fill="#d8bd83"/><path d="m8 56 10-10 5 5-10 10z" fill="#82d8e6"/></svg>'
       });
     }
+    if (url.hostname === 'enka.network' && url.pathname.startsWith('/ui/UI_AvatarIcon_Side_')) {
+      return route.fulfill({
+        status:200,contentType:'image/svg+xml',
+        body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="#263e61"/><circle cx="32" cy="24" r="13" fill="#d8bd83"/><path d="M8 62c2-17 13-25 24-25s22 8 24 25" fill="#82d8e6"/></svg>'
+      });
+    }
     if (['enka.network','gi.yatta.moe','upload-os-bbs.mihoyo.com','genshin.jmp.blue'].includes(url.hostname)) {
       return route.fulfill({ status:404, body:'not found' });
     }
@@ -128,6 +134,32 @@ try {
   await page.waitForFunction(() => document.querySelector('#banner-history-results')?.dataset.resultCount === '1');
   assert.equal(await page.locator('.banner-history-card').count(), 1);
   assert.match(await page.locator('.banner-history-item-name').first().textContent(), /Анастасия/);
+
+  await page.locator('#banner-history-search').fill('Мидзуки');
+  await page.waitForFunction(() => document.querySelector('#banner-history-results')?.dataset.resultCount === '1');
+  assert.match(await page.locator('.banner-history-item-name').first().textContent(),/Мидзуки/);
+  const mizukiPortrait = page.locator('.banner-history-item-art img').first();
+  await mizukiPortrait.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => {
+    const image=document.querySelector('.banner-history-item-art img');
+    return image && image.complete && image.naturalWidth > 0;
+  });
+  assert.ok((await mizukiPortrait.getAttribute('src')).includes('enka.network/ui/UI_AvatarIcon_Side_Mizuki.png'),
+    'Mizuki 5-star banner portrait should resolve directly from the local wish asset catalogue.');
+
+  for (const name of ['Лань Янь','Оророн','Линетт','Юнь Цзинь','Кирара','Тома','Янь Фэй','Ноэлль','Эмбер']) {
+    await page.locator('#banner-history-search').fill(name);
+    await page.waitForFunction(expected => Number(document.querySelector('#banner-history-results')?.dataset.resultCount) > 0,name);
+    const portrait = page.locator('.banner-history-chip.is-character img').first();
+    await portrait.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const image=document.querySelector('.banner-history-chip.is-character img');
+      return image && image.complete && image.naturalWidth > 0;
+    });
+    assert.match(await page.locator('.banner-history-chip.is-character').first().textContent(),new RegExp(name));
+    assert.ok((await portrait.getAttribute('src')).includes('enka.network/ui/UI_AvatarIcon_Side_'),
+      name + ' 4-star portrait should resolve from the local wish asset catalogue.');
+  }
 
   await page.locator('#banner-history-search').fill('');
   await page.locator('[data-history-type="weapon"]').click();
