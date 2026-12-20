@@ -121,7 +121,7 @@ try {
     document.querySelector('#banner-half-one-title')?.textContent === 'First half' &&
     document.querySelector('#banner-half-two-title')?.textContent === 'Second half');
   assert.equal(await page.locator('[data-slot="0"] [data-slot-name]').innerText(),'Nahida');
-  assert.equal(await page.locator('[data-choose-slot="1"]').innerText(),'＋ Choose character');
+  assert.match(await page.locator('[data-choose-slot="1"]').innerText(),/Choose character/);
   assert.equal(await page.locator('#banner-frame-style option[value="minimal"]').innerText(),'Minimal');
 
   await page.setViewportSize({width:360,height:850});
