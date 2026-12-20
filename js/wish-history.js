@@ -490,11 +490,13 @@
     });
     updateResults();
     activateMainTab('pulls');
-    showMessage(ui.importMessage,'Добавлено ' + Math.max(0,merged.length-current.pulls.length).toLocaleString('ru-RU') +
+    const added = Math.max(0,merged.length-current.pulls.length);
+    showMessage(ui.importMessage,'Добавлено ' + added.toLocaleString('ru-RU') +
       ' новых записей из «' + label + '». Всего сохранено: ' + merged.length.toLocaleString('ru-RU') +
       '. Пропущено строк: ' + incoming.skipped + '.','success');
     ui.json.value = '';
     ui.file.value = '';
+    return {added,total:merged.length,skipped:incoming.skipped};
   }
 
   async function loadFile(file) {
@@ -1119,7 +1121,7 @@
         pendingPaimonImport.source, account, pendingPaimonImport.lookups
       );
       if (!converted.rows.length) throw new Error('В выбранном аккаунте не найдено корректных записей о молитвах.');
-      await importRawRows(
+      const result = await importRawRows(
         converted.rows,
         converted.uid,
         'Paimon.moe · UID ' + converted.uid
@@ -1128,8 +1130,9 @@
       pendingPaimonImport = null;
       showMessage(ui.importMessage,
         'Импорт Paimon.moe завершён. Добавлено записей: ' +
-        converted.rows.length.toLocaleString('ru-RU') + '. Пропущено: ' +
-        converted.skipped.toLocaleString('ru-RU') + '.',
+        result.added.toLocaleString('ru-RU') + ' · Всего: ' +
+        result.total.toLocaleString('ru-RU') + '. Пропущено: ' +
+        result.skipped.toLocaleString('ru-RU') + '.',
         'success');
     } catch (error) {
       showMessage(ui.importMessage,error.message || 'Не удалось импортировать аккаунт Paimon.moe.','error');
