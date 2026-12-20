@@ -838,27 +838,51 @@
 
   function renderDropCards() {
     if (!currentSummary) return;
-    const eligiblePulls = currentSummary.pulls.filter(pull =>
-      pull.rarity === 5 ||
-      (pull.rarity === 4 && !['character','weapon','standard'].includes(pull.poolType))
-    );
-    ui.dropCount.textContent = eligiblePulls.length.toLocaleString('ru-RU') + ' легендарных / редких выпадений';
+    // The featured-drop panel contains only legendary (5★) items in every wish type.
+    const eligiblePulls = currentSummary.pulls.filter(pull=>pull.rarity === 5);
+    ui.dropCount.textContent = eligiblePulls.length.toLocaleString('ru-RU') + ' легендарных выпадений';
     ui.dropCards.replaceChildren();
 
     if (!eligiblePulls.length) {
       const empty = document.createElement('p');
       empty.className = 'wish-lab-chart-note';
-      empty.textContent = 'Пока нет 5★ предметов на ивентовых, оружейном или стандартном баннере и нет редких выпадений в остальных пулах.';
+      empty.textContent = 'В истории пока нет легендарных (5★) выпадений.';
       ui.dropCards.append(empty);
       ui.loadMoreDrops.hidden = true;
       return;
     }
 
-    // Core.summarize returns rows from oldest to newest; render them in that exact sequence.
-    const cards = document.createElement('div');
-    cards.className = 'wish-lab-banner-group-cards';
-    eligiblePulls.forEach(pull=>cards.append(createDropCard(pull)));
-    ui.dropCards.append(cards);
+    // Keep distinct event/banner runs in their own sections: character event,
+    // standard, chronicled/special (including lightrace), and weapon wishes.
+    const groups = new Map();
+    eligiblePulls.forEach(pull=>{
+      const banner = pullBannerInfo(pull);
+      if (!groups.has(banner.key)) groups.set(banner.key,{banner,pulls:[],earliest:Infinity});
+      const group = groups.get(banner.key);
+      group.pulls.push(pull);
+      group.earliest = Math.min(group.earliest,pull.timestamp || 0);
+    });
+
+    const orderedGroups = Array.from(groups.values()).sort((a,b)=>
+      a.earliest-b.earliest || String(a.banner.sortDate).localeCompare(String(b.banner.sortDate))
+    );
+    orderedGroups.forEach(group=>{
+      const section = document.createElement('section');
+      section.className = 'wish-lab-banner-group is-' + (group.pulls[0].poolType || 'unknown');
+      const heading = document.createElement('div');
+      heading.className = 'wish-lab-banner-group-heading';
+      heading.innerHTML =
+        '<div><span class="wish-lab-banner-group-type">' + escapeHtml(group.banner.typeLabel) + '</span>' +
+        '<h4>' + escapeHtml(group.banner.title) + '</h4>' +
+        (group.banner.dateRange ? '<p>' + escapeHtml(group.banner.dateRange) + '</p>' : '') +
+        '</div><span class="wish-lab-banner-group-count">' +
+        group.pulls.length.toLocaleString('ru-RU') + ' легендарных выпадений</span>';
+      const cards = document.createElement('div');
+      cards.className = 'wish-lab-banner-group-cards';
+      group.pulls.sort((a,b)=>a.timestamp-b.timestamp).forEach(pull=>cards.append(createDropCard(pull)));
+      section.append(heading,cards);
+      ui.dropCards.append(section);
+    });
     ui.loadMoreDrops.hidden = true;
   }
 
