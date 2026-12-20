@@ -542,3 +542,19 @@
   .wish-lab-paimon-picker .wish-lab-actions { display: grid; }
   .wish-lab-paimon-picker .wish-lab-button { width: 100%; }
 }
+
+.wish-lab-five-star-summary-panel{padding:22px;margin-bottom:20px}
+.wish-lab-five-star-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.wish-lab-five-star-summary-group{min-width:0;padding:16px;border:1px solid rgba(229,194,123,.19);border-radius:12px;background:rgba(8,15,37,.28)}
+.wish-lab-five-star-summary-group-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.wish-lab-five-star-summary-group-head h4{margin:0;color:#e8d5a9;font:700 12px Manrope,sans-serif;line-height:1.45}
+.wish-lab-five-star-summary-group-head span{flex:none;color:var(--wl-muted);font-size:10px;font-weight:800}
+.wish-lab-five-star-summary-empty{margin:0;color:#8492b1;font-size:11px;line-height:1.6}
+.wish-lab-five-star-entry-list{display:grid;gap:8px}
+.wish-lab-five-star-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;border:1px solid rgba(183,197,238,.1);border-radius:9px;background:rgba(255,255,255,.025)}
+.wish-lab-five-star-entry-copy{min-width:0}
+.wish-lab-five-star-entry-name{display:block;overflow-wrap:anywhere;color:#f1e4c7;font-size:12px;font-weight:800;line-height:1.4}
+.wish-lab-five-star-entry-meta{display:block;margin-top:3px;color:#95a3c2;font-size:9px;line-height:1.5}
+.wish-lab-five-star-entry-pity{min-width:48px;text-align:center;padding:7px 8px;border:1px solid rgba(229,194,123,.32);border-radius:8px;background:rgba(229,194,123,.1);color:var(--wl-gold);font:800 17px Oswald,Manrope,sans-serif}
+.wish-lab-five-star-entry-pity small{display:block;margin-top:1px;color:#b8a77f;font:700 8px Manrope,sans-serif;white-space:nowrap}
+@media(max-width:760px){.wish-lab-five-star-summary-grid{grid-template-columns:1fr}.wish-lab-five-star-summary-panel{padding:17px}.wish-lab-five-star-summary-group{padding:13px}}
