@@ -181,3 +181,20 @@
 .banner-material-picker-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #ffffff12}.banner-material-picker-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #banner-material-selected-count{color:#a6e3dd;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.banner-material-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.banner-material-picker-card{min-height:105px;padding:8px 5px}.banner-material-picker-card img{width:50px;height:50px}}
+
+
+/* Editorial typography and clearer labels for share-ready compositions. */
+.banner-studio-half-heading{gap:16px;margin-bottom:18px}
+.banner-studio-half-index{width:52px;height:52px;flex-basis:52px;border-radius:16px;font-size:18px;box-shadow:0 7px 20px #0003,0 0 18px #d9bd8315}
+.banner-studio-half-heading .eyebrow{font-size:10px;letter-spacing:.2em}
+.banner-studio-half-heading h2{font-size:clamp(25px,3vw,32px);letter-spacing:.015em;text-shadow:0 3px 18px #0008}
+.banner-studio-half-rule{height:2px;opacity:.9}
+.banner-studio-frame{border-radius:16px;box-shadow:inset 0 0 0 5px #0613296b,inset 0 0 48px #061329ad,0 12px 30px #0003}
+.banner-studio-frame-copy{left:16px;right:14px;bottom:15px;gap:6px;padding:13px 10px 6px 12px;border-left:2px solid #d9c18a99;border-radius:0 10px 10px 0;background:linear-gradient(90deg,#07152ebd,#07152e40 82%,transparent);backdrop-filter:blur(2px)}
+.banner-studio-frame-copy small{font-size:10px;letter-spacing:.2em}
+.banner-studio-frame-copy h3{max-width:100%;font-size:clamp(22px,2.1vw,28px);line-height:1.15}
+.banner-studio-frame-copy>[data-slot-element]{font-size:11px}
+.banner-studio-stars{font-size:12px}
+.banner-studio-material-art{width:17%;max-width:56px;filter:drop-shadow(0 0 9px #e6d39ab8) drop-shadow(0 3px 5px #000c)}
+@media(max-width:760px){.banner-studio-half-heading h2{font-size:clamp(24px,3.8vw,30px)}.banner-studio-frame-copy h3{font-size:clamp(23px,3.4vw,27px)}}
+@media(max-width:520px){.banner-studio-half-index{width:46px;height:46px;flex-basis:46px}.banner-studio-frame-copy h3{font-size:25px}}
