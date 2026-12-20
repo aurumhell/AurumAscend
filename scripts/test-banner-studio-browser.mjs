@@ -85,6 +85,8 @@ try {
   );
   assert.equal(await page.locator('.banner-studio-slot').count(),4,'The editor must keep exactly four slots.');
   assert.equal(await page.locator('.banner-studio-frame').count(),4,'The editor must render exactly four frames.');
+  const columns = await page.locator('.banner-studio-slot-grid').evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length);
+  assert.equal(columns,4,'The four banner frames must be laid out in one horizontal row.');
   assert.equal(await page.locator('#banner-half-one-title').innerText(),'Первая половина');
   assert.equal(await page.locator('#banner-half-two-title').innerText(),'Вторая половина');
   assert.equal(await page.locator('#banner-studio-export').isEnabled(),true);
@@ -109,12 +111,23 @@ try {
   await page.locator('#banner-background-style').selectOption('aurora');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-frame-style'),'crystal');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-background-style'),'aurora');
+  await page.locator('#banner-background-upload').setInputFiles({
+    name:'custom-background.png',
+    mimeType:'image/png',
+    buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=','base64')
+  });
+  await page.waitForFunction(() => document.querySelector('#banner-studio-preview')?.classList.contains('has-custom-background'));
+  assert.equal(await page.locator('#banner-background-reset').isVisible(),true);
 
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#banner-studio-export').click();
   const download = await downloadPromise;
   assert.equal(download.suggestedFilename(),'aurumascend-banner-composition.png');
   await page.waitForFunction(() => document.querySelector('#banner-studio-result')?.textContent.includes('PNG-композиция скачана'));
+
+  await page.locator('#banner-background-reset').click();
+  assert.equal(await page.locator('#banner-studio-preview').evaluate(node => node.classList.contains('has-custom-background')),false);
+  assert.equal(await page.locator('#banner-background-reset').isVisible(),false);
 
   await page.locator('#language-select').selectOption('en');
   await page.waitForFunction(() => document.documentElement.lang === 'en' &&
@@ -131,7 +144,7 @@ try {
   }));
   assert.ok(overflow.page <= overflow.viewport,'Banner Studio has horizontal overflow on mobile: ' + JSON.stringify(overflow));
   assert.deepEqual(failures,[],'Unexpected browser errors: ' + failures.join('; '));
-  console.log('Banner Studio browser test passed: Supabase catalog, thumbnail picker, four frames, adjustments, themes, localization, PNG export, and mobile layout.');
+  console.log('Banner Studio browser test passed: Supabase catalog, thumbnail picker, four frames, adjustments, themes, localization, PNG export, custom background upload/reset, and mobile layout.');
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
