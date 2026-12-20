@@ -129,7 +129,7 @@ assert.match(privacy, /UIGF 4\.2 JSON/);
 assert.match(privacy, /одноразовый код подтверждения электронной почты/);
 assert.match(privacy, /one-time email confirmation\/sign-in code/i);
 assert.match(styles, /my-import-box/);
-assert.match(worker, /aurumascend-shell-v14/);
+assert.match(worker, /const CACHE_VERSION = 'aurumascend-shell-v\d+'/);
 
 
 const importCatalog = [
