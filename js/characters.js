@@ -206,7 +206,7 @@
     Object.assign(image.style,{
       width:imageWidth+'px',height:imageHeight+'px',
       left:left+'px',top:top+'px',right:'auto',bottom:'auto',
-      padding:'0',objectFit:'fill'
+      padding:'0',objectFit:'fill',maxWidth:'none',maxHeight:'none'
     });
     image.dataset.artworkPixels=sourceWidth+'x'+sourceHeight;
     image.dataset.visibleArtworkBounds=[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',');
