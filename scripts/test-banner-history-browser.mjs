@@ -129,6 +129,37 @@ try {
   assert.equal(await page.locator('.banner-history-card').count(), 1);
   assert.match(await page.locator('.banner-history-item-name').first().textContent(), /Анастасия/);
 
+  const bannerIconCases = [
+    {query:'Мидзуки',token:'Mizuki',kind:'five'},
+    {query:'Лань Янь',token:'Lanyan',kind:'four'},
+    {query:'Оророн',token:'Olorun',kind:'four'},
+    {query:'Линетт',token:'Linette',kind:'four'},
+    {query:'Юнь Цзинь',token:'Yunjin',kind:'four'},
+    {query:'Кирара',token:'Momoka',kind:'four'},
+    {query:'Тома',token:'Tohma',kind:'four'},
+    {query:'Янь Фэй',token:'Feiyan',kind:'four'},
+    {query:'Ноэлль',token:'Noel',kind:'four'},
+    {query:'Эмбер',token:'Ambor',kind:'four'}
+  ];
+  for (const item of bannerIconCases) {
+    await page.locator('#banner-history-search').fill(item.query);
+    await page.waitForFunction(() => Number(document.querySelector('#banner-history-results')?.dataset.resultCount) > 0);
+    const card = page.locator('.banner-history-card').first();
+    await card.scrollIntoViewIfNeeded();
+    let icon;
+    if (item.kind === 'five') {
+      icon = card.locator('.banner-history-item-art img').first();
+    } else {
+      const pool = card.locator('.banner-history-pool-details').first();
+      if (await pool.count() && !(await pool.evaluate(node => node.open))) await pool.locator('summary').click();
+      icon = card.locator('.banner-history-chip.is-character').filter({hasText:item.query}).locator('img').first();
+    }
+    await icon.waitFor({state:'attached'});
+    const source = await icon.getAttribute('src');
+    assert.ok(source?.includes('UI_AvatarIcon_' + item.token + '.webp'),
+      'Wrong or missing official banner portrait for ' + item.query + ': ' + source);
+  }
+
   await page.locator('#banner-history-search').fill('');
   await page.locator('[data-history-type="weapon"]').click();
   await page.waitForFunction(() => document.querySelector('#banner-history-results')?.dataset.resultCount === '109');
