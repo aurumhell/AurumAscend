@@ -16,8 +16,11 @@
   const page = document.body?.dataset.page || 'home';
   const active = page === 'weapon' ? 'weapons' : page === 'character-detail' ? 'characters' : page;
   const readLanguage = () => {
-    try { return window.AurumI18n?.getLanguage?.() || localStorage.getItem('aurumascend-language') || 'ru'; }
-    catch { return 'ru'; }
+    try {
+      const saved = localStorage.getItem('aurumascend-language');
+      if (saved === 'en' || saved === 'ru') return saved;
+    } catch {}
+    return window.AurumI18n?.getLanguage?.() === 'en' ? 'en' : 'ru';
   };
   let language = readLanguage() === 'en' ? 'en' : 'ru';
   header.className = 'topbar aurum-topbar';
@@ -106,7 +109,12 @@
     language = picker.value === 'en' ? 'en' : 'ru';
     try { localStorage.setItem('aurumascend-language', language); } catch {}
     if (window.AurumI18n?.setLanguage) window.AurumI18n.setLanguage(language);
-    else document.dispatchEvent(new CustomEvent('aurum-language-change', {detail:{language}}));
+    if (window.AurumSiteI18n?.getLanguage?.() !== language) {
+      if (window.AurumSiteI18n?.setLanguage) window.AurumSiteI18n.setLanguage(language);
+      else if (!window.AurumI18n?.setLanguage) {
+        document.dispatchEvent(new CustomEvent('aurum-language-change', {detail:{language}}));
+      }
+    }
     renderNav();
   });
   document.addEventListener('aurum-language-change', event => {
