@@ -690,6 +690,7 @@ try {
     const recentHistoryValid = await page.locator('#recent-characters .directory-recent-card').count() === 2;
     const splashComposition = await page.locator('#characters-grid .directory-character-art').evaluateAll(nodes =>
       nodes.map(node => ({
+        key:(node.closest('a')?.getAttribute('href')||'').split('name=')[1]||'',
         element:node.dataset.element,
         hasNamecard:node.classList.contains('has-namecard-background'),
         background:node.querySelector('.directory-character-background')?.getAttribute('src') || '',
@@ -698,15 +699,17 @@ try {
         foregroundFit:getComputedStyle(node.querySelector('.directory-character-splash')).objectFit
       }))
     );
+    const nahidaSplash = splashComposition.find(item=>item.key==='nahida');
+    const amberSplash = splashComposition.find(item=>item.key==='amber');
     const namecardCompositionValid =
-      splashComposition[0]?.hasNamecard &&
-      splashComposition[0]?.background.includes('/characters/nahida/namecard-background.webp') &&
-      splashComposition[0]?.atmosphere.includes('/characters/nahida/splash-art.webp') &&
-      splashComposition[0]?.splash.includes('/characters/nahida/splash-art.webp') &&
-      splashComposition[0]?.foregroundFit === 'contain' &&
-      splashComposition[2]?.hasNamecard === false &&
-      splashComposition[2]?.atmosphere.includes('/characters/amber/splash-art.webp') &&
-      splashComposition[2]?.splash.includes('/characters/amber/splash-art.webp');
+      nahidaSplash?.hasNamecard &&
+      nahidaSplash?.background.includes('/characters/nahida/namecard-background.webp') &&
+      nahidaSplash?.atmosphere.includes('/characters/nahida/splash-art.webp') &&
+      nahidaSplash?.splash.includes('/characters/nahida/splash-art.webp') &&
+      nahidaSplash?.foregroundFit === 'contain' &&
+      amberSplash?.hasNamecard === false &&
+      amberSplash?.atmosphere.includes('/characters/amber/splash-art.webp') &&
+      amberSplash?.splash.includes('/characters/amber/splash-art.webp');
     await page.locator('#clear-recent-characters').click();
     await page.waitForFunction(() => document.querySelector('#recently-viewed-characters')?.hidden === true);
     const recentHistoryClearValid = await page.evaluate(() => localStorage.getItem('aurumascend-character-recent') === null);
