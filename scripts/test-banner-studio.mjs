@@ -28,7 +28,7 @@ assert.equal((page.match(/class="banner-studio-frame"/g) || []).length, 4,
   'The page must always render exactly four decorative frames.');
 assert.ok(page.indexOf('ui.bannerStudioFirstHalf') < page.indexOf('data-slot="0"'));
 assert.ok(page.indexOf('ui.bannerStudioSecondHalf') < page.indexOf('data-slot="2"'));
-for (const value of ['ornate','minimal','crystal','midnight','dawn','aurora']) {
+for (const value of ['ornate','minimal','crystal','elemental','midnight','dawn','aurora']) {
   assert.ok(page.includes('value="' + value + '"'), 'Missing visual variant: ' + value);
 }
 assert.match(page, /banner-studio-export/);
@@ -41,7 +41,7 @@ assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
 for (const key of [
   'bannerStudioTitle','bannerStudioIntro','bannerStudioFirstHalf','bannerStudioSecondHalf',
   'bannerStudioChooseCharacter','bannerStudioExport','bannerStudioSourceSupabase',
-  'bannerStudioExportSuccess','bannerStudioCta','bannerStudioPosition','bannerStudioFrameCrystal'
+  'bannerStudioExportSuccess','bannerStudioCta','bannerStudioPosition','bannerStudioFrameCrystal','bannerStudioFrameElemental'
 ]) {
   assert.ok(ru.ui[key], 'Missing Russian Banner Studio translation: ' + key);
   assert.ok(en.ui[key], 'Missing English Banner Studio translation: ' + key);
@@ -63,6 +63,8 @@ assert.match(page, /id="banner-decoration-style"/);
 assert.equal((page.match(/data-frame-materials/g)||[]).length,4);
 assert.match(page, /id="banner-composition-format"/);
 assert.equal((page.match(/data-slot-element-icon-wrap/g)||[]).length,4);
+assert.equal((page.match(/data-slot-elemental-mark/g)||[]).length,4);
+assert.equal((page.match(/data-slot-elemental-icon/g)||[]).length,4);
 assert.ok(page.includes('data-i18n="ui.bannerStudioFormatTelegram"'));
 assert.match(styles, /aspect-ratio:\.65\/1/);
 assert.match(styles, /banner-studio-material-token/);
@@ -96,7 +98,9 @@ assert.ok(script.includes('releaseCanvasImage'), 'Decoded image resources must b
 assert.ok(script.includes("'600 54px Cinzel, Georgia, serif'"), 'Character names in the PNG must be prominent and readable.');
 assert.ok(script.includes("'600 58px Cinzel, Georgia, serif'"), 'The composition title must be centered and prominent.');
 assert.ok(script.includes("ctx.fillText('@aurumhell',width/2"), 'The centered creator signature must be @aurumhell.');
-assert.ok(script.includes('drawElementMedallion'), 'Element icons must appear next to each character name in exports.');
+assert.ok(script.includes('drawElementMedallion'), 'Element icons must appear next to each character name in classic exports.');
+assert.ok(script.includes('drawElementalFrame'), 'The elemental arch style must render its own tapered frame and element emblem.');
+assert.ok(script.includes('★★★★★'), 'The elemental arch style must include five gold rarity stars.');
 assert.ok(script.includes("font.match(/([0-9]+)px/i)"), 'Canvas text fitting must parse pixel size, not the font weight.');
 assert.ok(script.includes("'600 28px Cinzel, Georgia, serif'"), 'Half headings must be larger and readable.');
 assert.ok(script.includes("const telegram = el.exportFormat.value === 'telegram'"), 'The editor must expose a dedicated Telegram portrait export.');
