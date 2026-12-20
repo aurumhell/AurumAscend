@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html account.html my-teyvat.html offline.html manifest.webmanifest service-worker.js privacy-policy.html google8bf8b021d55e0a6a.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-history.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
+          cp index.html account.html my-teyvat.html offline.html manifest.webmanifest service-worker.js privacy-policy.html google8bf8b021d55e0a6a.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-history.html banner-studio.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
           cp avatar.png tsaritsa-icon.png danica-icon.webp Silverdawn-splash-art.webp _site/
           cp -R css js assets i18n data _site/
           mkdir -p _site/scripts
@@ -40,6 +40,10 @@ jobs:
           echo "Files prepared for GitHub Pages:"
           find _site -maxdepth 2 -type f | sort
           test -s _site/wish-history.html
+          test -s _site/banner-studio.html
+          test -s _site/css/banner-studio.css
+          test -s _site/js/banner-studio.js
+          node --check _site/js/banner-studio.js
           test -s _site/js/wish-history.js
           test -s _site/js/wish-history-core.js
           test -s _site/js/google-drive-config.js
@@ -76,6 +80,7 @@ jobs:
           node scripts/test-my-teyvat.mjs
           node scripts/test-my-teyvat-wish-import.mjs
           node scripts/test-site-localization.mjs
+          node scripts/test-banner-studio.mjs
           node scripts/test-site-polish.mjs
           test -s _site/card.html
           test -s _site/weapons.html
