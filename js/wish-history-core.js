@@ -461,7 +461,11 @@
         )
       );
       if (wasLimitedEventCharacter) return 'featured';
-      return records.length ? 'off-banner' : 'unknown';
+      // On a character-event wish, an off-banner 5-star is a member of the
+      // standard roster. Never turn an unrecognised event-character name or
+      // an archive language mismatch into a 50/50 loss.
+      if (records.length && (!pull.itemType || pull.itemType === 'character')) return 'featured';
+      return 'unknown';
     }
 
     if (!records.length) return 'unknown';
