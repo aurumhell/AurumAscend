@@ -3,11 +3,13 @@ import { readFile } from 'node:fs/promises';
 
 const read = async path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const readJson = async path => JSON.parse(await read(path));
-const [ru, en, siteI18n, serviceWorker] = await Promise.all([
+const [ru, en, siteI18n, serviceWorker, languageLoader, siteNav] = await Promise.all([
   readJson('i18n/ru.json'),
   readJson('i18n/en.json'),
   read('js/site-i18n.js'),
-  read('service-worker.js')
+  read('service-worker.js'),
+  read('js/i18n.js'),
+  read('js/site-nav.js')
 ]);
 
 function flatten(value, prefix = '', target = []) {
@@ -23,7 +25,7 @@ function getPath(object, path) {
   return path.split('.').reduce((value, key) => value?.[key], object);
 }
 
-const paritySections = ['ui','elements','weapons','nations','categories','weaponStats','weaponCompatibleTypes'];
+const paritySections = Object.keys(ru).filter(section => Object.prototype.hasOwnProperty.call(en,section));
 let translationKeys = 0;
 for (const section of paritySections) {
   const ruKeys = new Set(flatten(ru[section]));
@@ -47,12 +49,17 @@ const privacy = await read('privacy-policy.html');
 assert.match(privacy, /id="russian" lang="ru"/);
 assert.match(privacy, /id="english" lang="en"/);
 
-assert.match(serviceWorker, /aurumascend-shell-v13/);
+assert.match(serviceWorker, /aurumascend-shell-v14/);
 assert.match(serviceWorker, /'js\/site-i18n\.js'/);
 assert.match(siteI18n, /new MutationObserver/);
 assert.match(siteI18n, /aurum-language-change/);
 assert.match(siteI18n, /AurumSiteI18n/);
 assert.match(siteI18n, /translate:translateText/);
+assert.match(languageLoader, /localStorage\\.getItem\\('aurumascend-language'\\)/,
+  'The shared language module must read the saved preference synchronously before page modules render.');
+assert.match(siteNav, /if \\(saved === 'en' \\|\\| saved === 'ru'\\) return saved/,
+  'Navigation must prefer the saved language over an asynchronously initialized language module.');
+
 for (const phrase of [
   'Импорт остановлен.',
   'Мы отправили шестизначный код на ',
@@ -81,7 +88,7 @@ console.log(JSON.stringify({
   translationKeys,
   dynamicTranslationStrings:siteI18n.includes('MutationObserver'),
   privacyLanguages:['ru','en'],
-  cacheVersion:'aurumascend-shell-v13',
+  cacheVersion:'aurumascend-shell-v14',
   anastasyaGuideBaseline:buildGuide.characters.anastasya.localBuildBaseline,
   guideReviewDate:buildGuide.characters.anastasya.localBuildReviewedAt
 }, null, 2));
