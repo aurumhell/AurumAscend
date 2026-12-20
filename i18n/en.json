@@ -350,7 +350,17 @@
     "bannerStudioDecorBooks": "Talent books",
     "bannerStudioDecorFlowers": "Plants and flowers",
     "bannerStudioDecorTrophies": "Relics",
-    "bannerStudioDecorMixed": "Mixed materials"
+    "bannerStudioDecorMixed": "Mixed materials",
+    "bannerStudioChooseMaterials": "Choose items",
+    "bannerStudioMaterialPickerTitle": "Frame decorations",
+    "bannerStudioMaterialPickerHint": "Choose up to two items for this frame.",
+    "bannerStudioMaterialSearch": "Search materials…",
+    "bannerStudioMaterialAll": "All items",
+    "bannerStudioClearMaterials": "Remove all items",
+    "bannerStudioMaterialsFound": "Items found: {count}",
+    "bannerStudioMaterialsSelected": "Selected: {count}/2",
+    "bannerStudioNoMaterials": "No items found.",
+    "bannerStudioMaxMaterials": "You can choose up to two items per frame."
   },
   "elements": {
     "Anemo": "Anemo",
