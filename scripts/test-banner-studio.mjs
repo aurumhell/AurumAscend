@@ -90,6 +90,7 @@ assert.ok(script.includes("cache:'no-store'"), 'Canvas artwork fetches must bypa
 assert.ok(script.includes('createImageBitmap(blob)'), 'Canvas must decode the fetched image blob before drawing.');
 assert.ok(script.includes('releaseCanvasImage'), 'Decoded image resources must be released after drawing.');
 assert.ok(script.includes("'600 25px Cinzel, Georgia, serif'"), 'Character names in the PNG must remain compact.');
+assert.ok(script.includes("font.match(/([0-9]+)px/i)"), 'Canvas text fitting must parse pixel size, not the font weight.');
 assert.ok(script.includes("'600 32px Cinzel, Georgia, serif'"), 'The PNG title must remain compact.');
 assert.ok(script.includes('const cardHeight = 1220'), 'The exported frames must be taller to protect image space.');
 assert.ok(script.includes('canvas.toBlob'), 'PNG export must use a real canvas PNG blob.');
