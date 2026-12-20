@@ -68,9 +68,10 @@
     elemental:{ border:'#f0d99e', inner:'#fff0c8', accent:'#e5c987' }
   };
   const ELEMENT_COLORS = {
-    Pyro:'#ef8b72',Hydro:'#76c9ee',Electro:'#bc98f0',Cryo:'#a6e2ec',
-    Anemo:'#8bd7b6',Geo:'#e4bd70',Dendro:'#9aca78'
+    Pyro:'#ef765f',Hydro:'#54bfe9',Electro:'#b58af4',Cryo:'#b5edf6',
+    Anemo:'#64d7c6',Geo:'#e8bb67',Dendro:'#91d05e'
   };
+  const ELEMENTAL_FRAME_SVG_CACHE = new Map();
   const DECORATION_CATEGORIES = {
     gems:['character-ascension'],
     books:['talent-book'],
@@ -535,6 +536,7 @@
     const empty = $('[data-slot-empty]',card);
     const name = $('[data-slot-name]',card);
     const element = $('[data-slot-element]',card);
+    const frameArt = $('[data-slot-elemental-art]',card);
     const elementIconWrap = $('[data-slot-element-icon-wrap]',card);
     const elementIcon = $('[data-slot-element-icon]',card);
     const elementalStars = $('[data-slot-elemental-stars]',card);
@@ -550,6 +552,7 @@
     if (kind) kind.textContent = t('bannerStudioFrameKind') + ' · ' + String(index + 1).padStart(2,'0');
     frame.style.setProperty('--element-color',elementColor(character?.vision));
     frame.dataset.element = slug(character?.vision || 'none');
+    if (frameArt) frameArt.style.backgroundImage = elementalFrameDataUri(character?.vision);
     if (character) {
       card.classList.add('has-character');
       empty.hidden = true;
@@ -937,72 +940,189 @@
     ctx.restore();
   }
 
-  function canvasColorAlpha(color, alpha) {
-    const match = /^#([0-9a-f]{6})$/i.exec(String(color || ''));
-    if (!match) return 'rgba(217,193,138,' + alpha + ')';
-    const value = match[1];
-    const red = parseInt(value.slice(0,2),16);
-    const green = parseInt(value.slice(2,4),16);
-    const blue = parseInt(value.slice(4,6),16);
-    return 'rgba(' + red + ',' + green + ',' + blue + ',' + alpha + ')';
+  function elementalFrameSvg(vision) {
+    const color = elementColor(vision);
+    const cached = ELEMENTAL_FRAME_SVG_CACHE.get(color);
+    if (cached) return cached;
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="1000" viewBox="0 0 400 1000">
+      <defs>
+        <linearGradient id="metal" x1="0%" y1="8%" x2="100%" y2="92%">
+          <stop offset="0%" stop-color="#fff5d5"/>
+          <stop offset="16%" stop-color="#b98b48"/>
+          <stop offset="34%" stop-color="#fff0bd"/>
+          <stop offset="51%" stop-color="#9b6b32"/>
+          <stop offset="70%" stop-color="#fff4d2"/>
+          <stop offset="88%" stop-color="#b17e3e"/>
+          <stop offset="100%" stop-color="#f8e6b6"/>
+        </linearGradient>
+        <linearGradient id="metalLight" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff9e6"/>
+          <stop offset="45%" stop-color="#e7c98b"/>
+          <stop offset="100%" stop-color="#fff2cb"/>
+        </linearGradient>
+        <linearGradient id="elementGem" x1="10%" y1="0%" x2="90%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="25%" stop-color="${color}"/>
+          <stop offset="68%" stop-color="${color}"/>
+          <stop offset="100%" stop-color="#16233b"/>
+        </linearGradient>
+        <filter id="softGlow" x="-60%" y="-35%" width="220%" height="180%">
+          <feGaussianBlur stdDeviation="3.2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="gemGlow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="7" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <path d="M200 22 C216 50 237 60 266 65 C330 76 365 117 365 180 L365 706 C365 759 340 807 300 847 L220 936 Q200 958 180 936 L100 847 C60 807 35 759 35 706 L35 180 C35 117 70 76 134 65 C163 60 184 50 200 22 Z"
+        fill="none" stroke="#382719" stroke-width="15" opacity=".72" stroke-linejoin="round"/>
+      <path d="M200 22 C216 50 237 60 266 65 C330 76 365 117 365 180 L365 706 C365 759 340 807 300 847 L220 936 Q200 958 180 936 L100 847 C60 807 35 759 35 706 L35 180 C35 117 70 76 134 65 C163 60 184 50 200 22 Z"
+        fill="none" stroke="url(#metal)" stroke-width="8.5" stroke-linejoin="round"/>
+      <path d="M200 46 C217 69 240 77 267 82 C317 91 346 124 346 180 L346 704 C346 749 323 789 286 827 L216 904 Q200 920 184 904 L114 827 C77 789 54 749 54 704 L54 180 C54 124 83 91 133 82 C160 77 183 69 200 46 Z"
+        fill="none" stroke="url(#metalLight)" stroke-width="2.2" opacity=".9" stroke-linejoin="round"/>
+      <path d="M200 103 C220 116 242 119 265 123 C301 129 326 153 326 193 L326 694 C326 733 306 770 275 802 L212 866 Q200 878 188 866 L125 802 C94 770 74 733 74 694 L74 193 C74 153 99 129 135 123 C158 119 180 116 200 103 Z"
+        fill="none" stroke="${color}" stroke-width="2.6" opacity=".75" stroke-linejoin="round"/>
+      <path d="M200 112 C223 126 247 129 269 134 C296 140 315 162 315 196 L315 690 C315 725 297 760 267 790"
+        fill="none" stroke="#fff5d8" stroke-width="1.25" opacity=".62"/>
+      <path d="M200 112 C177 126 153 129 131 134 C104 140 85 162 85 196 L85 690 C85 725 103 760 133 790"
+        fill="none" stroke="#fff5d8" stroke-width="1.25" opacity=".62"/>
+
+      <path d="M65 199 L65 686 M335 199 L335 686" stroke="url(#metalLight)" stroke-width="1.8" opacity=".82"/>
+      <path d="M70 274 C79 286 79 302 70 315 M330 274 C321 286 321 302 330 315
+               M70 424 C79 436 79 452 70 465 M330 424 C321 436 321 452 330 465
+               M70 590 C79 602 79 618 70 631 M330 590 C321 602 321 618 330 631"
+        fill="none" stroke="url(#metal)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M54 350 L61 361 L54 372 L47 361 Z M346 350 L353 361 L346 372 L339 361 Z
+               M54 525 L61 536 L54 547 L47 536 Z M346 525 L353 536 L346 547 L339 536 Z"
+        fill="url(#metalLight)" stroke="#93682f" stroke-width="1.3"/>
+
+      <g fill="none" stroke="url(#metal)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M48 177 C28 159 27 126 47 105 C64 87 91 96 88 116 C86 131 67 136 60 122 C55 111 66 103 76 109"/>
+        <path d="M48 176 C24 183 20 205 38 221 C52 234 72 220 63 205 C57 196 47 201 50 210"/>
+        <path d="M47 236 C22 242 20 271 41 282 C58 291 72 276 61 265 C54 258 45 265 49 273"/>
+        <path d="M42 474 C22 457 25 426 47 415 C69 405 88 428 75 447 C65 461 49 452 55 439 C58 432 68 435 67 442"/>
+        <path d="M43 495 C62 488 82 500 86 521 C72 512 63 515 56 531"/>
+        <path d="M41 666 C20 644 25 611 48 601 C71 591 90 616 75 634 C64 647 48 638 55 625 C59 617 70 621 68 629"/>
+        <path d="M42 688 C63 679 82 694 87 715 C73 706 62 710 55 726"/>
+        <path d="M87 796 C103 776 129 774 145 790 C161 806 149 826 133 817 C124 812 130 800 140 804"/>
+        <path d="M94 824 C111 817 129 828 139 846 C123 838 112 843 105 855"/>
+        <path d="M127 866 C144 857 160 860 174 876"/>
+      </g>
+      <g transform="translate(400 0) scale(-1 1)" fill="none" stroke="url(#metal)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M48 177 C28 159 27 126 47 105 C64 87 91 96 88 116 C86 131 67 136 60 122 C55 111 66 103 76 109"/>
+        <path d="M48 176 C24 183 20 205 38 221 C52 234 72 220 63 205 C57 196 47 201 50 210"/>
+        <path d="M47 236 C22 242 20 271 41 282 C58 291 72 276 61 265 C54 258 45 265 49 273"/>
+        <path d="M42 474 C22 457 25 426 47 415 C69 405 88 428 75 447 C65 461 49 452 55 439 C58 432 68 435 67 442"/>
+        <path d="M43 495 C62 488 82 500 86 521 C72 512 63 515 56 531"/>
+        <path d="M41 666 C20 644 25 611 48 601 C71 591 90 616 75 634 C64 647 48 638 55 625 C59 617 70 621 68 629"/>
+        <path d="M42 688 C63 679 82 694 87 715 C73 706 62 710 55 726"/>
+        <path d="M87 796 C103 776 129 774 145 790 C161 806 149 826 133 817 C124 812 130 800 140 804"/>
+        <path d="M94 824 C111 817 129 828 139 846 C123 838 112 843 105 855"/>
+        <path d="M127 866 C144 857 160 860 174 876"/>
+      </g>
+
+      <g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" opacity=".78" filter="url(#softGlow)">
+        <path d="M57 330 C38 312 39 287 55 277 C70 269 84 283 76 296 C70 305 59 301 62 293
+                 M57 335 C76 329 90 338 94 354 C81 346 72 350 66 363"/>
+        <path d="M57 559 C38 541 39 516 55 506 C70 498 84 512 76 525 C70 534 59 530 62 522
+                 M57 564 C76 558 90 567 94 583 C81 575 72 579 66 592"/>
+      </g>
+      <g transform="translate(400 0) scale(-1 1)" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" opacity=".78" filter="url(#softGlow)">
+        <path d="M57 330 C38 312 39 287 55 277 C70 269 84 283 76 296 C70 305 59 301 62 293
+                 M57 335 C76 329 90 338 94 354 C81 346 72 350 66 363"/>
+        <path d="M57 559 C38 541 39 516 55 506 C70 498 84 512 76 525 C70 534 59 530 62 522
+                 M57 564 C76 558 90 567 94 583 C81 575 72 579 66 592"/>
+      </g>
+
+      <path d="M200 8 L230 51 L200 91 L170 51 Z" fill="url(#metal)" stroke="#6e4a22" stroke-width="3"/>
+      <path d="M200 20 L218 51 L200 77 L182 51 Z" fill="url(#elementGem)" stroke="#fff2cb" stroke-width="2.1" filter="url(#gemGlow)"/>
+      <path d="M200 27 L200 70 M187 51 L213 51" stroke="#ffffff" stroke-width="1.4" opacity=".82"/>
+      <path d="M200 91 L200 109 M190 101 L200 111 L210 101" stroke="url(#metalLight)" stroke-width="2" fill="none"/>
+
+      <path d="M101 833 C122 824 146 830 165 852 C177 867 186 884 200 902 C214 884 223 867 235 852 C254 830 278 824 299 833
+               C282 856 258 868 241 885 C225 902 214 925 200 947 C186 925 175 902 159 885 C142 868 118 856 101 833 Z"
+        fill="none" stroke="url(#metal)" stroke-width="5.2" stroke-linejoin="round"/>
+      <path d="M119 844 C145 842 168 863 184 886 M281 844 C255 842 232 863 216 886"
+        fill="none" stroke="url(#metalLight)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M200 863 L228 906 L200 955 L172 906 Z" fill="url(#metal)" stroke="#6e4a22" stroke-width="3"/>
+      <path d="M200 876 L216 906 L200 940 L184 906 Z" fill="url(#elementGem)" stroke="#fff0c7" stroke-width="2.2" filter="url(#gemGlow)"/>
+      <path d="M200 881 L200 935 M188 906 L212 906" stroke="#ffffff" stroke-width="1.35" opacity=".82"/>
+      <path d="M177 922 Q164 936 151 938 M223 922 Q236 936 249 938" fill="none" stroke="url(#metalLight)" stroke-width="2.2"/>
+
+      <g fill="#fff0c7" stroke="#a77c40" stroke-width="1">
+        <path d="M100 124 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4 Z"/>
+        <path d="M300 124 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4 Z"/>
+        <circle cx="53" cy="391" r="3.3"/><circle cx="347" cy="391" r="3.3"/>
+        <circle cx="53" cy="621" r="3.3"/><circle cx="347" cy="621" r="3.3"/>
+      </g>
+    </svg>`;
+    ELEMENTAL_FRAME_SVG_CACHE.set(color,svg);
+    return svg;
   }
 
-  function traceElementalFrame(ctx, x, y, width, height, inset = 0) {
-    const left = x + inset;
-    const right = x + width - inset;
-    const top = y + inset;
-    const bottom = y + height - inset;
-    const frameWidth = right - left;
-    const frameHeight = bottom - top;
-    const center = (left + right) / 2;
-    ctx.beginPath();
-    ctx.moveTo(center,top);
-    ctx.lineTo(center + frameWidth*.055,top + frameHeight*.045);
-    ctx.bezierCurveTo(center + frameWidth*.22,top + frameHeight*.035,right,top + frameHeight*.055,right,top + frameHeight*.19);
-    ctx.lineTo(right,bottom - frameHeight*.25);
-    ctx.bezierCurveTo(right,bottom - frameHeight*.13,right - frameWidth*.13,bottom - frameHeight*.055,center,bottom);
-    ctx.bezierCurveTo(left + frameWidth*.13,bottom - frameHeight*.055,left,bottom - frameHeight*.13,left,bottom - frameHeight*.25);
-    ctx.lineTo(left,top + frameHeight*.19);
-    ctx.bezierCurveTo(left,top + frameHeight*.055,center - frameWidth*.22,top + frameHeight*.035,center - frameWidth*.055,top + frameHeight*.045);
-    ctx.closePath();
+  function elementalFrameDataUri(vision) {
+    return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(elementalFrameSvg(vision)) + '")';
   }
 
-  function drawElementalFrame(ctx, slot, character, image, decorations, elementImage, x, y, width, height, index, palette, frameStyle) {
+  async function loadElementalFrameImage(vision) {
+    const svg = elementalFrameSvg(vision);
+    const objectUrl = URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+    return new Promise((resolve,reject) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => {
+        if (!image.naturalWidth || !image.naturalHeight) {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error(t('bannerStudioImageLoadError')));
+          return;
+        }
+        image.__aurumObjectUrl = objectUrl;
+        resolve(image);
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error(t('bannerStudioImageLoadError')));
+      };
+      image.src = objectUrl;
+    });
+  }
+
+  function drawElementalFrame(ctx, slot, character, image, decorations, elementImage, x, y, width, height, index, palette, frameStyle, frameArtImage) {
     const color = elementColor(character?.vision);
     const centerX = x + width/2;
     ctx.save();
-    traceElementalFrame(ctx,x,y,width,height);
-    ctx.clip();
 
     if (state.customBackgroundImage) {
       drawImageCover(ctx,state.customBackgroundImage,x,y,width,height);
-      ctx.fillStyle = 'rgba(4,13,31,.42)';
+      ctx.fillStyle = 'rgba(4,13,31,.36)';
       ctx.fillRect(x,y,width,height);
     } else {
       const base = ctx.createLinearGradient(0,y,0,y+height);
       base.addColorStop(0,palette.top);
-      base.addColorStop(.56,palette.middle);
+      base.addColorStop(.58,palette.middle);
       base.addColorStop(1,palette.bottom);
       ctx.fillStyle = base;
       ctx.fillRect(x,y,width,height);
     }
 
     const elementalWash = ctx.createLinearGradient(0,y,0,y+height);
-    elementalWash.addColorStop(0,canvasColorAlpha(color,.035));
-    elementalWash.addColorStop(.48,canvasColorAlpha(color,.13));
-    elementalWash.addColorStop(.82,canvasColorAlpha(color,.29));
-    elementalWash.addColorStop(1,canvasColorAlpha(color,.46));
+    elementalWash.addColorStop(0,canvasColorAlpha(color,.025));
+    elementalWash.addColorStop(.56,canvasColorAlpha(color,.12));
+    elementalWash.addColorStop(1,canvasColorAlpha(color,.36));
     ctx.fillStyle = elementalWash;
     ctx.fillRect(x,y,width,height);
 
-    const glow = ctx.createRadialGradient(centerX,y+height*.39,18,centerX,y+height*.39,height*.64);
-    glow.addColorStop(0,canvasColorAlpha(color,.28));
+    const glow = ctx.createRadialGradient(centerX,y+height*.38,18,centerX,y+height*.38,height*.56);
+    glow.addColorStop(0,canvasColorAlpha(color,.24));
     glow.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(x,y,width,height);
 
     if (image) {
-      const artBox = {x:x+width*.105,y:y+height*.105,width:width*.79,height:height*.64};
+      const artBox = {x:x+width*.16,y:y+height*.09,width:width*.68,height:height*.66};
       const fit = Math.min(artBox.width/image.width,artBox.height/image.height);
       const scale = fit*slot.zoom;
       const drawWidth = image.width*scale;
@@ -1014,7 +1134,7 @@
       ctx.drawImage(image,drawX,drawY,drawWidth,drawHeight);
     } else {
       const placeholder = ctx.createRadialGradient(centerX,y+height*.39,10,centerX,y+height*.39,height*.34);
-      placeholder.addColorStop(0,canvasColorAlpha(color,.35));
+      placeholder.addColorStop(0,canvasColorAlpha(color,.28));
       placeholder.addColorStop(1,'rgba(0,0,0,0)');
       ctx.fillStyle = placeholder;
       ctx.fillRect(x,y,width,height);
@@ -1026,103 +1146,68 @@
 
     (decorations || []).forEach((decoration,itemIndex) => {
       if (!decoration?.image) return;
-      const materialX = itemIndex === 0 ? x+width*.14 : x+width*.86;
-      drawMaterialArt(ctx,decoration.image,materialX,y+height*.16,58,palette);
+      const centerX = itemIndex === 0 ? x+width*.15 : x+width*.85;
+      drawMaterialArt(ctx,decoration.image,centerX,y+height*.22,54,palette);
     });
 
-    const shade = ctx.createLinearGradient(0,y+height*.68,0,y+height*.82);
-    shade.addColorStop(0,'rgba(4,13,31,0)');
-    shade.addColorStop(1,'rgba(4,13,31,.82)');
-    ctx.fillStyle = shade;
-    ctx.fillRect(x,y+height*.68,width,height*.14);
+    if (frameArtImage) {
+      ctx.save();
+      ctx.shadowColor = '#e8d39f';
+      ctx.shadowBlur = 9;
+      ctx.drawImage(frameArtImage,x,y,width,height);
+      ctx.restore();
+    }
+
+    const namePlate = ctx.createLinearGradient(x,y+height*.72,x,y+height*.86);
+    namePlate.addColorStop(0,'rgba(3,12,29,0)');
+    namePlate.addColorStop(.35,'rgba(3,12,29,.48)');
+    namePlate.addColorStop(1,'rgba(3,12,29,.88)');
+    ctx.fillStyle = namePlate;
+    ctx.fillRect(x+width*.13,y+height*.715,width*.74,height*.16);
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = palette.glow;
+    ctx.fillStyle = color;
     ctx.font = '800 18px Manrope, sans-serif';
-    ctx.fillText(t('bannerStudioFrameKind')+' · '+String(index+1).padStart(2,'0'),centerX,y+height*.72);
+    ctx.shadowColor = '#020914';
+    ctx.shadowBlur = 8;
+    ctx.fillText(t('bannerStudioFrameKind')+' · '+String(index+1).padStart(2,'0'),centerX,y+height*.746);
     const name = character ? characterName(character) : t('bannerStudioEmptySlot');
-    ctx.fillStyle = palette.text;
-    drawTextFit(ctx,name,centerX,y+height*.80,width*.76,'600 54px Cinzel, Georgia, serif',31);
+    ctx.fillStyle = '#fff0d2';
+    drawTextFit(ctx,name,centerX,y+height*.814,width*.68,'600 54px Cinzel, Georgia, serif',31);
+    ctx.shadowBlur = 0;
 
     if (character) {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#f6d991';
       ctx.shadowColor = '#f0d18a';
-      ctx.shadowBlur = 12;
-      ctx.font = '800 30px Manrope, sans-serif';
-      ctx.fillText('★★★★★',centerX,y+height*.888);
+      ctx.shadowBlur = 14;
+      ctx.font = '800 44px Manrope, sans-serif';
+      ctx.fillText('★★★★★',centerX,y+height*.887);
       ctx.shadowBlur = 0;
 
       if (elementImage) {
-        const iconSize = Math.min(68,width*.105);
+        const iconSize = Math.min(58,width*.09);
         ctx.save();
         ctx.shadowColor = color;
-        ctx.shadowBlur = 18;
-        ctx.drawImage(elementImage,centerX-iconSize/2,y+height*.925-iconSize/2,iconSize,iconSize);
+        ctx.shadowBlur = 17;
+        ctx.drawImage(elementImage,centerX-iconSize/2,y+height*.935-iconSize/2,iconSize,iconSize);
         ctx.restore();
       } else {
         ctx.fillStyle = color;
         ctx.shadowColor = color;
         ctx.shadowBlur = 12;
         ctx.font = '600 58px Cinzel, Georgia, serif';
-        ctx.fillText(elementGlyph(character.vision),centerX,y+height*.963);
+        ctx.fillText(elementGlyph(character.vision),centerX,y+height*.962);
         ctx.shadowBlur = 0;
       }
     }
 
     ctx.restore();
-
-    ctx.save();
-    traceElementalFrame(ctx,x,y,width,height);
-    ctx.strokeStyle = '#eddaaa';
-    ctx.lineWidth = 5;
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 16;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    traceElementalFrame(ctx,x,y,width,height,13);
-    ctx.strokeStyle = '#fff0c7';
-    ctx.lineWidth = 1.6;
-    ctx.globalAlpha = .78;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    drawCornerFiligree(ctx,x+width*.045,y+height*.105,1,1,'#e8d39f');
-    drawCornerFiligree(ctx,x+width*.955,y+height*.105,-1,1,'#e8d39f');
-
-    ctx.save();
-    ctx.translate(centerX,y+height*.035);
-    ctx.rotate(Math.PI/4);
-    ctx.strokeStyle = frameStyle.accent;
-    ctx.fillStyle = canvasColorAlpha(color,.34);
-    ctx.lineWidth = 2.2;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.moveTo(0,-15);
-    ctx.lineTo(13,0);
-    ctx.lineTo(0,15);
-    ctx.lineTo(-13,0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.strokeStyle = canvasColorAlpha(color,.82);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x+width*.045,y+height*.2);
-    ctx.bezierCurveTo(x+width*.075,y+height*.35,x+width*.075,y+height*.58,x+width*.14,y+height*.72);
-    ctx.moveTo(x+width*.955,y+height*.2);
-    ctx.bezierCurveTo(x+width*.925,y+height*.35,x+width*.925,y+height*.58,x+width*.86,y+height*.72);
-    ctx.stroke();
-    ctx.restore();
   }
 
-  function drawFrame(ctx, slot, character, image, decorations, elementImage, x, y, width, height, index, palette, frameStyle) {
+  function drawFrame(ctx, slot, character, image, decorations, elementImage, x, y, width, height, index, palette, frameStyle, frameArtImage) {
     if (state.frameStyle === 'elemental') {
-      drawElementalFrame(ctx,slot,character,image,decorations,elementImage,x,y,width,height,index,palette,frameStyle);
+      drawElementalFrame(ctx,slot,character,image,decorations,elementImage,x,y,width,height,index,palette,frameStyle,frameArtImage);
       return;
     }
     ctx.save();
