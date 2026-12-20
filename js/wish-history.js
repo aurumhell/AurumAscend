@@ -769,6 +769,76 @@
     }).join('');
   }
 
+  function renderFiveStarSummary(summary = currentSummary) {
+    const root = $('wish-five-star-summary');
+    if (!root || !summary) return;
+    const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
+    const labels = language === 'en' ? {
+      character:'Character Event Wish (I + II)',
+      standard:'Standard Wish',
+      weapon:'Weapon Event Wish',
+      chronicled:'Chronicled / Special Wish',
+      none:'No 5-star drops recorded yet',
+      pulls:'Pull',
+      count:'5-star drops'
+    } : {
+      character:'Ивентовый баннер персонажа I + II',
+      standard:'Стандартный баннер',
+      weapon:'Оружейный баннер',
+      chronicled:'Хроникальный / специальный баннер',
+      none:'В истории пока нет выпадений 5★',
+      pulls:'Крутка',
+      count:'выпадений 5★'
+    };
+    const groups = [
+      {key:'character',label:labels.character,rows:summary.fiveStarDrops?.character || []},
+      {key:'standard',label:labels.standard,rows:summary.fiveStarDrops?.standard || []},
+      {key:'weapon',label:labels.weapon,rows:summary.fiveStarDrops?.weapon || []}
+    ];
+    const chronicled = summary.fiveStarDrops?.chronicled || [];
+    if (chronicled.length) groups.push({key:'chronicled',label:labels.chronicled,rows:chronicled});
+    root.replaceChildren();
+    groups.forEach(group => {
+      const section = document.createElement('section');
+      section.className = 'wish-lab-five-star-pool is-' + group.key;
+      const heading = document.createElement('div');
+      heading.className = 'wish-lab-five-star-pool-heading';
+      const title = document.createElement('h4');
+      title.textContent = group.label;
+      const count = document.createElement('span');
+      count.className = 'wish-lab-five-star-pool-count';
+      count.textContent = group.rows.length.toLocaleString(language === 'en' ? 'en-US' : 'ru-RU') + ' ' + labels.count;
+      heading.append(title,count);
+      section.append(heading);
+      if (!group.rows.length) {
+        const empty = document.createElement('p');
+        empty.className = 'wish-lab-five-star-empty';
+        empty.textContent = labels.none;
+        section.append(empty);
+      } else {
+        const entries = document.createElement('div');
+        entries.className = 'wish-lab-five-star-entries';
+        group.rows.forEach(pull => {
+          const entry = document.createElement('article');
+          entry.className = 'wish-lab-five-star-entry';
+          const name = document.createElement('strong');
+          name.className = 'wish-lab-five-star-name';
+          name.textContent = pull.name;
+          const date = document.createElement('time');
+          date.className = 'wish-lab-five-star-date';
+          date.textContent = formatTime(pull.time);
+          const pity = document.createElement('span');
+          pity.className = 'wish-lab-five-star-pity';
+          pity.textContent = labels.pulls + ' ' + (pull.pity5Partial ? '~' : '') + (pull.pity5 ?? '—');
+          entry.append(name,date,pity);
+          entries.append(entry);
+        });
+        section.append(entries);
+      }
+      root.append(section);
+    });
+  }
+
   function updateResults() {
     const hasSavedPulls = saved.pulls.length > 0;
     ['export-button','export-native-json-button','save-google-drive-button','clear-history-button'].forEach(id => {
@@ -797,6 +867,7 @@
     $('stat-four-rate').textContent = formatNumber(summary.four / summary.total * 100) + '% от всех круток';
     $('stat-average-pity').textContent = summary.avgFivePity == null ? '—' : formatNumber(summary.avgFivePity);
     $('stat-average-pity-note').textContent = summary.five ? 'среднее число круток до 5★' : '5★ ещё не было в архиве';
+    renderFiveStarSummary(summary);
 
     $('luck-best-pity').textContent = summary.bestFivePity == null ? '—' : summary.bestFivePity;
     $('luck-worst-pity').textContent = summary.worstFivePity == null ? '—' : summary.worstFivePity;
@@ -1195,6 +1266,7 @@
   }
 
   function setupEvents() {
+    document.addEventListener('aurum-language-change',()=>renderFiveStarSummary());
     ui.autoButton.addEventListener('click',runAutomaticImport);
     ui.cancelButton.addEventListener('click',()=>importController?.abort());
     $('toggle-wish-url').addEventListener('click',()=>{
