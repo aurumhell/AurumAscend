@@ -2,7 +2,7 @@
   'use strict';
 
   const DATA_URL = 'data/banner-history.json';
-  const ITEM_ASSETS_URL = 'data/wish-item-assets.json?v=20261218-weapons1';
+  const ITEM_ASSETS_URL = 'data/wish-item-assets.json?v=20261220-banner-fixes';
   const PAGE_SIZE = 36;
   const TYPE_LABELS = {
     ru: { character: 'Молитва события персонажа', weapon: 'Молитва события оружия', chronicled: 'Хроникальное желание', lightrace: 'Lightrace Wish' },
@@ -142,8 +142,10 @@
   }
 
   function safeHttpUrl(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return '';
     try {
-      const url = new URL(String(value || ''), window.location.href);
+      const url = new URL(raw, window.location.href);
       return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
     } catch { return ''; }
   }
