@@ -47,7 +47,7 @@ const privacy = await read('privacy-policy.html');
 assert.match(privacy, /id="russian" lang="ru"/);
 assert.match(privacy, /id="english" lang="en"/);
 
-assert.match(serviceWorker, /aurumascend-shell-v14/);
+assert.match(serviceWorker, /const CACHE_VERSION = 'aurumascend-shell-v\d+'/);
 assert.match(serviceWorker, /'js\/site-i18n\.js'/);
 assert.match(siteI18n, /new MutationObserver/);
 assert.match(siteI18n, /aurum-language-change/);
