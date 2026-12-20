@@ -1,7 +1,7 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v13';
+const CACHE_VERSION = 'aurumascend-shell-v14';
 const IMAGE_CACHE = 'aurumascend-images-v4';
 const BASE = new URL('./', self.location.href);
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';
@@ -24,9 +24,9 @@ const SHELL_FILES = [
   'css/privacy-policy.css',
   'js/banners-i18n.js',
   'js/banners.js?v=20261218-weapons1',
-  'js/banner-history.js?v=20261218-weapons1',
+  'js/banner-history.js?v=20261220-wish-icons1',
   'data/banner-history.json',
-  'data/wish-item-assets.json?v=20261218-weapons1',
+  'data/wish-item-assets.json?v=20261220-wish-icons1',
   'js/wish-history-core.js',
   'js/wish-history-drive.js',
   'js/google-drive-config.js',
