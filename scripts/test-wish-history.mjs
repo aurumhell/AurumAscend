@@ -159,6 +159,24 @@ const localFallback = Core.normalizePaimonAccount(localPaimonExport,localPaimonA
 });
 assert.equal(localFallback.rows[0].item_id,'10000089',
   'Paimon rows with localized names should resolve item IDs from the local wish asset catalogue when network dictionaries are unavailable.');
+const localSlugFallbackExport = {
+  'main-wish-uid':'700000001',
+  'main-wish-counter-character-event': {
+    pulls:[{id:'furina',time:'2026-12-16 10:00:00',type:'character',pity:75}]
+  }
+};
+const localSlugFallback = Core.normalizePaimonAccount(
+  localSlugFallbackExport,
+  Core.extractPaimonAccounts(localSlugFallbackExport)[0],
+  {itemAssets:{'10000089':{
+    kind:'character',rarity:5,name:'Фурина',
+    image:'https://enka.network/ui/UI_AvatarIcon_Side_Furina.png'
+  }}}
+);
+assert.equal(localSlugFallback.rows[0].item_id,'10000089',
+  'Paimon character slugs should resolve from local portrait filenames when external dictionaries are offline.');
+assert.equal(localSlugFallback.rows[0].name,'Фурина',
+  'The local fallback should restore the localized item label when the Paimon dictionary is unavailable.');
 
 const paimonExportUigf = Core.exportUigf(paimonAccount.rows,'700000001',1,'en-us',paimonLookups.itemIds);
 assert.equal(paimonExportUigf.info.version,'v4.2');
