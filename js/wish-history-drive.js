@@ -89,9 +89,9 @@
     return data;
   }
 
-  async function findBackupFile(token) {
+  async function findBackupFile(token,fileName = FILE_NAME) {
     const params = new URLSearchParams({
-      q: "name = '" + FILE_NAME.replace(/'/g, "\\'") + "' and 'me' in owners and trashed = false",
+      q: "name = '" + fileName.replace(/'/g, "\\'") + "' and 'me' in owners and trashed = false",
       spaces: 'drive',
       corpora: 'user',
       includeItemsFromAllDrives: 'false',
@@ -107,7 +107,7 @@
     return Array.isArray(data.files) ? data.files[0] || null : null;
   }
 
-  async function uploadBackup(token, payload, existingFile) {
+  async function uploadBackup(token, payload, existingFile, fileName = FILE_NAME) {
     const content = JSON.stringify(payload, null, 2);
     const fields = 'id,name,modifiedTime,webViewLink';
     if (existingFile?.id) {
@@ -129,7 +129,7 @@
 
     const boundary = 'aurumascend_' + (window.crypto?.randomUUID?.() || String(Date.now()) + Math.random().toString(16).slice(2));
     const metadata = {
-      name:FILE_NAME,
+      name:fileName,
       mimeType:'application/json',
       description:'Резервная копия истории молитв AurumAscend в формате UIGF 4.2.'
     };
@@ -168,11 +168,15 @@
     // Запрашиваем токен до первого await, пока браузер сохраняет контекст клика.
     const tokenPromise = acquireAccessToken();
     const token = await tokenPromise;
-    const existing = await findBackupFile(token);
-    const saved = await uploadBackup(token, payload, existing);
+    const uid = String(payload.hk4e[0]?.uid || '').trim();
+    const fileName = /^\d+$/.test(uid)
+      ? 'AurumAscend-Wish-History-' + uid + '-UIGF-v4.2.json'
+      : FILE_NAME;
+    const existing = await findBackupFile(token,fileName);
+    const saved = await uploadBackup(token, payload, existing,fileName);
     return {
       id:saved.id || existing?.id || '',
-      name:saved.name || FILE_NAME,
+      name:saved.name || fileName,
       webViewLink:saved.webViewLink || existing?.webViewLink || '',
       updated:Boolean(saved.updated)
     };
