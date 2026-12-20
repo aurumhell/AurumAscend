@@ -307,7 +307,7 @@
     "bannerStudioBackgroundInvalid": "Choose a valid PNG, JPG, or WebP image.",
     "bannerStudioBackgroundTooLarge": "The image must be 12 MB or smaller.",
     "bannerStudioExport": "Download composition PNG",
-    "bannerStudioExportSize": "3200 × 1280 px · high resolution",
+    "bannerStudioExportSize": "3200 × 1600 px · high resolution",
     "bannerStudioLoading": "Loading the character catalog and artwork…",
     "bannerStudioSourceSupabase": "Supabase catalog connected · characters: {count}",
     "bannerStudioFallbackApi": "Supabase is unavailable. Using the fallback API catalog.",
@@ -343,7 +343,14 @@
     "bannerStudioDefaultTitle": "Banner composition",
     "bannerStudioExportSuccess": "PNG composition downloaded.",
     "bannerStudioExportFailed": "Could not create the PNG composition. Please try again.",
-    "bannerStudioCta": "Open Banner Studio"
+    "bannerStudioCta": "Open Banner Studio",
+    "bannerStudioPositionVertical": "Vertical position",
+    "bannerStudioDecorStyle": "Frame decorations",
+    "bannerStudioDecorGems": "Crystals",
+    "bannerStudioDecorBooks": "Talent books",
+    "bannerStudioDecorFlowers": "Plants and flowers",
+    "bannerStudioDecorTrophies": "Relics",
+    "bannerStudioDecorMixed": "Mixed materials"
   },
   "elements": {
     "Anemo": "Anemo",
