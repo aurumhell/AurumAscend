@@ -64,7 +64,8 @@
   const FRAME_STYLES = {
     ornate:{ border:'#e7d09a', inner:'#f4dfb2', accent:'#e5c987' },
     minimal:{ border:'#d7e4eb', inner:'#a8c9d5', accent:'#d3e2e8' },
-    crystal:{ border:'#9be2e8', inner:'#caf9f1', accent:'#9be2e8' }
+    crystal:{ border:'#9be2e8', inner:'#caf9f1', accent:'#9be2e8' },
+    elemental:{ border:'#f0d99e', inner:'#fff0c8', accent:'#e5c987' }
   };
   const ELEMENT_COLORS = {
     Pyro:'#ef8b72',Hydro:'#76c9ee',Electro:'#bc98f0',Cryo:'#a6e2ec',
@@ -485,7 +486,7 @@
   function loadSettings() {
     try {
       const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      if (['ornate','minimal','crystal'].includes(payload.frameStyle)) state.frameStyle = payload.frameStyle;
+      if (['ornate','minimal','crystal','elemental'].includes(payload.frameStyle)) state.frameStyle = payload.frameStyle;
       if (['midnight','dawn','aurora'].includes(payload.backgroundStyle)) state.backgroundStyle = payload.backgroundStyle;
       if (['gems','books','flowers','relics','mixed'].includes(payload.decorationStyle)) state.decorationStyle = payload.decorationStyle;
       if (['wide','telegram'].includes(payload.exportFormat)) state.exportFormat = payload.exportFormat;
@@ -531,6 +532,9 @@
     const element = $('[data-slot-element]',card);
     const elementIconWrap = $('[data-slot-element-icon-wrap]',card);
     const elementIcon = $('[data-slot-element-icon]',card);
+    const elementalStars = $('[data-slot-elemental-stars]',card);
+    const elementalIcon = $('[data-slot-elemental-icon]',card);
+    const elementalGlyph = $('[data-slot-elemental-glyph]',card);
     const stars = $('[data-slot-stars]',card);
     const choose = $('[data-choose-slot]',card);
     const clear = $('[data-clear-slot]',card);
@@ -539,6 +543,8 @@
     const position = $('[data-position-slot]',card);
     const positionY = $('[data-position-y-slot]',card);
     if (kind) kind.textContent = t('bannerStudioFrameKind') + ' · ' + String(index + 1).padStart(2,'0');
+    frame.style.setProperty('--element-color',elementColor(character?.vision));
+    frame.dataset.element = slug(character?.vision || 'none');
     if (character) {
       card.classList.add('has-character');
       empty.hidden = true;
@@ -558,6 +564,23 @@
         }
       }
       stars.textContent = '★'.repeat(Math.max(1,Math.min(5,Number(character.rarity) || 4)));
+      if (elementalStars) elementalStars.textContent = '★★★★★';
+      if (elementalGlyph) elementalGlyph.textContent = elementGlyph(character.vision);
+      if (elementalIcon) {
+        const iconUrl = elementIconUrl(character.vision);
+        if (iconUrl) {
+          elementalIcon.onerror = () => { elementalIcon.hidden = true; if (elementalGlyph) elementalGlyph.hidden = false; };
+          if (elementalIcon.getAttribute('src') !== iconUrl) elementalIcon.src = iconUrl;
+          elementalIcon.hidden = false;
+          if (elementalGlyph) elementalGlyph.hidden = true;
+        } else {
+          elementalIcon.removeAttribute('src');
+          elementalIcon.hidden = true;
+          if (elementalGlyph) elementalGlyph.hidden = false;
+        }
+      }
+      const elementalMark = $('[data-slot-elemental-mark]',card);
+      if (elementalMark) elementalMark.hidden = false;
       image.alt = characterName(character);
       if (character.artwork) {
         image.onerror = () => {
@@ -586,6 +609,11 @@
       if (elementIcon) { elementIcon.removeAttribute('src'); elementIcon.alt = ''; }
       if (elementIconWrap) elementIconWrap.hidden = true;
       stars.textContent = '';
+      if (elementalStars) elementalStars.textContent = '';
+      if (elementalIcon) { elementalIcon.removeAttribute('src'); elementalIcon.hidden = true; }
+      if (elementalGlyph) { elementalGlyph.textContent = '✦'; elementalGlyph.hidden = false; }
+      const elementalMark = $('[data-slot-elemental-mark]',card);
+      if (elementalMark) elementalMark.hidden = true;
       choose.querySelector('span:last-child').textContent = t('bannerStudioChooseCharacter');
       clear.hidden = true;
     }
@@ -904,7 +932,194 @@
     ctx.restore();
   }
 
+  function canvasColorAlpha(color, alpha) {
+    const match = /^#([0-9a-f]{6})$/i.exec(String(color || ''));
+    if (!match) return 'rgba(217,193,138,' + alpha + ')';
+    const value = match[1];
+    const red = parseInt(value.slice(0,2),16);
+    const green = parseInt(value.slice(2,4),16);
+    const blue = parseInt(value.slice(4,6),16);
+    return 'rgba(' + red + ',' + green + ',' + blue + ',' + alpha + ')';
+  }
+
+  function traceElementalFrame(ctx, x, y, width, height, inset = 0) {
+    const left = x + inset;
+    const right = x + width - inset;
+    const top = y + inset;
+    const bottom = y + height - inset;
+    const frameWidth = right - left;
+    const frameHeight = bottom - top;
+    const center = (left + right) / 2;
+    ctx.beginPath();
+    ctx.moveTo(center,top);
+    ctx.lineTo(center + frameWidth*.055,top + frameHeight*.045);
+    ctx.bezierCurveTo(center + frameWidth*.22,top + frameHeight*.035,right,top + frameHeight*.055,right,top + frameHeight*.19);
+    ctx.lineTo(right,bottom - frameHeight*.25);
+    ctx.bezierCurveTo(right,bottom - frameHeight*.13,right - frameWidth*.13,bottom - frameHeight*.055,center,bottom);
+    ctx.bezierCurveTo(left + frameWidth*.13,bottom - frameHeight*.055,left,bottom - frameHeight*.13,left,bottom - frameHeight*.25);
+    ctx.lineTo(left,top + frameHeight*.19);
+    ctx.bezierCurveTo(left,top + frameHeight*.055,center - frameWidth*.22,top + frameHeight*.035,center - frameWidth*.055,top + frameHeight*.045);
+    ctx.closePath();
+  }
+
+  function drawElementalFrame(ctx, slot, character, image, decorations, elementImage, x, y, width, height, index, palette, frameStyle) {
+    const color = elementColor(character?.vision);
+    const centerX = x + width/2;
+    ctx.save();
+    traceElementalFrame(ctx,x,y,width,height);
+    ctx.clip();
+
+    if (state.customBackgroundImage) {
+      drawImageCover(ctx,state.customBackgroundImage,x,y,width,height);
+      ctx.fillStyle = 'rgba(4,13,31,.42)';
+      ctx.fillRect(x,y,width,height);
+    } else {
+      const base = ctx.createLinearGradient(0,y,0,y+height);
+      base.addColorStop(0,palette.top);
+      base.addColorStop(.56,palette.middle);
+      base.addColorStop(1,palette.bottom);
+      ctx.fillStyle = base;
+      ctx.fillRect(x,y,width,height);
+    }
+
+    const elementalWash = ctx.createLinearGradient(0,y,0,y+height);
+    elementalWash.addColorStop(0,canvasColorAlpha(color,.035));
+    elementalWash.addColorStop(.48,canvasColorAlpha(color,.13));
+    elementalWash.addColorStop(.82,canvasColorAlpha(color,.29));
+    elementalWash.addColorStop(1,canvasColorAlpha(color,.46));
+    ctx.fillStyle = elementalWash;
+    ctx.fillRect(x,y,width,height);
+
+    const glow = ctx.createRadialGradient(centerX,y+height*.39,18,centerX,y+height*.39,height*.64);
+    glow.addColorStop(0,canvasColorAlpha(color,.28));
+    glow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x,y,width,height);
+
+    if (image) {
+      const artBox = {x:x+width*.105,y:y+height*.105,width:width*.79,height:height*.64};
+      const fit = Math.min(artBox.width/image.width,artBox.height/image.height);
+      const scale = fit*slot.zoom;
+      const drawWidth = image.width*scale;
+      const drawHeight = image.height*scale;
+      const position = Math.min(.9,Math.max(.1,slot.position/100));
+      const positionY = Math.min(1,Math.max(0,slot.positionY/100));
+      const drawX = artBox.x+artBox.width*position-drawWidth/2;
+      const drawY = artBox.y+artBox.height*positionY-drawHeight/2;
+      ctx.drawImage(image,drawX,drawY,drawWidth,drawHeight);
+    } else {
+      const placeholder = ctx.createRadialGradient(centerX,y+height*.39,10,centerX,y+height*.39,height*.34);
+      placeholder.addColorStop(0,canvasColorAlpha(color,.35));
+      placeholder.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = placeholder;
+      ctx.fillRect(x,y,width,height);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = palette.text;
+      ctx.font = '600 104px Cinzel, Georgia, serif';
+      ctx.fillText('✧',centerX,y+height*.48);
+    }
+
+    (decorations || []).forEach((decoration,itemIndex) => {
+      if (!decoration?.image) return;
+      const materialX = itemIndex === 0 ? x+width*.14 : x+width*.86;
+      drawMaterialArt(ctx,decoration.image,materialX,y+height*.16,58,palette);
+    });
+
+    const shade = ctx.createLinearGradient(0,y+height*.68,0,y+height*.82);
+    shade.addColorStop(0,'rgba(4,13,31,0)');
+    shade.addColorStop(1,'rgba(4,13,31,.82)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(x,y+height*.68,width,height*.14);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = palette.glow;
+    ctx.font = '800 18px Manrope, sans-serif';
+    ctx.fillText(t('bannerStudioFrameKind')+' · '+String(index+1).padStart(2,'0'),centerX,y+height*.72);
+    const name = character ? characterName(character) : t('bannerStudioEmptySlot');
+    ctx.fillStyle = palette.text;
+    drawTextFit(ctx,name,centerX,y+height*.80,width*.76,'600 54px Cinzel, Georgia, serif',31);
+
+    if (character) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f6d991';
+      ctx.shadowColor = '#f0d18a';
+      ctx.shadowBlur = 12;
+      ctx.font = '800 30px Manrope, sans-serif';
+      ctx.fillText('★★★★★',centerX,y+height*.888);
+      ctx.shadowBlur = 0;
+
+      if (elementImage) {
+        const iconSize = Math.min(68,width*.105);
+        ctx.save();
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 18;
+        ctx.drawImage(elementImage,centerX-iconSize/2,y+height*.925-iconSize/2,iconSize,iconSize);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.font = '600 58px Cinzel, Georgia, serif';
+        ctx.fillText(elementGlyph(character.vision),centerX,y+height*.963);
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    ctx.restore();
+
+    ctx.save();
+    traceElementalFrame(ctx,x,y,width,height);
+    ctx.strokeStyle = '#eddaaa';
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 16;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    traceElementalFrame(ctx,x,y,width,height,13);
+    ctx.strokeStyle = '#fff0c7';
+    ctx.lineWidth = 1.6;
+    ctx.globalAlpha = .78;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    drawCornerFiligree(ctx,x+width*.045,y+height*.105,1,1,'#e8d39f');
+    drawCornerFiligree(ctx,x+width*.955,y+height*.105,-1,1,'#e8d39f');
+
+    ctx.save();
+    ctx.translate(centerX,y+height*.035);
+    ctx.rotate(Math.PI/4);
+    ctx.strokeStyle = frameStyle.accent;
+    ctx.fillStyle = canvasColorAlpha(color,.34);
+    ctx.lineWidth = 2.2;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(0,-15);
+    ctx.lineTo(13,0);
+    ctx.lineTo(0,15);
+    ctx.lineTo(-13,0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = canvasColorAlpha(color,.82);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x+width*.045,y+height*.2);
+    ctx.bezierCurveTo(x+width*.075,y+height*.35,x+width*.075,y+height*.58,x+width*.14,y+height*.72);
+    ctx.moveTo(x+width*.955,y+height*.2);
+    ctx.bezierCurveTo(x+width*.925,y+height*.35,x+width*.925,y+height*.58,x+width*.86,y+height*.72);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawFrame(ctx, slot, character, image, decorations, elementImage, x, y, width, height, index, palette, frameStyle) {
+    if (state.frameStyle === 'elemental') {
+      drawElementalFrame(ctx,slot,character,image,decorations,elementImage,x,y,width,height,index,palette,frameStyle);
+      return;
+    }
     ctx.save();
     roundedRect(ctx,x,y,width,height,25);
     ctx.clip();
