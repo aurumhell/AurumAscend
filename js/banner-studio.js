@@ -49,7 +49,8 @@
     materialGrid:$('#banner-material-grid'),
     materialCount:$('#banner-material-count'),
     materialSelectedCount:$('#banner-material-selected-count'),
-    materialClear:$('#banner-material-clear')
+    materialClear:$('#banner-material-clear'),
+    materialAuto:$('#banner-material-auto')
   };
 
   const BACKGROUNDS = {
@@ -402,6 +403,12 @@
     saveSettings();
     renderMaterialPicker();
   }
+  function restoreAutomaticMaterials() {
+    state.slots[state.activeDecorationSlot].decorationIds = null;
+    renderSlot(state.activeDecorationSlot);
+    saveSettings();
+    renderMaterialPicker();
+  }
 
   function renderFrameDecorations(index) {
     const card = slotNode(index);
@@ -421,6 +428,7 @@
   function saveSettings() {
     try {
       const payload = {
+        decorationsVersion:2,
         frameStyle:state.frameStyle,
         backgroundStyle:state.backgroundStyle,
         title:el.title.value,
@@ -455,10 +463,18 @@
           decorationIds:Array.isArray(slot?.decorationIds) ? slot.decorationIds.filter(id => typeof id === 'string').slice(0,2) : null
         }));
       }
+      if (Number(payload.decorationsVersion) < 2) {
+        state.slots.forEach(slot => {
+          if (Array.isArray(slot.decorationIds) && slot.decorationIds.length === 0) {
+            slot.decorationIds = null;
+          }
+        });
+      }
     } catch { /* Saved settings may be unavailable or malformed. */ }
     el.frameStyle.value = state.frameStyle;
     el.backgroundStyle.value = state.backgroundStyle;
     el.decorationStyle.value = state.decorationStyle;
+    saveSettings();
   }
   function slotNode(index) {
     return $('.banner-studio-slot[data-slot="' + index + '"]');
@@ -884,7 +900,12 @@
     const frames = [];
     for (let index=0;index<SLOT_COUNT;index+=1) {
       const character = selectedCharacter(index);
-      const image = character?.artwork ? await loadCanvasImage(character.artwork) : null;
+      const image = character?.artwork
+        ? await loadCanvasImage(character.artwork).catch(error => {
+            console.warn('Character artwork could not be loaded for PNG:',character.key,error);
+            return null;
+          })
+        : null;
       const decorations = await Promise.all(getDecorationsForSlot(index).map(async material => ({
         ...material,
         image:await loadCanvasImage(material.imageUrl).catch(() => null)
@@ -1025,6 +1046,7 @@
     el.materialCategory.addEventListener('change',renderMaterialPicker);
     el.materialPickerClose.addEventListener('click',closeMaterialPicker);
     el.materialClear.addEventListener('click',clearMaterialSelection);
+    el.materialAuto.addEventListener('click',restoreAutomaticMaterials);
     el.materialGrid.addEventListener('error',event => {
       const image = event.target;
       if (image instanceof HTMLImageElement) image.hidden = true;
