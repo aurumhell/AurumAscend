@@ -118,3 +118,28 @@
 @media(max-width:760px){.banner-studio-shell{padding:20px 13px 55px}.banner-studio-hero{padding:28px 22px;border-radius:21px}.banner-studio-hero-orbit{right:-190px}.banner-studio-preview{gap:28px;padding:12px;border-radius:17px}.banner-studio-slot-grid{gap:11px}.banner-studio-slot{padding:8px}.banner-studio-frame{min-height:155px;aspect-ratio:1.35/1}.banner-studio-frame-copy{left:13px;right:12px;bottom:12px}.banner-studio-frame-copy h3{font-size:16px}.banner-studio-adjustments{grid-template-columns:1fr;gap:8px}.banner-studio-half-heading{gap:10px}.banner-studio-half-index{width:40px;height:40px;flex-basis:40px}.banner-studio-toolbar{gap:10px;padding:12px}.banner-studio-toolbar input,.banner-studio-toolbar select{font-size:11px}}
 @media(max-width:520px){.banner-studio-hero h1{font-size:34px}.banner-studio-hero-meta{gap:16px}.banner-studio-toolbar{grid-template-columns:1fr 1fr}.banner-studio-title-field{grid-column:1/-1}.banner-studio-slot-grid{grid-template-columns:1fr}.banner-studio-slot{padding:11px}.banner-studio-frame{aspect-ratio:1.7/1;min-height:210px}.banner-studio-adjustments{grid-template-columns:repeat(2,minmax(0,1fr))}.banner-studio-frame-copy h3{font-size:19px}.banner-picker-panel{padding:14px}.banner-picker-toolbar{grid-template-columns:1fr}.banner-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.banner-picker-card{padding:6px}.banner-picker-card-copy b{font-size:9px}.banner-picker-heading h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.banner-studio-export-button,.banner-studio-choose,.banner-studio-clear,.banner-picker-card,.banner-studio-frame-character{transition:none!important}.banner-studio-status-orbit{animation:none!important}}
+
+/* Horizontal composition: paired half labels above a single row of four frames. */
+.banner-studio-preview{display:block;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:#ad956b #0b1c35}
+.banner-studio-layout{min-width:1000px}
+.banner-studio-halves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.banner-studio-halves .banner-studio-half-heading{grid-column:span 2;margin:0 0 13px}
+.banner-studio-slot-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.banner-studio-slot{padding:9px}
+.banner-studio-slot-topline{gap:6px;font-size:8px;letter-spacing:.08em}
+.banner-studio-slot-number{width:21px;height:21px;flex-basis:21px}
+.banner-studio-frame{aspect-ratio:.9/1;min-height:280px}
+.banner-studio-frame-copy{left:15px;right:13px;bottom:13px}
+.banner-studio-frame-copy h3{font-size:clamp(15px,1.5vw,21px)}
+.banner-studio-adjustments{grid-template-columns:1fr;gap:8px;padding:8px 2px 0}
+.banner-studio-upload-field{display:grid;gap:7px;min-width:0}
+.banner-studio-upload-field>label{color:#9baec8;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.banner-studio-upload-field input[type=file]{box-sizing:border-box;width:100%;min-width:0;min-height:43px;padding:7px;border:1px solid #d8c18a3d;border-radius:10px;background:#07162e;color:#b9c9dc;font:600 10px Manrope,sans-serif}
+.banner-studio-upload-field input[type=file]::file-selector-button{margin-right:8px;padding:7px 9px;border:1px solid #d9c18a55;border-radius:7px;background:#18314d;color:#f0dfb8;font:800 9px Manrope,sans-serif;cursor:pointer}
+.banner-studio-upload-field small{color:#8398b5;font-size:9px;line-height:1.4}
+.banner-studio-background-reset{justify-self:start;padding:6px 9px;border:1px solid #ffffff26;border-radius:8px;background:#ffffff08;color:#b5c5d8;font:700 9px Manrope,sans-serif;cursor:pointer}
+.banner-studio-background-reset[hidden]{display:none}
+.banner-studio-preview.has-custom-background{background-image:linear-gradient(145deg,#07152bd9,#0d203cba),var(--custom-banner-background);background-size:cover;background-position:center}
+.banner-studio-preview.has-custom-background .banner-studio-frame{background-image:linear-gradient(130deg,#08162bbd,#14364a9c),var(--custom-banner-background);background-size:cover;background-position:center}
+@media(max-width:1100px){.banner-studio-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.banner-studio-preview{padding:10px}.banner-studio-layout{min-width:1000px}.banner-studio-frame{aspect-ratio:.9/1;min-height:280px}.banner-studio-adjustments{grid-template-columns:1fr}}
