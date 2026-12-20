@@ -118,10 +118,12 @@
     const color=elementColors[row.vision]||'#7398c4';
     const glyph={Pyro:'♨',Hydro:'◇',Electro:'ϟ',Cryo:'❄',Anemo:'〰',Geo:'⬟',Dendro:'❧'}[row.vision]||'✦';
     const artClass=namecard?'directory-character-art has-namecard-background':'directory-character-art';
-    return '<div class="'+artClass+'" data-element="'+esc(String(row.vision||'').toLowerCase())+'" style="--directory-element-color:'+color+'" data-fallback="' + esc(fallback) + '" data-glyph="' + glyph + '">' +
+    const splashStyle=image?'--directory-splash-image:url(&quot;'+esc(image)+'&quot;);':'';
+    const backdropStyle=namecard?';--directory-card-backdrop:url(&quot;'+esc(namecard)+'&quot;)':'';
+    return '<div class="'+artClass+'" data-element="'+esc(String(row.vision||'').toLowerCase())+'" style="--directory-element-color:'+color+';'+splashStyle+backdropStyle+'" data-fallback="' + esc(fallback) + '" data-glyph="' + glyph + '">' +
       (image
-        ? '<img class="directory-character-atmosphere" src="'+esc(image)+'" alt="" aria-hidden="true" loading="lazy" decoding="async">'+
-          (namecard?'<img class="directory-character-background" src="'+esc(namecard)+'" alt="" aria-hidden="true" loading="lazy" decoding="async">':'')+
+        ? '<span class="directory-character-atmosphere" aria-hidden="true"></span>'+
+          (namecard?'<span class="directory-character-background" aria-hidden="true"></span>':'')+
           '<img class="directory-character-splash" src="'+esc(image)+'" alt="" aria-hidden="true" loading="lazy" decoding="async">'
         : '<span class="directory-art-glyph">'+glyph+'</span>')+
       '<span class="directory-art-shade"></span><span class="directory-rarity">'+('★'.repeat(Number(row.rarity)||4))+'</span></div>';
@@ -142,26 +144,19 @@
     bindImageFallbacks(host);
   }
   function bindImageFallbacks(root=grid){
-    root.querySelectorAll('.directory-character-art img').forEach(img=>{
+    root.querySelectorAll('.directory-character-splash').forEach(img=>{
       img.addEventListener('error',()=>{
         const host=img.closest('.directory-character-art');
         if(!host)return;
-        if(img.classList.contains('directory-character-background')){
-          img.remove();
-          host.classList.remove('has-namecard-background');
-          return;
-        }
-        if(img.classList.contains('directory-character-atmosphere')){
-          img.remove();
-          return;
-        }
         const next=(host.dataset.fallback||'').split('|').filter(Boolean);
         if(next.length){
           const url=next.shift();
           host.dataset.fallback=next.join('|');
+          host.style.setProperty('--directory-splash-image','url("'+url.replace(/["\\]/g,'')+'")');
+          if(!host.classList.contains('has-namecard-background')){
+            host.style.setProperty('--directory-card-backdrop','url("'+url.replace(/["\\]/g,'')+'")');
+          }
           img.src=url;
-          const atmosphere=host.querySelector('.directory-character-atmosphere');
-          if(atmosphere)atmosphere.src=url;
         }else{
           host.querySelectorAll('.directory-character-atmosphere').forEach(layer=>layer.remove());
           img.remove();
