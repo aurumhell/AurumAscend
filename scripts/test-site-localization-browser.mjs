@@ -59,6 +59,24 @@ try {
     await page.waitForTimeout(60);
   }
 
+  await open('index.html');
+  await setLanguage('en');
+  assert.equal(await page.locator('#home-drive-info-title').innerText(),'Back up to your Google Drive');
+  assert.equal(await page.locator('.home-drive-info-en').count(),0);
+  assert.match(await page.locator('.home-drive-info p:not(.eyebrow)').innerText(),/When you choose to save/);
+  await setLanguage('ru');
+  assert.equal(await page.locator('#home-drive-info-title').innerText(),'Резервная копия в твоём Google Диске');
+  assert.match(await page.locator('.home-drive-info p:not(.eyebrow)').innerText(),/По твоей команде/);
+
+  await open('card.html');
+  await page.evaluate(() => window.AurumI18n?.ready);
+  await setLanguage('en');
+  assert.match(await page.locator('h1').innerText(),/THE PATH TO.*TEYVAT'S SUMMITS/i);
+  assert.match(await page.locator('.tiny-note').innerText(),/catalog is stored in Supabase/i);
+  await setLanguage('ru');
+  assert.match(await page.locator('h1').innerText(),/ПУТЬ К ВЕРШИНАМ/);
+  assert.match(await page.locator('.tiny-note').innerText(),/Каталог хранится в Supabase/);
+
   await open('account.html');
   await setLanguage('en');
   assert.match(await page.locator('h1').innerText(),/Your Teyvat/i);
@@ -157,6 +175,25 @@ const myTeyvatHeading = page.locator('.my-teyvat-hero h1');
   assert.equal(await page.locator('[data-tab="overview"]').innerText(),'Overview and abilities');
   await setLanguage('ru');
   assert.equal(await page.locator('[data-tab="overview"]').innerText(),'Обзор и навыки');
+
+  await open('characters.html');
+  await setLanguage('en');
+  assert.equal(await page.locator('.directory-section-title .eyebrow').innerText(),'FEATURED · TEYVAT');
+  await setLanguage('ru');
+  assert.equal(await page.locator('.directory-section-title .eyebrow').innerText(),'В ЦЕНТРЕ ВНИМАНИЯ · ТЕЙВАТ');
+
+  await open('tier-list.html');
+  await setLanguage('en');
+  assert.equal(await page.locator('#tier-role-source').innerText(),'Icy Veins · Version 7.3 role rankings');
+  await setLanguage('ru');
+  assert.equal(await page.locator('#tier-role-source').innerText(),'Icy Veins · ролевые рейтинги версии 7.3');
+
+  await open('weapons.html');
+  await page.evaluate(() => window.AurumI18n?.ready);
+  await setLanguage('en');
+  assert.equal(await page.locator('h1').innerText(),'Weapons of Teyvat');
+  await setLanguage('ru');
+  assert.equal(await page.locator('h1').innerText(),'Оружие Тейвата');
 
   if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
   console.log('Site-wide localization browser checks passed: account, Wish History, dynamic status, privacy policy, offline page, My Teyvat, and character profile.');
