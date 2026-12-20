@@ -762,7 +762,7 @@
     ctx.restore();
 
     if (image) {
-      const artBox = { x:x+width*.07, y:y+height*.04, width:width*.86, height:height*.94 };
+      const artBox = { x:x+width*.04, y:y+height*.035, width:width*.92, height:height*.84 };
       const fit = Math.min(artBox.width/image.width,artBox.height/image.height);
       const scale = fit * slot.zoom;
       const drawWidth = image.width * scale;
@@ -786,35 +786,35 @@
 
     (decorations || []).forEach((decoration,index) => {
       if (!decoration?.image) return;
-      const centerX = index === 0 ? x+48 : x+width-48;
-      const centerY = y+height*(index === 0 ? .19 : .31);
-      drawMaterialArt(ctx,decoration.image,centerX,centerY,82,palette);
+      const centerX = index === 0 ? x+58 : x+width-58;
+      const centerY = y+height*(index === 0 ? .105 : .18);
+      drawMaterialArt(ctx,decoration.image,centerX,centerY,74,palette);
     });
 
-    const shade = ctx.createLinearGradient(0,y+height*.50,0,y+height);
+    const shade = ctx.createLinearGradient(0,y+height*.76,0,y+height);
     shade.addColorStop(0,'rgba(4,13,31,0)');
-    shade.addColorStop(.36,'rgba(4,13,31,.56)');
-    shade.addColorStop(1,'rgba(4,13,31,.95)');
+    shade.addColorStop(.30,'rgba(4,13,31,.76)');
+    shade.addColorStop(1,'rgba(4,13,31,.97)');
     ctx.fillStyle = shade;
-    ctx.fillRect(x,y+height*.50,width,height*.50);
+    ctx.fillRect(x,y+height*.76,width,height*.24);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.glow;
-    ctx.font = '800 18px Manrope, sans-serif';
-    ctx.fillText(t('bannerStudioFrameKind') + ' · ' + String(index+1).padStart(2,'0'),x+40,y+height-118);
+    ctx.font = '800 12px Manrope, sans-serif';
+    ctx.fillText(t('bannerStudioFrameKind') + ' · ' + String(index+1).padStart(2,'0'),x+28,y+height-77);
     const name = character ? characterName(character) : t('bannerStudioEmptySlot');
     ctx.fillStyle = palette.text;
-    drawTextFit(ctx,name,x+40,y+height-70,width-80,'600 43px Cinzel, Georgia, serif',22);
+    drawTextFit(ctx,name,x+28,y+height-43,width-104,'600 25px Cinzel, Georgia, serif',15);
     if (character?.vision) {
       ctx.fillStyle = '#b7e5e6';
-      ctx.font = '700 17px Manrope, sans-serif';
-      ctx.fillText(elementLabel(character.vision),x+40,y+height-37);
+      ctx.font = '700 11px Manrope, sans-serif';
+      ctx.fillText(elementLabel(character.vision),x+28,y+height-20);
     }
     if (character) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#f2d394';
-      ctx.font = '700 20px Manrope, sans-serif';
-      ctx.fillText('★'.repeat(Math.max(1,Math.min(5,Number(character.rarity)||4))),x+width-36,y+height-34);
+      ctx.font = '700 14px Manrope, sans-serif';
+      ctx.fillText('★'.repeat(Math.max(1,Math.min(5,Number(character.rarity)||4))),x+width-28,y+height-19);
     }
 
     ctx.restore();
@@ -853,15 +853,66 @@
     ctx.restore();
   }
   async function loadCanvasImage(url) {
-    if (!url || !isSafeCanvasImageUrl(url)) return null;
-    return new Promise((resolve,reject) => {
-      const image = new Image();
-      const timer = window.setTimeout(() => reject(new Error(t('bannerStudioImageLoadError'))),10000);
-      image.crossOrigin = 'anonymous';
-      image.onload = () => { window.clearTimeout(timer); resolve(image); };
-      image.onerror = () => { window.clearTimeout(timer); reject(new Error(t('bannerStudioImageLoadError'))); };
-      image.src = url;
-    });
+    if (!url || !isSafeCanvasImageUrl(url)) {
+      throw new Error(t('bannerStudioImageLoadError'));
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(),15000);
+    try {
+      // Fetch as a readable CORS response first. This bypasses opaque no-cors
+      // image entries in the Service Worker cache and gives Canvas a clean blob.
+      const response = await fetch(url,{
+        method:'GET',
+        mode:'cors',
+        credentials:'omit',
+        cache:'no-store',
+        signal:controller.signal
+      });
+      if (!response.ok || response.type === 'opaque') {
+        throw new Error('HTTP ' + response.status);
+      }
+      const blob = await response.blob();
+      if (!blob.size || (blob.type && !blob.type.startsWith('image/'))) {
+        throw new Error('The image response is empty or is not an image.');
+      }
+      if (typeof createImageBitmap === 'function') {
+        try {
+          return await createImageBitmap(blob);
+        } catch { /* Fall back to an object URL for browsers without bitmap decoding support. */ }
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      return await new Promise((resolve,reject) => {
+        const image = new Image();
+        image.decoding = 'async';
+        image.onload = () => {
+          if (!image.naturalWidth || !image.naturalHeight) {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error(t('bannerStudioImageLoadError')));
+            return;
+          }
+          image.__aurumObjectUrl = objectUrl;
+          resolve(image);
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error(t('bannerStudioImageLoadError')));
+        };
+        image.src = objectUrl;
+      });
+    } catch (error) {
+      console.error('Canvas image fetch failed:',url,error);
+      throw new Error(t('bannerStudioImageLoadError'),{cause:error});
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+  function releaseCanvasImage(image) {
+    if (!image) return;
+    if (typeof image.close === 'function') image.close();
+    if (image.__aurumObjectUrl) {
+      URL.revokeObjectURL(image.__aurumObjectUrl);
+      delete image.__aurumObjectUrl;
+    }
   }
   async function drawComposition() {
     await document.fonts?.ready;
@@ -880,49 +931,65 @@
 
     ctx.textAlign = 'left';
     ctx.fillStyle = frameStyle.accent;
-    ctx.font = '800 17px Manrope, sans-serif';
-    ctx.fillText('AURUMASCEND  ·  CHARACTER BANNER STUDIO',84,72);
+    ctx.font = '800 12px Manrope, sans-serif';
+    ctx.fillText('AURUMASCEND  ·  CHARACTER BANNER STUDIO',84,48);
     ctx.fillStyle = palette.text;
-    drawTextFit(ctx,el.title.value.trim() || t('bannerStudioDefaultTitle'),84,143,width-168,'600 58px Cinzel, Georgia, serif',30);
+    drawTextFit(ctx,el.title.value.trim() || t('bannerStudioDefaultTitle'),84,98,width-168,'600 32px Cinzel, Georgia, serif',20);
     ctx.fillStyle = palette.glow;
-    ctx.fillRect(84,177,width-168,2);
+    ctx.fillRect(84,124,width-168,2);
 
     const cardWidth = 730;
-    const cardHeight = 1120;
+    const cardHeight = 1220;
     const gap = 24;
     const leftX = 84;
-    const rowY = 280;
+    const rowY = 184;
     ctx.fillStyle = palette.glow;
-    ctx.font = '800 22px Manrope, sans-serif';
-    ctx.fillText(t('bannerStudioFirstHalf').toLocaleUpperCase(),leftX,235);
-    ctx.fillText(t('bannerStudioSecondHalf').toLocaleUpperCase(),leftX + (cardWidth + gap) * 2,235);
+    ctx.font = '800 14px Manrope, sans-serif';
+    ctx.fillText(t('bannerStudioFirstHalf').toLocaleUpperCase(),leftX,159);
+    ctx.fillText(t('bannerStudioSecondHalf').toLocaleUpperCase(),leftX + (cardWidth + gap) * 2,159);
 
     const frames = [];
-    for (let index=0;index<SLOT_COUNT;index+=1) {
-      const character = selectedCharacter(index);
-      const image = character?.artwork
-        ? await loadCanvasImage(character.artwork).catch(error => {
-            console.warn('Character artwork could not be loaded for PNG:',character.key,error);
-            return null;
-          })
-        : null;
-      const decorations = await Promise.all(getDecorationsForSlot(index).map(async material => ({
-        ...material,
-        image:await loadCanvasImage(material.imageUrl).catch(() => null)
-      })));
-      frames.push({ character,image,decorations,slot:state.slots[index] });
+    try {
+      for (let index=0;index<SLOT_COUNT;index+=1) {
+        const character = selectedCharacter(index);
+        let image = null;
+        const decorations = [];
+        try {
+          if (character) {
+            if (!character.artwork) throw new Error(t('bannerStudioImageLoadError'));
+            image = await loadCanvasImage(character.artwork);
+          }
+          for (const material of getDecorationsForSlot(index)) {
+            if (!material.imageUrl) throw new Error(t('bannerStudioImageLoadError'));
+            decorations.push({
+              ...material,
+              image:await loadCanvasImage(material.imageUrl)
+            });
+          }
+          frames.push({ character,image,decorations,slot:state.slots[index] });
+        } catch (error) {
+          releaseCanvasImage(image);
+          decorations.forEach(material => releaseCanvasImage(material.image));
+          throw error;
+        }
+      }
+      frames.forEach((frame,index) => {
+        drawFrame(ctx,frame.slot,frame.character,frame.image,frame.decorations,
+          leftX + index * (cardWidth + gap),rowY,cardWidth,cardHeight,index,palette,frameStyle);
+      });
+    } finally {
+      frames.forEach(frame => {
+        releaseCanvasImage(frame.image);
+        frame.decorations.forEach(material => releaseCanvasImage(material.image));
+      });
     }
-    frames.forEach((frame,index) => {
-      drawFrame(ctx,frame.slot,frame.character,frame.image,frame.decorations,
-        leftX + index * (cardWidth + gap),rowY,cardWidth,cardHeight,index,palette,frameStyle);
-    });
 
     ctx.fillStyle = '#a4b8cb';
-    ctx.font = '600 15px Manrope, sans-serif';
-    ctx.fillText('AURUMASCEND  ·  @AURUMHELL',84,1515);
+    ctx.font = '600 11px Manrope, sans-serif';
+    ctx.fillText('AURUMASCEND  ·  @AURUMHELL',84,1518);
     ctx.textAlign = 'right';
     ctx.fillStyle = palette.glow;
-    ctx.fillText('GENSHIN IMPACT',width-84,1515);
+    ctx.fillText('GENSHIN IMPACT',width-84,1518);
     return canvas;
   }
   async function downloadComposition() {
