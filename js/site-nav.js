@@ -64,7 +64,7 @@
     const english = language === 'en';
     footer.innerHTML = '<span>' + (english ? 'AurumAscend — independent fan project.' : 'AurumAscend — независимый фанатский проект.') + '</span>' +
       '<nav aria-label="' + (english ? 'Project links' : 'Ссылки проекта') + '">' +
-      '<a href="https://github.com/aurumhell" target="_blank" rel="noopener noreferrer">' + (english ? 'Author' : 'Автор') + ': AurumHell</a>' +
+      '<a href="https://t.me/aurumhell" target="_blank" rel="noopener noreferrer">' + (english ? 'Author' : 'Автор') + ': AurumHell</a>' +
       '<a href="https://github.com/aurumhell/AurumAscend" target="_blank" rel="noopener noreferrer">' + (english ? 'Repository' : 'Репозиторий') + '</a>' +
       '<a href="https://www.donationalerts.com/r/aurumhell" target="_blank" rel="noopener noreferrer">' + (english ? 'Support the project' : 'Поддержать проект') + '</a>' +
       '</nav><span>' + (english ? 'Not affiliated with HoYoverse.' : 'Не связан с HoYoverse.') + '</span>';
