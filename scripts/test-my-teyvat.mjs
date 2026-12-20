@@ -101,7 +101,9 @@ const pwa = JSON.parse(manifest);
 assert.equal(pwa.start_url, './my-teyvat.html');
 assert.equal(pwa.display, 'standalone');
 assert.match(worker, /addAll\(SHELL_FILES\)/);
-assert.match(worker, /caches\.open\(IMAGE_CACHE\)/);
+assert.match(worker, /const cacheName = corsRequest \? CORS_IMAGE_CACHE : IMAGE_CACHE/);
+assert.match(worker, /cache\.put\(request,response\.clone\(\)\)/);
+assert.match(worker, /cached\.type !== 'opaque'/);
 assert.match(worker, /my-teyvat\.html/);
 
 assert.match(privacy, /Supabase Auth/);
