@@ -89,7 +89,7 @@ try {
   // Keep the selected language when the user navigates to another site section.
   await setLanguage('en');
   await page.locator('.site-nav-link[href="wish-history.html"]').first().click();
-  await page.waitForURL(/wish-history\\.html$/);
+  await page.waitForURL(url => url.pathname.endsWith('/wish-history.html'));
   await page.waitForFunction(() => document.documentElement.lang === 'en' &&
     document.querySelector('#language-select')?.value === 'en' &&
     document.querySelector('h1')?.textContent.includes('Wish'));
@@ -97,7 +97,7 @@ try {
   assert.match(await page.locator('h1').innerText(),/Wish History/);
 
   await page.locator('.site-nav-link[href="banners.html"]').first().click();
-  await page.waitForURL(/banners\\.html$/);
+  await page.waitForURL(url => url.pathname.endsWith('/banners.html'));
   await page.waitForFunction(() => document.documentElement.lang === 'en' &&
     document.querySelector('#language-select')?.value === 'en' &&
     document.querySelector('#banner-history-title')?.textContent === 'Banner History');
@@ -105,7 +105,7 @@ try {
   assert.equal(await page.locator('#banner-history-title').innerText(),'Banner History');
 
   await page.locator('.site-nav-link[href="wish-history.html"]').first().click();
-  await page.waitForURL(/wish-history\\.html$/);
+  await page.waitForURL(url => url.pathname.endsWith('/wish-history.html'));
   await page.waitForFunction(() => document.documentElement.lang === 'en' &&
     document.querySelector('#language-select')?.value === 'en');
 
