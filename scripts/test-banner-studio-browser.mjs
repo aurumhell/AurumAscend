@@ -191,7 +191,19 @@ try {
     'X/Y sliders must move the entire character image, not only its object-position.');
   assert.equal(await page.locator('[data-scale-slot="0"]').getAttribute('max'),'240');
 
-  await page.locator('#banner-frame-style').selectOption('crystal');
+  await page.locator('#banner-frame-style').selectOption('elemental');
+  const elementalPreview = await page.locator('[data-slot="0"] .banner-studio-frame').evaluate(node => ({
+    clipPath:getComputedStyle(node).clipPath,
+    elementColor:getComputedStyle(node).getPropertyValue('--element-color').trim(),
+    element:node.dataset.element,
+    stars:node.querySelector('[data-slot-elemental-stars]')?.textContent,
+    icon:node.querySelector('[data-slot-elemental-icon]')?.getAttribute('src')
+  }));
+  assert.match(elementalPreview.clipPath,/polygon/,'Elemental frames must have the tapered arch silhouette.');
+  assert.equal(elementalPreview.elementColor,'#9aca78','Frame tint must follow the selected character element.');
+  assert.equal(elementalPreview.element,'dendro');
+  assert.equal(elementalPreview.stars,'★★★★★');
+  assert.ok(elementalPreview.icon?.includes('/elements/dendro.webp'),'The elemental tip must use the registered Dendro icon.');
   await page.locator('#banner-background-style').selectOption('aurora');
   await page.locator('[data-choose-materials="0"]').click();
   assert.equal(await page.locator('#banner-material-picker').isVisible(),true);
@@ -212,7 +224,7 @@ try {
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-decoration-style'),'flowers');
   assert.equal(await page.locator('.banner-studio-slot-grid [data-slot="2"] .banner-studio-material-art').first().getAttribute('data-material-id'),'clearwater-jade');
   await page.locator('#banner-decoration-style').selectOption('gems');
-  assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-frame-style'),'crystal');
+  assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-frame-style'),'elemental');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-background-style'),'aurora');
   await page.locator('#banner-background-upload').setInputFiles({
     name:'custom-background.png',
@@ -247,6 +259,8 @@ try {
   const largestTextSize = Math.max(...canvasText.map(item => Number(item.font.match(/([0-9]+)px/)?.[1] || 0)));
   assert.ok(largestTextSize <= 58,'PNG headings and names must not exceed 58px: ' + largestTextSize);
 
+  await page.locator('#banner-frame-style').selectOption('crystal');
+  assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-frame-style'),'crystal');
   await page.locator('#banner-composition-format').selectOption('telegram');
   assert.match(await page.locator('#banner-studio-export-size').innerText(),/2400 × 3000/);
   const telegramDownloadPromise = page.waitForEvent('download');
