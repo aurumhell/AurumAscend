@@ -170,6 +170,26 @@ try {
     const image = document.querySelector('[data-slot="0"] [data-slot-image]');
     return image && !image.hidden && image.complete && image.naturalWidth > 0;
   });
+  const imageFit = await page.locator('[data-slot="0"] [data-slot-image]').evaluate(image => {
+    const frame = image.closest('.banner-studio-frame');
+    const frameRect = frame.getBoundingClientRect();
+    const imageRect = image.getBoundingClientRect();
+    return {
+      frameWidth:frameRect.width,frameHeight:frameRect.height,
+      imageWidth:imageRect.width,imageHeight:imageRect.height,
+      naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,
+      measured:image.dataset.artworkDimensions
+    };
+  });
+  assert.equal(imageFit.measured,imageFit.naturalWidth+'x'+imageFit.naturalHeight,
+    'Each selected artwork must be measured from its decoded pixel dimensions.');
+  assert.ok(imageFit.imageWidth >= imageFit.frameWidth*.68,
+    'Elemental preview must scale the visible character to at least 68% of the frame width.');
+  assert.ok(imageFit.imageHeight >= imageFit.frameHeight*.68,
+    'Elemental preview must scale the visible character to at least 68% of the frame height.');
+  assert.ok(Math.abs((imageFit.imageWidth/imageFit.imageHeight)-
+    (imageFit.naturalWidth/imageFit.naturalHeight))<.035,
+    'Automatic image sizing must preserve the original artwork aspect ratio.');
   await page.locator('[data-scale-slot="0"]').evaluate(node => { node.value = '225'; node.dispatchEvent(new Event('input',{bubbles:true})); });
   await page.locator('[data-position-slot="0"]').evaluate(node => { node.value = '64'; node.dispatchEvent(new Event('input',{bubbles:true})); });
   await page.locator('[data-position-y-slot="0"]').evaluate(node => { node.value = '32'; node.dispatchEvent(new Event('input',{bubbles:true})); });
