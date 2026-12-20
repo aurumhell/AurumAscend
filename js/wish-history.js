@@ -267,7 +267,7 @@
 
   function hasKnownRecord(index,row,uid) {
     const id = String(row?.id || row?.wish_id || '').trim();
-    if (id && index.byId.has(String(uid || row.uid || '') + ':' + id)) return true;
+    if (id && index.byId.has(Core.recordKey(row,uid))) return true;
     const base = Core.naturalBaseKey(row,uid);
     return (index.byBase.get(base) || []).some(previous => Core.isDuplicateRecord(previous,row,uid));
   }
@@ -275,7 +275,7 @@
   function rememberKnownRecord(index,row,uid) {
     if (!row || typeof row !== 'object') return;
     const id = String(row.id || row.wish_id || '').trim();
-    if (id) index.byId.add(String(uid || row.uid || '') + ':' + id);
+    if (id) index.byId.add(Core.recordKey(row,uid));
     const base = Core.naturalBaseKey(row,uid);
     if (!index.byBase.has(base)) index.byBase.set(base,[]);
     index.byBase.get(base).push(row);
