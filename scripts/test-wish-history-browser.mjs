@@ -193,8 +193,11 @@ try {
   assert.equal(await page.locator('#wish-five-star-summary .is-weapon .wish-lab-five-star-entry').count(),1);
   assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Анастасия'));
   assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Даника'));
-  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Крутка ~1'));
-  assert.ok((await page.locator('#wish-five-star-summary .is-character').textContent()).includes('Крутка 3'));
+  const characterPityLabels = await page.locator('#wish-five-star-summary .is-character .wish-lab-five-star-pity').allTextContents();
+  assert.ok(characterPityLabels.some(value => value.trim().endsWith('~1')),
+    'The first 5-star in a partial history must be marked approximate.');
+  assert.ok(characterPityLabels.some(value => value.trim().endsWith('2')),
+    'The next 5-star must show the two pulls since the previous 5-star, shared across character banners.');
   assert.equal(await page.locator('#wish-tab-pulls').getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('#wish-pulls-view').isVisible(),true);
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-banner-group').count(),4,'Each banner must have its own section');
