@@ -16,8 +16,13 @@
   const page = document.body?.dataset.page || 'home';
   const active = page === 'weapon' ? 'weapons' : page === 'character-detail' ? 'characters' : page;
   const readLanguage = () => {
-    try { return window.AurumI18n?.getLanguage?.() || localStorage.getItem('aurumascend-language') || 'ru'; }
-    catch { return 'ru'; }
+    try {
+      const saved = localStorage.getItem('aurumascend-language');
+      if (saved === 'en' || saved === 'ru') return saved;
+      return window.AurumI18n?.getLanguage?.() === 'en' ? 'en' : 'ru';
+    } catch {
+      return window.AurumI18n?.getLanguage?.() === 'en' ? 'en' : 'ru';
+    }
   };
   let language = readLanguage() === 'en' ? 'en' : 'ru';
   header.className = 'topbar aurum-topbar';
