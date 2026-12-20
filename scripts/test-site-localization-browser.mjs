@@ -79,11 +79,21 @@ try {
     const target = document.createElement('p');
     target.id = 'dynamic-translation-test';
     target.textContent = 'Импорт остановлен.';
-    document.querySelector('main').append(target);
+    const character = document.createElement('p');
+    character.id = 'dynamic-character-translation-test';
+    character.textContent = 'Мидзуки';
+    const material = document.createElement('p');
+    material.id = 'dynamic-material-translation-test';
+    material.textContent = 'Осколок нефрита Шивада';
+    document.querySelector('main').append(target,character,material);
   });
   await page.waitForFunction(() => document.querySelector('#dynamic-translation-test')?.textContent === 'Import stopped.');
+  await page.waitForFunction(() => document.querySelector('#dynamic-character-translation-test')?.textContent === 'Yumemizuki Mizuki');
+  await page.waitForFunction(() => document.querySelector('#dynamic-material-translation-test')?.textContent === 'Shivada Jade Sliver');
   await setLanguage('ru');
   await page.waitForFunction(() => document.querySelector('#dynamic-translation-test')?.textContent === 'Импорт остановлен.');
+  await page.waitForFunction(() => document.querySelector('#dynamic-character-translation-test')?.textContent === 'Мидзуки');
+  await page.waitForFunction(() => document.querySelector('#dynamic-material-translation-test')?.textContent === 'Осколок нефрита Шивада');
   assert.match(await page.locator('h1').innerText(),/История\s*круток/);
 
   // Keep the selected language when the user navigates to another site section.
