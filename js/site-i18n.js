@@ -388,6 +388,18 @@
       title: ["Мой Тейват — AurumAscend","My Teyvat — AurumAscend"],
       description: ["Личная коллекция персонажей Genshin Impact, цели и план прокачки.","Your Genshin Impact character collection, goals, and upgrade plans."]
     },
+    banners: {
+      title: ["AurumAscend — Баннеры","AurumAscend — Banners"],
+      description: ["Баннеры Genshin Impact версии 7.3 в AurumAscend.","Genshin Impact Version 7.3 event wishes in AurumAscend."]
+    },
+    characters: {
+      title: ["AurumAscend — Персонажи","AurumAscend — Character Archive"],
+      description: ["Каталог персонажей Genshin Impact в AurumAscend: профили, навыки, сборки и отряды.","Genshin Impact character archive in AurumAscend: profiles, abilities, builds, and teams."]
+    },
+    "tier-list": {
+      title: ["AurumAscend — Тир-лист персонажей","AurumAscend — Character Tier List"],
+      description: ["Тир-лист персонажей Genshin Impact версии 7.3 по ролям и общему рейтингу.","Genshin Impact Version 7.3 character tier list by role and overall ranking."]
+    },
     "character-detail": {
       title: ["AurumAscend — Персонаж и сборка","AurumAscend — Character profile and build"],
       description: ["Профили персонажей Genshin Impact, навыки, сборки, отряды и материалы прокачки.","Genshin Impact character profiles, abilities, builds, teams, and upgrade materials."]
