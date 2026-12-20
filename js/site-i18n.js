@@ -392,6 +392,10 @@
       title: ["AurumAscend — Баннеры","AurumAscend — Banners"],
       description: ["Баннеры Genshin Impact версии 7.3 в AurumAscend.","Genshin Impact Version 7.3 event wishes in AurumAscend."]
     },
+    "banner-studio": {
+      title: ["AurumAscend — Конструктор баннеров","AurumAscend — Banner Studio"],
+      description: ["Создай композицию из четырёх персонажей Genshin Impact, выбери оформление и скачай PNG.","Create a four-character Genshin Impact banner composition, choose a theme, and download a PNG."]
+    },
     characters: {
       title: ["AurumAscend — Персонажи","AurumAscend — Character Archive"],
       description: ["Каталог персонажей Genshin Impact в AurumAscend: профили, навыки, сборки и отряды.","Genshin Impact character archive in AurumAscend: profiles, abilities, builds, and teams."]
