@@ -291,12 +291,11 @@
   function recordKey(row, uid = '') {
     const recordUid = text(uid || row.uid);
     const id = text(row.id || row.wish_id);
-    if (id) return recordUid + ':' + id;
-    const code = gachaType(row);
-    const time = normalizeTime(row.time || row.date);
+    const base = naturalBaseKey(row,uid);
+    if (id) return base + ':id:' + id;
     const itemId = normalizeItemId(row);
     const name = normalizeName(row.name || row.item_name);
-    return [recordUid, code, time, itemId || name].join(':');
+    return base + ':' + (itemId || name);
   }
 
   function normalizeItemId(row) {
@@ -366,7 +365,7 @@
     const add = row => {
       if (!row || typeof row !== 'object') return;
       const id = text(row.id || row.wish_id);
-      const identity = id ? text(uid || row.uid) + ':' + id : '';
+      const identity = id ? recordKey(row,uid) : '';
       const base = naturalBaseKey(row, uid);
       let index = identity ? byId.get(identity) : undefined;
       if (index === undefined) {
@@ -380,7 +379,7 @@
         const combined = {...previous, ...row};
         if (previousId) combined.id = previousId;
         merged[index] = combined;
-        if (previousId) byId.set(text(uid || combined.uid) + ':' + previousId, index);
+        if (previousId) byId.set(recordKey(combined,uid), index);
         if (id) byId.set(identity, index);
         return;
       }
