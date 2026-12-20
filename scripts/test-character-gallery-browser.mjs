@@ -65,16 +65,25 @@ try {
     const pageErrors = [];
     page.on('pageerror',error=>pageErrors.push(error.message));
 
-    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/character_catalog**',route=>route.fulfill({
-      status:200,contentType:'application/json',
-      headers:{'access-control-allow-origin':'*'},
-      body:JSON.stringify([{characters:characterRows,asset_catalog:{characters:{}}}])
-    }));
-    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/aa_assets**',route=>route.fulfill({
-      status:200,contentType:'application/json',
-      headers:{'access-control-allow-origin':'*'},
-      body:JSON.stringify(assets)
-    }));
+    const corsHeaders = {
+      'access-control-allow-origin':'*',
+      'access-control-allow-methods':'GET, OPTIONS',
+      'access-control-allow-headers':'apikey,authorization,content-type'
+    };
+    const mockJsonEndpoint = (payload) => async route => {
+      if(route.request().method()==='OPTIONS'){
+        await route.fulfill({status:204,headers:corsHeaders});
+        return;
+      }
+      await route.fulfill({
+        status:200,contentType:'application/json',headers:corsHeaders,
+        body:JSON.stringify(payload)
+      });
+    };
+    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/character_catalog**',mockJsonEndpoint([
+      {characters:characterRows,asset_catalog:{characters:{}}}
+    ]));
+    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/aa_assets**',mockJsonEndpoint(assets));
     await page.route('https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/**',route=>route.fulfill({
       status:200,contentType:'image/gif',
       headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
@@ -95,10 +104,15 @@ try {
       ['nahida','furina','amber'].every(key =>
         Boolean(document.querySelector(`.directory-character-card[href="character.html?name=${key}"] .directory-character-splash`))
       ),null,{timeout:20000});
-    await page.waitForFunction(() =>
-      [...document.querySelectorAll('.directory-character-splash,.directory-character-atmosphere,.directory-character-background')]
-        .filter(image=>!image.complete || image.naturalWidth===0).length===0,
-      null,{timeout:15000});
+    for(const key of ['nahida','furina','amber']){
+      await page.locator(`.directory-character-card[href="character.html?name=${key}"]`).scrollIntoViewIfNeeded();
+      await page.waitForFunction(key => {
+        const card=document.querySelector(`.directory-character-card[href="character.html?name=${key}"]`);
+        if(!card)return false;
+        return [...card.querySelectorAll('.directory-character-splash,.directory-character-atmosphere,.directory-character-background')]
+          .every(image=>image.complete && image.naturalWidth>0);
+      },key,{timeout:12000});
+    }
 
     const composition = await page.locator('.directory-character-card').evaluateAll(cards =>
       cards.filter(card=>['nahida','furina','amber'].some(key=>card.getAttribute('href')===`character.html?name=${key}`))
