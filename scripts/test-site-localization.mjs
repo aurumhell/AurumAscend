@@ -55,10 +55,12 @@ assert.match(siteI18n, /new MutationObserver/);
 assert.match(siteI18n, /aurum-language-change/);
 assert.match(siteI18n, /AurumSiteI18n/);
 assert.match(siteI18n, /translate:translateText/);
-assert.match(languageLoader, /localStorage\\.getItem\\('aurumascend-language'\\)/,
+assert.ok(languageLoader.includes("localStorage.getItem('aurumascend-language')"),
   'The shared language module must read the saved preference synchronously before page modules render.');
-assert.match(siteNav, /if \\(saved === 'en' \\|\\| saved === 'ru'\\) return saved/,
+assert.ok(siteNav.includes("if (saved === 'en' || saved === 'ru') return saved"),
   'Navigation must prefer the saved language over an asynchronously initialized language module.');
+assert.equal(flatten(en.characters).length, flatten(ru.characters).length,
+  'English and Russian character-name dictionaries must cover the same characters.');
 
 for (const phrase of [
   'Импорт остановлен.',
