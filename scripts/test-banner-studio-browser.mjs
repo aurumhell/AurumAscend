@@ -215,7 +215,7 @@ try {
   const canvasText = await page.evaluate(() => window.__bannerCanvasTextSamples);
   const characterNameFont = canvasText.find(item => item.text === 'Нахида')?.font || '';
   assert.match(characterNameFont,/25px Cinzel/i,'Character names in the PNG must use compact 25px typography.');
-  const largestTextSize = Math.max(...canvasText.map(item => Number(item.font.match(/(\\d+(?:\\.\\d+)?)px/)?.[1] || 0)));
+  const largestTextSize = Math.max(...canvasText.map(item => Number(item.font.match(/([0-9]+)px/)?.[1] || 0)));
   assert.ok(largestTextSize <= 32,'PNG headings and names must not exceed 32px: ' + largestTextSize);
 
   await page.locator('#banner-background-reset').click();
