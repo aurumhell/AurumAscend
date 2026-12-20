@@ -756,20 +756,30 @@
 
   function pullItemAsset(pull) {
     const expectedKind = pullKind(pull);
-    const directId = String(pull.itemId || pull.item_id || '');
-    const mappedId = directId || uigfItemIdByName?.[Core.normalizeName(pull.name)] ||
-      uigfItemIdByName?.[String(pull.name || '')] || '';
-    const byId = wishItemAssets[String(mappedId)];
-    if (byId && (!byId.kind || byId.kind === expectedKind)) return byId;
-    const matches = wishAssetsByName.get(Core.normalizeName(pull.name)) || [];
+    const normalizedName = Core.normalizeName(pull.name);
+    const candidates = [
+      String(pull.itemId || pull.item_id || ''),
+      String(uigfItemIdByName?.[normalizedName] || ''),
+      String(uigfItemIdByName?.[String(pull.name || '')] || '')
+    ].filter((value,index,all)=>value && all.indexOf(value) === index);
+    for (const id of candidates) {
+      const asset = wishItemAssets[id];
+      if (asset && (!asset.kind || asset.kind === expectedKind)) return asset;
+    }
+    const matches = wishAssetsByName.get(normalizedName) || [];
     return matches.find(asset=>asset.kind === expectedKind) || matches[0] || null;
   }
 
   function pullDisplayName(pull) {
     const asset = pullItemAsset(pull);
     if (asset?.name) return asset.name;
-    const itemId = String(pull.itemId || pull.item_id ||
-      uigfItemIdByName?.[Core.normalizeName(pull.name)] || '');
+    const normalizedName = Core.normalizeName(pull.name);
+    const candidates = [
+      String(pull.itemId || pull.item_id || ''),
+      String(uigfItemIdByName?.[normalizedName] || ''),
+      String(uigfItemIdByName?.[String(pull.name || '')] || '')
+    ].filter(Boolean);
+    const itemId = candidates.find(id=>uigfRussianNamesById[id]) || candidates[0] || '';
     return uigfRussianNamesById[itemId] || pull.name || 'Неизвестный предмет';
   }
 
