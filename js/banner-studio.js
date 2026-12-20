@@ -746,7 +746,7 @@
     ctx.restore();
 
     if (image) {
-      const artBox = { x:x+width*.10, y:y+height*.04, width:width*.86, height:height*.94 };
+      const artBox = { x:x+width*.07, y:y+height*.04, width:width*.86, height:height*.94 };
       const fit = Math.min(artBox.width/image.width,artBox.height/image.height);
       const scale = fit * slot.zoom;
       const drawWidth = image.width * scale;
@@ -1021,8 +1021,8 @@
       if (event.target === el.picker) closePicker();
     });
     el.materialPickerGrid.addEventListener('click',onMaterialPickerClick);
-    el.materialPickerSearch.addEventListener('input',renderMaterialPicker);
-    el.materialPickerCategory.addEventListener('change',renderMaterialPicker);
+    el.materialSearch.addEventListener('input',renderMaterialPicker);
+    el.materialCategory.addEventListener('change',renderMaterialPicker);
     el.materialPickerClose.addEventListener('click',closeMaterialPicker);
     el.materialClear.addEventListener('click',clearMaterialSelection);
     el.materialPickerGrid.addEventListener('error',event => {
