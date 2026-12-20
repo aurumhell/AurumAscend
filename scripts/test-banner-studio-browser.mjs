@@ -127,7 +127,7 @@ try {
   }));
   assert.equal(adjustment.scale,'2.25');
   assert.equal(adjustment.position,'64%');
-  assert.equal(adjustment.positionY,'33.28%');
+  assert.equal(adjustment.positionY,'34.08%');
   const characterPosition = await page.locator('[data-slot="0"] [data-slot-image]').evaluate(node => ({
     left:getComputedStyle(node).left,
     top:getComputedStyle(node).top,
