@@ -610,7 +610,7 @@
     ctx.closePath();
   }
   function drawTextFit(ctx, text, x, y, maxWidth, font, minFont = 15) {
-    let size = parseInt(font,10) || 32;
+    let size = Number(font.match(/(\\d+(?:\\.\\d+)?)px/i)?.[1]) || 32;
     while (size > minFont) {
       ctx.font = font.replace(/\d+px/,size + 'px');
       if (ctx.measureText(text).width <= maxWidth) break;
