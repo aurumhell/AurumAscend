@@ -108,6 +108,116 @@
     });
     return Array.isArray(snapshot?.characters)?snapshot.characters:[];
   }
+  const characterArtworkBoundsCache = new Map();
+
+  function inspectCharacterArtwork(source){
+    if(characterArtworkBoundsCache.has(source))return characterArtworkBoundsCache.get(source);
+    const promise=new Promise(resolve=>{
+      const probe=new Image();
+      probe.crossOrigin='anonymous';
+      probe.onload=()=>{
+        const sourceWidth=probe.naturalWidth,sourceHeight=probe.naturalHeight;
+        const full={left:0,top:0,right:1,bottom:1};
+        if(!sourceWidth||!sourceHeight){resolve(full);return;}
+        try{
+          const sampleScale=Math.min(1,192/sourceWidth,320/sourceHeight);
+          const width=Math.max(1,Math.round(sourceWidth*sampleScale));
+          const height=Math.max(1,Math.round(sourceHeight*sampleScale));
+          const canvas=document.createElement('canvas');
+          canvas.width=width;canvas.height=height;
+          const context=canvas.getContext('2d',{willReadFrequently:true});
+          if(!context){resolve(full);return;}
+          context.drawImage(probe,0,0,width,height);
+          const pixels=context.getImageData(0,0,width,height).data;
+          const pixelCount=width*height,mask=new Uint8Array(pixelCount);
+          let visiblePixels=0;
+          for(let index=0;index<pixelCount;index++){
+            if(pixels[index*4+3]>=56){mask[index]=1;visiblePixels++;}
+          }
+          if(visiblePixels<pixelCount*.002||visiblePixels>=pixelCount*.985){resolve(full);return;}
+          const stack=new Int32Array(pixelCount),components=[];
+          for(let start=0;start<pixelCount;start++){
+            if(!mask[start])continue;
+            let stackSize=1;stack[0]=start;mask[start]=0;
+            let area=0,minX=width,minY=height,maxX=-1,maxY=-1,sumX=0,sumY=0;
+            while(stackSize){
+              const index=stack[--stackSize],x=index%width,y=Math.floor(index/width);
+              area++;sumX+=x;sumY+=y;
+              minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+              minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+              for(let dy=-1;dy<=1;dy++){
+                const ny=y+dy;if(ny<0||ny>=height)continue;
+                for(let dx=-1;dx<=1;dx++){
+                  if(!dx&&!dy)continue;
+                  const nx=x+dx;if(nx<0||nx>=width)continue;
+                  const neighbor=ny*width+nx;
+                  if(mask[neighbor]){mask[neighbor]=0;stack[stackSize++]=neighbor;}
+                }
+              }
+            }
+            components.push({area,minX,minY,maxX,maxY,centerX:sumX/area,centerY:sumY/area});
+          }
+          components.sort((a,b)=>b.area-a.area);
+          const main=components[0];
+          if(!main){resolve(full);return;}
+          const relevant=components.filter(component=>component===main||
+            (component.area>=main.area*.025&&
+             component.centerX>=main.minX-width*.16&&component.centerX<=main.maxX+width*.16&&
+             component.centerY>=main.minY-height*.18&&component.centerY<=main.maxY+height*.18));
+          const minX=Math.min(...relevant.map(component=>component.minX));
+          const minY=Math.min(...relevant.map(component=>component.minY));
+          const maxX=Math.max(...relevant.map(component=>component.maxX));
+          const maxY=Math.max(...relevant.map(component=>component.maxY));
+          const padX=Math.max(1,width*.012),padY=Math.max(1,height*.012);
+          resolve({
+            left:Math.max(0,minX-padX)/width,
+            top:Math.max(0,minY-padY)/height,
+            right:Math.min(width,maxX+1+padX)/width,
+            bottom:Math.min(height,maxY+1+padY)/height
+          });
+        }catch{resolve(full);}
+      };
+      probe.onerror=()=>resolve({left:0,top:0,right:1,bottom:1});
+      probe.src=source;
+    });
+    characterArtworkBoundsCache.set(source,promise);
+    return promise;
+  }
+
+  async function fitDirectoryCharacterImage(image){
+    if(!image||!image.isConnected)return;
+    const source=image.currentSrc||image.src;
+    if(!source||!image.complete||!image.naturalWidth||!image.naturalHeight)return;
+    const bounds=await inspectCharacterArtwork(source);
+    if(!image.isConnected||(image.currentSrc||image.src)!==source)return;
+    const host=image.closest('.directory-character-art');
+    if(!host)return;
+    const rect=host.getBoundingClientRect();
+    const boxWidth=rect.width,boxHeight=rect.height;
+    if(!boxWidth||!boxHeight)return;
+    const sourceWidth=image.naturalWidth,sourceHeight=image.naturalHeight;
+    const visibleWidth=Math.max(.01,bounds.right-bounds.left)*sourceWidth;
+    const visibleHeight=Math.max(.01,bounds.bottom-bounds.top)*sourceHeight;
+    const scale=Math.min(boxWidth*.96/visibleWidth,boxHeight*.975/visibleHeight);
+    const imageWidth=sourceWidth*scale,imageHeight=sourceHeight*scale;
+    const visibleCenterX=(bounds.left+bounds.right)*.5*sourceWidth;
+    const left=boxWidth*.5-visibleCenterX*scale;
+    const top=boxHeight*.985-bounds.bottom*sourceHeight*scale;
+    Object.assign(image.style,{
+      width:imageWidth+'px',height:imageHeight+'px',
+      left:left+'px',top:top+'px',right:'auto',bottom:'auto',
+      padding:'0',objectFit:'fill'
+    });
+    image.dataset.artworkPixels=sourceWidth+'x'+sourceHeight;
+    image.dataset.visibleArtworkBounds=[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',');
+  }
+
+  function fitLoadedDirectoryImages(root=document){
+    root.querySelectorAll('.directory-character-splash').forEach(image=>{
+      if(image.complete&&image.naturalWidth)fitDirectoryCharacterImage(image);
+    });
+  }
+
   function cardImage(row){
     const srcs=imageSources(row);
     const image=srcs[0]||'';
@@ -145,6 +255,11 @@
   }
   function bindImageFallbacks(root=grid){
     root.querySelectorAll('.directory-character-splash').forEach(img=>{
+      if(!img.dataset.fitListenerBound){
+        img.dataset.fitListenerBound='true';
+        img.addEventListener('load',()=>fitDirectoryCharacterImage(img));
+        if(img.complete&&img.naturalWidth)fitDirectoryCharacterImage(img);
+      }
       img.addEventListener('error',()=>{
         const host=img.closest('.directory-character-art');
         if(!host)return;
@@ -354,6 +469,7 @@
   });
   if(languageSelect){languageSelect.value=language;languageSelect.addEventListener('change',()=>{language=languageSelect.value==='en'?'en':'ru';try{localStorage.setItem('aurumascend-language',language);}catch{}translateStatic();render();});}
   document.addEventListener('aurum-language-change',async event=>{const next=event.detail?.language==='en'?'en':'ru';if(next===language)return;language=next;if(languageSelect)languageSelect.value=language;await loadDictionaries();translateStatic();render();});
+  window.addEventListener('resize',()=>fitLoadedDirectoryImages(),{passive:true});
   document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();search.focus();}});
   translateStatic();loadDictionaries().finally(loadCharacters);
 })();
