@@ -1561,949 +1561,949 @@
       "kind": "character",
       "rarity": 5,
       "name": "Аяка",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Ayaka.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Ayaka.png"
     },
     "10000003": {
       "kind": "character",
       "rarity": 5,
       "name": "Джинн",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Qin.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Qin.png"
     },
     "10000005": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png"
     },
     "10000006": {
       "kind": "character",
       "rarity": 4,
       "name": "Лиза",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Lisa.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Lisa.png"
     },
     "10000007": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png"
     },
     "10000014": {
       "kind": "character",
       "rarity": 4,
       "name": "Барбара",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Barbara.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Barbara.png"
     },
     "10000015": {
       "kind": "character",
       "rarity": 4,
       "name": "Кэйа",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Kaeya.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Kaeya.png"
     },
     "10000016": {
       "kind": "character",
       "rarity": 5,
       "name": "Дилюк",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Diluc.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Diluc.png"
     },
     "10000020": {
       "kind": "character",
       "rarity": 4,
       "name": "Рэйзор",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Razor.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Razor.png"
     },
     "10000021": {
       "kind": "character",
       "rarity": 4,
       "name": "Эмбер",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Ambor.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Ambor.png"
     },
     "10000022": {
       "kind": "character",
       "rarity": 5,
       "name": "Венти",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Venti.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Venti.png"
     },
     "10000023": {
       "kind": "character",
       "rarity": 4,
       "name": "Сян Лин",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Xiangling.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Xiangling.png"
     },
     "10000024": {
       "kind": "character",
       "rarity": 4,
       "name": "Бэй Доу",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Beidou.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Beidou.png"
     },
     "10000025": {
       "kind": "character",
       "rarity": 4,
       "name": "Син Цю",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Xingqiu.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Xingqiu.png"
     },
     "10000026": {
       "kind": "character",
       "rarity": 5,
       "name": "Сяо",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Xiao.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Xiao.png"
     },
     "10000027": {
       "kind": "character",
       "rarity": 4,
       "name": "Нин Гуан",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Ningguang.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Ningguang.png"
     },
     "10000029": {
       "kind": "character",
       "rarity": 5,
       "name": "Кли",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Klee.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Klee.png"
     },
     "10000030": {
       "kind": "character",
       "rarity": 5,
       "name": "Чжун Ли",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Zhongli.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Zhongli.png"
     },
     "10000031": {
       "kind": "character",
       "rarity": 4,
       "name": "Фишль",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Fischl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Fischl.png"
     },
     "10000032": {
       "kind": "character",
       "rarity": 4,
       "name": "Беннет",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Bennett.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Bennett.png"
     },
     "10000033": {
       "kind": "character",
       "rarity": 5,
       "name": "Тарталья",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Tartaglia.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Tartaglia.png"
     },
     "10000034": {
       "kind": "character",
       "rarity": 4,
       "name": "Ноэлль",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Noel.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Noel.png"
     },
     "10000035": {
       "kind": "character",
       "rarity": 5,
       "name": "Ци Ци",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Qiqi.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Qiqi.png"
     },
     "10000036": {
       "kind": "character",
       "rarity": 4,
       "name": "Чун Юнь",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Chongyun.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Chongyun.png"
     },
     "10000037": {
       "kind": "character",
       "rarity": 5,
       "name": "Гань Юй",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Ganyu.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Ganyu.png"
     },
     "10000038": {
       "kind": "character",
       "rarity": 5,
       "name": "Альбедо",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Albedo.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Albedo.png"
     },
     "10000039": {
       "kind": "character",
       "rarity": 4,
       "name": "Диона",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Diona.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Diona.png"
     },
     "10000041": {
       "kind": "character",
       "rarity": 5,
       "name": "Мона",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Mona.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Mona.png"
     },
     "10000042": {
       "kind": "character",
       "rarity": 5,
       "name": "Кэ Цин",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Keqing.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Keqing.png"
     },
     "10000043": {
       "kind": "character",
       "rarity": 4,
       "name": "Сахароза",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Sucrose.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Sucrose.png"
     },
     "10000044": {
       "kind": "character",
       "rarity": 4,
       "name": "Синь Янь",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Xinyan.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Xinyan.png"
     },
     "10000045": {
       "kind": "character",
       "rarity": 4,
       "name": "Розария",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Rosaria.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Rosaria.png"
     },
     "10000046": {
       "kind": "character",
       "rarity": 5,
       "name": "Ху Тао",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Hutao.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Hutao.png"
     },
     "10000047": {
       "kind": "character",
       "rarity": 5,
       "name": "Кадзуха",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Kazuha.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Kazuha.png"
     },
     "10000048": {
       "kind": "character",
       "rarity": 4,
       "name": "Янь Фэй",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Feiyan.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Feiyan.png"
     },
     "10000049": {
       "kind": "character",
       "rarity": 5,
       "name": "Ёимия",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Yoimiya.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Yoimiya.png"
     },
     "10000050": {
       "kind": "character",
       "rarity": 4,
       "name": "Тома",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Tohma.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Tohma.png"
     },
     "10000051": {
       "kind": "character",
       "rarity": 5,
       "name": "Эола",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Eula.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Eula.png"
     },
     "10000052": {
       "kind": "character",
       "rarity": 5,
       "name": "Райдэн",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Shougun.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Shougun.png"
     },
     "10000053": {
       "kind": "character",
       "rarity": 4,
       "name": "Саю",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Sayu.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Sayu.png"
     },
     "10000054": {
       "kind": "character",
       "rarity": 5,
       "name": "Кокоми",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Kokomi.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Kokomi.png"
     },
     "10000055": {
       "kind": "character",
       "rarity": 4,
       "name": "Горо",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Gorou.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Gorou.png"
     },
     "10000056": {
       "kind": "character",
       "rarity": 4,
       "name": "Сара",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Sara.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Sara.png"
     },
     "10000057": {
       "kind": "character",
       "rarity": 5,
       "name": "Итто",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Itto.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Itto.png"
     },
     "10000058": {
       "kind": "character",
       "rarity": 5,
       "name": "Яэ Мико",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Yae.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Yae.png"
     },
     "10000059": {
       "kind": "character",
       "rarity": 4,
       "name": "Хэйдзо",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Heizo.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Heizo.png"
     },
     "10000060": {
       "kind": "character",
       "rarity": 5,
       "name": "Е Лань",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Yelan.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Yelan.png"
     },
     "10000061": {
       "kind": "character",
       "rarity": 4,
       "name": "Кирара",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Momoka.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Momoka.png"
     },
     "10000062": {
       "kind": "character",
       "rarity": null,
       "name": "Элой",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Aloy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Aloy.png"
     },
     "10000063": {
       "kind": "character",
       "rarity": 5,
       "name": "Шэнь Хэ",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Shenhe.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Shenhe.png"
     },
     "10000064": {
       "kind": "character",
       "rarity": 4,
       "name": "Юнь Цзинь",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Yunjin.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Yunjin.png"
     },
     "10000065": {
       "kind": "character",
       "rarity": 4,
       "name": "Синобу",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Shinobu.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Shinobu.png"
     },
     "10000066": {
       "kind": "character",
       "rarity": 5,
       "name": "Аято",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Ayato.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Ayato.png"
     },
     "10000067": {
       "kind": "character",
       "rarity": 4,
       "name": "Коллеи",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Collei.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Collei.png"
     },
     "10000068": {
       "kind": "character",
       "rarity": 4,
       "name": "Дори",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Dori.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Dori.png"
     },
     "10000069": {
       "kind": "character",
       "rarity": 5,
       "name": "Тигнари",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Tighnari.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Tighnari.png"
     },
     "10000070": {
       "kind": "character",
       "rarity": 5,
       "name": "Нилу",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Nilou.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Nilou.png"
     },
     "10000071": {
       "kind": "character",
       "rarity": 5,
       "name": "Сайно",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Cyno.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Cyno.png"
     },
     "10000072": {
       "kind": "character",
       "rarity": 4,
       "name": "Кандакия",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Candace.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Candace.png"
     },
     "10000073": {
       "kind": "character",
       "rarity": 5,
       "name": "Нахида",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Nahida.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Nahida.png"
     },
     "10000074": {
       "kind": "character",
       "rarity": 4,
       "name": "Лайла",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Layla.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Layla.png"
     },
     "10000075": {
       "kind": "character",
       "rarity": 5,
       "name": "Странник",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Wanderer.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Wanderer.png"
     },
     "10000076": {
       "kind": "character",
       "rarity": 4,
       "name": "Фарузан",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Faruzan.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Faruzan.png"
     },
     "10000077": {
       "kind": "character",
       "rarity": 4,
       "name": "Яо Яо",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Yaoyao.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Yaoyao.png"
     },
     "10000078": {
       "kind": "character",
       "rarity": 5,
       "name": "Аль-Хайтам",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Alhatham.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Alhatham.png"
     },
     "10000079": {
       "kind": "character",
       "rarity": 5,
       "name": "Дэхья",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Dehya.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Dehya.png"
     },
     "10000080": {
       "kind": "character",
       "rarity": 4,
       "name": "Мика",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Mika.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Mika.png"
     },
     "10000081": {
       "kind": "character",
       "rarity": 4,
       "name": "Кавех",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Kaveh.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Kaveh.png"
     },
     "10000082": {
       "kind": "character",
       "rarity": 5,
       "name": "Бай Чжу",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Baizhuer.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Baizhuer.png"
     },
     "10000083": {
       "kind": "character",
       "rarity": 4,
       "name": "Линетт",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Linette.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Linette.png"
     },
     "10000084": {
       "kind": "character",
       "rarity": 5,
       "name": "Лини",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Liney.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Liney.png"
     },
     "10000085": {
       "kind": "character",
       "rarity": 4,
       "name": "Фремине",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Freminet.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Freminet.png"
     },
     "10000086": {
       "kind": "character",
       "rarity": 5,
       "name": "Ризли",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Wriothesley.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Wriothesley.png"
     },
     "10000087": {
       "kind": "character",
       "rarity": 5,
       "name": "Нёвиллет",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Neuvillette.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Neuvillette.png"
     },
     "10000088": {
       "kind": "character",
       "rarity": 4,
       "name": "Шарлотта",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Charlotte.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Charlotte.png"
     },
     "10000089": {
       "kind": "character",
       "rarity": 5,
       "name": "Фурина",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Furina.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Furina.png"
     },
     "10000090": {
       "kind": "character",
       "rarity": 4,
       "name": "Шеврёз",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Chevreuse.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Chevreuse.png"
     },
     "10000091": {
       "kind": "character",
       "rarity": 5,
       "name": "Навия",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Navia.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Navia.png"
     },
     "10000092": {
       "kind": "character",
       "rarity": 4,
       "name": "Ка Мин",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Gaming.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Gaming.png"
     },
     "10000093": {
       "kind": "character",
       "rarity": 5,
       "name": "Сянь Юнь",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Liuyun.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Liuyun.png"
     },
     "10000094": {
       "kind": "character",
       "rarity": 5,
       "name": "Тиори",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Chiori.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Chiori.png"
     },
     "10000095": {
       "kind": "character",
       "rarity": 5,
       "name": "Сиджвин",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Sigewinne.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Sigewinne.png"
     },
     "10000096": {
       "kind": "character",
       "rarity": 5,
       "name": "Арлекино",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Arlecchino.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Arlecchino.png"
     },
     "10000097": {
       "kind": "character",
       "rarity": 4,
       "name": "Сетос",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Sethos.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Sethos.png"
     },
     "10000098": {
       "kind": "character",
       "rarity": 5,
       "name": "Клоринда",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Clorinde.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Clorinde.png"
     },
     "10000099": {
       "kind": "character",
       "rarity": 5,
       "name": "Эмилия",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Emilie.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Emilie.png"
     },
     "10000100": {
       "kind": "character",
       "rarity": 4,
       "name": "Качина",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Kachina.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Kachina.png"
     },
     "10000101": {
       "kind": "character",
       "rarity": 5,
       "name": "Кинич",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Kinich.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Kinich.png"
     },
     "10000102": {
       "kind": "character",
       "rarity": 5,
       "name": "Муалани",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Mualani.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Mualani.png"
     },
     "10000103": {
       "kind": "character",
       "rarity": 5,
       "name": "Шилонен",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Xilonen.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Xilonen.png"
     },
     "10000104": {
       "kind": "character",
       "rarity": 5,
       "name": "Часка",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Chasca.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Chasca.png"
     },
     "10000105": {
       "kind": "character",
       "rarity": 4,
       "name": "Оророн",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Olorun.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Olorun.png"
     },
     "10000106": {
       "kind": "character",
       "rarity": 5,
       "name": "Мавуика",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Mavuika.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Mavuika.png"
     },
     "10000107": {
       "kind": "character",
       "rarity": 5,
       "name": "Ситлали",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Citlali.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Citlali.png"
     },
     "10000108": {
       "kind": "character",
       "rarity": 4,
       "name": "Лань Янь",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Lanyan.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Lanyan.png"
     },
     "10000109": {
       "kind": "character",
       "rarity": 5,
       "name": "Мидзуки",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Mizuki.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Mizuki.png"
     },
     "10000110": {
       "kind": "character",
       "rarity": 4,
       "name": "Иансан",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Iansan.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Iansan.png"
     },
     "10000111": {
       "kind": "character",
       "rarity": 5,
       "name": "Вареса",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Varesa.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Varesa.png"
     },
     "10000112": {
       "kind": "character",
       "rarity": 5,
       "name": "Эскофье",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Escoffier.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Escoffier.png"
     },
     "10000113": {
       "kind": "character",
       "rarity": 4,
       "name": "Ифа",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Ifa.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Ifa.png"
     },
     "10000114": {
       "kind": "character",
       "rarity": 5,
       "name": "Скирк",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_SkirkNew.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_SkirkNew.png"
     },
     "10000115": {
       "kind": "character",
       "rarity": 4,
       "name": "Далия",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Dahlia.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Dahlia.png"
     },
     "10000116": {
       "kind": "character",
       "rarity": 5,
       "name": "Инеффа",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Ineffa.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Ineffa.png"
     },
     "10000119": {
       "kind": "character",
       "rarity": 5,
       "name": "Лаума",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Lauma.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Lauma.png"
     },
     "10000120": {
       "kind": "character",
       "rarity": 5,
       "name": "Флинс",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Flins.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Flins.png"
     },
     "10000121": {
       "kind": "character",
       "rarity": 4,
       "name": "Айно",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Aino.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Aino.png"
     },
     "10000122": {
       "kind": "character",
       "rarity": 5,
       "name": "Нефер",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Nefer.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Nefer.png"
     },
     "10000123": {
       "kind": "character",
       "rarity": 5,
       "name": "Дурин",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Durin.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Durin.png"
     },
     "10000124": {
       "kind": "character",
       "rarity": 4,
       "name": "Ягода",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Jahoda.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Jahoda.png"
     },
     "10000125": {
       "kind": "character",
       "rarity": 5,
       "name": "Коломбина",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Columbina.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Columbina.png"
     },
     "10000126": {
       "kind": "character",
       "rarity": 5,
       "name": "Цзы Бай",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Zibai.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Zibai.png"
     },
     "10000127": {
       "kind": "character",
       "rarity": 4,
       "name": "Иллуги",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Illuga.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Illuga.png"
     },
     "10000128": {
       "kind": "character",
       "rarity": 5,
       "name": "Варка",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Varka.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Varka.png"
     },
     "10000129": {
       "kind": "character",
       "rarity": 5,
       "name": "Лоэн",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Lohen.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Lohen.png"
     },
     "10000130": {
       "kind": "character",
       "rarity": 5,
       "name": "Линнея",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Linnea.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Linnea.png"
     },
     "10000131": {
       "kind": "character",
       "rarity": 5,
       "name": "Николь",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Nicole.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Nicole.png"
     },
     "10000132": {
       "kind": "character",
       "rarity": 4,
       "name": "Прюн",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Prune.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Prune.png"
     },
     "10000133": {
       "kind": "character",
       "rarity": 5,
       "name": "Сандроне",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MarionetteNew.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MarionetteNew.png"
     },
     "10000136": {
       "kind": "character",
       "rarity": 5,
       "name": "Митя",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Mitya.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Mitya.png"
     },
     "10000137": {
       "kind": "character",
       "rarity": 4,
       "name": "Валерий",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Valeriy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Valeriy.png"
     },
     "10000140": {
       "kind": "character",
       "rarity": 5,
       "name": "Водяница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Vodyanitsa.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Vodyanitsa.png"
     },
     "10000143": {
       "kind": "character",
       "rarity": 5,
       "name": "Весна",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Vesna.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Vesna.png"
     },
     "10000147": {
       "kind": "character",
       "rarity": 5,
       "name": "Даника",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Danica.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Danica.png"
     },
     "10000148": {
       "kind": "character",
       "rarity": 4,
       "name": "Алёша",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Alyosha.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Alyosha.png"
     },
     "10000149": {
       "kind": "character",
       "rarity": 5,
       "name": "Анастасия",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Anastasya.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Anastasya.png"
     },
     "10000150": {
       "kind": "character",
       "rarity": 5,
       "name": "Одетта",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_Odette.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_Odette.png"
     },
     "10000005-501": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png"
     },
     "10000005-502": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественник",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png"
     },
     "10000005-503": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественник",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png"
     },
     "10000005-504": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественник",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png"
     },
     "10000005-505": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественник",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png"
     },
     "10000005-506": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественник",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png"
     },
     "10000005-507": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественник",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png"
     },
     "10000005-508": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественник",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerBoy.png"
     },
     "10000007-701": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png"
     },
     "10000007-702": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png"
     },
     "10000007-703": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png"
     },
     "10000007-704": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png"
     },
     "10000007-705": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png"
     },
     "10000007-706": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png"
     },
     "10000007-707": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png"
     },
     "10000007-708": {
       "kind": "character",
       "rarity": 5,
       "name": "Путешественница",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_PlayerGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_PlayerGirl.png"
     },
     "10000117-11701": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (м)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinBoy.png"
     },
     "10000117-11702": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (м)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinBoy.png"
     },
     "10000117-11703": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (м)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinBoy.png"
     },
     "10000117-11704": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (м)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinBoy.png"
     },
     "10000117-11705": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (м)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinBoy.png"
     },
     "10000117-11706": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (м)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinBoy.png"
     },
     "10000117-11707": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (м)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinBoy.png"
     },
     "10000117-11708": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (м)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinBoy.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinBoy.png"
     },
     "10000118-11801": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (ж)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinGirl.png"
     },
     "10000118-11802": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (ж)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinGirl.png"
     },
     "10000118-11803": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (ж)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinGirl.png"
     },
     "10000118-11804": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (ж)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinGirl.png"
     },
     "10000118-11805": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (ж)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinGirl.png"
     },
     "10000118-11806": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (ж)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinGirl.png"
     },
     "10000118-11807": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (ж)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinGirl.png"
     },
     "10000118-11808": {
       "kind": "character",
       "rarity": null,
       "name": "Манекен (ж)",
-      "image": "https://enka.network/ui/UI_AvatarIcon_Side_MannequinGirl.png"
+      "image": "https://enka.network/ui/UI_AvatarIcon_MannequinGirl.png"
     }
   }
 }
