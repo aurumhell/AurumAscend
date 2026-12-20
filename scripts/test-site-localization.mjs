@@ -47,6 +47,29 @@ const privacy = await read('privacy-policy.html');
 assert.match(privacy, /id="russian" lang="ru"/);
 assert.match(privacy, /id="english" lang="en"/);
 
+const wishHistory = await read('wish-history.html');
+const homePage = await read('index.html');
+const bannerHistory = await read('js/banner-history.js');
+assert.ok(wishHistory.indexOf('wish-history-analytics') < wishHistory.indexOf('wish-lab-table-panel'),
+  'Wish History analytics must appear above the full pull log.');
+assert.match(wishHistory, /id="wish-history-analytics"[^>]*aria-label="Статистика по истории молитв"/);
+assert.ok(!homePage.includes('class="home-drive-info-en"'),
+  'The home page must not render both Russian and English backup paragraphs at once.');
+assert.equal(ru.ui.lightraceWishName, 'Молитва света');
+assert.equal(en.ui.lightraceWishName, 'Lightrace');
+assert.ok(bannerHistory.includes("lightrace: 'Молитва света'"));
+assert.ok(!bannerHistory.includes("lightrace:'Lightrace',"),
+  'The Russian banner filter must use the localized Lightrace Wish name.');
+for (const key of [
+  'homeDriveInfoEyebrow','homeDriveInfoTitle','accountEyebrow','emailLabel','accountConnected',
+  'myTeyvatEyebrow','characterRosterEyebrow','myNextStepsEyebrow','eventWishesEyebrow',
+  'teyvatDatabaseEyebrow','teyvatArchiveEyebrow','featuredTeyvatEyebrow','yourTeyvatEyebrow',
+  'characterDatabaseEyebrow','wishImportEyebrow','wishBackupEyebrow','wishAnalyticsEyebrow',
+  'wishCharacterFeaturedEyebrow','privacyEyebrow','offlineEyebrow','analyticsRegionLabel'
+]) {
+  assert.ok(ru.ui[key] && en.ui[key], 'Missing paired page translation: ui.' + key);
+}
+
 assert.match(serviceWorker, /const CACHE_VERSION = 'aurumascend-shell-v\d+'/);
 assert.match(serviceWorker, /'js\/site-i18n\.js'/);
 assert.match(siteI18n, /new MutationObserver/);
@@ -84,7 +107,7 @@ console.log(JSON.stringify({
   translationKeys,
   dynamicTranslationStrings:siteI18n.includes('MutationObserver'),
   privacyLanguages:['ru','en'],
-  cacheVersion:'aurumascend-shell-v14',
+  cacheVersion:(serviceWorker.match(/CACHE_VERSION = '([^']+)'/) || [])[1],
   anastasyaGuideBaseline:buildGuide.characters.anastasya.localBuildBaseline,
   guideReviewDate:buildGuide.characters.anastasya.localBuildReviewedAt
 }, null, 2));
