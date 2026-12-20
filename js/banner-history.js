@@ -5,7 +5,7 @@
   const ITEM_ASSETS_URL = 'data/wish-item-assets.json?v=20261220-banner-fixes';
   const PAGE_SIZE = 36;
   const TYPE_LABELS = {
-    ru: { character: 'Молитва события персонажа', weapon: 'Молитва события оружия', chronicled: 'Хроникальное желание', lightrace: 'Lightrace Wish' },
+    ru: { character: 'Молитва события персонажа', weapon: 'Молитва события оружия', chronicled: 'Хроникальное желание', lightrace: 'Молитва света' },
     en: { character: 'Character Event Wish', weapon: 'Weapon Event Wish', chronicled: 'Chronicled Wish', lightrace: 'Lightrace Wish' }
   };
   const COPY = {
@@ -13,11 +13,11 @@
       eyebrow:'ПУТЕВОДИТЕЛЬ ПО МОЛИТВАМ · 1.0–7.3', title:'История баннеров',
       intro:'Архив ограниченных молитв: персонажи, оружие и специальные желания с самой первой версии.',
       search:'Найти персонажа, оружие или версию…', versionLabel:'Версия', allVersions:'Все версии',
-      all:'Все', character:'Персонажи', weapon:'Оружие', chronicled:'Хроникальное желание', lightrace:'Lightrace',
+      all:'Все', character:'Персонажи', weapon:'Оружие', chronicled:'Хроникальное желание', lightrace:'Молитва света',
       loading:'Загружаем историю молитв…', loadError:'Не удалось загрузить архив баннеров. Обнови страницу или проверь подключение.',
       noResults:'Ничего не найдено. Измени запрос или фильтры.',
       resultsNote:'Каждая молитва персонажа и оружия показана отдельной карточкой, даже если баннеры шли одновременно.',
-      poolNote:'Для Хроникальных и Lightrace-желаний список 4★ показывает доступный пул периода, а не одновременное повышение шанса для каждого предмета.',
+      poolNote:'Для Хроникальных молитв и молитвы света список 4★ показывает доступный пул периода, а не означает повышенный шанс для каждого предмета одновременно.',
       sourcesTitle:'Источники и сверка', phase:'Фаза', firstRun:'Первое появление',
       rerun:'Повторное появление №{number}', featured:'Лимитированные 5★',
       rateUp:'Повышенный шанс · 4★', eligible:'Доступный пул · 4★',
