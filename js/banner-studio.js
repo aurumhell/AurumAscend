@@ -718,6 +718,37 @@
     }
     ctx.restore();
   }
+  function drawHalfHeading(ctx,label,x,y,width,palette,range) {
+    ctx.save();
+    roundedRect(ctx,x,y,width,42,12);
+    const plaque = ctx.createLinearGradient(x,y,x+width,y);
+    plaque.addColorStop(0,'rgba(7,20,39,.88)');
+    plaque.addColorStop(1,'rgba(12,31,49,.62)');
+    ctx.fillStyle = plaque;
+    ctx.fill();
+    ctx.strokeStyle = palette.glow + '66';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = palette.glow;
+    ctx.shadowColor = palette.glow;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(x+25,y+21,5,0,Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = palette.text;
+    ctx.font = '600 21px Cinzel, Georgia, serif';
+    ctx.fillText(String(label).toLocaleUpperCase(),x+44,y+28);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = palette.glow;
+    ctx.font = '800 13px Manrope, sans-serif';
+    ctx.fillText(range,x+width-22,y+26);
+    ctx.restore();
+  }
+
   function drawMaterialArt(ctx,image,centerX,centerY,size,palette) {
     if (!image) return;
     ctx.save();
@@ -800,21 +831,21 @@
 
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.glow;
-    ctx.font = '800 12px Manrope, sans-serif';
-    ctx.fillText(t('bannerStudioFrameKind') + ' · ' + String(index+1).padStart(2,'0'),x+28,y+height-77);
+    ctx.font = '800 16px Manrope, sans-serif';
+    ctx.fillText(t('bannerStudioFrameKind') + ' · ' + String(index+1).padStart(2,'0'),x+32,y+height-110);
     const name = character ? characterName(character) : t('bannerStudioEmptySlot');
     ctx.fillStyle = palette.text;
-    drawTextFit(ctx,name,x+28,y+height-43,width-104,'600 25px Cinzel, Georgia, serif',15);
+    drawTextFit(ctx,name,x+32,y+height-60,width-112,'600 38px Cinzel, Georgia, serif',26);
     if (character?.vision) {
       ctx.fillStyle = '#b7e5e6';
-      ctx.font = '700 11px Manrope, sans-serif';
-      ctx.fillText(elementLabel(character.vision),x+28,y+height-20);
+      ctx.font = '700 15px Manrope, sans-serif';
+      ctx.fillText(elementLabel(character.vision),x+32,y+height-22);
     }
     if (character) {
       ctx.textAlign = 'right';
       ctx.fillStyle = '#f2d394';
-      ctx.font = '700 14px Manrope, sans-serif';
-      ctx.fillText('★'.repeat(Math.max(1,Math.min(5,Number(character.rarity)||4))),x+width-28,y+height-19);
+      ctx.font = '700 17px Manrope, sans-serif';
+      ctx.fillText('★'.repeat(Math.max(1,Math.min(5,Number(character.rarity)||4))),x+width-30,y+height-22);
     }
 
     ctx.restore();
@@ -931,22 +962,34 @@
 
     ctx.textAlign = 'left';
     ctx.fillStyle = frameStyle.accent;
-    ctx.font = '800 12px Manrope, sans-serif';
+    ctx.font = '800 14px Manrope, sans-serif';
     ctx.fillText('AURUMASCEND  ·  CHARACTER BANNER STUDIO',84,48);
     ctx.fillStyle = palette.text;
-    drawTextFit(ctx,el.title.value.trim() || t('bannerStudioDefaultTitle'),84,98,width-168,'600 32px Cinzel, Georgia, serif',20);
+    drawTextFit(ctx,el.title.value.trim() || t('bannerStudioDefaultTitle'),84,100,width-168,'600 42px Cinzel, Georgia, serif',28);
     ctx.fillStyle = palette.glow;
-    ctx.fillRect(84,124,width-168,2);
+    ctx.fillRect(84,130,width-168,2);
 
     const cardWidth = 730;
     const cardHeight = 1220;
     const gap = 24;
     const leftX = 84;
-    const rowY = 184;
-    ctx.fillStyle = palette.glow;
-    ctx.font = '800 14px Manrope, sans-serif';
-    ctx.fillText(t('bannerStudioFirstHalf').toLocaleUpperCase(),leftX,159);
-    ctx.fillText(t('bannerStudioSecondHalf').toLocaleUpperCase(),leftX + (cardWidth + gap) * 2,159);
+    const rowY = 194;
+    const halfWidth = cardWidth * 2 + gap;
+    drawHalfHeading(ctx,t('bannerStudioFirstHalf'),leftX,138,halfWidth,palette,'01 — 02');
+    drawHalfHeading(ctx,t('bannerStudioSecondHalf'),leftX + (cardWidth + gap) * 2,138,halfWidth,palette,'03 — 04');
+
+    const halfDividerX = leftX + (cardWidth + gap) * 2 - gap / 2;
+    const halfDivider = ctx.createLinearGradient(0,138,0,rowY+cardHeight);
+    halfDivider.addColorStop(0,palette.glow + '00');
+    halfDivider.addColorStop(.18,palette.glow + '66');
+    halfDivider.addColorStop(.82,palette.glow + '66');
+    halfDivider.addColorStop(1,palette.glow + '00');
+    ctx.strokeStyle = halfDivider;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(halfDividerX,138);
+    ctx.lineTo(halfDividerX,rowY+cardHeight);
+    ctx.stroke();
 
     const frames = [];
     try {
@@ -985,7 +1028,7 @@
     }
 
     ctx.fillStyle = '#a4b8cb';
-    ctx.font = '600 11px Manrope, sans-serif';
+    ctx.font = '600 13px Manrope, sans-serif';
     ctx.fillText('AURUMASCEND  ·  @AURUMHELL',84,1518);
     ctx.textAlign = 'right';
     ctx.fillStyle = palette.glow;
