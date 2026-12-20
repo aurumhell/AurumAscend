@@ -31,7 +31,13 @@ const server = createServer(async (req,res) => {
   }
 });
 
-const transparentPixel = Buffer.from('R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', 'base64');
+const visibleArtwork = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100">
+  <defs><linearGradient id="backdrop" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#f2d89a"/><stop offset=".48" stop-color="#577f9d"/><stop offset="1" stop-color="#122344"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+  <rect width="800" height="1100" fill="url(#backdrop)"/>
+  <circle cx="600" cy="210" r="220" fill="url(#glow)"/>
+  <path d="M70 930 Q240 400 410 930 T760 930" fill="none" stroke="#fff1d2" stroke-width="24" opacity=".58"/>
+  <path d="M0 1040 Q300 850 800 1030 L800 1100 L0 1100Z" fill="#07142d" opacity=".9"/>
+</svg>`);
 const characterRows = [
   {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,nation:'Sumeru',img:{}},
   {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,nation:'Fontaine',img:{}},
@@ -85,9 +91,9 @@ try {
     ]));
     await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/aa_assets**',mockJsonEndpoint(assets));
     await page.route('https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/**',route=>route.fulfill({
-      status:200,contentType:'image/gif',
+      status:200,contentType:'image/svg+xml',
       headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
-      body:transparentPixel
+      body:visibleArtwork
     }));
     await page.route('https://genshin-api.deve.sh/**',route=>route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({characters:[],weapons:[]})
@@ -109,8 +115,13 @@ try {
       await page.waitForFunction(key => {
         const card=document.querySelector(`.directory-character-card[href="character.html?name=${key}"]`);
         if(!card)return false;
-        return [...card.querySelectorAll('.directory-character-splash,.directory-character-atmosphere,.directory-character-background')]
-          .every(image=>image.complete && image.naturalWidth>0);
+        const art=card.querySelector('.directory-character-art');
+        const atmosphere=art?.querySelector('.directory-character-atmosphere');
+        const background=art?.querySelector('.directory-character-background');
+        const splash=art?.querySelector('.directory-character-splash');
+        return Boolean(atmosphere && splash?.complete && splash.naturalWidth>0 &&
+          getComputedStyle(atmosphere).backgroundImage.includes('/splash-art.webp') &&
+          (!background || getComputedStyle(background).backgroundImage.includes('/namecard-background.webp')));
       },key,{timeout:12000});
     }
 
@@ -128,11 +139,11 @@ try {
             splashLoaded:Boolean(splash?.naturalWidth),
             splashFit:getComputedStyle(splash).objectFit,
             splashZ:getComputedStyle(splash).zIndex,
-            atmosphereSrc:atmosphere?.getAttribute('src')||'',
-            atmosphereLoaded:Boolean(atmosphere?.naturalWidth),
+            atmosphereSrc:getComputedStyle(atmosphere).backgroundImage,
+            atmosphereLoaded:getComputedStyle(atmosphere).backgroundImage.includes('/splash-art.webp'),
             atmosphereFilter:getComputedStyle(atmosphere).filter,
-            namecardSrc:namecard?.getAttribute('src')||'',
-            namecardLoaded:namecard?Boolean(namecard.naturalWidth):false,
+            namecardSrc:namecard?getComputedStyle(namecard).backgroundImage:'',
+            namecardLoaded:namecard?getComputedStyle(namecard).backgroundImage.includes('/namecard-background.webp'):false,
             backgroundZ:namecard?getComputedStyle(namecard).zIndex:''
           };
         })
@@ -159,8 +170,8 @@ try {
     await page.close();
   }
   console.log(JSON.stringify({status:'passed',viewports:results,assertions:[
-    'registered namecard backgrounds appear behind Nahida and Furina',
-    'characters without a namecard still receive a blurred splash-art atmosphere',
+    'registered namecard backgrounds are assigned directly to CSS background layers',
+    'characters without a namecard still receive their own blurred splash art as the CSS background',
     'full splash artwork remains sharp and uses contain sizing',
     'mobile and desktop card layouts preserve all three layers'
   ]},null,2));
