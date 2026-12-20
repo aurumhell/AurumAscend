@@ -634,3 +634,7 @@ body.mobile-menu-open{overflow:hidden}
 .site-footer-project a{color:#a9c8df;text-decoration:none;transition:color .2s ease}
 .site-footer-project a:hover{color:#e5d09c}
 @media(max-width:760px){.site-footer-project{align-items:flex-start;gap:8px;width:calc(100% - 28px)}.site-footer-project nav{justify-content:flex-start;gap:8px 14px}}
+
+/* A discreet personal entry embedded in the banner page footer copy. */
+.banner-studio-secret-link{color:inherit;text-decoration:none}
+.banner-studio-secret-link:hover,.banner-studio-secret-link:focus-visible{color:#e7d09a;text-decoration:underline;text-underline-offset:3px}
