@@ -93,6 +93,12 @@ try {
   assert.match(await page.getByText('Automatic import',{exact:true}).first().innerText(),/Automatic import/);
   assert.match(await page.getByText('Current pity and guarantees',{exact:true}).innerText(),/Current pity/);
   assert.equal(await page.locator('#wish-history-url').getAttribute('placeholder'),'Paste the full URL containing authkey…');
+  assert.equal(await page.locator('#wish-history-analytics').getAttribute('aria-label'),'Wish History statistics');
+  assert.ok(await page.evaluate(() => {
+    const analytics = document.querySelector('#wish-history-analytics');
+    const log = document.querySelector('.wish-lab-table-panel');
+    return Boolean(analytics && log && (analytics.compareDocumentPosition(log) & Node.DOCUMENT_POSITION_FOLLOWING));
+  }), 'The analytics section must precede the full pull log in the document.');
   await page.evaluate(() => {
     const target = document.createElement('p');
     target.id = 'dynamic-translation-test';
@@ -131,6 +137,10 @@ try {
     document.querySelector('#banner-history-title')?.textContent === 'Banner History');
   assert.equal(await page.locator('.banners-intro h1').innerText(),'Version 7.3 Event Wishes');
   assert.equal(await page.locator('#banner-history-title').innerText(),'Banner History');
+  assert.equal(await page.locator('[data-history-type="lightrace"]').innerText(),'Lightrace');
+  await setLanguage('ru');
+  assert.equal(await page.locator('[data-history-type="lightrace"]').innerText(),'Молитва света');
+  await setLanguage('en');
 
   await page.locator('.site-nav-link[href="wish-history.html"]').first().click();
   await page.waitForURL(url => url.pathname.endsWith('/wish-history.html'));
@@ -188,6 +198,12 @@ const myTeyvatHeading = page.locator('.my-teyvat-hero h1');
   await setLanguage('ru');
   assert.equal(await page.locator('#tier-role-source').innerText(),'Icy Veins · ролевые рейтинги версии 7.3');
 
+  await open('weapon.html');
+  await setLanguage('en');
+  assert.equal(await page.locator('#weapon-detail-retry').textContent(),'Try again');
+  await setLanguage('ru');
+  assert.equal(await page.locator('#weapon-detail-retry').textContent(),'Повторить загрузку');
+
   await open('weapons.html');
   await page.evaluate(() => window.AurumI18n?.ready);
   await setLanguage('en');
@@ -196,7 +212,7 @@ const myTeyvatHeading = page.locator('.my-teyvat-hero h1');
   assert.equal(await page.locator('h1').innerText(),'Оружие Тейвата');
 
   if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
-  console.log('Site-wide localization browser checks passed: account, Wish History, dynamic status, privacy policy, offline page, My Teyvat, and character profile.');
+  console.log('Site-wide localization browser checks passed across home, card, account, Wish History, banners, privacy, offline, My Teyvat, character, directory, tier list, and weapon pages.');
 } finally {
   await browser.close();
   if (serverStarted) await new Promise(resolveClose=>server.close(resolveClose));
