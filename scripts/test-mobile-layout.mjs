@@ -706,7 +706,7 @@ try {
       nahidaSplash?.background.includes('/characters/nahida/namecard-background.webp') &&
       nahidaSplash?.atmosphere.includes('/characters/nahida/splash-art.webp') &&
       nahidaSplash?.splash.includes('/characters/nahida/splash-art.webp') &&
-      nahidaSplash?.foregroundFit === 'contain' &&
+      nahidaSplash?.foregroundFit === 'fill' &&
       amberSplash?.hasNamecard === false &&
       amberSplash?.atmosphere.includes('/characters/amber/splash-art.webp') &&
       amberSplash?.splash.includes('/characters/amber/splash-art.webp');
