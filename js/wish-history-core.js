@@ -319,7 +319,7 @@
     const name = normalizeName(row.name || row.item_name);
     if (itemId && itemId !== '0') keys.push(prefix.concat(['item',itemId]).join(':'));
     if (name) keys.push(prefix.concat(['name',name]).join(':'));
-    return keys.length ? keys : prefix.concat(['unknown']).join(':');
+    return keys.length ? keys : [prefix.concat(['unknown']).join(':')];
   }
 
   function naturalRecordKey(row, uid = '') {
