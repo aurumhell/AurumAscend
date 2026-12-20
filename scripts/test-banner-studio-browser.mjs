@@ -214,9 +214,11 @@ try {
   assert.ok(corsMaterialImageRequests > 0,'PNG export must load material icons using anonymous CORS.');
   const canvasText = await page.evaluate(() => window.__bannerCanvasTextSamples);
   const characterNameFont = canvasText.find(item => item.text === 'Нахида')?.font || '';
-  assert.match(characterNameFont,/25px Cinzel/i,'Character names in the PNG must use compact 25px typography.');
+  assert.match(characterNameFont,/38px Cinzel/i,'Character names in the PNG must use prominent 38px typography.');
+  const halfHeadingFont = canvasText.find(item => item.text === 'ПЕРВАЯ ПОЛОВИНА')?.font || '';
+  assert.match(halfHeadingFont,/21px Cinzel/i,'Half headings must be clearly readable at 21px.');
   const largestTextSize = Math.max(...canvasText.map(item => Number(item.font.match(/([0-9]+)px/)?.[1] || 0)));
-  assert.ok(largestTextSize <= 32,'PNG headings and names must not exceed 32px: ' + largestTextSize);
+  assert.ok(largestTextSize <= 42,'PNG headings and names must not exceed 42px: ' + largestTextSize);
 
   await page.locator('#banner-background-reset').click();
   assert.equal(await page.locator('#banner-studio-preview').evaluate(node => node.classList.contains('has-custom-background')),false);
