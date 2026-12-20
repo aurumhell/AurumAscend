@@ -144,6 +144,36 @@ assert.equal(mergedPaimon.length,4,'Paimon entries without record IDs should ded
 assert.equal(mergedPaimon.find(row=>row.name==='Furina').id,'900001','The existing API record ID should be retained when merging a Paimon record.');
 assert.equal(mergedPaimon.filter(row=>row.name==='Furina').length,2,'Distinct Paimon pulls at the same timestamp must not be collapsed when their pity values differ.');
 
+const crossLanguageApi = [{
+  id:'555001',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:10:00',
+  name:'Мидзуки',item_type:'Character',rank_type:'5',item_id:'10000109'
+}];
+const crossLanguagePaimon = [{
+  id:'',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:10:00',
+  name:'Yumemizuki Mizuki',item_type:'Character',rank_type:'5',item_id:'10000109',pity:'70'
+}];
+const crossLanguageMerged = Core.mergeRows(crossLanguageApi,crossLanguagePaimon,'700000001');
+assert.equal(crossLanguageMerged.length,1,'Russian HoYoverse and English Paimon names must merge by shared item_id.');
+assert.equal(crossLanguageMerged[0].id,'555001','Merging an ID-less Paimon pull must preserve the HoYoverse record ID.');
+
+const distinctItemAtSameTime = Core.mergeRows(crossLanguageApi,[{
+  uid:'700000001',gacha_type:'301',time:'2026-12-16 10:10:00',
+  name:'Мидзуки',item_type:'Character',rank_type:'5',item_id:'10000110',pity:'70'
+}],'700000001');
+assert.equal(distinctItemAtSameTime.length,2,'Different item IDs must never be merged just because the timestamp and banner match.');
+
+const distinctPityAtSameTime = Core.mergeRows([],[
+  {...crossLanguagePaimon[0],pity:'70'},
+  {...crossLanguagePaimon[0],pity:'69'}
+],'700000001');
+assert.equal(distinctPityAtSameTime.length,2,'Two same-item pulls at one timestamp with different pity positions are distinct wishes.');
+
+const dedupedCrossLanguageExport = Core.exportUigf(
+  crossLanguageApi.concat(crossLanguagePaimon),'700000001',1,'ru-ru'
+);
+assert.equal(dedupedCrossLanguageExport.hk4e[0].list.length,1,
+  'UIGF export must remove cross-source duplicates before generating record IDs.');
+
 const paimonExportUigf = Core.exportUigf(paimonAccount.rows,'700000001',1,'en-us',paimonLookups.itemIds);
 assert.equal(paimonExportUigf.info.version,'v4.2');
 assert.equal(paimonExportUigf.hk4e[0].list.length,4);
