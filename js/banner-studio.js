@@ -1151,8 +1151,12 @@
     ctx.fillRect(x,y,width,height);
 
     if (image) {
-      const artBox = {x:x+width*.16,y:y+height*.09,width:width*.68,height:height*.66};
-      const fit = Math.min(artBox.width/image.width,artBox.height/image.height);
+      const apertureWidth = height*.23;
+      const artBox = {x:centerX-apertureWidth/2,y:y+height*.09,width:apertureWidth,height:height*.64};
+      ctx.save();
+      roundedRect(ctx,artBox.x,artBox.y,artBox.width,artBox.height,Math.min(44,apertureWidth*.15));
+      ctx.clip();
+      const fit = Math.max(artBox.width/image.width,artBox.height/image.height);
       const scale = fit*slot.zoom;
       const drawWidth = image.width*scale;
       const drawHeight = image.height*scale;
@@ -1161,6 +1165,7 @@
       const drawX = artBox.x+artBox.width*position-drawWidth/2;
       const drawY = artBox.y+artBox.height*positionY-drawHeight/2;
       ctx.drawImage(image,drawX,drawY,drawWidth,drawHeight);
+      ctx.restore();
     } else {
       const placeholder = ctx.createRadialGradient(centerX,y+height*.39,10,centerX,y+height*.39,height*.34);
       placeholder.addColorStop(0,canvasColorAlpha(color,.28));
@@ -1180,19 +1185,24 @@
     });
 
     if (frameArtImage) {
+      const frameWidth = height*.4;
+      const frameX = centerX-frameWidth/2;
       ctx.save();
       ctx.shadowColor = '#e8d39f';
       ctx.shadowBlur = 9;
-      ctx.drawImage(frameArtImage,x,y,width,height);
+      ctx.drawImage(frameArtImage,frameX,y,frameWidth,height);
       ctx.restore();
     }
 
+    const frameWidth = height*.4;
+    const namePlateX = centerX-frameWidth*.36;
+    const namePlateWidth = frameWidth*.72;
     const namePlate = ctx.createLinearGradient(x,y+height*.72,x,y+height*.86);
     namePlate.addColorStop(0,'rgba(3,12,29,0)');
     namePlate.addColorStop(.35,'rgba(3,12,29,.48)');
     namePlate.addColorStop(1,'rgba(3,12,29,.88)');
     ctx.fillStyle = namePlate;
-    ctx.fillRect(x+width*.13,y+height*.715,width*.74,height*.16);
+    ctx.fillRect(namePlateX,y+height*.715,namePlateWidth,height*.16);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = color;
@@ -1202,7 +1212,7 @@
     ctx.fillText(t('bannerStudioFrameKind')+' · '+String(index+1).padStart(2,'0'),centerX,y+height*.746);
     const name = character ? characterName(character) : t('bannerStudioEmptySlot');
     ctx.fillStyle = '#fff0d2';
-    drawTextFit(ctx,name,centerX,y+height*.814,width*.68,'600 54px Cinzel, Georgia, serif',31);
+    drawTextFit(ctx,name,centerX,y+height*.814,frameWidth*.66,'600 54px Cinzel, Georgia, serif',31);
     ctx.shadowBlur = 0;
 
     if (character) {
