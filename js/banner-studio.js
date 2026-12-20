@@ -489,6 +489,8 @@
       const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       if (Number(payload.frameStyleVersion || 0) >= 2 && ['ornate','minimal','crystal','elemental'].includes(payload.frameStyle)) {
         state.frameStyle = payload.frameStyle;
+      } else if (['minimal','crystal'].includes(payload.frameStyle)) {
+        state.frameStyle = payload.frameStyle;
       }
       if (['midnight','dawn','aurora'].includes(payload.backgroundStyle)) state.backgroundStyle = payload.backgroundStyle;
       if (['gems','books','flowers','relics','mixed'].includes(payload.decorationStyle)) state.decorationStyle = payload.decorationStyle;
