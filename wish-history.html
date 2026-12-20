@@ -31,7 +31,7 @@
       <p class="wish-lab-eyebrow">AURUMASCEND · ИНСТРУМЕНТ</p>
       <h1>История&nbsp;<em>круток</em></h1>
       <p class="wish-lab-lead">Сохраняй историю молитв, считай pity, отслеживай гарантии и выпадения 5★, сравнивай свою удачу по фактической истории.</p>
-      <div class="wish-lab-status"><span></span> ИСТОРИЯ ХРАНИТСЯ ЛОКАЛЬНО · БЕЗ АККАУНТА</div>
+      <div class="wish-lab-status"><span></span> ИСТОРИЯ ХРАНИТСЯ ЛОКАЛЬНО · НЕСКОЛЬКО АККАУНТОВ</div>
     </section>
 
     <nav class="wish-lab-main-tabs" role="tablist" aria-label="Разделы истории молитв">
@@ -42,6 +42,13 @@
         Крутки <span id="wish-tab-pulls-count" class="wish-lab-tab-count">0</span>
       </button>
     </nav>
+    <div id="wish-account-switcher" class="wish-lab-account-switcher" hidden>
+      <label class="wish-lab-field" for="wish-account-select">
+        <span>Аккаунт истории</span>
+        <select id="wish-account-select" class="wish-lab-control"></select>
+      </label>
+      <button id="wish-add-account" class="wish-lab-button wish-lab-button-ghost" type="button">＋ Добавить аккаунт</button>
+    </div>
 
     <div id="wish-import-view" class="wish-lab-tab-panel">
     <section class="wish-lab-panel wish-lab-auto-panel">
@@ -91,8 +98,7 @@
           <button id="copy-import-command" class="wish-lab-button wish-lab-button-small" type="button">Скопировать команду</button>
         </div>
         <p>Команда скачивает открытый <a href="https://aurumhell.github.io/AurumAscend/scripts/get-genshin-wish-url.ps1" target="_blank" rel="noopener noreferrer">скрипт AurumAscend</a> из репозитория и запускает его в текущем окне. Перед первым запуском можешь открыть и проверить исходный файл. Скрипт читает лог и кеш игры в режиме только чтения, проверяет временную ссылку запросом к HoYoverse, копирует её в буфер обмена и не запрашивает права администратора.</p>
-        <p>Для Android и iOS способы получения URL отличаются. Смотри <a href="https://paimon.moe/wish/import" target="_blank" rel="noopener noreferrer">инструкцию Paimon.moe</a>; сама ссылка истории одинакова для одного аккаунта на разных устройствах.</p>
-      </details>
+        </details>
       <p class="wish-lab-auto-warning">Важно: ссылка содержит временный read-only ключ доступа и обычно действует около суток. HoYoverse API отдаёт только тот период, который ещё доступен в игре (в течение ограниченного срока). AurumAscend сохраняет уже полученные крутки, чтобы они не исчезали после удаления старых страниц на стороне игры. История не обновляется сама в фоне — для новых круток повтори импорт.</p>
     </section>
 
@@ -124,14 +130,7 @@
           <button id="paimon-cancel-import" class="wish-lab-button wish-lab-button-ghost" type="button">Отмена</button>
         </div>
       </section>
-      <p class="wish-lab-paimon-help">Переносишь историю из Paimon.moe? Открой <a href="https://paimon.moe/" target="_blank" rel="noopener noreferrer">Paimon.moe → Settings → Export &amp; Import Data → Download Data</a>, затем загрузи полученный JSON сюда. Если в нём несколько UID, можно выбрать нужный отдельно. Файл обрабатывается в этом браузере.</p>
-      <div class="wish-lab-or"><span>ИЛИ ВСТАВЬ JSON</span></div>
-      <label class="wish-lab-label" for="json-input">Данные истории</label>
-      <textarea id="json-input" class="wish-lab-textarea" rows="5" spellcheck="false" placeholder='Вставь UIGF JSON или объект истории с полем "list" / "pulls"...'></textarea>
-      <div class="wish-lab-actions">
-        <button id="analyze-button" class="wish-lab-button wish-lab-button-primary" type="button">Добавить записи <span>↗</span></button>
-        <button id="clear-input-button" class="wish-lab-button wish-lab-button-ghost" type="button">Очистить</button>
-      </div>
+      <p class="wish-lab-paimon-help">Переносишь историю из счётчика молитв? Скачай оттуда JSON-файл, затем загрузи полученный JSON сюда. Если в нём несколько UID, можно выбрать нужный отдельно. Файл обрабатывается в этом браузере.</p>
       <p id="import-message" class="wish-lab-message" role="status" aria-live="polite">Файлы разбираются локально. Импорт объединяется с сохранённой историей, а дубликаты удаляются; можно скачать UIGF JSON для других сервисов или полную копию AurumAscend JSON.</p>
       <div class="wish-lab-backup-actions" aria-label="Резервная копия истории">
         <button id="export-button" class="wish-lab-button wish-lab-button-small" type="button" disabled>Скачать JSON (UIGF 4.2) ↓</button>
@@ -139,7 +138,7 @@
         <button id="save-google-drive-button" class="wish-lab-button wish-lab-button-primary wish-lab-button-small" type="button" disabled>Сохранить в Google Drive <span>↗</span></button>
         <button id="clear-history-button" class="wish-lab-button wish-lab-button-danger wish-lab-button-small" type="button" disabled>Очистить локальную историю</button>
       </div>
-      <p class="wish-lab-google-drive-note">При каждом сохранении Google предлагает выбрать аккаунт. Файл UIGF 4.2 с UID и записями молитв отправляется напрямую в выбранный тобой Google Drive и обновляется только в этом аккаунте. Приложение использует разрешение <code>drive.file</code> только для своего файла; OAuth-токен остаётся в памяти вкладки и не отправляется на сервер AurumAscend. <a href="privacy-policy.html">Подробнее — политика конфиденциальности</a>. <a href="https://github.com/aurumhell/AurumAscend/blob/main/GOOGLE_DRIVE_SETUP.md" target="_blank" rel="noopener noreferrer">Инструкция по подключению</a>.</p>
+      <p class="wish-lab-google-drive-note">При каждом сохранении Google предлагает выбрать аккаунт. Резервная копия UIGF 4.2 с UID и записями молитв отправляется напрямую в выбранный тобой Google Drive. Приложение использует разрешение <code>drive.file</code> только для своих файлов; OAuth-токен остаётся в памяти вкладки и не отправляется на сервер AurumAscend. <a href="privacy-policy.html">Политика конфиденциальности</a>.</p>
       <p id="google-drive-message" class="wish-lab-message" role="status" aria-live="polite"></p>
     </section>
     </div>
@@ -259,7 +258,7 @@
         </div>
         <div class="wish-lab-table-wrap">
           <table class="wish-lab-table">
-            <thead><tr><th>№</th><th>Дата и время</th><th>Баннер</th><th>Предмет</th><th>★</th><th>Pity</th><th>UP</th></tr></thead>
+            <thead><tr><th>№</th><th>Баннер</th><th>Предмет</th><th>★</th><th>Pity</th><th>UP</th></tr></thead>
             <tbody id="wish-rows"></tbody>
           </table>
         </div>
@@ -275,10 +274,6 @@
     </section>
     </div>
 
-    <section class="wish-lab-note">
-      <span class="wish-lab-note-mark">✦</span>
-      <div><strong>Твои данные под твоим контролем</strong><p>История хранится в IndexedDB этого браузера на твоём устройстве. Paimon.moe JSON и оба формата резервной копии формируются и разбираются локально. Для распознавания названий загружаются только общие словари GitHub/UIGF — выбранный файл, UID и записи молитв им не отправляются. При автоимпорте HoYoverse серверная функция получает временную ссылку только для запроса истории и не сохраняет UID, выпадения или ссылку. Очистка данных браузера может удалить локальную базу — регулярно скачивай резервный JSON. <a href="https://uigf.org/en/standards/uigf.html" target="_blank" rel="noopener noreferrer">Стандарт UIGF 4.2 ↗</a></p></div>
-    </section>
   </main>
   <footer class="site-footer"><span>AurumAscend — независимый фанатский проект.</span><a href="privacy-policy.html">Политика конфиденциальности / Privacy Policy</a><span>Не связан с HoYoverse.</span></footer>
   <script src="js/site-i18n.js"></script>
