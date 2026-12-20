@@ -361,7 +361,12 @@
     "bannerStudioMaterialsFound": "Items found: {count}",
     "bannerStudioMaterialsSelected": "Selected: {count}/2",
     "bannerStudioNoMaterials": "No items found.",
-    "bannerStudioMaxMaterials": "You can choose up to two items per frame."
+    "bannerStudioMaxMaterials": "You can choose up to two items per frame.",
+    "bannerStudioFormat": "Export format",
+    "bannerStudioFormatWide": "Wide · 3200 × 1600",
+    "bannerStudioFormatTelegram": "Telegram · 2400 × 3000 · 4:5",
+    "bannerStudioExportSizeWide": "3200 × 1600 px · wide PNG",
+    "bannerStudioExportSizeTelegram": "2400 × 3000 px · Telegram · portrait 4:5"
   },
   "elements": {
     "Anemo": "Anemo",
