@@ -108,6 +108,29 @@ try {
       driveCalls.push({method:'PATCH',authorization:route.request().headers().authorization || '',body});
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(driveFile)});
     }
+    if (url.hostname === 'raw.githubusercontent.com' &&
+        url.pathname.endsWith('/src/data/furnishing/en.json')) {
+      return route.fulfill({
+        status:200,contentType:'application/json',
+        body:JSON.stringify({anastasya:{name:'Anastasya',rarity:5,type:'character'}})
+      });
+    }
+    if (url.hostname === 'raw.githubusercontent.com' &&
+        url.pathname.endsWith('/src/data/weapons/en.json')) {
+      return route.fulfill({status:200,contentType:'application/json',body:'{}'});
+    }
+    if (url.hostname === 'api.uigf.org' && url.pathname.endsWith('/en.json')) {
+      return route.fulfill({
+        status:200,contentType:'application/json',
+        body:JSON.stringify({items:{anastasya:{id:'10000149'}}})
+      });
+    }
+    if (url.hostname === 'api.uigf.org' && url.pathname.endsWith('/ru.json')) {
+      return route.fulfill({
+        status:200,contentType:'application/json',
+        body:JSON.stringify({items:{'Анастасия':{id:'10000149'}}})
+      });
+    }
     if (url.hostname === 'enka.network' && url.pathname.startsWith('/ui/')) {
       return route.fulfill({
         status:200,contentType:'image/png',
@@ -268,6 +291,32 @@ try {
        time:'2026-12-16 10:06:00',name:'Меч путешественника',item_type:'Weapon',rank_type:'3'}
     ]}]
   };
+  // Import the same HoYoverse wish from Paimon.moe in English. Its item_id/time/banner
+  // match the saved HoYoverse row, so the history total must not increase.
+  const paimonExport = {
+    'main-wish-uid':uid,
+    'main-wish-counter-character-event':{
+      pulls:[{
+        id:'anastasya',
+        time:'2026-12-16 10:00:00',
+        type:'character',
+        pity:1
+      }]
+    }
+  };
+  await page.locator('#file-input').setInputFiles({
+    name:'paimon-export.json',
+    mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(paimonExport))
+  });
+  await page.waitForFunction(()=>document.querySelector('#paimon-account-picker')?.hidden === false);
+  await page.locator('#paimon-import-selected').click();
+  await page.waitForFunction(()=>document.querySelector('#import-message')?.textContent.includes('Импорт Paimon.moe завершён'));
+  assert.equal(await page.locator('#stat-total').textContent(),'6',
+    'Importing the same wish from Paimon.moe must not increase the history total.');
+  assert.equal(await page.locator('#wish-rows .wish-lab-item-name').filter({hasText:'Anastasya'}).count(),1,
+    'Cross-source duplicate wishes must appear only once in the journal.');
+
   await page.locator('#wish-tab-import').click();
   await page.locator('#json-input').fill(JSON.stringify(uigf));
   await page.locator('#analyze-button').click();
