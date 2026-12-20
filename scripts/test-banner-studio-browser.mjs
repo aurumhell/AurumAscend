@@ -70,8 +70,24 @@ try {
         }];
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
       }
+      if (url.pathname.endsWith('/rest/v1/aa_materials')) {
+        const payload = [
+          {id:'shivada-jade-chunk',name_en:'Shivada Jade Chunk',name_ru:'Кусок нефрита Шивада',category:'character-ascension',rarity:4},
+          {id:'vajrada-amethyst-chunk',name_en:'Vajrada Amethyst Chunk',name_ru:'Кусок аметиста Ваджрада',category:'character-ascension',rarity:4},
+          {id:'varunada-lazurite-chunk',name_en:'Varunada Lazurite Chunk',name_ru:'Кусок лазурита Варунада',category:'character-ascension',rarity:4},
+          {id:'prithiva-topaz-chunk',name_en:'Prithiva Topaz Chunk',name_ru:'Кусок топаза Притхива',category:'character-ascension',rarity:4},
+          {id:'guide-to-charity',name_en:'Guide to Charity',name_ru:'Указания о Милосердии',category:'talent-book',rarity:3},
+          {id:'clearwater-jade',name_en:'Clearwater Jade',name_ru:'Нефрит чистой воды',category:'local-specialty',rarity:1}
+        ];
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
+      }
       if (url.pathname.endsWith('/rest/v1/aa_assets')) {
-        return route.fulfill({status:200,contentType:'application/json',body:'[]'});
+        const isMaterial = url.searchParams.get('owner_type') === 'eq.material';
+        const payload = isMaterial ? [
+          'shivada-jade-chunk','vajrada-amethyst-chunk','varunada-lazurite-chunk',
+          'prithiva-topaz-chunk','guide-to-charity','clearwater-jade'
+        ].map(owner_id => ({owner_type:'material',owner_id,asset_type:'icon',public_url:artUrl,mime_type:'image/svg+xml'})) : [];
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
       }
       return route.fulfill({status:404,contentType:'application/json',body:'[]'});
     }
@@ -90,6 +106,8 @@ try {
   assert.equal(await page.locator('#banner-half-one-title').innerText(),'Первая половина');
   assert.equal(await page.locator('#banner-half-two-title').innerText(),'Вторая половина');
   assert.equal(await page.locator('#banner-studio-export').isEnabled(),true);
+  await page.waitForFunction(() => document.querySelectorAll('.banner-studio-frame-materials img').length === 8);
+  assert.equal(await page.locator('.banner-studio-material-token').count(),8,'The frames must use item icons from the Supabase material catalog.');
 
   await page.locator('[data-choose-slot="0"]').click();
   await page.locator('#banner-picker-grid [data-character-key="nahida"]').click();
@@ -98,17 +116,25 @@ try {
     const image = document.querySelector('[data-slot="0"] [data-slot-image]');
     return image && !image.hidden && image.complete && image.naturalWidth > 0;
   });
-  await page.locator('[data-scale-slot="0"]').evaluate(node => { node.value = '125'; node.dispatchEvent(new Event('input',{bubbles:true})); });
+  await page.locator('[data-scale-slot="0"]').evaluate(node => { node.value = '225'; node.dispatchEvent(new Event('input',{bubbles:true})); });
   await page.locator('[data-position-slot="0"]').evaluate(node => { node.value = '64'; node.dispatchEvent(new Event('input',{bubbles:true})); });
+  await page.locator('[data-position-y-slot="0"]').evaluate(node => { node.value = '32'; node.dispatchEvent(new Event('input',{bubbles:true})); });
   const adjustment = await page.locator('[data-slot="0"] .banner-studio-frame').evaluate(node => ({
     scale:node.style.getPropertyValue('--slot-scale'),
-    position:node.style.getPropertyValue('--slot-position')
+    position:node.style.getPropertyValue('--slot-position'),
+    positionY:node.style.getPropertyValue('--slot-position-y')
   }));
-  assert.equal(adjustment.scale,'1.25');
+  assert.equal(adjustment.scale,'2.25');
   assert.equal(adjustment.position,'64%');
+  assert.equal(adjustment.positionY,'32%');
+  assert.equal(await page.locator('[data-scale-slot="0"]').getAttribute('max'),'240');
 
   await page.locator('#banner-frame-style').selectOption('crystal');
   await page.locator('#banner-background-style').selectOption('aurora');
+  await page.locator('#banner-decoration-style').selectOption('flowers');
+  assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-decoration-style'),'flowers');
+  assert.equal(await page.locator('.banner-studio-slot-grid [data-slot="0"] .banner-studio-material-token').first().getAttribute('data-material-id'),'clearwater-jade');
+  await page.locator('#banner-decoration-style').selectOption('gems');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-frame-style'),'crystal');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-background-style'),'aurora');
   await page.locator('#banner-background-upload').setInputFiles({
@@ -144,7 +170,7 @@ try {
   }));
   assert.ok(overflow.page <= overflow.viewport,'Banner Studio has horizontal overflow on mobile: ' + JSON.stringify(overflow));
   assert.deepEqual(failures,[],'Unexpected browser errors: ' + failures.join('; '));
-  console.log('Banner Studio browser test passed: Supabase catalog, thumbnail picker, four frames, adjustments, themes, localization, PNG export, custom background upload/reset, and mobile layout.');
+  console.log('Banner Studio browser test passed: Supabase catalog, thumbnail picker, four frames, adjustments, themes, localization, PNG export, material decorations, vertical positioning, 240% zoom, custom background upload/reset, and mobile layout.');
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
