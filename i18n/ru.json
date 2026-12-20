@@ -357,6 +357,7 @@
     "bannerStudioMaterialSearch": "Найти предмет…",
     "bannerStudioMaterialAll": "Все предметы",
     "bannerStudioClearMaterials": "Убрать все предметы",
+    "bannerStudioAutoMaterials": "Вернуть автоподбор",
     "bannerStudioMaterialsFound": "Найдено предметов: {count}",
     "bannerStudioMaterialsSelected": "Выбрано: {count}/2",
     "bannerStudioNoMaterials": "Предметы не найдены.",
