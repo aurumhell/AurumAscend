@@ -120,9 +120,16 @@
       const current = await idbGet();
       if (current && Array.isArray(current.pulls)) {
         indexedDbAvailable = true;
-        return { version:2, uid:String(current.uid || ''), region:String(current.region || ''),
+        const restored = {
+          version:2, uid:String(current.uid || ''), region:String(current.region || ''),
           server:String(current.server || 'Europe'), updatedAt:String(current.updatedAt || ''),
-          pulls:current.pulls };
+          pulls:Core.mergeRows([],current.pulls,String(current.uid || ''))
+        };
+        if (restored.pulls.length !== current.pulls.length) {
+          try { await idbPut(restored); }
+          catch (error) { console.warn('Could not persist de-duplicated wish history.',error); }
+        }
+        return restored;
       }
     } catch (error) {
       indexedDbAvailable = false;
@@ -134,7 +141,7 @@
       const migrated = {
         version:2, uid:String(legacy.uid || ''), region:String(legacy.region || ''),
         server:String(legacy.server || 'Europe'), updatedAt:String(legacy.updatedAt || ''),
-        pulls:Array.isArray(legacy.pulls) ? legacy.pulls : []
+        pulls:Core.mergeRows([],Array.isArray(legacy.pulls) ? legacy.pulls : [],legacy.uid)
       };
       try { await idbPut(migrated); indexedDbAvailable = true; }
       catch { indexedDbAvailable = false; }
@@ -1185,7 +1192,7 @@
         uid:saved.uid,
         server:saved.server,
         version:saved.version,
-        pulls:saved.pulls
+        pulls:Core.mergeRows([],saved.pulls,saved.uid)
       };
       const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
       const url = URL.createObjectURL(blob);
