@@ -66,7 +66,8 @@
       '<nav aria-label="' + (english ? 'Project links' : 'Ссылки проекта') + '">' +
       '<a href="https://t.me/aurumhell" target="_blank" rel="noopener noreferrer">' + (english ? 'Author' : 'Автор') + ': AurumHell</a>' +
       '<a href="https://github.com/aurumhell/AurumAscend" target="_blank" rel="noopener noreferrer">' + (english ? 'Repository' : 'Репозиторий') + '</a>' +
-      '<a href="https://www.donationalerts.com/r/aurumhell" target="_blank" rel="noopener noreferrer">' + (english ? 'Support the project' : 'Поддержать проект') + '</a>' +
+      '<a href="privacy-policy.html">' + (english ? 'Privacy policy' : 'Политика конфиденциальности') + '</a>' +
+      '<a href="https://www.donationalerts.com/r/aurumhell" target="_blank" rel="noopener noreferrer">' + (english ? 'Support development' : 'Пожертвовать на развитие проекта') + '</a>' +
       '</nav><span>' + (english ? 'Not affiliated with HoYoverse.' : 'Не связан с HoYoverse.') + '</span>';
     if (!existing) document.body.append(footer);
   }
