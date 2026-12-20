@@ -1079,8 +1079,10 @@
           itemIds:itemIdsResult.status === 'fulfilled' ? itemIdsResult.value : {},
           itemAssets:wishItemAssets
         };
-        if (!Object.keys(lookups.characters).length && !Object.keys(lookups.weapons).length) {
-          throw new Error('Не удалось загрузить справочники Paimon.moe. Подключись к интернету и повтори импорт.');
+        if (!Object.keys(lookups.characters).length &&
+            !Object.keys(lookups.weapons).length &&
+            !Object.keys(lookups.itemAssets).length) {
+          throw new Error('Не удалось загрузить справочники Paimon.moe и локальный каталог предметов. Подключись к интернету и повтори импорт.');
         }
         paimonLookups = lookups;
         return lookups;
