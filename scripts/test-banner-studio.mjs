@@ -58,6 +58,17 @@ assert.ok(!/weapon|weapon-banner|weapon-item/i.test(page),
   'The builder page must not include weapon selection or weapon items.');
 assert.match(styles, /@media\(max-width:520px\)/);
 assert.match(styles, /banner-studio-slot-grid/);
+assert.match(styles, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+assert.match(page, /class="banner-studio-halves"/);
+assert.match(page, /id="banner-background-upload" type="file" accept="image\/png,image\/jpeg,image\/webp"/);
+assert.match(page, /id="banner-background-reset"/);
+assert.ok(script.includes('applyCustomBackground'));
+assert.ok(script.includes('state.customBackgroundImage'));
+assert.ok(script.includes('drawImageCover'));
+assert.ok(script.includes('const width = 3200'));
+assert.ok(script.includes('const height = 1280'));
+assert.ok(ru.ui.bannerStudioUploadBackground && en.ui.bannerStudioUploadBackground);
+assert.ok(ru.ui.bannerStudioBackgroundLoaded && en.ui.bannerStudioBackgroundLoaded);
 assert.match(serviceWorker, /'banner-studio\.html'/);
 assert.match(serviceWorker, /'css\/banner-studio\.css'/);
 assert.match(serviceWorker, /'js\/banner-studio\.js'/);
@@ -68,6 +79,6 @@ console.log(JSON.stringify({
   halves:2,
   bilingualKeys:54,
   characterSource:'Supabase character_catalog + aa_assets',
-  export:'PNG 2400×1680',
+  export:'PNG 3200×1280',
   responsive:true
 }, null, 2));
