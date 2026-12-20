@@ -6,14 +6,16 @@
   const I = window.AurumI18n;
   const SLOT_COUNT = 4;
   const STORAGE_KEY = 'aurumascend-banner-studio-v1';
-  const fallbackSlots = () => Array.from({ length:SLOT_COUNT }, () => ({ characterKey:'', zoom:1, position:50 }));
+  const fallbackSlots = () => Array.from({ length:SLOT_COUNT }, () => ({ characterKey:'', zoom:1, position:50, positionY:100 }));
   const state = {
     characters:[],
     assets:{ characters:{} },
+    materials:[],
     slots:fallbackSlots(),
     activeSlot:0,
     frameStyle:'ornate',
     backgroundStyle:'midnight',
+    decorationStyle:'gems',
     source:'supabase',
     loaded:false,
     exporting:false,
@@ -30,6 +32,7 @@
     title:$('#banner-composition-title'),
     frameStyle:$('#banner-frame-style'),
     backgroundStyle:$('#banner-background-style'),
+    decorationStyle:$('#banner-decoration-style'),
     backgroundUpload:$('#banner-background-upload'),
     backgroundReset:$('#banner-background-reset'),
     picker:$('#banner-character-picker'),
@@ -50,6 +53,14 @@
     minimal:{ border:'#d7e4eb', inner:'#a8c9d5', accent:'#d3e2e8' },
     crystal:{ border:'#9be2e8', inner:'#caf9f1', accent:'#9be2e8' }
   };
+  const DECORATION_CATEGORIES = {
+    gems:['character-ascension'],
+    books:['talent-book'],
+    flowers:['local-specialty'],
+    relics:['boss-material','talent-boss'],
+    mixed:['character-ascension','talent-book','local-specialty','boss-material','talent-boss','common-ascension','character-experience']
+  };
+
 
   function t(key, vars) {
     const value = I?.t ? I.t('ui.' + key, vars) : '';
@@ -269,6 +280,56 @@
       setCatalogStatus(t('bannerStudioLoadFailed'), 'error');
     }
   }
+  async function loadMaterialAssets() {
+    const client = window.GenshinSupabase;
+    if (!client?.isConfigured?.()) return;
+    try {
+      const [materials, assets] = await Promise.all([
+        client.getMaterialCatalog(),
+        client.getRegisteredAssets('material')
+      ]);
+      const imageById = new Map();
+      assets.forEach(asset => {
+        if (asset?.owner_type !== 'material' || asset.asset_type !== 'icon' || !asset.owner_id) return;
+        const url = assetUrl(asset);
+        if (url && isSafeCanvasImageUrl(url)) imageById.set(String(asset.owner_id),url);
+      });
+      state.materials = materials.map(material => ({
+        id:String(material.id || ''),
+        nameEn:String(material.name_en || material.id || ''),
+        nameRu:String(material.name_ru || material.name_en || material.id || ''),
+        category:String(material.category || ''),
+        imageUrl:imageById.get(String(material.id || '')) || ''
+      })).filter(material => material.id && material.imageUrl &&
+        material.category !== 'weapon-ascension');
+    } catch (error) {
+      console.warn('Material decorations could not be loaded from Supabase:',error);
+      state.materials = [];
+    }
+    renderAllSlots();
+  }
+  function getDecorationsForSlot(index) {
+    const categories = DECORATION_CATEGORIES[state.decorationStyle] || DECORATION_CATEGORIES.gems;
+    const available = state.materials.filter(material => categories.includes(material.category));
+    if (!available.length) return [];
+    const firstIndex = (index * 2) % available.length;
+    const secondIndex = (firstIndex + 1) % available.length;
+    return secondIndex === firstIndex ? [available[firstIndex]] : [available[firstIndex],available[secondIndex]];
+  }
+  function materialName(material) {
+    return I?.getLanguage?.() === 'en' ? material.nameEn : material.nameRu;
+  }
+  function renderFrameDecorations(index) {
+    const card = slotNode(index);
+    const container = $('[data-frame-materials]',card || document);
+    if (!container) return;
+    container.innerHTML = getDecorationsForSlot(index).map((material,itemIndex) =>
+      '<span class="banner-studio-material-token" data-side="' + (itemIndex ? 'right' : 'left') +
+      '" data-material-id="' + escapeHtml(material.id) + '" title="' + escapeHtml(materialName(material)) + '">' +
+      '<img src="' + escapeHtml(material.imageUrl) + '" alt="" loading="lazy" decoding="async"></span>'
+    ).join('');
+  }
+
   function selectedCharacter(index) {
     const key = state.slots[index]?.characterKey;
     return state.characters.find(character => character.key === key) || null;
@@ -279,10 +340,12 @@
         frameStyle:state.frameStyle,
         backgroundStyle:state.backgroundStyle,
         title:el.title.value,
+        decorationStyle:state.decorationStyle,
         slots:state.slots.map(slot => ({
           characterKey:slot.characterKey,
           zoom:slot.zoom,
-          position:slot.position
+          position:slot.position,
+          positionY:slot.positionY
         }))
       };
       localStorage.setItem(STORAGE_KEY,JSON.stringify(payload));
@@ -293,17 +356,20 @@
       const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       if (['ornate','minimal','crystal'].includes(payload.frameStyle)) state.frameStyle = payload.frameStyle;
       if (['midnight','dawn','aurora'].includes(payload.backgroundStyle)) state.backgroundStyle = payload.backgroundStyle;
+      if (['gems','books','flowers','relics','mixed'].includes(payload.decorationStyle)) state.decorationStyle = payload.decorationStyle;
       if (typeof payload.title === 'string') el.title.value = payload.title.slice(0,64);
       if (Array.isArray(payload.slots) && payload.slots.length === SLOT_COUNT) {
         state.slots = payload.slots.map(slot => ({
           characterKey:String(slot?.characterKey || ''),
-          zoom:Math.min(1.5,Math.max(.8,Number(slot?.zoom) || 1)),
-          position:Math.min(90,Math.max(10,Number(slot?.position) || 50))
+          zoom:Math.min(2.4,Math.max(.8,Number(slot?.zoom) || 1)),
+          position:Math.min(90,Math.max(10,Number(slot?.position) || 50)),
+          positionY:Math.min(100,Math.max(0,Number.isFinite(Number(slot?.positionY)) ? Number(slot.positionY) : 100))
         }));
       }
     } catch { /* Saved settings may be unavailable or malformed. */ }
     el.frameStyle.value = state.frameStyle;
     el.backgroundStyle.value = state.backgroundStyle;
+    el.decorationStyle.value = state.decorationStyle;
   }
   function slotNode(index) {
     return $('.banner-studio-slot[data-slot="' + index + '"]');
@@ -324,6 +390,7 @@
     const kind = $('[data-slot-kind]',card);
     const scale = $('[data-scale-slot]',card);
     const position = $('[data-position-slot]',card);
+    const positionY = $('[data-position-y-slot]',card);
     if (kind) kind.textContent = t('bannerStudioFrameKind') + ' · ' + String(index + 1).padStart(2,'0');
     if (character) {
       card.classList.add('has-character');
@@ -362,17 +429,23 @@
     }
     frame.style.setProperty('--slot-scale',String(slot.zoom));
     frame.style.setProperty('--slot-position',String(slot.position) + '%');
+    frame.style.setProperty('--slot-position-y',String(slot.positionY) + '%');
     if (scale) scale.value = String(Math.round(slot.zoom * 100));
     if (position) position.value = String(slot.position);
+    if (positionY) positionY.value = String(slot.positionY);
     const scaleValue = $('[data-scale-value]',card);
     const positionValue = $('[data-position-value]',card);
+    const positionYValue = $('[data-position-y-value]',card);
     if (scaleValue) scaleValue.textContent = Math.round(slot.zoom * 100) + '%';
     if (positionValue) positionValue.textContent = slot.position + '%';
+    if (positionYValue) positionYValue.textContent = slot.positionY + '%';
+    renderFrameDecorations(index);
   }
   function renderAllSlots() {
     for (let index = 0; index < SLOT_COUNT; index += 1) renderSlot(index);
     el.preview.dataset.frameStyle = state.frameStyle;
     el.preview.dataset.backgroundStyle = state.backgroundStyle;
+    el.preview.dataset.decorationStyle = state.decorationStyle;
     updateExportButton();
   }
   function updateExportButton() {
@@ -538,7 +611,32 @@
     }
     ctx.restore();
   }
-  function drawFrame(ctx, slot, character, image, x, y, width, height, index, palette, frameStyle) {
+  function drawMaterialToken(ctx,image,centerX,centerY,size,frameStyle) {
+    ctx.save();
+    const tokenWidth = size * .62;
+    const tokenHeight = size;
+    const x = centerX - tokenWidth / 2;
+    const y = centerY - tokenHeight / 2;
+    roundedRect(ctx,x,y,tokenWidth,tokenHeight,tokenWidth/2);
+    ctx.fillStyle = 'rgba(5,17,36,.78)';
+    ctx.fill();
+    ctx.strokeStyle = frameStyle.accent;
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = .9;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(centerX,y+tokenWidth*.55,tokenWidth*.28,0,Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    ctx.fill();
+    if (image) {
+      const imageSize = size * .38;
+      ctx.drawImage(image,centerX-imageSize/2,centerY-imageSize/2,imageSize,imageSize);
+    }
+    ctx.restore();
+  }
+
+  function drawFrame(ctx, slot, character, image, decorations, x, y, width, height, index, palette, frameStyle) {
     ctx.save();
     roundedRect(ctx,x,y,width,height,25);
     ctx.clip();
@@ -579,8 +677,9 @@
       const drawWidth = image.width * scale;
       const drawHeight = image.height * scale;
       const position = Math.min(.9,Math.max(.1,slot.position/100));
+      const positionY = Math.min(1,Math.max(0,slot.positionY/100));
       const drawX = artBox.x + (artBox.width-drawWidth)*position;
-      const drawY = artBox.y + artBox.height-drawHeight + 8;
+      const drawY = artBox.y + (artBox.height-drawHeight)*positionY + 8;
       ctx.drawImage(image,drawX,drawY,drawWidth,drawHeight);
     } else {
       const placeholder = ctx.createRadialGradient(x+width*.54,y+height*.38,10,x+width*.54,y+height*.38,height*.35);
@@ -593,6 +692,13 @@
       ctx.font = '600 104px Cinzel, Georgia, serif';
       ctx.fillText('✧',x+width*.55,y+height*.52);
     }
+
+    (decorations || []).forEach((decoration,index) => {
+      if (!decoration?.image) return;
+      const centerX = index === 0 ? x+48 : x+width-48;
+      const centerY = y+height*(index === 0 ? .19 : .31);
+      drawMaterialToken(ctx,decoration.image,centerX,centerY,112,frameStyle);
+    });
 
     const shade = ctx.createLinearGradient(0,y+height*.50,0,y+height);
     shade.addColorStop(0,'rgba(4,13,31,0)');
@@ -669,7 +775,7 @@
   async function drawComposition() {
     await document.fonts?.ready;
     const width = 3200;
-    const height = 1280;
+    const height = 1600;
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -690,8 +796,8 @@
     ctx.fillStyle = palette.glow;
     ctx.fillRect(84,177,width-168,2);
 
-    const cardWidth = 740;
-    const cardHeight = 820;
+    const cardWidth = 730;
+    const cardHeight = 1120;
     const gap = 24;
     const leftX = 84;
     const rowY = 280;
@@ -704,18 +810,23 @@
     for (let index=0;index<SLOT_COUNT;index+=1) {
       const character = selectedCharacter(index);
       const image = character?.artwork ? await loadCanvasImage(character.artwork) : null;
-      frames.push({ character,image,slot:state.slots[index] });
+      const decorations = await Promise.all(getDecorationsForSlot(index).map(async material => ({
+        ...material,
+        image:await loadCanvasImage(material.imageUrl).catch(() => null)
+      })));
+      frames.push({ character,image,decorations,slot:state.slots[index] });
     }
     frames.forEach((frame,index) => {
-      drawFrame(ctx,frame.slot,frame.character,frame.image,leftX + index * (cardWidth + gap),rowY,cardWidth,cardHeight,index,palette,frameStyle);
+      drawFrame(ctx,frame.slot,frame.character,frame.image,frame.decorations,
+        leftX + index * (cardWidth + gap),rowY,cardWidth,cardHeight,index,palette,frameStyle);
     });
 
     ctx.fillStyle = '#a4b8cb';
     ctx.font = '600 15px Manrope, sans-serif';
-    ctx.fillText('AURUMASCEND  ·  @AURUMHELL',84,1205);
+    ctx.fillText('AURUMASCEND  ·  @AURUMHELL',84,1515);
     ctx.textAlign = 'right';
     ctx.fillStyle = palette.glow;
-    ctx.fillText('GENSHIN IMPACT',width-84,1205);
+    ctx.fillText('GENSHIN IMPACT',width-84,1515);
     return canvas;
   }
   async function downloadComposition() {
@@ -778,11 +889,14 @@
   function onAdjustment(event) {
     const scale = event.target.closest('[data-scale-slot]');
     const position = event.target.closest('[data-position-slot]');
-    if (!scale && !position) return;
-    const index = Number((scale || position).dataset.scaleSlot || (scale || position).dataset.positionSlot);
+    const positionY = event.target.closest('[data-position-y-slot]');
+    const control = scale || position || positionY;
+    if (!control) return;
+    const index = Number(control.dataset.scaleSlot ?? control.dataset.positionSlot ?? control.dataset.positionYSlot);
     if (!Number.isInteger(index) || index < 0 || index >= SLOT_COUNT) return;
-    if (scale) state.slots[index].zoom = Math.min(1.5,Math.max(.8,Number(scale.value)/100));
+    if (scale) state.slots[index].zoom = Math.min(2.4,Math.max(.8,Number(scale.value)/100));
     if (position) state.slots[index].position = Math.min(90,Math.max(10,Number(position.value)));
+    if (positionY) state.slots[index].positionY = Math.min(100,Math.max(0,Number(positionY.value)));
     renderSlot(index);
     saveSettings();
   }
@@ -795,6 +909,11 @@
     });
     el.backgroundStyle.addEventListener('change',() => {
       state.backgroundStyle = el.backgroundStyle.value;
+      renderAllSlots();
+      saveSettings();
+    });
+    el.decorationStyle.addEventListener('change',() => {
+      state.decorationStyle = el.decorationStyle.value;
       renderAllSlots();
       saveSettings();
     });
@@ -844,6 +963,7 @@
       console.error('Character catalog loading failed:',error);
       setCatalogStatus(t('bannerStudioLoadFailed'),'error');
     }
+    await loadMaterialAssets();
     renderAllSlots();
     renderPicker();
     if (state.source === 'supabase') {
