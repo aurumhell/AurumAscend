@@ -114,6 +114,15 @@ try {
         body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0y8AAAAASUVORK5CYII=','base64')
       });
     }
+    if (url.hostname === 'raw.githubusercontent.com' && url.pathname.endsWith('/src/data/furnishing/en.json')) {
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({anastasya:{name:'Anastasya',rarity:5}})});
+    }
+    if (url.hostname === 'raw.githubusercontent.com' && url.pathname.endsWith('/src/data/weapons/en.json')) {
+      return route.fulfill({status:200,contentType:'application/json',body:'{}'});
+    }
+    if (url.hostname === 'api.uigf.org') {
+      return route.fulfill({status:200,contentType:'application/json',body:'{}'});
+    }
     if (url.hostname === 'wbovmojglwjwfabejpxg.supabase.co' &&
         url.pathname === '/functions/v1/wish-history-proxy') {
       if (route.request().method() === 'OPTIONS') {
@@ -162,6 +171,16 @@ try {
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '6',null,{timeout:15000});
   assert.equal(await page.locator('#stat-five').textContent(),'4');
   assert.equal(await page.locator('#stat-four').textContent(),'2');
+  assert.equal(await page.locator('#wish-five-star-summary .wish-lab-five-star-summary-group').count(),3,
+    'The new summary must group 5-star drops into character event, standard, and weapon pools.');
+  assert.equal(await page.locator('#wish-five-star-summary .wish-lab-five-star-entry').count(),4,
+    'All four 5-star drops must appear in the cross-banner summary.');
+  assert.equal(await page.locator('#wish-five-star-summary [data-pool="character"] .wish-lab-five-star-entry').count(),2,
+    'Both character event banners must share one summary group.');
+  const eventSummaryText = await page.locator('#wish-five-star-summary [data-pool="character"]').textContent();
+  assert.ok(eventSummaryText.includes('Anastasya') && eventSummaryText.includes('Danica'));
+  assert.ok(eventSummaryText.includes('~1') && eventSummaryText.includes('2'),
+    'The event summary must show the pull count for each 5-star drop.');
   assert.equal(await page.locator('#wish-tab-pulls').getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('#wish-pulls-view').isVisible(),true);
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-banner-group').count(),4,'Each banner must have its own section');
@@ -249,6 +268,29 @@ try {
   await page.waitForFunction(()=>document.querySelector('#auto-import-message')?.textContent.includes('Новых записей нет'),null,{timeout:15000});
   assert.equal(await page.locator('#stat-total').textContent(),'6');
   assert.ok(proxyCalls.length > callCountBeforeRepeat);
+
+  // Paimon.moe and HoYoverse exports of the same wish must merge by item_id,
+  // even when one source returns a Russian name and the other an English name.
+  const paimon = {
+    'main-wish-uid':uid,
+    'main-wish-counter-character-event':{
+      pulls:[{
+        id:'anastasya',item_id:'10000149',time:'2026-12-16 10:00:00',
+        name:'Анастасия',type:'character',pity:75
+      }]
+    }
+  };
+  await page.locator('#wish-tab-import').click();
+  await page.locator('#json-input').fill(JSON.stringify(paimon));
+  await page.locator('#analyze-button').click();
+  await page.waitForFunction(()=>document.querySelector('#paimon-account-picker')?.hidden === false);
+  await page.locator('#paimon-import-selected').click();
+  await page.waitForFunction(()=>document.querySelector('#import-message')?.textContent.includes('Импорт Paimon.moe завершён'));
+  assert.equal(await page.locator('#stat-total').textContent(),'6',
+    'Importing the Paimon copy of an existing API wish must not increase the wish count.');
+  assert.equal(await page.locator('#wish-five-star-summary .wish-lab-five-star-entry').count(),4);
+  assert.match(await page.locator('#import-message').textContent,/Добавлено: 0/);
+  assert.match(await page.locator('#import-message').textContent,/Уже было в истории: 1/);
 
   // UIGF-shaped JSON can add records to the current local history without replacing it.
   const uigf = {
