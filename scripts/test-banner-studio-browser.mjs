@@ -6,7 +6,8 @@ import { chromium } from 'playwright';
 
 const root = resolve(process.cwd());
 const port = Number(process.env.BANNER_STUDIO_TEST_PORT || 4192);
-const artUrl = 'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/test-art.webp';
+const artUrl = 'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/characters/nahida/splash-art.webp';
+const materialArtUrl = 'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/materials/test-item.png';
 const mime = {
   '.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8',
@@ -41,6 +42,7 @@ const server = createServer(async (req,res) => {
 
 const failures = [];
 let corsImageRequests = 0;
+let corsCharacterImageRequests = 0;
 const browser = await chromium.launch({ headless:true });
 const context = await browser.newContext({
   viewport:{width:1280,height:950},
@@ -59,7 +61,10 @@ try {
     if (url.hostname === '127.0.0.1') return route.continue();
     if (url.hostname === 'wbovmojglwjwfabejpxg.supabase.co') {
       if (url.pathname.startsWith('/storage/v1/object/public/aurum-assets/')) {
-        if (route.request().headers().origin) corsImageRequests += 1;
+        if (route.request().headers().origin) {
+          corsImageRequests += 1;
+          if (url.pathname.includes('/characters/')) corsCharacterImageRequests += 1;
+        }
         return route.fulfill({
           status:200,
           contentType:'image/svg+xml',
@@ -98,7 +103,7 @@ try {
         const payload = isMaterial ? [
           'shivada-jade-chunk','vajrada-amethyst-chunk','varunada-lazurite-chunk',
           'prithiva-topaz-chunk','guide-to-charity','clearwater-jade'
-        ].map(owner_id => ({owner_type:'material',owner_id,asset_type:'icon',public_url:artUrl,mime_type:'image/svg+xml'})) : [];
+        ].map(owner_id => ({owner_type:'material',owner_id,asset_type:'icon',public_url:materialArtUrl,mime_type:'image/svg+xml'})) : [];
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
       }
       return route.fulfill({status:404,contentType:'application/json',body:'[]'});
@@ -194,7 +199,8 @@ try {
   const download = await downloadPromise;
   assert.equal(download.suggestedFilename(),'aurumascend-banner-composition.png');
   await page.waitForFunction(() => document.querySelector('#banner-studio-result')?.textContent.includes('PNG-композиция скачана'));
-  assert.ok(corsImageRequests > 0,'PNG export must load at least one Supabase image using anonymous CORS.');
+  assert.ok(corsImageRequests > 0,'PNG export must load Supabase images using anonymous CORS.');
+  assert.ok(corsCharacterImageRequests > 0,'PNG export must load the selected character artwork using anonymous CORS.');
 
   await page.locator('#banner-background-reset').click();
   assert.equal(await page.locator('#banner-studio-preview').evaluate(node => node.classList.contains('has-custom-background')),false);
