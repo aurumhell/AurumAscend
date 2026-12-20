@@ -14,7 +14,7 @@
     slots:fallbackSlots(),
     activeSlot:0,
     activeDecorationSlot:0,
-    frameStyle:'ornate',
+    frameStyle:'elemental',
     backgroundStyle:'midnight',
     decorationStyle:'gems',
     exportFormat:'wide',
@@ -466,6 +466,7 @@
     try {
       const payload = {
         decorationsVersion:2,
+        frameStyleVersion:2,
         frameStyle:state.frameStyle,
         backgroundStyle:state.backgroundStyle,
         title:el.title.value,
@@ -486,7 +487,9 @@
   function loadSettings() {
     try {
       const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      if (['ornate','minimal','crystal','elemental'].includes(payload.frameStyle)) state.frameStyle = payload.frameStyle;
+      if (Number(payload.frameStyleVersion || 0) >= 2 && ['ornate','minimal','crystal','elemental'].includes(payload.frameStyle)) {
+        state.frameStyle = payload.frameStyle;
+      }
       if (['midnight','dawn','aurora'].includes(payload.backgroundStyle)) state.backgroundStyle = payload.backgroundStyle;
       if (['gems','books','flowers','relics','mixed'].includes(payload.decorationStyle)) state.decorationStyle = payload.decorationStyle;
       if (['wide','telegram'].includes(payload.exportFormat)) state.exportFormat = payload.exportFormat;
