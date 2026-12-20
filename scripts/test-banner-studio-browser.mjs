@@ -160,9 +160,10 @@ try {
   assert.equal(await page.locator('[data-slot="0"] [data-slot-name]').innerText(),'Нахида');
   await page.waitForFunction(() => {
     const icon = document.querySelector('[data-slot="0"] [data-slot-element-icon]');
-    return icon && icon.getAttribute('src')?.includes('/elements/dendro.webp') && !icon.closest('[data-slot-element-icon-wrap]').hidden;
+    return icon && icon.getAttribute('src')?.includes('/elements/dendro.webp') &&
+      !icon.closest('[data-slot-element-icon-wrap]').hidden && icon.complete && icon.naturalWidth > 0;
   });
-  assert.ok(await page.locator('[data-slot="0"] [data-slot-element-icon]').evaluate(node => node.complete && node.naturalWidth > 0),
+  assert.ok(await page.locator('[data-slot="0"] [data-slot-element-icon]').evaluate(node => node.naturalWidth > 0),
     'The selected character must show the elemental icon sourced from Supabase.');
   await page.waitForFunction(() => {
     const image = document.querySelector('[data-slot="0"] [data-slot-image]');
