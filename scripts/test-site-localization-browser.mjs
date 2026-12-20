@@ -71,7 +71,7 @@ try {
   await open('card.html');
   await page.evaluate(() => window.AurumI18n?.ready);
   await setLanguage('en');
-  assert.match(await page.locator('h1').innerText(),/THE PATH TO.*TEYVAT'S SUMMITS/i);
+  assert.match(await page.locator('h1').innerText(),/THE PATH TO[\s\S]*TEYVAT'S SUMMITS/i);
   assert.match(await page.locator('.tiny-note').innerText(),/catalog is stored in Supabase/i);
   await setLanguage('ru');
   assert.match(await page.locator('h1').innerText(),/ПУТЬ К ВЕРШИНАМ/);
