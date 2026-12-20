@@ -62,7 +62,10 @@ assert.ok(bannerStudio.indexOf('ui.bannerStudioSecondHalf') < bannerStudio.index
 assert.ok(bannerStudioJs.includes('GenshinSupabase.getCharacterCatalog') || bannerStudioJs.includes('client.getCharacterCatalog'));
 assert.ok(bannerStudioJs.includes("getRegisteredAssets('character')"));
 assert.ok(bannerStudioJs.includes("canvas.toBlob"));
-assert.ok(bannerStudioJs.includes("image.crossOrigin = 'anonymous'"));
+assert.ok(bannerStudioJs.includes("mode:'cors'"));
+assert.ok(bannerStudioJs.includes("credentials:'omit'"));
+assert.ok(bannerStudioJs.includes("cache:'no-store'"));
+assert.ok(bannerStudioJs.includes('createImageBitmap(blob)'));
 assert.ok(!homePage.includes('class="home-drive-info-en"'),
   'The home page must not render both Russian and English backup paragraphs at once.');
 assert.equal(ru.ui.lightraceWishName, 'Молитва света');
