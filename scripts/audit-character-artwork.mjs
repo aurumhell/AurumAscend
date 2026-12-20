@@ -268,7 +268,14 @@ try {
     await writeFile(resolve(outputDir, `character-artwork-${String(sheetIndex + 1).padStart(2, '0')}.png`), Buffer.from(base64, 'base64'));
   }
 
-  console.log(JSON.stringify(audit.summary));
+  console.log(JSON.stringify({
+    summary:audit.summary,
+    artwork:loaded.map(item=>({
+      key:item.key,name:item.name,width:item.width,height:item.height,
+      visibleWidthRatio:item.visibleWidthRatio,visibleHeightRatio:item.visibleHeightRatio,
+      visibleAspect:item.visibleAspect,alphaStatus:item.alphaStatus
+    }))
+  },null,2));
   console.log(`Created ${sheetCount} visual contact sheets for ${loaded.length} character splash arts.`);
   if (failed.length) {
     console.error(`Failed to load ${failed.length} splash art images:`, failed.map(item => item.key).join(', '));
