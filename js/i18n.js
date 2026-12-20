@@ -4,7 +4,16 @@
   const dictionaries = {};
   const cache = new Map();
   const gameDataCache = new Map();
-  const language = { current: 'ru' };
+  const language = {
+    current: (() => {
+      try {
+        const saved = localStorage.getItem('aurumascend-language');
+        return saved === 'en' ? 'en' : 'ru';
+      } catch {
+        return 'ru';
+      }
+    })()
+  };
   const base = 'https://genshin-db-api.vercel.app/api/v5';
 
   function getPath(object, path) {
