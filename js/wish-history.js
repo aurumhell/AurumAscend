@@ -50,6 +50,7 @@
   let currentSummary = null;
   let indexedDbAvailable = true;
   let pendingPaimonImport = null;
+  let pendingUigfImport = null;
   let paimonLookups = null;
   let paimonLookupsPromise = null;
   let uigfItemIdByName = null;
@@ -642,6 +643,7 @@
   async function loadFile(file) {
     if (!file) return;
     pendingPaimonImport = null;
+    pendingUigfImport = null;
     $('paimon-account-picker').hidden = true;
     const extension = file.name.split('.').pop().toLowerCase();
     try {
@@ -649,10 +651,21 @@
       let uid = '';
       if (extension === 'json') {
         const source = JSON.parse(await file.text());
-        if (await preparePaimonImport(source,file.name)) { ui.file.value = ''; return; }
-        const extracted = Core.extractRows(source);
-        raw = extracted.rows;
-        uid = extracted.uid;
+        const uigfAccounts = extractUigfAccounts(source);
+        if (uigfAccounts.length > 1) {
+          showUigfAccountPicker(file.name,uigfAccounts);
+          ui.file.value = '';
+          return;
+        }
+        if (uigfAccounts.length === 1) {
+          raw = uigfAccounts[0].rows;
+          uid = uigfAccounts[0].uid;
+        } else {
+          if (await preparePaimonImport(source,file.name)) { ui.file.value = ''; return; }
+          const extracted = Core.extractRows(source);
+          raw = extracted.rows;
+          uid = extracted.uid;
+        }
       } else if (extension === 'csv') {
         raw = parseCsv(await file.text());
       } else if (extension === 'xlsx' || extension === 'xls') {
@@ -1215,6 +1228,72 @@
     return paimonLookupsPromise;
   }
 
+  function extractUigfAccounts(source) {
+    if (!source || typeof source !== 'object') return [];
+    const blocks = Array.isArray(source.hk4e) ? source.hk4e
+      : source.hk4e && typeof source.hk4e === 'object' ? [source.hk4e] : [];
+    const byUid = new Map();
+    blocks.forEach(block=>{
+      if (!block || typeof block !== 'object' || !Array.isArray(block.list)) return;
+      const uid = String(block.uid || '').trim();
+      if (!uid) return;
+      if (!byUid.has(uid)) byUid.set(uid,{key:uid,uid,rows:[],total:0});
+      const account = byUid.get(uid);
+      account.rows.push(...block.list);
+      account.total += block.list.length;
+    });
+    return Array.from(byUid.values());
+  }
+
+  function showUigfAccountPicker(fileName,accounts) {
+    pendingUigfImport = {fileName,accounts};
+    const select = $('paimon-account-select');
+    const picker = $('paimon-account-picker');
+    const info = $('paimon-account-info');
+    select.replaceChildren();
+    accounts.forEach(account=>{
+      const option = document.createElement('option');
+      option.value = account.key;
+      option.textContent = 'UID ' + account.uid + ' · ' + account.total.toLocaleString('ru-RU') + ' записей';
+      select.append(option);
+    });
+    const currentUid = getSelectedProfileUid() || saved.uid;
+    if (accounts.some(account=>account.uid === currentUid)) select.value = currentUid;
+    const selected = accounts.find(account=>account.key === select.value) || accounts[0];
+    info.textContent = 'В файле найдено аккаунтов: ' + accounts.length +
+      '. Сейчас выбран UID ' + selected.uid + ' (' + selected.total.toLocaleString('ru-RU') +
+      ' записей). Остальные UID останутся нетронутыми.';
+    picker.hidden = false;
+    $('paimon-import-selected').disabled = !selected.total;
+    showMessage(ui.importMessage,'Найден UIGF-файл с несколькими аккаунтами. Выбери UID для импорта.','success');
+  }
+
+  async function importSelectedUigfAccount() {
+    if (!pendingUigfImport) return;
+    const button = $('paimon-import-selected');
+    button.disabled = true;
+    try {
+      const account = pendingUigfImport.accounts.find(item=>item.key === $('paimon-account-select').value);
+      if (!account) throw new Error('Выбери аккаунт из файла.');
+      const result = await importRawRows(account.rows,account.uid,pendingUigfImport.fileName + ' · UID ' + account.uid);
+      $('paimon-account-picker').hidden = true;
+      pendingUigfImport = null;
+      showMessage(ui.importMessage,'Импорт UID ' + account.uid + ' завершён. Добавлено записей: ' +
+        result.added.toLocaleString('ru-RU') + ' · Всего: ' +
+        result.total.toLocaleString('ru-RU') + '. Пропущено: ' +
+        result.skipped.toLocaleString('ru-RU') + '.','success');
+    } catch (error) {
+      showMessage(ui.importMessage,error.message || 'Не удалось импортировать выбранный UID.','error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function importSelectedWishAccount() {
+    if (pendingUigfImport) return importSelectedUigfAccount();
+    return importSelectedPaimonAccount();
+  }
+
   function showPaimonAccountPicker(source,fileName,accounts,lookups) {
     pendingPaimonImport = {source,fileName,accounts,lookups};
     const select = $('paimon-account-select');
@@ -1459,13 +1538,22 @@
       event.preventDefault(); ui.drop.classList.remove('is-dragging');
     }));
     ui.drop.addEventListener('drop',event=>loadFile(event.dataTransfer?.files?.[0]));
-    $('paimon-import-selected').addEventListener('click',importSelectedPaimonAccount);
+    $('paimon-import-selected').addEventListener('click',importSelectedWishAccount);
     $('paimon-cancel-import').addEventListener('click',()=>{
       pendingPaimonImport = null;
+      pendingUigfImport = null;
       $('paimon-account-picker').hidden = true;
       showMessage(ui.importMessage,'Импорт отменён.');
     });
     $('paimon-account-select').addEventListener('change',()=>{
+      if (pendingUigfImport) {
+        const account = pendingUigfImport.accounts.find(item=>item.key === $('paimon-account-select').value);
+        if (!account) return;
+        $('paimon-account-info').textContent = 'Выбран UID ' + account.uid +
+          ' · ' + account.total.toLocaleString('ru-RU') + ' записей. Остальные UID останутся нетронутыми.';
+        $('paimon-import-selected').disabled = !account.total;
+        return;
+      }
       if (!pendingPaimonImport) return;
       const account = pendingPaimonImport.accounts.find(item => item.key === $('paimon-account-select').value);
       if (!account) return;
