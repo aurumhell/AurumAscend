@@ -44,6 +44,19 @@
       throw new Error('Supabase asset pagination exceeded the safety limit.');
     },
 
+    async getMaterialCatalog() {
+      if (!this.isConfigured()) return [];
+      const base = SUPABASE_CONFIG.url.replace(/\/$/, '');
+      const endpoint = `${base}/rest/v1/aa_materials?select=id,name_en,name_ru,category,rarity&order=category.asc,name_en.asc`;
+      const headers = { apikey: SUPABASE_CONFIG.publishableKey, Accept: 'application/json' };
+      if (SUPABASE_CONFIG.publishableKey.startsWith('eyJ')) headers.Authorization = `Bearer ${SUPABASE_CONFIG.publishableKey}`;
+      const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(15000) });
+      const payload = await response.json().catch(() => []);
+      if (!response.ok) throw new Error(payload.message || `Supabase materials HTTP ${response.status}`);
+      if (!Array.isArray(payload)) throw new Error('Supabase materials returned an invalid response.');
+      return payload;
+    },
+
     async getCharacterCatalog() {
       if (!this.isConfigured()) {
         throw new Error(window.AurumI18n?.t('ui.supabaseNotConfigured') || 'Supabase is not configured.');
