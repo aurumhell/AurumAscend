@@ -56,6 +56,27 @@ assert.equal(summary.pools.weapon.five,1);
 assert.equal(summary.pools.standard.pulls,1);
 assert.equal(summary.pools.beginner.pulls,1);
 
+// A 5-star limited character can occasionally arrive with the standard pool code.
+// The dated event lineup must override that incorrect source pool for pity and UP status.
+const wronglyClassifiedEventPulls = Core.summarize([
+  {id:'201',uid:'700000001',gacha_type:'200',time:'2026-12-20 12:00:00',
+    name:'Danica',item_type:'Character',rank_type:'5',item_id:'10000147'},
+  {id:'202',uid:'700000001',gacha_type:'200',time:'2026-12-20 12:01:00',
+    name:'Anastasya',item_type:'Character',rank_type:'5',item_id:'10000149'},
+  {id:'203',uid:'700000001',gacha_type:'200',time:'2026-12-20 12:02:00',
+    name:'Qiqi',item_type:'Character',rank_type:'5',item_id:'10000035'}
+],archive);
+assert.equal(wronglyClassifiedEventPulls.pools.character.pulls,2,
+  'Danica and Anastasya must be corrected to the active character event pool by their banner lineup.');
+assert.equal(wronglyClassifiedEventPulls.pools.standard.pulls,1,
+  'A real standard character outside the event lineup must remain in the standard pool.');
+assert.equal(wronglyClassifiedEventPulls.pulls.find(p=>p.name==='Danica').gachaType,'400',
+  'Danica belongs to the second simultaneous character event banner.');
+assert.equal(wronglyClassifiedEventPulls.pulls.find(p=>p.name==='Danica').featuredStatus,'featured',
+  'Danica must be recognised as the featured character rather than a standard 5-star.');
+assert.equal(wronglyClassifiedEventPulls.pulls.find(p=>p.name==='Anastasya').gachaType,'301');
+assert.equal(wronglyClassifiedEventPulls.pulls.find(p=>p.name==='Anastasya').featuredStatus,'featured');
+
 const normalizedSummary = summary.pulls;
 const firstCharacterFive = normalizedSummary.find(p=>p.id==='100');
 const secondCharacterFive = normalizedSummary.find(p=>p.id==='102');
