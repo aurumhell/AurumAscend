@@ -639,6 +639,12 @@
     const targetY = box.y+box.height*positionY;
     return {
       scale,
+      sourceWidth,
+      sourceHeight,
+      boundCenterX,
+      boundCenterY,
+      targetX,
+      targetY,
       width:sourceWidth*scale,
       height:sourceHeight*scale,
       left:targetX-(boundCenterX-sourceWidth*.5)*scale,
@@ -671,7 +677,12 @@
 
   function drawFittedArtwork(ctx,image,box,slot) {
     const fit = artworkFit(image,box,slot);
-    ctx.drawImage(image,fit.drawX,fit.drawY,fit.width,fit.height);
+    const zoom = Math.min(2.4,Math.max(.4,Number(slot.zoom)||1));
+    const width = fit.width*zoom;
+    const height = fit.height*zoom;
+    const centerX = fit.drawX+fit.width*.5;
+    const centerY = fit.drawY+fit.height*.5;
+    ctx.drawImage(image,centerX-width*.5,centerY-height*.5,width,height);
   }
 
   window.addEventListener('resize',()=>{
