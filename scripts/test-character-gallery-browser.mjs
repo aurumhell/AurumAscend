@@ -38,6 +38,13 @@ const visibleArtwork = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" widt
   <path d="M70 930 Q240 400 410 930 T760 930" fill="none" stroke="#fff1d2" stroke-width="24" opacity=".58"/>
   <path d="M0 1040 Q300 850 800 1030 L800 1100 L0 1100Z" fill="#07142d" opacity=".9"/>
 </svg>`);
+const visibleSplash = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100">
+  <defs><linearGradient id="figure" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e6ba"/><stop offset="1" stop-color="#58b9c9"/></linearGradient></defs>
+  <circle cx="92" cy="90" r="13" fill="#ffffff" opacity=".8"/>
+  <path d="M400 82 C350 125 304 188 306 266 C308 335 352 369 400 376 C448 369 492 335 494 266 C496 188 450 125 400 82 Z" fill="url(#figure)"/>
+  <path d="M306 278 C218 338 185 465 196 646 L222 1005 Q228 1056 281 1056 L519 1056 Q572 1056 578 1005 L604 646 C615 465 582 338 494 278 C475 390 443 432 400 432 C357 432 325 390 306 278 Z" fill="url(#figure)"/>
+  <path d="M222 1005 Q400 1070 578 1005" fill="none" stroke="#fff1d2" stroke-width="18"/>
+</svg>`);
 const characterRows = [
   {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,nation:'Sumeru',img:{}},
   {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,nation:'Fontaine',img:{}},
@@ -90,11 +97,14 @@ try {
       {characters:characterRows,asset_catalog:{characters:{}}}
     ]));
     await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/aa_assets**',mockJsonEndpoint(assets));
-    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/**',route=>route.fulfill({
-      status:200,contentType:'image/svg+xml',
-      headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
-      body:visibleArtwork
-    }));
+    await page.route('https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/**',route=>{
+      const isSplash=route.request().url().includes('/splash-art.webp');
+      route.fulfill({
+        status:200,contentType:'image/svg+xml',
+        headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
+        body:isSplash?visibleSplash:visibleArtwork
+      });
+    });
     await page.route('https://genshin-api.deve.sh/**',route=>route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({characters:[],weapons:[]})
     }));
@@ -120,6 +130,7 @@ try {
         const background=art?.querySelector('.directory-character-background');
         const splash=art?.querySelector('.directory-character-splash');
         return Boolean(atmosphere && splash?.complete && splash.naturalWidth>0 &&
+          splash.dataset.artworkPixels==='800x1100' && splash.dataset.visibleArtworkBounds &&
           getComputedStyle(atmosphere).backgroundImage.includes('/splash-art.webp') &&
           (!background || getComputedStyle(background).backgroundImage.includes('/namecard-background.webp')));
       },key,{timeout:12000});
@@ -138,6 +149,9 @@ try {
             splashSrc:splash?.getAttribute('src')||'',
             splashLoaded:Boolean(splash?.naturalWidth),
             splashFit:getComputedStyle(splash).objectFit,
+            splashPixels:splash?.dataset.artworkPixels||'',
+            splashBounds:splash?.dataset.visibleArtworkBounds||'',
+            splashRect:(()=>{const r=splash.getBoundingClientRect(),a=art.getBoundingClientRect();const b=(splash.dataset.visibleArtworkBounds||'').split(',').map(Number);return {imageWidth:r.width,imageHeight:r.height,artWidth:a.width,artHeight:a.height,visibleWidth:b.length===4?r.width*(b[2]-b[0]):0,visibleHeight:b.length===4?r.height*(b[3]-b[1]):0};})(),
             splashZ:getComputedStyle(splash).zIndex,
             atmosphereSrc:getComputedStyle(atmosphere).backgroundImage,
             atmosphereLoaded:getComputedStyle(atmosphere).backgroundImage.includes('/splash-art.webp'),
@@ -160,7 +174,16 @@ try {
       assert.ok(row,`Missing ${key} character card.`);
       assert.ok(row.splashSrc.includes(`/characters/${key}/splash-art.webp`));
       assert.ok(row.splashLoaded,`${key} splash art must load.`);
-      assert.equal(row.splashFit,'contain',`${key} foreground splash art must keep its full composition.`);
+      assert.equal(row.splashFit,'fill',`${key} foreground must use the exact source ratio after transparent margins are measured.`);
+      assert.equal(row.splashPixels,'800x1100',`${key} must expose its natural image pixel dimensions.`);
+      assert.ok(row.splashBounds, `${key} must have measured alpha bounds.`);
+      assert.ok(row.splashRect.visibleHeight>=row.splashRect.artHeight*.90,
+        `${key} visible figure must fill at least 90% of the card art height; got ${row.splashRect.visibleHeight}/${row.splashRect.artHeight}.`);
+      assert.ok(row.splashRect.visibleWidth>=row.splashRect.artWidth*.40,
+        `${key} visible figure must be sized to the card width, not left as a tiny central figure.`);
+      assert.ok(row.splashRect.imageWidth/row.splashRect.imageHeight>0.70 &&
+        row.splashRect.imageWidth/row.splashRect.imageHeight<0.76,
+        `${key} must preserve its 800x1100 source ratio.`);
       assert.ok(row.atmosphereSrc.includes(`/characters/${key}/splash-art.webp`));
       assert.ok(row.atmosphereLoaded,`${key} must have a blurred splash atmosphere.`);
       assert.match(row.atmosphereFilter,/blur\(/,`${key} atmosphere must be softened behind the character.`);
@@ -172,8 +195,8 @@ try {
   console.log(JSON.stringify({status:'passed',viewports:results,assertions:[
     'registered namecard backgrounds are assigned directly to CSS background layers',
     'characters without a namecard still receive their own blurred splash art as the CSS background',
-    'full splash artwork remains sharp and uses contain sizing',
-    'mobile and desktop card layouts preserve all three layers'
+    'every figure is scaled from its measured visible alpha bounds and fills the art window',
+    'mobile and desktop card layouts preserve the full visible character and all backdrop layers'
   ]},null,2));
 } finally {
   await browser.close();
