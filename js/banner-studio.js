@@ -16,7 +16,9 @@
     backgroundStyle:'midnight',
     source:'supabase',
     loaded:false,
-    exporting:false
+    exporting:false,
+    customBackgroundImage:null,
+    customBackgroundUrl:''
   };
 
   const el = {
@@ -28,6 +30,8 @@
     title:$('#banner-composition-title'),
     frameStyle:$('#banner-frame-style'),
     backgroundStyle:$('#banner-background-style'),
+    backgroundUpload:$('#banner-background-upload'),
+    backgroundReset:$('#banner-background-reset'),
     picker:$('#banner-character-picker'),
     pickerClose:$('#banner-picker-close'),
     pickerSearch:$('#banner-picker-search'),
@@ -454,13 +458,68 @@
     }
     lines.forEach((value,index) => ctx.fillText(value,x,y + index * lineHeight,maxWidth));
   }
+  function drawImageCover(ctx,image,x,y,width,height) {
+    const scale = Math.max(width/image.width,height/image.height);
+    const drawWidth = image.width * scale;
+    const drawHeight = image.height * scale;
+    ctx.drawImage(image,x+(width-drawWidth)/2,y+(height-drawHeight)/2,drawWidth,drawHeight);
+  }
+  async function applyCustomBackground(file) {
+    if (!file) return;
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type)) {
+      setStatus(t('bannerStudioBackgroundInvalid'),'error');
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      setStatus(t('bannerStudioBackgroundTooLarge'),'error');
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      await new Promise((resolve,reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error(t('bannerStudioBackgroundInvalid')));
+        image.src = objectUrl;
+      });
+      const previousUrl = state.customBackgroundUrl;
+      state.customBackgroundImage = image;
+      state.customBackgroundUrl = objectUrl;
+      el.preview.style.setProperty('--custom-banner-background','url("' + objectUrl + '")');
+      el.preview.classList.add('has-custom-background');
+      el.backgroundReset.hidden = false;
+      if (previousUrl) URL.revokeObjectURL(previousUrl);
+      renderAllSlots();
+      setStatus(t('bannerStudioBackgroundLoaded'),'success');
+    } catch (error) {
+      URL.revokeObjectURL(objectUrl);
+      setStatus(error?.message || t('bannerStudioBackgroundInvalid'),'error');
+    }
+  }
+  function clearCustomBackground() {
+    if (state.customBackgroundUrl) URL.revokeObjectURL(state.customBackgroundUrl);
+    state.customBackgroundImage = null;
+    state.customBackgroundUrl = '';
+    el.preview.classList.remove('has-custom-background');
+    el.preview.style.removeProperty('--custom-banner-background');
+    el.backgroundReset.hidden = true;
+    renderAllSlots();
+    setStatus(t('bannerStudioBackgroundReset'),'success');
+  }
+
   function drawBackground(ctx,width,height,palette) {
-    const gradient = ctx.createLinearGradient(0,0,width,height);
-    gradient.addColorStop(0,palette.top);
-    gradient.addColorStop(.52,palette.middle);
-    gradient.addColorStop(1,palette.bottom);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0,0,width,height);
+    if (state.customBackgroundImage) {
+      drawImageCover(ctx,state.customBackgroundImage,0,0,width,height);
+      ctx.fillStyle = 'rgba(4,13,31,.38)';
+      ctx.fillRect(0,0,width,height);
+    } else {
+      const gradient = ctx.createLinearGradient(0,0,width,height);
+      gradient.addColorStop(0,palette.top);
+      gradient.addColorStop(.52,palette.middle);
+      gradient.addColorStop(1,palette.bottom);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0,0,width,height);
+    }
     const glow = ctx.createRadialGradient(width*.78,height*.05,20,width*.78,height*.05,width*.68);
     glow.addColorStop(0,palette.glow + '28');
     glow.addColorStop(1,'rgba(0,0,0,0)');
@@ -483,12 +542,18 @@
     ctx.save();
     roundedRect(ctx,x,y,width,height,25);
     ctx.clip();
-    const gradient = ctx.createLinearGradient(x,y,x + width,y + height);
-    gradient.addColorStop(0,palette.top);
-    gradient.addColorStop(.55,palette.middle);
-    gradient.addColorStop(1,palette.bottom);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(x,y,width,height);
+    if (state.customBackgroundImage) {
+      drawImageCover(ctx,state.customBackgroundImage,x,y,width,height);
+      ctx.fillStyle = 'rgba(4,13,31,.28)';
+      ctx.fillRect(x,y,width,height);
+    } else {
+      const gradient = ctx.createLinearGradient(x,y,x + width,y + height);
+      gradient.addColorStop(0,palette.top);
+      gradient.addColorStop(.55,palette.middle);
+      gradient.addColorStop(1,palette.bottom);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(x,y,width,height);
+    }
 
     const orb = ctx.createRadialGradient(x+width*.73,y+height*.30,20,x+width*.73,y+height*.30,height*.72);
     orb.addColorStop(0,palette.glow + '66');
@@ -603,8 +668,8 @@
   }
   async function drawComposition() {
     await document.fonts?.ready;
-    const width = 2400;
-    const height = 1680;
+    const width = 3200;
+    const height = 1280;
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -619,22 +684,21 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = frameStyle.accent;
     ctx.font = '800 17px Manrope, sans-serif';
-    ctx.fillText('AURUMASCEND  ·  CHARACTER BANNER STUDIO',82,66);
+    ctx.fillText('AURUMASCEND  ·  CHARACTER BANNER STUDIO',84,72);
     ctx.fillStyle = palette.text;
-    drawTextFit(ctx,el.title.value.trim() || t('bannerStudioDefaultTitle'),82,125,width-164,'600 58px Cinzel, Georgia, serif',30);
+    drawTextFit(ctx,el.title.value.trim() || t('bannerStudioDefaultTitle'),84,143,width-168,'600 58px Cinzel, Georgia, serif',30);
     ctx.fillStyle = palette.glow;
-    ctx.fillRect(82,160,width-164,2);
+    ctx.fillRect(84,177,width-168,2);
 
-    const cardWidth = 1082;
-    const cardHeight = 540;
-    const leftX = 82;
-    const rightX = 1236;
-    const rowOneY = 270;
-    const rowTwoY = 965;
+    const cardWidth = 740;
+    const cardHeight = 820;
+    const gap = 24;
+    const leftX = 84;
+    const rowY = 280;
     ctx.fillStyle = palette.glow;
     ctx.font = '800 22px Manrope, sans-serif';
-    ctx.fillText(t('bannerStudioFirstHalf').toLocaleUpperCase(),82,225);
-    ctx.fillText(t('bannerStudioSecondHalf').toLocaleUpperCase(),82,920);
+    ctx.fillText(t('bannerStudioFirstHalf').toLocaleUpperCase(),leftX,235);
+    ctx.fillText(t('bannerStudioSecondHalf').toLocaleUpperCase(),leftX + (cardWidth + gap) * 2,235);
 
     const frames = [];
     for (let index=0;index<SLOT_COUNT;index+=1) {
@@ -642,17 +706,16 @@
       const image = character?.artwork ? await loadCanvasImage(character.artwork) : null;
       frames.push({ character,image,slot:state.slots[index] });
     }
-    drawFrame(ctx,frames[0].slot,frames[0].character,frames[0].image,leftX,rowOneY,cardWidth,cardHeight,0,palette,frameStyle);
-    drawFrame(ctx,frames[1].slot,frames[1].character,frames[1].image,rightX,rowOneY,cardWidth,cardHeight,1,palette,frameStyle);
-    drawFrame(ctx,frames[2].slot,frames[2].character,frames[2].image,leftX,rowTwoY,cardWidth,cardHeight,2,palette,frameStyle);
-    drawFrame(ctx,frames[3].slot,frames[3].character,frames[3].image,rightX,rowTwoY,cardWidth,cardHeight,3,palette,frameStyle);
+    frames.forEach((frame,index) => {
+      drawFrame(ctx,frame.slot,frame.character,frame.image,leftX + index * (cardWidth + gap),rowY,cardWidth,cardHeight,index,palette,frameStyle);
+    });
 
     ctx.fillStyle = '#a4b8cb';
     ctx.font = '600 15px Manrope, sans-serif';
-    ctx.fillText('AURUMASCEND  ·  @AURUMHELL',82,1617);
+    ctx.fillText('AURUMASCEND  ·  @AURUMHELL',84,1205);
     ctx.textAlign = 'right';
     ctx.fillStyle = palette.glow;
-    ctx.fillText('GENSHIN IMPACT',width-82,1617);
+    ctx.fillText('GENSHIN IMPACT',width-84,1205);
     return canvas;
   }
   async function downloadComposition() {
@@ -736,6 +799,12 @@
       saveSettings();
     });
     el.title.addEventListener('input',saveSettings);
+    el.backgroundUpload.addEventListener('change',() => {
+      const file = el.backgroundUpload.files?.[0];
+      if (file) void applyCustomBackground(file);
+      el.backgroundUpload.value = '';
+    });
+    el.backgroundReset.addEventListener('click',clearCustomBackground);
     $$('.banner-studio-slot').forEach(card => {
       card.addEventListener('click',onSlotClick);
       card.addEventListener('input',onAdjustment);
