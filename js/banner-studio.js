@@ -1020,12 +1020,12 @@
     el.picker.addEventListener('click',event => {
       if (event.target === el.picker) closePicker();
     });
-    el.materialPickerGrid.addEventListener('click',onMaterialPickerClick);
+    el.materialGrid.addEventListener('click',onMaterialPickerClick);
     el.materialSearch.addEventListener('input',renderMaterialPicker);
     el.materialCategory.addEventListener('change',renderMaterialPicker);
     el.materialPickerClose.addEventListener('click',closeMaterialPicker);
     el.materialClear.addEventListener('click',clearMaterialSelection);
-    el.materialPickerGrid.addEventListener('error',event => {
+    el.materialGrid.addEventListener('error',event => {
       const image = event.target;
       if (image instanceof HTMLImageElement) image.hidden = true;
     },true);
