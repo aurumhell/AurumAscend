@@ -569,3 +569,14 @@
  .wish-lab-five-star-pool{padding:13px}
  .wish-lab-five-star-pool-heading h4{font-size:12px}
 }
+
+
+/* Multi-account wish history selector and localized item thumbnails. */
+.wish-lab-account-switcher{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 22px;padding:14px 17px;border:1px solid rgba(151,178,225,.16);border-radius:16px;background:rgba(12,24,55,.54)}
+.wish-lab-account-switcher[hidden]{display:none!important}
+.wish-lab-account-switcher .wish-lab-field{flex:1;max-width:520px;margin:0}
+.wish-lab-account-switcher .wish-lab-button{white-space:nowrap;min-height:44px}
+.wish-lab-table-item{display:flex;align-items:center;gap:10px;min-width:170px}
+.wish-lab-table-item-icon{width:34px;height:34px;flex:0 0 34px;object-fit:contain;border-radius:8px;background:rgba(122,145,185,.12)}
+.wish-lab-table-item span{min-width:0}
+@media(max-width:600px){.wish-lab-account-switcher{align-items:stretch;flex-direction:column}.wish-lab-account-switcher .wish-lab-field{max-width:none}.wish-lab-account-switcher .wish-lab-button{width:100%}.wish-lab-table-item{gap:7px}.wish-lab-table-item-icon{width:28px;height:28px;flex-basis:28px}}
