@@ -958,6 +958,12 @@
             image.loading = 'lazy';
             image.decoding = 'async';
             entry.append(image);
+          } else {
+            const placeholder = document.createElement('span');
+            placeholder.className = 'wish-lab-five-star-icon-placeholder';
+            placeholder.setAttribute('aria-hidden','true');
+            placeholder.textContent = '✦';
+            entry.append(placeholder);
           }
           const name = document.createElement('strong');
           name.className = 'wish-lab-five-star-name';
