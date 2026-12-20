@@ -155,3 +155,5 @@
 .banner-studio-material-token:last-child{margin-top:72px;transform:rotate(5deg)}
 .banner-studio-material-token img{width:23px;height:23px;object-fit:contain;filter:drop-shadow(0 3px 4px #000b)}
 @media(max-width:520px){.banner-studio-frame{aspect-ratio:.65/1;min-height:340px}.banner-studio-toolbar{grid-template-columns:1fr 1fr}.banner-studio-upload-field,.banner-studio-export-control{grid-column:span 2}}
+
+@media(max-width:1100px){.banner-studio-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
