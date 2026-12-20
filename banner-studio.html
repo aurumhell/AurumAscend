@@ -158,9 +158,13 @@
               </label>
               <label>
                 <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
-                <input type="range" min="0" max="100" step="2" value="100" data-position-y-slot="0">
+                <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="0">
               </label>
             </div>
+            <button type="button" class="banner-studio-items-button" data-choose-materials="0">
+              <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
+              <b data-decoration-count>2/2</b>
+            </button>
           </article>
           <article class="banner-studio-slot" data-slot="1">
             <div class="banner-studio-slot-topline">
@@ -200,9 +204,13 @@
               </label>
               <label>
                 <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
-                <input type="range" min="0" max="100" step="2" value="100" data-position-y-slot="1">
+                <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="1">
               </label>
             </div>
+            <button type="button" class="banner-studio-items-button" data-choose-materials="1">
+              <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
+              <b data-decoration-count>2/2</b>
+            </button>
           </article>
           <article class="banner-studio-slot" data-slot="2">
             <div class="banner-studio-slot-topline">
@@ -242,9 +250,13 @@
               </label>
               <label>
                 <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
-                <input type="range" min="0" max="100" step="2" value="100" data-position-y-slot="2">
+                <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="2">
               </label>
             </div>
+            <button type="button" class="banner-studio-items-button" data-choose-materials="2">
+              <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
+              <b data-decoration-count>2/2</b>
+            </button>
           </article>
           <article class="banner-studio-slot" data-slot="3">
             <div class="banner-studio-slot-topline">
@@ -284,9 +296,13 @@
               </label>
               <label>
                 <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
-                <input type="range" min="0" max="100" step="2" value="100" data-position-y-slot="3">
+                <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="3">
               </label>
             </div>
+            <button type="button" class="banner-studio-items-button" data-choose-materials="3">
+              <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
+              <b data-decoration-count>2/2</b>
+            </button>
           </article>
         </div>
       </div>
@@ -332,6 +348,43 @@
       <p class="banner-picker-count" id="banner-picker-count" aria-live="polite"></p>
       <div class="banner-picker-grid" id="banner-picker-grid">
         <div class="banner-picker-empty" data-i18n="ui.bannerStudioLoading">Загружаем каталог персонажей и изображения…</div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="banner-material-picker" class="banner-picker-dialog" aria-labelledby="banner-material-picker-title">
+    <div class="banner-picker-panel banner-material-picker-panel">
+      <div class="banner-picker-heading">
+        <div>
+          <p class="eyebrow" data-i18n="ui.bannerStudioPickerEyebrow">КАТАЛОГ ТЕЙВАТА</p>
+          <h2 id="banner-material-picker-title" data-i18n="ui.bannerStudioMaterialPickerTitle">Украшения рамки</h2>
+          <p class="banner-material-picker-hint" data-i18n="ui.bannerStudioMaterialPickerHint">Выбери до двух предметов для этой рамки.</p>
+        </div>
+        <button type="button" class="banner-picker-close" id="banner-material-picker-close" data-i18n-aria="ui.closeDialog" aria-label="Закрыть">×</button>
+      </div>
+      <div class="banner-picker-toolbar">
+        <label class="banner-picker-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="banner-material-search" type="search" data-i18n-placeholder="ui.bannerStudioMaterialSearch" placeholder="Найти предмет…" autocomplete="off">
+        </label>
+        <select id="banner-material-category" aria-label="Категория предметов">
+          <option value="all" data-i18n="ui.bannerStudioMaterialAll">Все предметы</option>
+          <option value="character-ascension" data-i18n="categories.character-ascension">Самоцветы</option>
+          <option value="talent-book" data-i18n="categories.talent-book">Книги талантов</option>
+          <option value="local-specialty" data-i18n="categories.local-specialty">Диковинки</option>
+          <option value="boss-material" data-i18n="categories.boss-material">Материалы боссов</option>
+          <option value="talent-boss" data-i18n="categories.talent-boss">Материалы еженедельных боссов</option>
+          <option value="common-ascension" data-i18n="categories.common-ascension">Материалы противников</option>
+          <option value="character-experience" data-i18n="categories.character-experience">Опыт персонажа</option>
+        </select>
+      </div>
+      <p class="banner-picker-count" id="banner-material-count" aria-live="polite"></p>
+      <div class="banner-material-picker-grid" id="banner-material-grid">
+        <div class="banner-picker-empty" data-i18n="ui.bannerStudioLoading">Загружаем каталог персонажей и изображения…</div>
+      </div>
+      <div class="banner-material-picker-actions">
+        <button type="button" class="banner-studio-background-reset" id="banner-material-clear" data-i18n="ui.bannerStudioClearMaterials">Убрать все предметы</button>
+        <span id="banner-material-selected-count" aria-live="polite">0/2</span>
       </div>
     </div>
   </dialog>
