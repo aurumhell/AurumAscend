@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = async path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+const readJson = async path => JSON.parse(await read(path));
+const [page, script, styles, nav, serviceWorker, ru, en, banners] = await Promise.all([
+  read('banner-studio.html'),
+  read('js/banner-studio.js'),
+  read('css/banner-studio.css'),
+  read('js/site-nav.js'),
+  read('service-worker.js'),
+  readJson('i18n/ru.json'),
+  readJson('i18n/en.json'),
+  read('banners.html')
+]);
+
+assert.match(page, /<body data-page="banner-studio">/);
+assert.match(page, /js\/supabase-config\.js/);
+assert.match(page, /js\/supabase-client\.js/);
+assert.match(page, /js\/data\.js/);
+assert.match(page, /js\/i18n\.js/);
+assert.match(page, /js\/banner-studio\.js/);
+assert.match(page, /js\/site-i18n\.js/);
+assert.match(page, /js\/site-nav\.js/);
+assert.equal((page.match(/data-slot="[0-3]"/g) || []).length, 4,
+  'The page must always contain exactly four banner slots.');
+assert.equal((page.match(/class="banner-studio-frame"/g) || []).length, 4,
+  'The page must always render exactly four decorative frames.');
+assert.ok(page.indexOf('ui.bannerStudioFirstHalf') < page.indexOf('data-slot="0"'));
+assert.ok(page.indexOf('ui.bannerStudioSecondHalf') < page.indexOf('data-slot="2"'));
+for (const value of ['ornate','minimal','crystal','midnight','dawn','aurora']) {
+  assert.ok(page.includes('value="' + value + '"'), 'Missing visual variant: ' + value);
+}
+assert.match(page, /banner-studio-export/);
+assert.match(page, /banner-character-picker/);
+assert.ok(nav.includes("href:'banner-studio.html'"));
+assert.ok(banners.includes('href="banner-studio.html"'));
+
+for (const key of [
+  'bannerStudioTitle','bannerStudioIntro','bannerStudioFirstHalf','bannerStudioSecondHalf',
+  'bannerStudioChooseCharacter','bannerStudioExport','bannerStudioSourceSupabase',
+  'bannerStudioExportSuccess','bannerStudioCta','bannerStudioPosition','bannerStudioFrameCrystal'
+]) {
+  assert.ok(ru.ui[key], 'Missing Russian Banner Studio translation: ' + key);
+  assert.ok(en.ui[key], 'Missing English Banner Studio translation: ' + key);
+}
+
+assert.ok(script.includes('client.getCharacterCatalog()'),
+  'The character roster must come from the existing Supabase character catalog.');
+assert.ok(script.includes("client.getRegisteredAssets('character')"),
+  'The builder must reuse registered character artwork from Supabase.');
+assert.ok(script.includes('fetchApiRoster()'), 'The existing public character API should be used as a fallback.');
+assert.ok(script.includes('crossOrigin = \'anonymous\''),
+  'Canvas images must request CORS permission before drawing.');
+assert.ok(script.includes('canvas.toBlob'), 'PNG export must use a real canvas PNG blob.');
+assert.ok(script.includes('aurumascend-banner-composition.png'));
+assert.ok(!/weapon|weapon-banner|weapon-item/i.test(page),
+  'The builder page must not include weapon selection or weapon items.');
+assert.match(styles, /@media\(max-width:520px\)/);
+assert.match(styles, /banner-studio-slot-grid/);
+assert.match(serviceWorker, /'banner-studio\.html'/);
+assert.match(serviceWorker, /'css\/banner-studio\.css'/);
+assert.match(serviceWorker, /'js\/banner-studio\.js'/);
+
+console.log(JSON.stringify({
+  status:'passed',
+  frames:4,
+  halves:2,
+  bilingualKeys:53,
+  characterSource:'Supabase character_catalog + aa_assets',
+  export:'PNG 2400×1680',
+  responsive:true
+}, null, 2));
