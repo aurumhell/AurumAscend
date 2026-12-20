@@ -181,6 +181,14 @@ try {
   assert.ok(eventSummaryText.includes('Anastasya') && eventSummaryText.includes('Danica'));
   assert.ok(eventSummaryText.includes('~1') && eventSummaryText.includes('2'),
     'The event summary must show the pull count for each 5-star drop.');
+
+  await page.locator('#language-select').selectOption('en');
+  await page.waitForFunction(() => document.querySelector('#wish-five-star-summary-title')?.textContent === '5-star Drop Summary');
+  assert.equal(await page.locator('#wish-five-star-summary [data-pool="character"] h4').textContent(),'Character Event Wishes');
+  await page.locator('#language-select').selectOption('ru');
+  await page.waitForFunction(() => document.querySelector('#wish-five-star-summary-title')?.textContent === 'Сводка легендарных выпадений');
+  assert.equal(await page.locator('#wish-five-star-summary [data-pool="character"] h4').textContent(),'Ивентовые баннеры персонажей');
+
   assert.equal(await page.locator('#wish-tab-pulls').getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('#wish-pulls-view').isVisible(),true);
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-banner-group').count(),4,'Each banner must have its own section');
