@@ -155,7 +155,7 @@ try {
   await page.locator('#banner-material-picker-close').click();
   await page.locator('#banner-decoration-style').selectOption('flowers');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-decoration-style'),'flowers');
-  assert.equal(await page.locator('.banner-studio-slot-grid [data-slot="0"] .banner-studio-material-token').first().getAttribute('data-material-id'),'clearwater-jade');
+  assert.equal(await page.locator('.banner-studio-slot-grid [data-slot="2"] .banner-studio-material-art').first().getAttribute('data-material-id'),'clearwater-jade');
   await page.locator('#banner-decoration-style').selectOption('gems');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-frame-style'),'crystal');
   assert.equal(await page.locator('#banner-studio-preview').getAttribute('data-background-style'),'aurora');
