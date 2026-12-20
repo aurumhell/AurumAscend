@@ -89,9 +89,10 @@ assert.ok(script.includes("credentials:'omit'"), 'Public artwork fetches must no
 assert.ok(script.includes("cache:'no-store'"), 'Canvas artwork fetches must bypass opaque image caches.');
 assert.ok(script.includes('createImageBitmap(blob)'), 'Canvas must decode the fetched image blob before drawing.');
 assert.ok(script.includes('releaseCanvasImage'), 'Decoded image resources must be released after drawing.');
-assert.ok(script.includes("'600 25px Cinzel, Georgia, serif'"), 'Character names in the PNG must remain compact.');
+assert.ok(script.includes("'600 38px Cinzel, Georgia, serif'"), 'Character names in the PNG must be prominent and readable.');
 assert.ok(script.includes("font.match(/([0-9]+)px/i)"), 'Canvas text fitting must parse pixel size, not the font weight.');
-assert.ok(script.includes("'600 32px Cinzel, Georgia, serif'"), 'The PNG title must remain compact.');
+assert.ok(script.includes("'600 42px Cinzel, Georgia, serif'"), 'The PNG title must be prominent without dominating the composition.');
+assert.ok(script.includes('function drawHalfHeading'), 'The exported halves must have dedicated decorative heading plaques.');
 assert.ok(script.includes('const cardHeight = 1220'), 'The exported frames must be taller to protect image space.');
 assert.ok(script.includes('canvas.toBlob'), 'PNG export must use a real canvas PNG blob.');
 assert.ok(script.includes('aurumascend-banner-composition.png'));
@@ -113,7 +114,7 @@ assert.ok(ru.ui.bannerStudioBackgroundLoaded && en.ui.bannerStudioBackgroundLoad
 assert.match(serviceWorker, /'banner-studio\.html'/);
 assert.match(serviceWorker, /'css\/banner-studio\.css'/);
 assert.match(serviceWorker, /'js\/banner-studio\.js'/);
-assert.match(serviceWorker, /aurumascend-shell-v40/);
+assert.match(serviceWorker, /aurumascend-shell-v41/);
 assert.match(serviceWorker, /aurumascend-images-v5/);
 assert.match(serviceWorker, /aurumascend-images-cors-v1/);
 assert.match(serviceWorker, /request\.mode === 'cors'/);
