@@ -36,7 +36,7 @@ for (const section of paritySections) {
 const pages = [
   'index.html','card.html','account.html','my-teyvat.html','banners.html',
   'character.html','characters.html','tier-list.html','weapon.html','weapons.html',
-  'wish-history.html','privacy-policy.html','offline.html'
+  'wish-history.html','privacy-policy.html','offline.html','banner-studio.html'
 ];
 for (const path of pages) {
   const html = await read(path);
@@ -50,9 +50,19 @@ assert.match(privacy, /id="english" lang="en"/);
 const wishHistory = await read('wish-history.html');
 const homePage = await read('index.html');
 const bannerHistory = await read('js/banner-history.js');
+const bannerStudio = await read('banner-studio.html');
+const bannerStudioJs = await read('js/banner-studio.js');
 assert.ok(wishHistory.indexOf('wish-history-analytics') < wishHistory.indexOf('wish-lab-table-panel'),
   'Wish History analytics must appear above the full pull log.');
 assert.match(wishHistory, /id="wish-history-analytics"[^>]*aria-label="Статистика по истории молитв"/);
+assert.equal((bannerStudio.match(/data-slot="[0-3]"/g) || []).length, 4,
+  'Banner Studio must contain exactly four banner frames.');
+assert.ok(bannerStudio.indexOf('ui.bannerStudioFirstHalf') < bannerStudio.indexOf('data-slot="0"'));
+assert.ok(bannerStudio.indexOf('ui.bannerStudioSecondHalf') < bannerStudio.indexOf('data-slot="2"'));
+assert.ok(bannerStudioJs.includes('GenshinSupabase.getCharacterCatalog') || bannerStudioJs.includes('client.getCharacterCatalog'));
+assert.ok(bannerStudioJs.includes("getRegisteredAssets('character')"));
+assert.ok(bannerStudioJs.includes("canvas.toBlob"));
+assert.ok(bannerStudioJs.includes("image.crossOrigin = 'anonymous'"));
 assert.ok(!homePage.includes('class="home-drive-info-en"'),
   'The home page must not render both Russian and English backup paragraphs at once.');
 assert.equal(ru.ui.lightraceWishName, 'Молитва света');
@@ -65,7 +75,9 @@ assert.ok(russianBannerLabels.includes("lightrace: 'Молитва света'")
 assert.ok(!russianBannerLabels.includes("lightrace: 'Lightrace'"),
   'The Russian banner labels must not use the English Lightrace name.');
 for (const key of [
-  'homeDriveInfoEyebrow','homeDriveInfoTitle','accountEyebrow','emailLabel','accountConnected',
+  'bannerStudioTitle','bannerStudioIntro','bannerStudioFirstHalf','bannerStudioSecondHalf',
+  'bannerStudioChooseCharacter','bannerStudioExport','bannerStudioSourceSupabase','bannerStudioExportSuccess',
+  'bannerStudioCta','homeDriveInfoEyebrow','homeDriveInfoTitle','accountEyebrow','emailLabel','accountConnected',
   'myTeyvatEyebrow','characterRosterEyebrow','myNextStepsEyebrow','eventWishesEyebrow',
   'teyvatDatabaseEyebrow','teyvatArchiveEyebrow','featuredTeyvatEyebrow','yourTeyvatEyebrow',
   'characterDatabaseEyebrow','wishImportEyebrow','wishBackupEyebrow','wishAnalyticsEyebrow',
@@ -76,6 +88,9 @@ for (const key of [
 
 assert.match(serviceWorker, /const CACHE_VERSION = 'aurumascend-shell-v\d+'/);
 assert.match(serviceWorker, /'js\/site-i18n\.js'/);
+assert.match(serviceWorker, /'banner-studio\.html'/);
+assert.match(serviceWorker, /'css\/banner-studio\.css'/);
+assert.match(serviceWorker, /'js\/banner-studio\.js'/);
 assert.match(siteI18n, /new MutationObserver/);
 assert.match(siteI18n, /aurum-language-change/);
 assert.match(siteI18n, /AurumSiteI18n/);
