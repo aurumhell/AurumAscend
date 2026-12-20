@@ -136,13 +136,29 @@ assert.equal(paimonAccount.rows[3].item_id,'12502');
 
 const existingPaimonMatch = [{
   id:'900001', uid:'700000001', gacha_type:'301',
-  time:'2026-12-16 10:00:00', name:'Furina',
+  time:'2026-12-16 10:00:00', name:'Фурина',
   item_type:'Character', rank_type:'5', item_id:'10000089'
 }];
 const mergedPaimon = Core.mergeRows(existingPaimonMatch,paimonAccount.rows,'700000001');
-assert.equal(mergedPaimon.length,4,'Paimon entries without record IDs should deduplicate against an existing API wish with the same UID, type, time and name.');
-assert.equal(mergedPaimon.find(row=>row.name==='Furina').id,'900001','The existing API record ID should be retained when merging a Paimon record.');
-assert.equal(mergedPaimon.filter(row=>row.name==='Furina').length,2,'Distinct Paimon pulls at the same timestamp must not be collapsed when their pity values differ.');
+assert.equal(mergedPaimon.length,4,'Paimon entries should deduplicate against API records by item_id even when localized names differ.');
+assert.equal(mergedPaimon.find(row=>row.id==='900001').name,'Furina','The Paimon entry may enrich a localized API record without losing its source record ID.');
+assert.equal(mergedPaimon.filter(row=>row.item_id==='10000089' && row.time==='2026-12-16 10:00:00').length,2,
+  'Distinct Paimon pulls at the same timestamp must remain separate when their pity values differ.');
+const repeatedPaimonMerge = Core.mergeRows(mergedPaimon,paimonAccount.rows,'700000001');
+assert.equal(repeatedPaimonMerge.length,4,'Re-importing the same Paimon export must remain idempotent.');
+
+const localPaimonExport = {
+  'main-wish-uid':'700000001',
+  'main-wish-counter-character-event': {
+    pulls:[{id:'furina',name:'Фурина',time:'2026-12-16 10:00:00',type:'character',pity:75}]
+  }
+};
+const localPaimonAccount = Core.extractPaimonAccounts(localPaimonExport)[0];
+const localFallback = Core.normalizePaimonAccount(localPaimonExport,localPaimonAccount,{
+  itemAssets:{'10000089':{kind:'character',rarity:5,name:'Фурина'}}
+});
+assert.equal(localFallback.rows[0].item_id,'10000089',
+  'Paimon rows with localized names should resolve item IDs from the local wish asset catalogue when network dictionaries are unavailable.');
 
 const paimonExportUigf = Core.exportUigf(paimonAccount.rows,'700000001',1,'en-us',paimonLookups.itemIds);
 assert.equal(paimonExportUigf.info.version,'v4.2');
