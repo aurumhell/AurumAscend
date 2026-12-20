@@ -97,7 +97,17 @@
     'yae-miko':['yae'],
     'kujou-sara':['sara'],
     'kuki-shinobu':['shinobu'],
-    'shikanoin-heizou':['heizo']
+    'shikanoin-heizou':['heizo'],
+    'yumemizuki-mizuki':['mizuki'],
+    'lan-yan':['lanyan'],
+    'ororon':['olorun'],
+    'lynette':['linette'],
+    'yun-jin':['yunjin'],
+    'kirara':['momoka'],
+    'thoma':['tohma'],
+    'yanfei':['feiyan'],
+    'noelle':['noel'],
+    'amber':['ambor']
   };
 
   const CHARACTER_ICON_TOKENS = {
@@ -111,7 +121,17 @@
     'yae-miko':'Yae',
     'kujou-sara':'Sara',
     'kuki-shinobu':'Shinobu',
-    'shikanoin-heizou':'Heizo'
+    'shikanoin-heizou':'Heizo',
+    'yumemizuki-mizuki':'Mizuki',
+    'lan-yan':'Lanyan',
+    'ororon':'Olorun',
+    'lynette':'Linette',
+    'yun-jin':'Yunjin',
+    'kirara':'Momoka',
+    'thoma':'Tohma',
+    'yanfei':'Feiyan',
+    'noelle':'Noel',
+    'amber':'Ambor'
   };
 
   function staticCharacterIconCandidates(value) {
