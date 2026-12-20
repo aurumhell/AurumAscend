@@ -231,6 +231,7 @@
 
 
 /* Elemental arch frame: a tapered, individually tinted relic for every character. */
+.banner-studio-preview:not([data-frame-style="elemental"]) .banner-studio-elemental-mark{display:none}
 .banner-studio-preview[data-frame-style="elemental"] .banner-studio-frame{
   --frame-accent:#e9d39b;
   aspect-ratio:.65/1;
