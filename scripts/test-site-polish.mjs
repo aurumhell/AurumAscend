@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const [
   drive, wishPage, extractor, workflow, ruText, manifestText, characters,
-  characterDetail, builds, weapon, weaponsPage, characterPage, card, banners, tierList, css
+  characterDetail, builds, weapon, weaponsPage, characterPage, card, banners, tierList, css, experienceCss
 ] = await Promise.all([
   read('js/wish-history-drive.js'),
   read('wish-history.html'),
@@ -22,7 +22,8 @@ const [
   read('card.html'),
   read('banners.html'),
   read('tier-list.html'),
-  read('css/style.css')
+  read('css/style.css'),
+  read('css/aurum-experience.css')
 ]);
 
 const ru = JSON.parse(ruText);
@@ -45,6 +46,16 @@ assert.equal(ru.characters.lohen, 'Лоэн');
 assert.equal(ru.characters.pingmo, 'Пин Мо');
 assert(!/Одэтта|Лохен/.test(builds), 'Old Odette/Lohen spellings remain in editorial builds.');
 assert(characters.includes("lohen:'Лоэн'"));
+assert(characters.includes("registered['namecard-background']"),
+  'Character cards must use the registered namecard background when available.');
+assert(characters.includes('directory-character-atmosphere') &&
+  characters.includes('directory-character-background') &&
+  characters.includes('directory-character-splash'),
+  'Character cards must layer a blurred splash atmosphere, a namecard backdrop, and the sharp splash artwork.');
+assert(experienceCss.includes('.directory-character-art .directory-character-background') &&
+  experienceCss.includes('object-fit:contain') &&
+  experienceCss.includes('.directory-character-art .directory-character-atmosphere'),
+  'Character splash layers must use cover for the background and contain for the foreground artwork.');
 
 assert(drive.includes("prompt:'select_account'"), 'Google account selection must be explicit.');
 assert(drive.includes("'me' in owners"), 'Existing Drive copies must belong to the selected account.');
