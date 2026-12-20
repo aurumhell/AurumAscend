@@ -153,7 +153,7 @@
         iconToken = decodeURIComponent(new URL(item.image).pathname.split('/').pop() || '')
           .replace(/^UI_AvatarIcon_Side_/i,'')
           .replace(/^UI_AvatarIcon_/i,'')
-          .replace(/\\.[^.]+$/,'');
+          .split('.')[0];
       } catch {}
       [item.name,item.nameRu,item.nameEn,item.englishName,id,iconToken].filter(Boolean).forEach(name => {
         const key = normalizeAssetName(name);
