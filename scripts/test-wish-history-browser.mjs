@@ -316,6 +316,8 @@ try {
   await page.waitForFunction(()=>document.querySelector('#paimon-account-picker')?.hidden === false);
   await page.locator('#paimon-import-selected').click();
   await page.waitForFunction(()=>document.querySelector('#import-message')?.textContent.includes('Импорт Paimon.moe завершён'));
+  assert.ok((await page.locator('#import-message').textContent()).includes('Добавлено записей: 0'),
+    'The Paimon import summary must report zero new wishes when every record is already present.');
   assert.equal(await page.locator('#stat-total').textContent(),'6',
     'Importing the same wish from Paimon.moe must not increase the history total.');
   assert.equal(await page.locator('#wish-rows .wish-lab-item-name').filter({hasText:'Анастасия'}).count(),1,
