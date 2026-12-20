@@ -794,7 +794,16 @@
           pity.className = 'wish-lab-five-star-entry-pity';
           pity.textContent = (pull.pity5Partial ? '~' : '') + (pull.pity5 == null ? '—' : pull.pity5);
           const pityLabel = document.createElement('small');
-          pityLabel.textContent = pull.pity5 === 1 ? copy.pull : copy.pulls;
+          const pityCount = Number(pull.pity5);
+          if (language === 'en') {
+            pityLabel.textContent = pityCount === 1 ? copy.pull : copy.pulls;
+          } else {
+            const mod10 = pityCount % 10;
+            const mod100 = pityCount % 100;
+            pityLabel.textContent = mod10 === 1 && mod100 !== 11 ? copy.pull
+              : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+                ? 'крутки до 5★' : copy.pulls;
+          }
           pity.append(pityLabel);
 
           entry.append(entryCopy,pity);
