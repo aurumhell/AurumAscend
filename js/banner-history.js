@@ -2,7 +2,7 @@
   'use strict';
 
   const DATA_URL = 'data/banner-history.json';
-  const ITEM_ASSETS_URL = 'data/wish-item-assets.json?v=20261218-weapons1';
+  const ITEM_ASSETS_URL = 'data/wish-item-assets.json?v=20261220-wish-icons1';
   const PAGE_SIZE = 36;
   const TYPE_LABELS = {
     ru: { character: 'Молитва события персонажа', weapon: 'Молитва события оружия', chronicled: 'Хроникальное желание', lightrace: 'Lightrace Wish' },
@@ -61,6 +61,7 @@
   let shown = PAGE_SIZE;
   let assets = { characters: {}, weapons: {}, characterAliases: {}, characterIcons: {} };
   let weaponIconIndex = new Map();
+  let characterIconIndex = new Map();
   let receivedEnhancedAssets = false;
 
   function readLanguage() {
@@ -143,6 +144,25 @@
     'amos-bow':['Лук Амос']
   };
 
+  function buildCharacterIconIndex(catalog) {
+    const index = new Map();
+    Object.entries(catalog?.items || {}).forEach(([id,item]) => {
+      if (item?.kind !== 'character' || !safeHttpUrl(item.image)) return;
+      let iconToken = '';
+      try {
+        iconToken = decodeURIComponent(new URL(item.image).pathname.split('/').pop() || '')
+          .replace(/^UI_AvatarIcon_Side_/i,'')
+          .replace(/^UI_AvatarIcon_/i,'')
+          .replace(/\\.[^.]+$/,'');
+      } catch {}
+      [item.name,item.nameRu,item.nameEn,item.englishName,id,iconToken].filter(Boolean).forEach(name => {
+        const key = normalizeAssetName(name);
+        if (key && !index.has(key)) index.set(key,item);
+      });
+    });
+    return index;
+  }
+
   function buildWeaponIconIndex(catalog) {
     const index = new Map();
     Object.entries(catalog?.items || {}).forEach(([id, item]) => {
@@ -219,6 +239,15 @@
     if (kind === 'weapons') candidates.push(...weaponIconCandidates(item));
 
     if (kind === 'characters') {
+      const catalogEntry = [item.nameRu,item.name,item.key,item.apiName]
+        .filter(Boolean)
+        .map(name => characterIconIndex.get(normalizeAssetName(name)))
+        .find(Boolean);
+      const catalogIcon = safeHttpUrl(catalogEntry?.image);
+      if (catalogIcon) {
+        candidates.push(catalogIcon);
+        mirrorCandidates.push(...characterIconMirrorCandidates(catalogIcon));
+      }
       const iconIds = [...new Set(ids.concat([slug(item.nameRu)]).filter(Boolean))];
       iconIds.forEach(ownerId => {
         const catalogAlias = assets.characterAliases?.[ownerId];
@@ -559,6 +588,7 @@
       if (!response.ok) throw new Error('HTTP ' + response.status);
       data = await response.json();
       weaponIconIndex = buildWeaponIconIndex(loaded[3]);
+      characterIconIndex = buildCharacterIconIndex(loaded[3]);
       assets = receivedEnhancedAssets ? assets : (loaded[2] || loaded[1] || assets);
       populateVersions();
       renderSources();
