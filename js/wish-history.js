@@ -700,7 +700,110 @@
     ui.loadMoreDrops.hidden = true;
   }
 
-    function renderCharts(summary) {
+    function renderFiveStarSummary(summary) {
+    const root = $('wish-five-star-summary');
+    const count = $('wish-five-star-summary-count');
+    if (!root || !count || !summary) return;
+
+    let language = document.documentElement.lang === 'en' ? 'en' : 'ru';
+    try {
+      const stored = localStorage.getItem('aurumascend-language');
+      if (stored === 'en' || stored === 'ru') language = stored;
+    } catch {}
+    const copy = language === 'en' ? {
+      total:n => n + (n === 1 ? ' 5-star drop' : ' 5-star drops'),
+      event:'Character Event Wishes',
+      standard:'Standard Wish',
+      weapon:'Weapon Event Wish',
+      none:'No 5-star drops recorded in this wish pool yet.',
+      pulls:'wishes to 5★',
+      pull:'wish to 5★',
+      date:'Date unavailable'
+    } : {
+      total:n => n + ' выпадений 5★',
+      event:'Ивентовые баннеры персонажей',
+      standard:'Стандартный баннер',
+      weapon:'Оружейный баннер',
+      none:'В этом типе молитвы пока нет выпадений 5★.',
+      pulls:'круток до 5★',
+      pull:'крутка до 5★',
+      date:'Дата не указана'
+    };
+    const groups = [
+      {key:'character',title:copy.event},
+      {key:'standard',title:copy.standard},
+      {key:'weapon',title:copy.weapon}
+    ];
+    const allFive = summary.pulls.filter(pull =>
+      pull.rarity === 5 && groups.some(group => group.key === pull.poolType)
+    );
+    count.textContent = copy.total(allFive.length);
+    root.replaceChildren();
+
+    groups.forEach(group => {
+      const entries = summary.pulls.filter(pull =>
+        pull.poolType === group.key && pull.rarity === 5
+      ).slice().reverse();
+      const section = document.createElement('section');
+      section.className = 'wish-lab-five-star-summary-group';
+      section.dataset.pool = group.key;
+
+      const heading = document.createElement('div');
+      heading.className = 'wish-lab-five-star-summary-group-head';
+      const title = document.createElement('h4');
+      title.textContent = group.title;
+      const groupCount = document.createElement('span');
+      groupCount.textContent = String(entries.length);
+      heading.append(title,groupCount);
+      section.append(heading);
+
+      if (!entries.length) {
+        const empty = document.createElement('p');
+        empty.className = 'wish-lab-five-star-summary-empty';
+        empty.textContent = copy.none;
+        section.append(empty);
+      } else {
+        const list = document.createElement('div');
+        list.className = 'wish-lab-five-star-entry-list';
+        entries.forEach(pull => {
+          const entry = document.createElement('article');
+          entry.className = 'wish-lab-five-star-entry';
+
+          const entryCopy = document.createElement('div');
+          entryCopy.className = 'wish-lab-five-star-entry-copy';
+          const name = document.createElement('strong');
+          name.className = 'wish-lab-five-star-entry-name';
+          const asset = pullItemAsset(pull);
+          name.textContent = language === 'ru' && asset?.name ? asset.name : pull.name;
+
+          const meta = document.createElement('small');
+          meta.className = 'wish-lab-five-star-entry-meta';
+          const time = String(pull.time || '').slice(0,16);
+          const banner = group.key === 'character'
+            ? (pull.gachaType === '400'
+              ? (language === 'en' ? 'Character Event Wish II' : 'Баннер персонажа II')
+              : (language === 'en' ? 'Character Event Wish I' : 'Баннер персонажа I'))
+            : group.title;
+          meta.textContent = [time || copy.date,banner].join(' · ');
+          entryCopy.append(name,meta);
+
+          const pity = document.createElement('span');
+          pity.className = 'wish-lab-five-star-entry-pity';
+          pity.textContent = (pull.pity5Partial ? '~' : '') + (pull.pity5 == null ? '—' : pull.pity5);
+          const pityLabel = document.createElement('small');
+          pityLabel.textContent = pull.pity5 === 1 ? copy.pull : copy.pulls;
+          pity.append(pityLabel);
+
+          entry.append(entryCopy,pity);
+          list.append(entry);
+        });
+        section.append(list);
+      }
+      root.append(section);
+    });
+  }
+
+  function renderCharts(summary) {
     const three = Math.max(0,summary.total-summary.five-summary.four);
     const fivePct = summary.five / summary.total * 100;
     const fourPct = summary.four / summary.total * 100;
@@ -761,6 +864,7 @@
     });
     currentSummary = Core.summarize(saved.pulls,archiveRecords);
     const summary = currentSummary;
+    renderFiveStarSummary(summary);
     if (!summary.total) {
       ui.results.hidden = true;
       ui.empty.hidden = false;
@@ -1228,6 +1332,7 @@
     $('export-native-json-button').addEventListener('click',exportNativeHistory);
     $('save-google-drive-button').addEventListener('click',saveToGoogleDrive);
     $('clear-history-button').addEventListener('click',clearHistory);
+    document.addEventListener('aurum-language-change',() => renderFiveStarSummary(currentSummary));
     ui.tabImport.addEventListener('click',()=>activateMainTab('import'));
     ui.tabPulls.addEventListener('click',()=>activateMainTab('pulls'));
     $('wish-empty-import').addEventListener('click',()=>activateMainTab('import'));
