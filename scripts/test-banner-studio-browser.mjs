@@ -44,6 +44,7 @@ const failures = [];
 let corsImageRequests = 0;
 let corsCharacterImageRequests = 0;
 let corsMaterialImageRequests = 0;
+let corsElementImageRequests = 0;
 const browser = await chromium.launch({ headless:true });
 const context = await browser.newContext({
   viewport:{width:1280,height:950},
@@ -66,6 +67,7 @@ try {
           corsImageRequests += 1;
           if (url.pathname.includes('/characters/')) corsCharacterImageRequests += 1;
           if (url.pathname.includes('/materials/')) corsMaterialImageRequests += 1;
+          if (url.pathname.includes('/elements/')) corsElementImageRequests += 1;
         }
         return route.fulfill({
           status:200,
@@ -102,10 +104,13 @@ try {
       }
       if (url.pathname.endsWith('/rest/v1/aa_assets')) {
         const isMaterial = url.searchParams.get('owner_type') === 'eq.material';
+        const isElement = url.searchParams.get('owner_type') === 'eq.element';
         const payload = isMaterial ? [
           'shivada-jade-chunk','vajrada-amethyst-chunk','varunada-lazurite-chunk',
           'prithiva-topaz-chunk','guide-to-charity','clearwater-jade'
-        ].map(owner_id => ({owner_type:'material',owner_id,asset_type:'icon',public_url:materialArtUrl,mime_type:'image/svg+xml'})) : [];
+        ].map(owner_id => ({owner_type:'material',owner_id,asset_type:'icon',public_url:materialArtUrl,mime_type:'image/svg+xml'})) : isElement ? [
+          'anemo','cryo','dendro','electro','geo','hydro','pyro'
+        ].map(owner_id => ({owner_type:'element',owner_id,asset_type:'icon',public_url:'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/elements/'+owner_id+'.webp',mime_type:'image/webp'})) : [];
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
       }
       return route.fulfill({status:404,contentType:'application/json',body:'[]'});
@@ -115,12 +120,18 @@ try {
 
   await page.addInitScript(() => {
     window.__bannerCanvasTextSamples = [];
+    window.__bannerCanvasSizes = [];
     const originalFillText = CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText = function(text,...args) {
       if (typeof text === 'string' && text !== '✧') {
-        window.__bannerCanvasTextSamples.push({text,font:this.font});
+        window.__bannerCanvasTextSamples.push({text,font:this.font,textAlign:this.textAlign,x:args[0],y:args[1]});
       }
       return originalFillText.call(this,text,...args);
+    };
+    const originalToBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function(...args) {
+      window.__bannerCanvasSizes.push({width:this.width,height:this.height});
+      return originalToBlob.apply(this,args);
     };
     localStorage.setItem('aurumascend-banner-studio-v1',JSON.stringify({
       slots:Array.from({length:4},() => ({characterKey:'',zoom:1,position:50,positionY:52,decorationIds:[]}))
@@ -147,6 +158,12 @@ try {
   await page.locator('[data-choose-slot="0"]').click();
   await page.locator('#banner-picker-grid [data-character-key="nahida"]').click();
   assert.equal(await page.locator('[data-slot="0"] [data-slot-name]').innerText(),'Нахида');
+  await page.waitForFunction(() => {
+    const icon = document.querySelector('[data-slot="0"] [data-slot-element-icon]');
+    return icon && icon.getAttribute('src')?.includes('/elements/dendro.webp') && !icon.closest('[data-slot-element-icon-wrap]').hidden;
+  });
+  assert.ok(await page.locator('[data-slot="0"] [data-slot-element-icon]').evaluate(node => node.complete && node.naturalWidth > 0),
+    'The selected character must show the elemental icon sourced from Supabase.');
   await page.waitForFunction(() => {
     const image = document.querySelector('[data-slot="0"] [data-slot-image]');
     return image && !image.hidden && image.complete && image.naturalWidth > 0;
@@ -212,13 +229,31 @@ try {
   assert.ok(corsImageRequests > 0,'PNG export must load Supabase images using anonymous CORS.');
   assert.ok(corsCharacterImageRequests > 0,'PNG export must load the selected character artwork using anonymous CORS.');
   assert.ok(corsMaterialImageRequests > 0,'PNG export must load material icons using anonymous CORS.');
+  assert.ok(corsElementImageRequests > 0,'PNG export must fetch elemental icons from the Supabase assets bucket.');
   const canvasText = await page.evaluate(() => window.__bannerCanvasTextSamples);
   const characterNameFont = canvasText.find(item => item.text === 'Нахида')?.font || '';
-  assert.match(characterNameFont,/38px Cinzel/i,'Character names in the PNG must use prominent 38px typography.');
+  assert.match(characterNameFont,/54px Cinzel/i,'Character names in the PNG must use prominent 54px typography.');
   const halfHeadingFont = canvasText.find(item => item.text === 'ПЕРВАЯ ПОЛОВИНА')?.font || '';
-  assert.match(halfHeadingFont,/21px Cinzel/i,'Half headings must be clearly readable at 21px.');
+  assert.match(halfHeadingFont,/28px Cinzel/i,'Half headings must be clearly readable at 28px.');
+  const brandSample = canvasText.find(item => item.text === '@aurumhell');
+  assert.ok(brandSample && brandSample.textAlign === 'center','The export must show @aurumhell centered at the top.');
+  const titleSample = canvasText.find(item => item.text === 'Композиция баннеров');
+  assert.ok(titleSample && titleSample.textAlign === 'center','The main composition title must be centered.');
+  const starsSample = canvasText.find(item => item.text === '★★★★★');
+  assert.match(starsSample?.font || '',/30px Manrope/i,'The rarity stars must be larger in the PNG.');
+  const wideCanvas = await page.evaluate(() => window.__bannerCanvasSizes.at(-1));
+  assert.deepEqual(wideCanvas,{width:3200,height:1600},'The default export remains a high-resolution wide composition.');
   const largestTextSize = Math.max(...canvasText.map(item => Number(item.font.match(/([0-9]+)px/)?.[1] || 0)));
-  assert.ok(largestTextSize <= 42,'PNG headings and names must not exceed 42px: ' + largestTextSize);
+  assert.ok(largestTextSize <= 58,'PNG headings and names must not exceed 58px: ' + largestTextSize);
+
+  await page.locator('#banner-composition-format').selectOption('telegram');
+  assert.match(await page.locator('#banner-studio-export-size').innerText(),/2400 × 3000/);
+  const telegramDownloadPromise = page.waitForEvent('download');
+  await page.locator('#banner-studio-export').click();
+  const telegramDownload = await telegramDownloadPromise;
+  assert.equal(telegramDownload.suggestedFilename(),'aurumascend-banner-telegram-4x5.png');
+  const telegramCanvas = await page.evaluate(() => window.__bannerCanvasSizes.at(-1));
+  assert.deepEqual(telegramCanvas,{width:2400,height:3000},'Telegram export must use a vertical 4:5 canvas.');
 
   await page.locator('#banner-background-reset').click();
   assert.equal(await page.locator('#banner-studio-preview').evaluate(node => node.classList.contains('has-custom-background')),false);
