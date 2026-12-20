@@ -895,7 +895,7 @@
     ctx.restore();
   }
 
-  function drawMaterialArt(ctx,image,centerX,centerY,size,palette) {  function drawMaterialArt(ctx,image,centerX,centerY,size,palette) {
+  function drawMaterialArt(ctx,image,centerX,centerY,size,palette) {
     if (!image) return;
     ctx.save();
     ctx.shadowColor = palette.glow;
@@ -1051,7 +1051,7 @@
     }
     ctx.restore();
   }
-  async function loadCanvasImage(url) {  async function loadCanvasImage(url) {
+  async function loadCanvasImage(url) {
     if (!url || !isSafeCanvasImageUrl(url)) {
       throw new Error(t('bannerStudioImageLoadError'));
     }
@@ -1227,7 +1227,7 @@
     ctx.fillText('GENSHIN IMPACT',width-margin,telegram ? 2920 : 1557);
     return canvas;
   }
-  async function downloadComposition() {  async function downloadComposition() {
+  async function downloadComposition() {
     if (state.exporting || !state.loaded) return;
     state.exporting = true;
     updateExportButton();
