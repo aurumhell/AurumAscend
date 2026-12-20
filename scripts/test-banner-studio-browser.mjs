@@ -105,8 +105,8 @@ try {
   assert.equal(columns,4,'The four banner frames must be laid out in one horizontal row.');
   assert.equal(await page.locator('#banner-half-one-title').innerText(),'Первая половина');
   assert.equal(await page.locator('#banner-half-two-title').innerText(),'Вторая половина');
-  assert.equal(await page.locator('#banner-studio-export').isEnabled(),true);
   await page.waitForFunction(() => document.querySelectorAll('.banner-studio-frame-materials img').length === 8);
+  assert.equal(await page.locator('#banner-studio-export').isEnabled(),true);
   assert.equal(await page.locator('.banner-studio-material-art').count(),8,'The frames must use transparent item art from the Supabase material catalog.');
   assert.equal(await page.locator('.banner-studio-material-token').count(),0,'Item medallion borders and backing plates must be removed.');
 
