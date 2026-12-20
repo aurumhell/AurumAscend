@@ -144,3 +144,14 @@
 .banner-studio-preview.has-custom-background .banner-studio-frame{background-image:linear-gradient(130deg,#08162bbd,#14364a9c),var(--custom-banner-background);background-size:cover;background-position:center}
 @media(max-width:1100px){.banner-studio-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.banner-studio-preview{padding:10px}.banner-studio-layout{min-width:1000px}.banner-studio-frame{aspect-ratio:.9/1;min-height:280px}.banner-studio-adjustments{grid-template-columns:1fr}}
+
+/* Taller portrait frames and slim material medallions sourced from Supabase. */
+.banner-studio-toolbar{grid-template-columns:minmax(180px,1.2fr) minmax(135px,.8fr) minmax(140px,.8fr) minmax(150px,.85fr) minmax(205px,1.1fr) minmax(205px,1.1fr)}
+.banner-studio-frame{aspect-ratio:.65/1;min-height:340px}
+.banner-studio-frame-character{object-position:var(--slot-position,50%) var(--slot-position-y,100%)}
+.banner-studio-adjustments{grid-template-columns:1fr;gap:8px}
+.banner-studio-frame-materials{position:absolute;z-index:5;top:11%;left:4%;right:4%;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.banner-studio-material-token{display:grid;place-items:center;width:34px;height:68px;flex:0 0 34px;border:1px solid var(--frame-accent);border-radius:19px;background:linear-gradient(160deg,#102b47e8,#07152fe8);box-shadow:0 0 14px var(--frame-glow),inset 0 0 0 3px #ffffff0b;transform:rotate(-5deg)}
+.banner-studio-material-token:last-child{margin-top:72px;transform:rotate(5deg)}
+.banner-studio-material-token img{width:23px;height:23px;object-fit:contain;filter:drop-shadow(0 3px 4px #000b)}
+@media(max-width:520px){.banner-studio-frame{aspect-ratio:.65/1;min-height:340px}.banner-studio-toolbar{grid-template-columns:1fr 1fr}.banner-studio-upload-field,.banner-studio-export-control{grid-column:span 2}}
