@@ -940,6 +940,16 @@
     ctx.restore();
   }
 
+  function canvasColorAlpha(color, alpha) {
+    const match = /^#([0-9a-f]{6})$/i.exec(String(color || ''));
+    if (!match) return 'rgba(217,193,138,' + alpha + ')';
+    const value = match[1];
+    const red = parseInt(value.slice(0,2),16);
+    const green = parseInt(value.slice(2,4),16);
+    const blue = parseInt(value.slice(4,6),16);
+    return 'rgba(' + red + ',' + green + ',' + blue + ',' + alpha + ')';
+  }
+
   function elementalFrameSvg(vision) {
     const color = elementColor(vision);
     const cached = ELEMENTAL_FRAME_SVG_CACHE.get(color);
@@ -1490,8 +1500,12 @@
         const character = selectedCharacter(index);
         let image = null;
         let elementImage = null;
+        let frameArtImage = null;
         const decorations = [];
         try {
+          if (state.frameStyle === 'elemental') {
+            frameArtImage = await loadElementalFrameImage(character?.vision);
+          }
           if (character) {
             if (!character.artwork) throw new Error(t('bannerStudioImageLoadError'));
             image = await loadCanvasImage(character.artwork);
@@ -1505,10 +1519,11 @@
             if (!material.imageUrl) throw new Error(t('bannerStudioImageLoadError'));
             decorations.push({...material,image:await loadCanvasImage(material.imageUrl)});
           }
-          frames.push({character,image,elementImage,decorations,slot:state.slots[index]});
+          frames.push({character,image,elementImage,frameArtImage,decorations,slot:state.slots[index]});
         } catch (error) {
           releaseCanvasImage(image);
           releaseCanvasImage(elementImage);
+          releaseCanvasImage(frameArtImage);
           decorations.forEach(material=>releaseCanvasImage(material.image));
           throw error;
         }
@@ -1516,12 +1531,13 @@
       frames.forEach((frame,index) => {
         const placement = placements[index];
         drawFrame(ctx,frame.slot,frame.character,frame.image,frame.decorations,frame.elementImage,
-          placement.x,placement.y,placement.width,placement.height,index,palette,frameStyle);
+          placement.x,placement.y,placement.width,placement.height,index,palette,frameStyle,frame.frameArtImage);
       });
     } finally {
       frames.forEach(frame=>{
         releaseCanvasImage(frame.image);
         releaseCanvasImage(frame.elementImage);
+        releaseCanvasImage(frame.frameArtImage);
         frame.decorations.forEach(material=>releaseCanvasImage(material.image));
       });
     }
