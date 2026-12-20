@@ -155,6 +155,8 @@ try {
       icon = card.locator('.banner-history-chip.is-character').filter({hasText:item.query}).locator('img').first();
     }
     await icon.waitFor({state:'attached'});
+    const handle = await icon.elementHandle();
+    await page.waitForFunction(image => image.complete && image.naturalWidth > 0, handle);
     const source = await icon.getAttribute('src');
     assert.ok(source?.includes('UI_AvatarIcon_' + item.token + '.webp'),
       'Wrong or missing official banner portrait for ' + item.query + ': ' + source);
