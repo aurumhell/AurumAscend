@@ -63,6 +63,7 @@ jobs:
           node --check scripts/test-site-localization.mjs
           node --check scripts/test-site-localization-browser.mjs
           node --check scripts/test-banner-studio-browser.mjs
+          node --check scripts/test-character-gallery-browser.mjs
           node --check js/google-drive-config.js
           node --check js/wish-history-drive.js
           node --check scripts/test-wish-history.mjs
@@ -86,6 +87,9 @@ jobs:
 
       - name: Test four-slot Banner Studio, picker, PNG export and mobile layout
         run: node scripts/test-banner-studio-browser.mjs
+
+      - name: Verify character splash art backgrounds and layered card composition
+        run: node scripts/test-character-gallery-browser.mjs
 
       - name: Test full-site translation switching on desktop browser
         run: node scripts/test-site-localization-browser.mjs
