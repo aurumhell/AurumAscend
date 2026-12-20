@@ -135,6 +135,7 @@ try {
   await page.waitForFunction(() => document.documentElement.lang === 'en' &&
     document.querySelector('#language-select')?.value === 'en' &&
     document.querySelector('#banner-history-title')?.textContent === 'Banner History');
+  assert.equal(await page.title(),'AurumAscend — Banners');
   assert.equal(await page.locator('.banners-intro h1').innerText(),'Version 7.3 Event Wishes');
   assert.equal(await page.locator('#banner-history-title').innerText(),'Banner History');
   assert.equal(await page.locator('[data-history-type="lightrace"]').innerText(),'Lightrace');
@@ -188,12 +189,14 @@ const myTeyvatHeading = page.locator('.my-teyvat-hero h1');
 
   await open('characters.html');
   await setLanguage('en');
+  assert.equal(await page.title(),'AurumAscend — Character Archive');
   assert.equal(await page.locator('.directory-section-title .eyebrow').innerText(),'FEATURED · TEYVAT');
   await setLanguage('ru');
   assert.equal(await page.locator('.directory-section-title .eyebrow').innerText(),'В ЦЕНТРЕ ВНИМАНИЯ · ТЕЙВАТ');
 
   await open('tier-list.html');
   await setLanguage('en');
+  assert.equal(await page.title(),'AurumAscend — Character Tier List');
   assert.equal(await page.locator('#tier-role-source').innerText(),'Icy Veins · Version 7.3 role rankings');
   await setLanguage('ru');
   assert.equal(await page.locator('#tier-role-source').innerText(),'Icy Veins · ролевые рейтинги версии 7.3');
