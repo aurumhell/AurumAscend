@@ -431,8 +431,39 @@
     ) ? 'featured' : 'off-banner';
   }
 
+  function reclassifyFeaturedEventCharacters(pulls, archive = []) {
+    if (!Array.isArray(archive) || !archive.length) return pulls;
+    pulls.forEach(pull=>{
+      if (pull.rarity !== 5 || pull.itemType !== 'character' || pull.poolType === 'character') return;
+      const date = text(pull.time).slice(0,10);
+      if (!date) return;
+      const activeCharacterBanners = archive.filter(record =>
+        record.type === 'character' && record.startDate <= date && record.endDate >= date
+      );
+      const normalizedPulledName = normalizeName(pull.name);
+      const matchingIndex = activeCharacterBanners.findIndex(record =>
+        (record.featured || []).some(item =>
+          item.kind === 'character' && (
+            normalizedPulledName === normalizeName(item.name) ||
+            normalizedPulledName === normalizeName(item.nameRu)
+          )
+        )
+      );
+      if (matchingIndex < 0) return;
+
+      // Some imported histories incorrectly label a limited character as a standard
+      // wish. The active event lineup is authoritative for that exact date and item.
+      // Codes 301 and 400 share one character pity counter; their banner identity
+      // still distinguishes the first and second simultaneous event wishes.
+      pull.poolType = 'character';
+      pull.gachaType = matchingIndex === 1 ? '400' : '301';
+      pull.banner = bannerLabel(pull.gachaType);
+    });
+    return pulls;
+  }
+
   function summarize(rows, archive = []) {
-    const normalized = normalizeRows(rows).pulls;
+    const normalized = reclassifyFeaturedEventCharacters(normalizeRows(rows).pulls,archive);
     const counters = {};
     const stats = {};
     Object.keys(POOLS).forEach(key => {
