@@ -1426,11 +1426,12 @@
       pull?.sourceItemKey || pull?.source_item_key ||
       pull?.raw?.source_item_key || pull?.raw?.sourceItemKey || ''
     ).trim();
-    const hasRecordId = pull => Boolean(String(pull?.id || pull?.wish_id || '').trim());
-    const hasPity = pull => Boolean(String(pull?.pity ?? pull?.pityCounter ?? '').trim());
-    // Early versions did not persist source_item_key. Paimon rows are still
-    // identifiable by their empty HoYoverse ID plus Paimon's per-drop pity field.
-    const isPaimonLike = pull => Boolean(sourceKey(pull) || (!hasRecordId(pull) && hasPity(pull)));
+    const hasPity = pull => Boolean(String(
+      pull?.pity ?? pull?.pityCounter ?? pull?.pity_counter ?? ''
+    ).trim());
+    // Early versions may have a helper wish_id but no HoYoverse id. A non-empty
+    // per-drop pity value is a Paimon metadata marker regardless of helper IDs.
+    const isPaimonLike = pull => Boolean(sourceKey(pull) || hasPity(pull));
     if (!saved.pulls.some(isPaimonLike)) return false;
 
     const lookups = await loadPaimonLookups();
