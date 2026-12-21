@@ -130,16 +130,21 @@ try {
         body:key==='anastasya'?opaqueSplash:visibleSplash
       }));
     }
+    await page.route('https://i.gachabase.net/**',route=>route.fulfill({
+      status:200,contentType:'image/svg+xml',
+      headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
+      body:visibleSplash
+    }));
     await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/**',route=>route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({})
     }));
 
     await page.goto(`http://127.0.0.1:${port}/characters.html`,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(() =>
-      ['nahida','furina','amber','kaeya','anastasya'].every(key =>
+      ['nahida','furina','amber','kaeya','anastasya','danica','pingmo','qingping'].every(key =>
         Boolean(document.querySelector(`.directory-character-card[href="character.html?name=${key}"] .directory-character-splash`))
       ),null,{timeout:20000});
-    for(const key of ['nahida','furina','amber','anastasya']){
+    for(const key of ['nahida','furina','amber','anastasya','danica','pingmo','qingping']){
       await page.locator(`.directory-character-card[href="character.html?name=${key}"]`).scrollIntoViewIfNeeded();
       await page.waitForFunction(key => {
         const card=document.querySelector(`.directory-character-card[href="character.html?name=${key}"]`);
@@ -157,7 +162,7 @@ try {
     }
 
     const composition = await page.locator('.directory-character-card').evaluateAll(cards =>
-      cards.filter(card=>['nahida','furina','amber','kaeya','anastasya'].some(key=>card.getAttribute('href')===`character.html?name=${key}`))
+      cards.filter(card=>['nahida','furina','amber','kaeya','anastasya','danica','pingmo','qingping'].some(key=>card.getAttribute('href')===`character.html?name=${key}`))
         .map(card=>{
           const art=card.querySelector('.directory-character-art');
           const splash=art.querySelector('.directory-character-splash');
@@ -172,6 +177,7 @@ try {
             splashFit:getComputedStyle(splash).objectFit,
             splashPixels:splash?.dataset.artworkPixels||'',
             splashBounds:splash?.dataset.visibleArtworkBounds||'',
+            splashZoom:splash?.dataset.artworkZoom||'1',
             splashRect:(()=>{const r=splash.getBoundingClientRect(),a=art.getBoundingClientRect();const b=(splash.dataset.visibleArtworkBounds||'').split(',').map(Number);return {imageWidth:r.width,imageHeight:r.height,artWidth:a.width,artHeight:a.height,visibleWidth:b.length===4?r.width*(b[2]-b[0]):0,visibleHeight:b.length===4?r.height*(b[3]-b[1]):0};})(),
             splashZ:getComputedStyle(splash).zIndex,
             atmosphereSrc:getComputedStyle(atmosphere).backgroundImage,
@@ -194,13 +200,13 @@ try {
       assert.ok(byKey[key]?.namecardLoaded);
     }
     assert.equal(byKey.amber?.hasNamecard,false,'Amber fixture has no dedicated namecard background.');
-    for (const key of ['nahida','furina','amber','kaeya']) {
+    for (const key of ['nahida','furina','amber','kaeya','anastasya','danica','pingmo','qingping']) {
       const row=byKey[key];
       assert.ok(row,`Missing ${key} character card.`);
-      if (key === 'kaeya') {
-        assert.ok(row.splashSrc.includes('/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png'));
-      } else if (key === 'anastasya') {
-        assert.ok(row.splashSrc.includes('/MadeBaruna/paimon-moe/main/static/images/characters/full/anastasya.png'));
+      if (['kaeya','anastasya','danica'].includes(key)) {
+        assert.ok(row.splashSrc.includes(`/MadeBaruna/paimon-moe/main/static/images/characters/full/${key}.png`));
+      } else if (['pingmo','qingping'].includes(key)) {
+        assert.ok(row.splashSrc.includes('i.gachabase.net'));
       } else {
         assert.ok(row.splashSrc.includes(`/characters/${key}/splash-art.webp`));
       }
@@ -208,20 +214,24 @@ try {
       assert.equal(row.splashFit,'fill',`${key} foreground must use the exact source ratio after transparent margins are measured.`);
       assert.equal(row.splashPixels,'800x1100',`${key} must expose its natural image pixel dimensions.`);
       assert.ok(row.splashBounds, `${key} must have measured alpha bounds.`);
+      if(['danica','pingmo','anastasya','qingping'].includes(key)){
+        assert.equal(row.splashZoom,'1.58',`${key} must use the explicit larger artwork scale.`);
+        assert.equal(Number(row.splashZoom),1.58);
+      }
       assert.ok(row.splashRect.visibleHeight>=row.splashRect.artHeight*.90,
         `${key} visible figure must fill at least 90% of the card art height; got ${row.splashRect.visibleHeight}/${row.splashRect.artHeight}.`);
       assert.ok(row.splashRect.visibleWidth>=row.splashRect.artWidth*.40,
         `${key} visible figure must be sized to the card width, not left as a tiny central figure.`);
-      if(key==='anastasya'){
-        assert.ok(row.splashRect.visibleWidth<=row.splashRect.artWidth*.65,
-          'Anastasya must be cropped to its central foreground figure, not scaled as a full opaque background image.');
-      }
       assert.ok(row.splashRect.imageWidth/row.splashRect.imageHeight>0.70 &&
         row.splashRect.imageWidth/row.splashRect.imageHeight<0.76,
         `${key} must preserve its 800x1100 source ratio.`);
-      assert.ok(key === 'kaeya' || key === 'anastasya'
-        ? row.atmosphereSrc.includes(`/MadeBaruna/paimon-moe/main/static/images/characters/full/${key}.png`)
-        : row.atmosphereSrc.includes(`/characters/${key}/splash-art.webp`));
+      if(['kaeya','anastasya','danica'].includes(key)){
+        assert.ok(row.atmosphereSrc.includes(`/MadeBaruna/paimon-moe/main/static/images/characters/full/${key}.png`));
+      }else if(['pingmo','qingping'].includes(key)){
+        assert.ok(row.atmosphereSrc.includes('i.gachabase.net'));
+      }else{
+        assert.ok(row.atmosphereSrc.includes(`/characters/${key}/splash-art.webp`));
+      }
       assert.ok(row.atmosphereLoaded,`${key} must have a blurred splash atmosphere.`);
       assert.match(row.atmosphereFilter,/blur\(/,`${key} atmosphere must be softened behind the character.`);
     }
