@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T11:17:37Z",
+  "generatedAt": "2026-12-21T11:25:28Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -260,26 +260,6 @@
       "category": "info",
       "nameRu": "Событие «Мрачный натиск»: Испытание флуктуаций артерий земли",
       "nameEn": "Stygian Onslaught Event: Disturbance-affected Ley Line challenges"
-    },
-    {
-      "id": "47882741",
-      "kind": "news",
-      "name": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47882741",
-          "kind": "official"
-        }
-      ],
-      "description": "Нажмите, чтобы сохранить обои! Участвуйте в событии и выигрывайте Камни Истока >>",
-      "publishedAt": "2026-12-20T07:00:03Z",
-      "typeName": "info",
-      "officialPostId": "47882741",
-      "category": "info",
-      "nameRu": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
-      "nameEn": "\"Winter Nears Its End\" Web Event-Exclusive Wallpapers Now Available"
     },
     {
       "id": "47881218",
@@ -844,29 +824,29 @@
       "category": "info",
       "nameRu": "«Море ледяных пиков» Даника - Истории персонажей | Genshin Impact",
       "nameEn": "Character Teaser - \"Danica: Sea of Ice and Steel\" | Genshin Impact"
-    },
+    }
+  ],
+  "history": [
     {
-      "id": "47723023",
+      "id": "47882741",
       "kind": "news",
-      "name": "Эксклюзивные обои календаря событий версии 7.3 уже доступны!",
+      "name": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
       "sourceName": "HoYoLAB — info",
       "sources": [
         {
           "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47723023",
+          "url": "https://www.hoyolab.com/article/47882741",
           "kind": "official"
         }
       ],
-      "description": "Нажмите, чтобы сохранить обои!",
-      "publishedAt": "2026-12-08T04:10:06Z",
+      "description": "Нажмите, чтобы сохранить обои! Участвуйте в событии и выигрывайте Камни Истока >>",
+      "publishedAt": "2026-12-20T07:00:03Z",
       "typeName": "info",
-      "officialPostId": "47723023",
+      "officialPostId": "47882741",
       "category": "info",
-      "nameRu": "Эксклюзивные обои календаря событий версии 7.3 уже доступны!",
-      "nameEn": "The Version 7.3 Event Calendar exclusive wallpaper is now available!"
-    }
-  ],
-  "history": [
+      "nameRu": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
+      "nameEn": "\"Winter Nears Its End\" Web Event-Exclusive Wallpapers Now Available"
+    },
     {
       "id": "815447217db1d1f1",
       "kind": "event",
@@ -1092,6 +1072,26 @@
         }
       ],
       "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Sacred%20Spirit%20Chronicle.webp"
+    },
+    {
+      "id": "47723023",
+      "kind": "news",
+      "name": "Эксклюзивные обои календаря событий версии 7.3 уже доступны!",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47723023",
+          "kind": "official"
+        }
+      ],
+      "description": "Нажмите, чтобы сохранить обои!",
+      "publishedAt": "2026-12-08T04:10:06Z",
+      "typeName": "info",
+      "officialPostId": "47723023",
+      "category": "info",
+      "nameRu": "Эксклюзивные обои календаря событий версии 7.3 уже доступны!",
+      "nameEn": "The Version 7.3 Event Calendar exclusive wallpaper is now available!"
     },
     {
       "id": "47710161",
