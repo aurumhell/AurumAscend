@@ -480,7 +480,7 @@ try {
   await page.locator('#history-rarity-filter').selectOption('5');
   assert.equal(await page.locator('#wish-rows tr').count(),4);
   await page.locator('#history-rarity-filter').selectOption('all');
-  await page.locator('#history-search').fill('Danica');
+  await page.locator('#history-search').fill('Даника');
   assert.equal(await page.locator('#wish-rows tr').count(),1);
   await page.locator('#history-search').fill('');
 
