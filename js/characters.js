@@ -263,7 +263,7 @@
     const visibleWidth=Math.max(.01,bounds.right-bounds.left)*sourceWidth;
     const visibleHeight=Math.max(.01,bounds.bottom-bounds.top)*sourceHeight;
     const characterKey=slugKey(host.dataset.characterKey||'');
-    const artworkZoom=DIRECTORY_ART_ZOOM[characterKey]||1;
+    const artworkZoom=host.closest('.directory-character-card')?(DIRECTORY_ART_ZOOM[characterKey]||1):1;
     const scale=Math.min(boxWidth*.96/visibleWidth,boxHeight*.975/visibleHeight)*artworkZoom;
     const imageWidth=sourceWidth*scale,imageHeight=sourceHeight*scale;
     const visibleCenterX=(bounds.left+bounds.right)*.5*sourceWidth;
