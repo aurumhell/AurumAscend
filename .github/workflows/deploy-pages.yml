@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # The calendar updater commits with GITHUB_TOKEN, whose pushes do not
+  # trigger other workflows. Publish the newest calendar snapshot after its
+  # daily sync has completed.
+  schedule:
+    - cron: '45 5 * * *'
 
 permissions:
   contents: read
