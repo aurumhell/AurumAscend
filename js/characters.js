@@ -346,11 +346,11 @@
       return true;
     };
     const catalogCandidates=[
-      img.portrait,
-      registered.portrait,
-      img['icon-big'],
+      img.icon,
       registered.icon,
-      img.icon
+      img['icon-big'],
+      img.portrait,
+      registered.portrait
     ].map(value=>({value,url:resolveImage(value)}))
       .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
     const fallbacks=paimonKey?[
