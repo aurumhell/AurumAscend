@@ -183,9 +183,11 @@ try {
             splashZ:getComputedStyle(splash).zIndex,
             atmosphereSrc:getComputedStyle(atmosphere).backgroundImage,
             atmosphereLoaded:getComputedStyle(atmosphere).backgroundImage.includes(
-              key === 'kaeya'
-                ? '/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png'
-                : '/splash-art.webp'
+              ['kaeya','anastasya','danica'].includes(key)
+                ? `/MadeBaruna/paimon-moe/main/static/images/characters/full/${key}.png`
+                : ['pingmo','qingping'].includes(key)
+                  ? 'i.gachabase.net'
+                  : '/splash-art.webp'
             ),
             atmosphereFilter:getComputedStyle(atmosphere).filter,
             namecardSrc:namecard?getComputedStyle(namecard).backgroundImage:'',
