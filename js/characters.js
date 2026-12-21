@@ -132,8 +132,8 @@
   }
   // These four custom roster artworks contain unusually wide internal margins.
   // Keep their foreground figures visibly comparable with the rest of the gallery.
-  const DIRECTORY_ART_ZOOM = {danica:1.58,pingmo:1.58,anastasya:1.82,qingping:1.28};
-  const DIRECTORY_ART_VERTICAL_SHIFT = {anastasya:-.045};
+  const DIRECTORY_ART_ZOOM = {danica:1.58,pingmo:1.58,anastasya:1.82,qingping:1.32};
+  const DIRECTORY_ART_VERTICAL_SHIFT = {anastasya:-.045,qingping:.03};
   const characterArtworkBoundsCache = new Map();
 
   function inspectCharacterArtwork(source){
