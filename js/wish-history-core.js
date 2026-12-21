@@ -514,8 +514,7 @@
         }
         if (previousOfficialId) combined.id = previousOfficialId;
         else if (incomingOfficialId) combined.id = incomingOfficialId;
-        else if (previousId) combined.id = previousId;
-        else if (incomingId) combined.id = incomingId;
+        else combined.id = ''; // Keep helper wish_id separate; it is not an official Hoyo id.
         merged[index] = combined;
         if (previousId || incomingId) byId.set(recordKey(combined,uid), index);
         if (id) byId.set(identity, index);
