@@ -1426,50 +1426,80 @@
       pull?.sourceItemKey || pull?.source_item_key ||
       pull?.raw?.source_item_key || pull?.raw?.sourceItemKey || ''
     ).trim();
-    if (!saved.pulls.some(pull=>sourceKey(pull))) return false;
+    const hasRecordId = pull => Boolean(String(pull?.id || pull?.wish_id || '').trim());
+    const hasPity = pull => Boolean(String(pull?.pity ?? pull?.pityCounter ?? '').trim());
+    // Early versions did not persist source_item_key. Paimon rows are still
+    // identifiable by their empty HoYoverse ID plus Paimon's per-drop pity field.
+    const isPaimonLike = pull => Boolean(sourceKey(pull) || (!hasRecordId(pull) && hasPity(pull)));
+    if (!saved.pulls.some(isPaimonLike)) return false;
 
     const lookups = await loadPaimonLookups();
+    const catalogByName = new Map();
+    const addCatalog = (catalog,kind) => Object.entries(catalog || {}).forEach(([key,value])=>{
+      const metadata = {...value,key,kind};
+      [key,value?.id,value?.name].filter(Boolean).forEach(name=>{
+        catalogByName.set(Core.normalizeName(name),metadata);
+      });
+    });
+    addCatalog(lookups.characters,'character');
+    addCatalog(lookups.weapons,'weapon');
+
+    // The local wish manifest contains current character IDs and icon names,
+    // including new/custom characters which may not yet be present in UIGF.
+    const gameItemIdByPaimonKey = new Map();
+    for (const [itemId,asset] of Object.entries(lookups.itemAssets || wishItemAssets || {})) {
+      const image = String(asset?.image || '');
+      const iconMatch = image.match(/UI_AvatarIcon_([^/?#]+?)(?:\\.[a-z0-9]+)?(?:[?#]|$)/i);
+      if (iconMatch?.[1]) gameItemIdByPaimonKey.set(Core.normalizeName(iconMatch[1]),itemId);
+    }
+
     let changed = false;
     const repaired = saved.pulls.map(pull=>{
-      const key = sourceKey(pull);
-      if (!key) return pull;
-      const character = lookups.characters?.[key];
-      const weapon = lookups.weapons?.[key];
-      const metadata = character || weapon || {};
+      if (!isPaimonLike(pull)) return pull;
+      const storedKey = sourceKey(pull);
+      const nameKey = Core.normalizeName(pull.name || pull.raw?.name || pull.item_name || '');
+      const inferredKey = storedKey || nameKey;
+      const metadata = lookups.characters?.[storedKey] || lookups.weapons?.[storedKey] ||
+        catalogByName.get(nameKey) || catalogByName.get(Core.normalizeName(inferredKey)) || {};
       const currentItemId = String(pull.itemId || pull.item_id || pull.raw?.item_id || '').trim();
       const resolvedName = String(metadata.name || pull.name || '').trim();
+      const lookupName = Core.normalizeName(resolvedName || pull.name || '');
       const mappedItemId = String(
-        lookups.itemIds?.[Core.normalizeName(resolvedName)] ||
+        lookups.itemIds?.[lookupName] ||
         lookups.itemIds?.[resolvedName] ||
-        metadata.item_id || metadata.itemId || ''
+        gameItemIdByPaimonKey.get(Core.normalizeName(metadata.key || storedKey || '')) ||
+        ''
       ).trim();
       const itemId = currentItemId || mappedItemId;
       const asset = lookups.itemAssets?.[itemId] || wishItemAssets[itemId] || {};
       const rarityRaw = metadata.rarity ?? asset.rarity ?? pull.rarity;
       const rarity = rarityRaw == null || rarityRaw === '' ? null : Number(rarityRaw);
+      const resolvedKind = metadata.kind || (asset.kind === 'character' || asset.kind === 'weapon' ? asset.kind : '');
       const next = {
         ...pull,
+        ...(storedKey || metadata.key ? {sourceItemKey:storedKey || metadata.key} : {}),
         name:resolvedName || pull.name,
-        itemType:character ? 'character' : weapon ? 'weapon' : pull.itemType,
+        itemType:resolvedKind || pull.itemType,
         itemId:itemId || pull.itemId || '',
         rarity:Number.isFinite(rarity) ? rarity : pull.rarity
       };
       if (pull.raw && typeof pull.raw === 'object') {
         next.raw = {
           ...pull.raw,
+          ...(next.sourceItemKey ? {source_item_key:next.sourceItemKey} : {}),
           ...(itemId ? {item_id:itemId} : {}),
           ...(Number.isFinite(rarity) ? {rank_type:String(rarity)} : {})
         };
       }
       const rowChanged = next.name !== pull.name || next.itemId !== pull.itemId ||
-        next.rarity !== pull.rarity || next.itemType !== pull.itemType;
+        next.rarity !== pull.rarity || next.itemType !== pull.itemType ||
+        next.sourceItemKey !== pull.sourceItemKey;
       if (rowChanged) changed = true;
       return next;
     });
 
-    // Re-run the cross-source merge after filling item IDs. This can now match
-    // old ID-less Paimon rows to their HoYoverse records, including legacy 301/400
-    // banner-code mismatches, without collapsing different pity positions.
+    // Re-run the cross-source merge after filling IDs and Paimon identity. This
+    // matches both same-code duplicates and legacy 301/400 slot mismatches.
     const merged = Core.mergeRows([],repaired,saved.uid);
     if (!changed && merged.length === saved.pulls.length) return false;
     saved = await persistHistory({...saved,pulls:merged});
