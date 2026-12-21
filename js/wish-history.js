@@ -287,8 +287,15 @@
         Core.mergeRows(merged,Array.isArray(record.pulls) ? record.pulls : [],targetUid),[])
     },targetUid);
 
+    const historyRepaired = Boolean(current && (
+      restored.pulls.length !== (Array.isArray(current.pulls) ? current.pulls.length : 0) ||
+      restored.pulls.some((pull,index) =>
+        String(pull.gachaType || pull.gacha_type || '') !==
+        String(current.pulls?.[index]?.gachaType || current.pulls?.[index]?.gacha_type || '')
+      )
+    ));
     const shouldConsolidate = !current || candidates.length > 1 ||
-      current.profileId !== profileStoreKey(targetUid);
+      current.profileId !== profileStoreKey(targetUid) || historyRepaired;
     if (shouldConsolidate && indexedDbAvailable) {
       try {
         const persisted = await idbPut(restored);
