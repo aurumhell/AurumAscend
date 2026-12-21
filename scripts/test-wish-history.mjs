@@ -214,7 +214,7 @@ const paimonExport = {
     ]
   },
   'main-wish-counter-weapon-event': {
-    pulls:[{id:'wolf_s_gravestone',time:'2026-12-16 10:02:00',type:'weapon',pity:55}]
+    pulls:[{id:'wolfs_gravestone',time:'2026-12-16 10:02:00',type:'weapon',pity:55}]
   },
   'alt-wish-uid':'800000002',
   'alt-wish-counter-standard': {
