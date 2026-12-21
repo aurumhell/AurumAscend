@@ -87,8 +87,8 @@
   function imageSources(row){
     const img=row.img||row.images||{};
     const registered=registeredCharacterAssets[slugKey(row.key)]||registeredCharacterAssets[row.key]||{};
-    const databaseImage=registered.splashArt||registered['splash-art']||registered.image||registered.portrait||registered.banner||'';
-    const sources=[databaseImage,registered.card,registered.icon,img.banner,img.card,img.portrait,img['icon-big'],img.icon,img.full];
+    const databaseImage=registered.splashArt||registered['splash-art']||registered.banner||registered.card||registered.image||registered.portrait||'';
+    const sources=[databaseImage,registered.banner,registered.card,registered.image,registered.portrait,registered.icon,img.banner,img.card,img.portrait,img['icon-big'],img.full,img.icon];
     const paimonKey=paimonCharacterKey(row.key);
     const fallbacks=paimonKey?[
       'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/'+encodeURIComponent(paimonKey)+'.png',
@@ -105,7 +105,7 @@
   }
   function bestRegisteredCharacterImage(key){
     const asset=registeredCharacterAssets[slugKey(key)]||registeredCharacterAssets[key]||{};
-    return asset.splashArt||asset['splash-art']||asset.image||asset.portrait||asset.card||asset.icon||'';
+    return asset.splashArt||asset['splash-art']||asset.banner||asset.card||asset.image||asset.portrait||asset.icon||'';
   }
   async function loadRegisteredCharacterAssets(){
     const client=window.GenshinSupabase;
