@@ -159,8 +159,8 @@
     const output = {};
     const textSource = String(source || '');
     const pattern = kind === 'weapons'
-      ? /^\s*([a-z0-9_]+):\s*\{\s*name:\s*(['"])(.*?)\\2,\s*id:\s*(['"])(.*?)\\4,\s*rarity:\s*([345])/gm
-      : /^\s*([a-z0-9_]+):\s*\{\s*id:\s*(['"])(.*?)\\2,\s*name:\s*(['"])(.*?)\\4,\s*rarity:\s*([345])/gm;
+      ? /^\s*([a-z0-9_]+):\s*\{\s*name:\s*(['"])(.*?)\2,\s*id:\s*(['"])(.*?)\4,\s*rarity:\s*([345])/gm
+      : /^\s*([a-z0-9_]+):\s*\{\s*id:\s*(['"])(.*?)\2,\s*name:\s*(['"])(.*?)\4,\s*rarity:\s*([345])/gm;
     let match;
     while ((match = pattern.exec(textSource))) {
       const isWeapon = kind === 'weapons';
