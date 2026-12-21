@@ -856,8 +856,9 @@ def apply_hoyolab_notice_dates(
         if matching_notice.get("officialPostId"):
             scheduled["officialPostId"] = str(matching_notice["officialPostId"])
         for source in matching_notice.get("sources", []):
-            if source not in scheduled.setdefault("sources", []):
-                scheduled["sources"].append(source)
+            sources = scheduled.setdefault("sources", [])
+            if source not in sources:
+                sources.insert(0, source)
     return schedule
 
 
