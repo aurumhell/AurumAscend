@@ -349,6 +349,20 @@ assert.equal(partialHistoryWithPaimonPity.pulls.at(-1).pity5Partial,false,
 assert.ok(partialHistoryWithPaimonPity.pulls.at(-1).pity5<=90,
   'The five-star summary must not display an impossible Paimon pity above hard pity.');
 
+const historyWithoutPaimonAnchor = Core.summarize([
+  ...Array.from({length:104},(_,index)=>({
+    uid:'700000001',gacha_type:'301',
+    time:new Date(Date.UTC(2026,11,16,10,0,index)).toISOString().replace('T',' ').slice(0,19),
+    name:'Обычное оружие '+index,item_type:'Weapon',rank_type:'3'
+  })),
+  {uid:'700000001',gacha_type:'301',time:'2026-12-16 10:02:00',
+    name:'Mavuika',item_type:'Character',rank_type:'5',item_id:'10000106'}
+]);
+assert.equal(historyWithoutPaimonAnchor.pulls.at(-1).pity5,null,
+  'When history is incomplete and no authoritative Paimon pity is available, never display an impossible number above hard pity.');
+assert.equal(historyWithoutPaimonAnchor.pulls.at(-1).pity5Partial,true,
+  'An interval beyond hard pity without source data must be marked partial/unreliable.');
+
 const hardPityRegression = Core.summarize([
   paimonWithNoUigfItemId.rows[0],
   ...Array.from({length:89},(_,index)=>({
