@@ -392,6 +392,27 @@ assert.equal(repairedLegacyBannerTwo[0].gachaType,'400',
 assert.equal(repairedLegacyBannerTwo[0].id,'555000',
   'The repaired merged wish must retain its HoYoverse record ID.');
 
+// A legacy Paimon row may retain a helper wish_id while the real HoYoverse id
+// is still blank. HoYoverse has no pity field, so the Paimon pity must enrich it.
+const legacyHelperIdRow = {
+  id:'',wish_id:'legacy-paimon-row',uid:'700000001',
+  gachaType:'301',time:'2026-12-16 10:12:00',name:'Мавуика',
+  itemType:'character',rarity:5,itemId:'10000106',sourceItemKey:'mavuika',pity:'67'
+};
+const hoyoNoPityRow = {
+  id:'555200',uid:'700000001',gacha_type:'400',time:'2026-12-16 10:12:00',
+  name:'Мавуика',item_type:'Character',rank_type:'5',item_id:'10000106'
+};
+const helperIdRepair = Core.mergeRows([hoyoNoPityRow],[legacyHelperIdRow],'700000001');
+assert.equal(helperIdRepair.length,1,
+  'A Paimon helper ID must not prevent a same-time cross-banner duplicate from being merged when HoYoverse omits pity.');
+assert.equal(helperIdRepair[0].id,'555200',
+  'The official numeric HoYoverse ID must take precedence over a helper wish_id.');
+assert.equal(helperIdRepair[0].gachaType,'400',
+  'The official HoYoverse banner slot must remain authoritative after merging.');
+assert.equal(helperIdRepair[0].pity,'67',
+  'The Paimon pity position must be retained when HoYoverse omits pity.');
+
 const legacyWithoutPaimonMarker = Core.normalizeRows([{
   uid:'700000001',gacha_type:'301',time:'2026-12-16 10:12:00',
   name:'Mavuika',item_type:'Character',rank_type:'',item_id:'10000106',pity:'67'
