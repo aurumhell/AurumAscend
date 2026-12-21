@@ -472,7 +472,7 @@ try {
         /danica|даника/i.test(String(row.name||'')) ||
         String(row.itemId||row.item_id||'')==='10000147'
       ).map(row=>({
-        id:row.id,wish_id:row.wish_id,gachaType:row.gachaType||row.gacha_type,itemId:row.itemId||row.item_id,
+        id:row.id,wish_id:row.wish_id,gachaType:row.gachaType||row.gacha_type,gacha_type:row.gacha_type,itemId:row.itemId||row.item_id,
         uid:row.uid,time:row.time,date:row.date,name:row.name,
         sourceItemKey:row.sourceItemKey,pity:row.pity,rarity:row.rarity,
         itemType:row.itemType,raw:row.raw
@@ -503,6 +503,8 @@ try {
     'The history restore must automatically remove an old Paimon/HoYoverse duplicate.');
   assert.deepEqual(repairedHistory.danica,[{id:'100003',gachaType:'400',pity:'15'}],
     'The repaired banner-II wish must keep its HoYoverse ID, correct gacha_type 400, and Paimon pity metadata.');
+  assert.equal(reloadDiagnostics.danicaRows[0]?.gacha_type,'400',
+    'The stored snake_case alias must agree with the canonical HoYoverse banner code after repair.');
   const danicaAssetId = await page.evaluate(async uid=>{
     const db=await new Promise((resolve,reject)=>{
       const request=indexedDB.open('aurumascend-wish-history',1);
