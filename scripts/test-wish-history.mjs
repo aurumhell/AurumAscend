@@ -439,6 +439,10 @@ assert.equal(mergedSnapshots.length,1,
 assert.equal(mergedSnapshots[0].gachaType,'400',
   'The repaired banner code must replace the stale code on the same wish ID.');
 assert.equal(mergedSnapshots[0].itemId,'10000106');
+assert.equal(mergedSnapshots[0].id,'',
+  'A helper wish_id must not be promoted into the official HoYoverse id field.');
+assert.equal(mergedSnapshots[0].wish_id,'legacy-paimon-row',
+  'The Paimon helper ID must remain available for idempotent imports.');
 
 
 const legacyWithoutPaimonMarker = Core.normalizeRows([{
