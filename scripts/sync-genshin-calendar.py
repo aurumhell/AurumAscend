@@ -437,13 +437,20 @@ def official_news_posts(category_type: int, category_name: str) -> list[dict[str
         subject = pick(post, "subject", "title", "name", "post_title")
         if not post_id or not subject:
             continue
-        status = post.get("post_status") if isinstance(post.get("post_status"), dict) else {}
-        if status.get("is_official") is False:
-            continue
+        # The getNewsList endpoint already scopes records to the official
+        # Genshin notice/event/info channel. Its per-post is_official flag is
+        # inconsistently false for genuine official account notices, so do not
+        # use that flag to discard entries.
         images = post.get("images") if isinstance(post.get("images"), list) else []
+        if not images and isinstance(post.get("image_list"), list):
+            images = post["image_list"]
         image = safe_url(pick(post, "cover", "cover_url", "image_url"))
         if not image and images:
             image = safe_url(images[0])
+        language_info = post.get("multi_language_info") if isinstance(post.get("multi_language_info"), dict) else {}
+        language_titles = language_info.get("lang_subject") if isinstance(language_info.get("lang_subject"), dict) else {}
+        subject_ru = pick(language_titles, "ru-ru", "ru")
+        subject_en = pick(language_titles, "en-us", "en")
         record = {
             "id": str(post_id),
             "post_id": str(post_id),
@@ -454,6 +461,8 @@ def official_news_posts(category_type: int, category_name: str) -> list[dict[str
             "image_url": image,
             "url": f"https://www.hoyolab.com/article/{post_id}",
             "category": category_name,
+            "nameRu": str(subject_ru or subject),
+            "nameEn": str(subject_en or subject),
         }
         normalised = normalise_item(
             record, "news", f"HoYoLAB — {category_name}",
@@ -462,8 +471,8 @@ def official_news_posts(category_type: int, category_name: str) -> list[dict[str
         if normalised:
             normalised["officialPostId"] = str(post_id)
             normalised["category"] = category_name
-            normalised["nameRu"] = str(subject)
-            normalised["nameEn"] = str(subject)
+            normalised["nameRu"] = str(subject_ru or subject)
+            normalised["nameEn"] = str(subject_en or subject)
             result.append(normalised)
     if not result:
         sample = rows[0] if rows else {}
