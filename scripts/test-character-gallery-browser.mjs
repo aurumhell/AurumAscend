@@ -139,7 +139,7 @@ try {
       ['nahida','furina','amber','kaeya','anastasya'].every(key =>
         Boolean(document.querySelector(`.directory-character-card[href="character.html?name=${key}"] .directory-character-splash`))
       ),null,{timeout:20000});
-    for(const key of ['nahida','furina','amber']){
+    for(const key of ['nahida','furina','amber','anastasya']){
       await page.locator(`.directory-character-card[href="character.html?name=${key}"]`).scrollIntoViewIfNeeded();
       await page.waitForFunction(key => {
         const card=document.querySelector(`.directory-character-card[href="character.html?name=${key}"]`);
@@ -150,7 +150,8 @@ try {
         const splash=art?.querySelector('.directory-character-splash');
         return Boolean(atmosphere && splash?.complete && splash.naturalWidth>0 &&
           splash.dataset.artworkPixels==='800x1100' && splash.dataset.visibleArtworkBounds &&
-          getComputedStyle(atmosphere).backgroundImage.includes('/splash-art.webp') &&
+          getComputedStyle(atmosphere).backgroundImage.includes(
+            key==='anastasya'?'/full/anastasya.png':'/splash-art.webp') &&
           (!background || getComputedStyle(background).backgroundImage.includes('/namecard-background.webp')));
       },key,{timeout:12000});
     }
