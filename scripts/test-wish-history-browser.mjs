@@ -432,7 +432,7 @@ try {
       request.onsuccess=()=>{
         const record=request.result;
         record.pulls.push({
-          id:'',uid,gachaType:'301',poolType:'character',banner:'Молитва события персонажа',
+          id:'',wish_id:'legacy-paimon-row',uid,gachaType:'301',poolType:'character',banner:'Молитва события персонажа',
           time:'2026-12-16 10:02:00',name:'Danica',itemType:'character',rarity:null,
           itemId:'',pity:'15',
           raw:{uid,gacha_type:'301',time:'2026-12-16 10:02:00',name:'Danica',
@@ -472,7 +472,7 @@ try {
         /danica|даника/i.test(String(row.name||'')) ||
         String(row.itemId||row.item_id||'')==='10000147'
       ).map(row=>({
-        id:row.id,gachaType:row.gachaType||row.gacha_type,itemId:row.itemId||row.item_id,
+        id:row.id,wish_id:row.wish_id,gachaType:row.gachaType||row.gacha_type,itemId:row.itemId||row.item_id,
         uid:row.uid,time:row.time,date:row.date,name:row.name,
         sourceItemKey:row.sourceItemKey,pity:row.pity,rarity:row.rarity,
         itemType:row.itemType,raw:row.raw
