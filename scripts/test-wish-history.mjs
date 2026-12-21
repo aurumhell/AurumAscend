@@ -327,6 +327,28 @@ assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.rank_type),['5','5'],
 assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.gacha_type),['400','400']);
 assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.item_id),['10000106','10000149'],
   'Paimon item keys must resolve to current game IDs through local avatar icon assets even without UIGF dictionary entries.');
+// If an incomplete local import contains over 90 rows between two known
+// five-stars, use the stored authoritative Paimon pity rather than display an
+// impossible reconstructed number.
+const partialHistoryWithPaimonPity = Core.summarize([
+  {uid:'700000001',gacha_type:'301',time:'2026-12-16 10:00:00',
+    name:'Keqing',item_type:'Character',rank_type:'5',item_id:'10000042'},
+  ...Array.from({length:128},(_,index)=>({
+    uid:'700000001',gacha_type:'301',
+    time:new Date(Date.UTC(2026,11,16,10,1,index)).toISOString().replace('T',' ').slice(0,19),
+    name:'Оружие '+index,item_type:'Weapon',rank_type:'3'
+  })),
+  {uid:'700000001',gacha_type:'400',time:'2026-12-16 10:04:00',
+    name:'Mavuika',item_type:'Character',rank_type:'5',item_id:'10000106',
+    source_item_key:'mavuika',pity:'67'}
+]);
+assert.equal(partialHistoryWithPaimonPity.pulls.at(-1).pity5,67,
+  'Paimon-provided pity must override an impossible reconstructed interval in incomplete merged history.');
+assert.equal(partialHistoryWithPaimonPity.pulls.at(-1).pity5Partial,false,
+  'A valid source pity is an exact interval even when the local history is partial.');
+assert.ok(partialHistoryWithPaimonPity.pulls.at(-1).pity5<=90,
+  'The five-star summary must not display an impossible Paimon pity above hard pity.');
+
 const hardPityRegression = Core.summarize([
   paimonWithNoUigfItemId.rows[0],
   ...Array.from({length:89},(_,index)=>({
