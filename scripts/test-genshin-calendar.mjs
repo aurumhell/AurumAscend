@@ -47,6 +47,20 @@ for (const item of schedule) {
   assert.ok((item.sources || []).some(source => source.kind === 'official' && /hoyolab\.com/.test(source.url)),
     'Each current schedule item must link to an official HoYoLAB source: ' + item.name);
 }
+const stygian = calendar.challenges.find(item =>
+  /stygian onslaught/i.test([item.name,item.nameEn].filter(Boolean).join(' '))
+);
+assert.ok(stygian, 'The official Stygian Onslaught challenge must be present in the active schedule.');
+assert.equal(stygian.startTime, '2026-12-23T02:00:00Z');
+assert.equal(stygian.endTime, '2027-01-25T19:59:59Z');
+assert.ok(!calendar.news.some(item =>
+  /мрачный натиск|stygian onslaught/i.test([item.name,item.nameRu,item.nameEn].filter(Boolean).join(' '))
+), 'An HoYoLAB notice for an event already present in the calendar must not be shown again.');
+for (const item of calendar.news.filter(item => item.dateSource === 'HoYoLAB announcement body')) {
+  assert.ok(item.startTime && item.endTime, 'Date-parsed HoYoLAB posts must expose their main event interval.');
+  assert.equal(item.dateTimeZone, 'Asia/Shanghai (Genshin server time, UTC+8)');
+  assert.ok(Array.isArray(item.phases) && item.phases.length > 0, 'Date-parsed HoYoLAB posts must preserve their named phases.');
+}
 const isWallpaper = item => /(?:\bwallpapers?\b|обои|обоев|обоями)/i.test(
   [item.name,item.nameRu,item.nameEn,item.officialTitle].filter(Boolean).join(' ')
 );
