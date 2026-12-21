@@ -1445,7 +1445,7 @@
       ).trim();
       const itemId = currentItemId || mappedItemId;
       const asset = lookups.itemAssets?.[itemId] || wishItemAssets[itemId] || {};
-      const rarityRaw = pull.rarity ?? metadata.rarity ?? asset.rarity;
+      const rarityRaw = metadata.rarity ?? asset.rarity ?? pull.rarity;
       const rarity = rarityRaw == null || rarityRaw === '' ? null : Number(rarityRaw);
       const next = {
         ...pull,
