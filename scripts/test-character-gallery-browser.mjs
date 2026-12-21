@@ -300,13 +300,18 @@ try {
         localStorage.setItem('aurumascend-character-recent',JSON.stringify([{key:'amber'}]));
       });
       await page.reload({waitUntil:'domcontentloaded'});
-      await page.waitForFunction(()=>document.querySelector('#recent-characters .directory-recent-portrait')?.classList.contains('is-empty'),null,{timeout:15000});
+      await page.waitForFunction(()=>{
+        const card=document.querySelector('#recent-characters .directory-recent-card');
+        return Boolean(card?.querySelector('.directory-recent-placeholder') ||
+          card?.querySelector('.directory-recent-portrait.is-empty'));
+      },null,{timeout:15000});
       const splashRejected=await page.locator('#recent-characters .directory-recent-card').evaluate(card=>({
         source:card.querySelector('.directory-recent-image')?.getAttribute('src')||'',
+        placeholder:Boolean(card.querySelector('.directory-recent-placeholder')),
         empty:card.querySelector('.directory-recent-portrait')?.classList.contains('is-empty')||false
       }));
-      assert.equal(splashRejected.empty,true,
-        'Recently viewed must show an empty portrait placeholder rather than substitute a database splash-art asset.');
+      assert.equal(splashRejected.placeholder||splashRejected.empty,true,
+        'Recently viewed must show a portrait placeholder rather than substitute a database splash-art asset.');
       assert.equal(splashRejected.source.toLowerCase().includes('splash-art') || splashRejected.source.toLowerCase().includes('/full/'),false);
 
       // Local custom-character portraits must also resolve correctly on GitHub Pages subpaths.
