@@ -1991,12 +1991,23 @@
     if (saved.pulls.length) {
       const summary = updateResults();
       activateMainTab('pulls');
-      showMessage(ui.autoMessage,paimonHistoryRepaired
-        ? 'Старая история Paimon.moe исправлена: редкость и ID предметов восстановлены, дубликаты объединены. ' +
-          summary.total.toLocaleString('ru-RU') + ' записей · UID ' + saved.uid + '.'
-        : 'Восстановлено из локального хранилища: ' +
-          summary.total.toLocaleString('ru-RU') + ' записей' +
-          (saved.uid ? ' · UID ' + saved.uid : '') + '. Временная ссылка не нужна для просмотра.',
+      const knownPaimonFive = saved.pulls.filter(row=>{
+        if (row.rarity !== 5 || !String(row.sourceItemKey || row.source_item_key ||
+            row.raw?.source_item_key || row.raw?.sourceItemKey || '').trim()) return false;
+        const pity = Number(row.pity ?? row.pityCounter ?? row.pity_counter);
+        const pool = Core.POOLS[Core.poolType(row.gachaType || row.gacha_type)];
+        return Number.isInteger(pity) && pity >= 1 && pity <= Number(pool?.hardPity || 0);
+      }).length;
+      const unresolvedFive = summary.pulls.filter(row=>row.rarity === 5 && row.pity5 == null).length;
+      const baseMessage = paimonHistoryRepaired
+        ? 'Старая история Paimon.moe исправлена: редкость и ID восстановлены, совпадающие записи объединены. '
+        : 'История восстановлена из локального хранилища. ';
+      showMessage(ui.autoMessage,baseMessage +
+        summary.total.toLocaleString('ru-RU') + ' записей · UID ' + saved.uid +
+        '. Пити Paimon подтверждено для ' + knownPaimonFive + ' из ' +
+        summary.five.toLocaleString('ru-RU') + ' выпадений 5★.' +
+        (unresolvedFive ? ' Для ' + unresolvedFive +
+          ' выпадений интервал неполный — вместо невозможного числа показано «—».' : ''),
         'success');
       showMessage(ui.importMessage,'Сохранённая история восстановлена. Новые записи можно добавить автоимпортом или файлом.');
     } else {
