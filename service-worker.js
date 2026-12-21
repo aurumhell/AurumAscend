@@ -1,7 +1,7 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v58';
+const CACHE_VERSION = 'aurumascend-shell-v59';
 const IMAGE_CACHE = 'aurumascend-images-v5';
 const CORS_IMAGE_CACHE = 'aurumascend-images-cors-v1';
 const BASE = new URL('./', self.location.href);
