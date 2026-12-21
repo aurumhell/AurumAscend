@@ -152,6 +152,28 @@
       .replace(/\b([a-z])/g, letter => letter.toUpperCase());
   }
 
+  // Paimon.moe keeps wish-item metadata in JavaScript catalog modules, not in
+  // furnishing/en.json or weapons/en.json. Parse just the stable top-level
+  // id/name/rarity fields from those modules.
+  function parsePaimonCatalog(source, kind = 'characters') {
+    const output = {};
+    const textSource = String(source || '');
+    const pattern = kind === 'weapons'
+      ? /^\s*([a-z0-9_]+):\s*\{\s*name:\s*(['"])(.*?)\\2,\s*id:\s*(['"])(.*?)\\4,\s*rarity:\s*([345])/gm
+      : /^\s*([a-z0-9_]+):\s*\{\s*id:\s*(['"])(.*?)\\2,\s*name:\s*(['"])(.*?)\\4,\s*rarity:\s*([345])/gm;
+    let match;
+    while ((match = pattern.exec(textSource))) {
+      const isWeapon = kind === 'weapons';
+      const key = match[1];
+      const name = isWeapon ? match[3] : match[5];
+      const id = isWeapon ? match[5] : match[3];
+      const rarity = Number(isWeapon ? match[6] : match[6]);
+      if (!key || !id || !name || ![3,4,5].includes(rarity)) continue;
+      output[key] = {id,name,rarity};
+    }
+    return output;
+  }
+
   function normalizePaimonAccount(data, account, dictionaries = {}) {
     if (!data || typeof data !== 'object' || !account || typeof account !== 'object') {
       throw new Error('Некорректный экспорт Paimon.moe.');
@@ -743,7 +765,7 @@
 
   return {
     POOLS, field, normalizeTime, timestamp, gachaType, poolType, bannerLabel,
-    extractRows, extractPaimonAccounts, normalizePaimonAccount, normalizeRows,
+    extractRows, extractPaimonAccounts, parsePaimonCatalog, normalizePaimonAccount, normalizeRows,
     recordKey, naturalBaseKey, isDuplicateRecord, mergeRows, summarize, exportUigf,
     featuredStatus, normalizeName
   };
