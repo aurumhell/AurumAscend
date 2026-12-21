@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T11:25:28Z",
+  "generatedAt": "2026-12-21T11:54:50Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -242,26 +242,6 @@
   ],
   "news": [
     {
-      "id": "47893012",
-      "kind": "news",
-      "name": "Событие «Мрачный натиск»: Испытание флуктуаций артерий земли",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47893012",
-          "kind": "official"
-        }
-      ],
-      "description": "〓 Награды события 〓 〓 Время события 〓 Общее время события: 2026/12/23 10:00 - 2027/01/26 03:59 Всплеск флуктуаций: 2026/12/23 10:00 - 2027/01/02 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Опасная тропа».",
-      "publishedAt": "2026-12-21T04:00:04Z",
-      "typeName": "info",
-      "officialPostId": "47893012",
-      "category": "info",
-      "nameRu": "Событие «Мрачный натиск»: Испытание флуктуаций артерий земли",
-      "nameEn": "Stygian Onslaught Event: Disturbance-affected Ley Line challenges"
-    },
-    {
       "id": "47881218",
       "kind": "news",
       "name": "«Эта любовь... И правда, всё это время она была моей». - Воспоминания Ледяной Царицы",
@@ -377,26 +357,6 @@
       "nameEn": "For a New World Never Forsaken by Gods"
     },
     {
-      "id": "47811355",
-      "kind": "news",
-      "name": "Событие «Исследование расхождений»: Испытание по проверке различий",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47811355",
-          "kind": "official"
-        }
-      ],
-      "description": "〓 Награды события 〓 〓 Время события 〓 2026/12/18 10:00 - 2026/12/28 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Том VII. Глава VIII: Мир, который она так любит» и задание мира «Давно провалившаяся Технология распознавания преступников».",
-      "publishedAt": "2026-12-16T04:00:07Z",
-      "typeName": "info",
-      "officialPostId": "47811355",
-      "category": "info",
-      "nameRu": "Событие «Исследование расхождений»: Испытание по проверке различий",
-      "nameEn": "\"A Study in Divergence\" Event: Difference Check Challenge"
-    },
-    {
       "id": "47811352",
       "kind": "news",
       "name": "Временное браузерное событие «Зима подходит к концу» началось!",
@@ -507,51 +467,6 @@
       "nameEn": "Version 7.3 - Editor and Miliastra Sandbox Update and Fix Notes"
     },
     {
-      "id": "47807626",
-      "kind": "news",
-      "name": "Подробности обновления версии 7.3 «Мир, который она так любит»",
-      "sourceName": "HoYoLAB — notices",
-      "sources": [
-        {
-          "name": "HoYoLAB — notices",
-          "url": "https://www.hoyolab.com/article/47807626",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47788213",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47725768",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47722989",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47663960",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47663783",
-          "kind": "official"
-        }
-      ],
-      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии 7.3 «Мир, который она так любит» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/12/16 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии 7.3. Компенсация за исправление ошибок: Путешественники, достигшие Ранга приключений 5 и выше до 2",
-      "publishedAt": "2026-12-15T23:00:06Z",
-      "typeName": "notices",
-      "officialPostId": "47807626",
-      "category": "notices",
-      "nameRu": "Подробности обновления версии 7.3 «Мир, который она так любит»",
-      "nameEn": "Version 7.3 \"The World She Loves\" Update Details"
-    },
-    {
       "id": "47800870",
       "kind": "news",
       "name": "Сезон состязаний: Объявление начала сезона",
@@ -563,6 +478,17 @@
           "kind": "official"
         }
       ],
+      "startTime": "2026-12-17T02:00:00Z",
+      "endTime": "2027-01-25T19:59:59Z",
+      "phases": [
+        {
+          "name": "59 Период игры",
+          "startTime": "2026-12-17T02:00:00Z",
+          "endTime": "2027-01-25T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)",
       "description": "〓 Время сезона 〓 Период подготовки: после обновления до версии 7.3 - 2026/12/17 09:59 Период игры: 2026/12/17 10:00 - 2027/01/26 03:59 Период демонстрации: 2027/01/26 04:00 - завершение версии 7.3 〓 Условия участия 〓",
       "publishedAt": "2026-12-15T09:00:04Z",
       "typeName": "info",
@@ -1074,6 +1000,73 @@
       "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Sacred%20Spirit%20Chronicle.webp"
     },
     {
+      "id": "47654970",
+      "kind": "news",
+      "name": "Событие «Разлив артерий земли»: двойные награды Цветов богатства и Цветов озарения!",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47654970",
+          "kind": "official"
+        }
+      ],
+      "description": "Во время события проходите испытания «Артерии земли: Цветы богатства» или «Артерии земли: Цветы озарения», чтобы получить удвоенную награду. 〓 Время события 〓 2026/12/07 04:00 - 2026/12/14 03:59 〓 Условия участия 〓",
+      "publishedAt": "2026-12-04T04:00:03Z",
+      "typeName": "info",
+      "officialPostId": "47654970",
+      "category": "info",
+      "nameRu": "Событие «Разлив артерий земли»: двойные награды Цветов богатства и Цветов озарения!",
+      "nameEn": "\"Ley Line Overflow\" Event - Double Drops From Blossoms of Wealth and Blossoms of Revelation!",
+      "startTime": "2026-12-06T20:00:00Z",
+      "endTime": "2026-12-13T19:59:59Z",
+      "phases": [
+        {
+          "name": "Общий период события",
+          "startTime": "2026-12-06T20:00:00Z",
+          "endTime": "2026-12-13T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
+    },
+    {
+      "id": "47597059",
+      "kind": "news",
+      "name": "Путешествие к звёздам: Поэтическое вдохновение - Участвуйте и получайте Призматические кристаллы для Пёстрого сюрприза",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47597059",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Время события 〓 Общее время события: 2026/11/30 10:00 - 2026/12/14 03:59 Время выполнения заданий: 2026/11/30 10:00 ~ 2026/12/10 04:00 〓 Награды события 〓 Призматические кристаллы 〓 Условия участия 〓",
+      "publishedAt": "2026-11-29T04:00:02Z",
+      "typeName": "info",
+      "officialPostId": "47597059",
+      "category": "info",
+      "nameRu": "Путешествие к звёздам: Поэтическое вдохновение - Участвуйте и получайте Призматические кристаллы для Пёстрого сюрприза",
+      "nameEn": "Participate in \"Starlight Voyage: Spontaneous Composition\" to Obtain Prismatic Crystals, the Token for the Colorful Surprise Box",
+      "startTime": "2026-11-30T02:00:00Z",
+      "endTime": "2026-12-13T19:59:59Z",
+      "phases": [
+        {
+          "name": "Общее время события",
+          "startTime": "2026-11-30T02:00:00Z",
+          "endTime": "2026-12-13T19:59:59Z"
+        },
+        {
+          "name": "59 Время выполнения заданий",
+          "startTime": "2026-11-30T02:00:00Z",
+          "endTime": "2026-12-09T20:00:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
+    },
+    {
       "id": "47723023",
       "kind": "news",
       "name": "Эксклюзивные обои календаря событий версии 7.3 уже доступны!",
@@ -1136,6 +1129,37 @@
       "officialTitle": "Обзор событий версии 7.2 «Час погибели» - Выпуск II",
       "description": "Привет, Путешественники! Давайте посмотрим, какие события проходят в этот период! Событие «Всеобщая оборона: Отпор», временное событие с наградами за выполнение задания Архонтов «Час погибели» и временное событие с наградами за исследование региона «Земля, где кристаллы словно лес» всё ещё продолжаются! Не забудьте забрать свои награды!",
       "publishedAt": "2026-11-19T08:10:07Z"
+    },
+    {
+      "id": "47558481",
+      "kind": "news",
+      "name": "Событие «Хроника застывших теней»: Испытание по фотографированию",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47558481",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Награды события 〓 〓 Время события 〓 2026/11/27 10:00 - 2026/12/07 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» Выполнить «Выстрелы в земле безмолвия» задания Архонтов «Том VII. Глава I: Безжалостный мороз» ※ Чтобы проходить событие было ещё интереснее, рекомендуем сначала выполнить все задания мира в Дневнике приключений Снежной.",
+      "publishedAt": "2026-11-25T04:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47558481",
+      "category": "info",
+      "nameRu": "Событие «Хроника застывших теней»: Испытание по фотографированию",
+      "nameEn": "\"Frames of Fierce Splendor\" Event: Photography Challenge",
+      "startTime": "2026-11-27T02:00:00Z",
+      "endTime": "2026-12-06T19:59:59Z",
+      "phases": [
+        {
+          "name": "Общий период события",
+          "startTime": "2026-11-27T02:00:00Z",
+          "endTime": "2026-12-06T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
     },
     {
       "id": "47695382",
@@ -1318,26 +1342,6 @@
       "nameEn": "The new limited-time web event \"Long Night\" is now available"
     },
     {
-      "id": "47654970",
-      "kind": "news",
-      "name": "Событие «Разлив артерий земли»: двойные награды Цветов богатства и Цветов озарения!",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47654970",
-          "kind": "official"
-        }
-      ],
-      "description": "Во время события проходите испытания «Артерии земли: Цветы богатства» или «Артерии земли: Цветы озарения», чтобы получить удвоенную награду. 〓 Время события 〓 2026/12/07 04:00 - 2026/12/14 03:59 〓 Условия участия 〓",
-      "publishedAt": "2026-12-04T04:00:03Z",
-      "typeName": "info",
-      "officialPostId": "47654970",
-      "category": "info",
-      "nameRu": "Событие «Разлив артерий земли»: двойные награды Цветов богатства и Цветов озарения!",
-      "nameEn": "\"Ley Line Overflow\" Event - Double Drops From Blossoms of Wealth and Blossoms of Revelation!"
-    },
-    {
       "id": "47629506",
       "kind": "news",
       "name": "Специальный стрим Genshin Impact версии 7.3",
@@ -1402,24 +1406,35 @@
       "publishedAt": "2026-11-18T04:00:05Z"
     },
     {
-      "id": "47597059",
+      "id": "47482557",
       "kind": "news",
-      "name": "Путешествие к звёздам: Поэтическое вдохновение - Участвуйте и получайте Призматические кристаллы для Пёстрого сюрприза",
+      "name": "Событие «План разрушения блоков давления»: Испытание по раскопкам",
       "sourceName": "HoYoLAB — info",
       "sources": [
         {
           "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47597059",
+          "url": "https://www.hoyolab.com/article/47482557",
           "kind": "official"
         }
       ],
-      "description": "〓 Время события 〓 Общее время события: 2026/11/30 10:00 - 2026/12/14 03:59 Время выполнения заданий: 2026/11/30 10:00 ~ 2026/12/10 04:00 〓 Награды события 〓 Призматические кристаллы 〓 Условия участия 〓",
-      "publishedAt": "2026-11-29T04:00:02Z",
+      "description": "〓 Награды события 〓 〓 Время события 〓 2026/11/20 10:00 - 2026/11/30 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Том VII. Глава VI: Вчерашний день с другого берега» и задание легенд «Сонный Тапир. Глава I».",
+      "publishedAt": "2026-11-18T04:00:05Z",
       "typeName": "info",
-      "officialPostId": "47597059",
+      "officialPostId": "47482557",
       "category": "info",
-      "nameRu": "Путешествие к звёздам: Поэтическое вдохновение - Участвуйте и получайте Призматические кристаллы для Пёстрого сюрприза",
-      "nameEn": "Participate in \"Starlight Voyage: Spontaneous Composition\" to Obtain Prismatic Crystals, the Token for the Colorful Surprise Box"
+      "nameRu": "Событие «План разрушения блоков давления»: Испытание по раскопкам",
+      "nameEn": "\"Stress Block Smashing Project\" Event: Digging Challenge",
+      "startTime": "2026-11-20T02:00:00Z",
+      "endTime": "2026-11-29T19:59:59Z",
+      "phases": [
+        {
+          "name": "Общий период события",
+          "startTime": "2026-11-20T02:00:00Z",
+          "endTime": "2026-11-29T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
     },
     {
       "id": "47579095",
@@ -1460,26 +1475,6 @@
       "category": "info",
       "nameRu": "Серия обоев «Час погибели» уже доступна!",
       "nameEn": "The \"Hour of Ruin\" wallpaper collection is now available!"
-    },
-    {
-      "id": "47558481",
-      "kind": "news",
-      "name": "Событие «Хроника застывших теней»: Испытание по фотографированию",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47558481",
-          "kind": "official"
-        }
-      ],
-      "description": "〓 Награды события 〓 〓 Время события 〓 2026/11/27 10:00 - 2026/12/07 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» Выполнить «Выстрелы в земле безмолвия» задания Архонтов «Том VII. Глава I: Безжалостный мороз» ※ Чтобы проходить событие было ещё интереснее, рекомендуем сначала выполнить все задания мира в Дневнике приключений Снежной.",
-      "publishedAt": "2026-11-25T04:00:04Z",
-      "typeName": "info",
-      "officialPostId": "47558481",
-      "category": "info",
-      "nameRu": "Событие «Хроника застывших теней»: Испытание по фотографированию",
-      "nameEn": "\"Frames of Fierce Splendor\" Event: Photography Challenge"
     },
     {
       "id": "aa3fa920a92811f3",
@@ -1711,26 +1706,6 @@
       "category": "info",
       "nameRu": "До возрождения святой земли I - Объединение усилий",
       "nameEn": "Before the Holy Soil Phenomenon Resumes - Part I: \"Hand in Hand\""
-    },
-    {
-      "id": "47482557",
-      "kind": "news",
-      "name": "Событие «План разрушения блоков давления»: Испытание по раскопкам",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47482557",
-          "kind": "official"
-        }
-      ],
-      "description": "〓 Награды события 〓 〓 Время события 〓 2026/11/20 10:00 - 2026/11/30 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Том VII. Глава VI: Вчерашний день с другого берега» и задание легенд «Сонный Тапир. Глава I».",
-      "publishedAt": "2026-11-18T04:00:05Z",
-      "typeName": "info",
-      "officialPostId": "47482557",
-      "category": "info",
-      "nameRu": "Событие «План разрушения блоков давления»: Испытание по раскопкам",
-      "nameEn": "\"Stress Block Smashing Project\" Event: Digging Challenge"
     },
     {
       "id": "47459956",
@@ -2748,6 +2723,37 @@
       "nameEn": "Version \"Luna III\" Update Maintenance Preview"
     },
     {
+      "id": "40980472",
+      "kind": "news",
+      "name": "Подробности обновления «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/40980472",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2025/09/10 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна I». Компенсация за исправленные ошибки: Путешественники, до",
+      "publishedAt": "2025-09-09T23:00:07Z",
+      "typeName": "notices",
+      "officialPostId": "40980472",
+      "category": "notices",
+      "nameRu": "Подробности обновления «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще»",
+      "nameEn": "\"Song of the Welkin Moon: Segue - 'A Dance of Snowy Tides and Hoarfrost Groves'\": Version Luna I Update Details",
+      "startTime": "2025-09-09T20:00:00Z",
+      "endTime": "2025-11-30T19:59:59Z",
+      "phases": [
+        {
+          "name": "чинается в следующий понедельник. Время первого периода события «Долгий путь совершенства»",
+          "startTime": "2025-09-09T20:00:00Z",
+          "endTime": "2025-11-30T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
+    },
+    {
       "id": "42217517",
       "kind": "news",
       "name": "Уведомление о мерах против нарушений, связанных со сторонними инструментами",
@@ -2905,7 +2911,18 @@
       "officialPostId": "41541083",
       "category": "notices",
       "nameRu": "Событие «Разлив благодати»: Удвоенные награды артефактов",
-      "nameEn": "\"Overflowing Favor\" Event: Double Drops With Artifacts"
+      "nameEn": "\"Overflowing Favor\" Event: Double Drops With Artifacts",
+      "startTime": "2025-10-05T20:00:00Z",
+      "endTime": "2025-10-12T19:59:59Z",
+      "phases": [
+        {
+          "name": "Общий период события",
+          "startTime": "2025-10-05T20:00:00Z",
+          "endTime": "2025-10-12T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
     },
     {
       "id": "41429062",
@@ -2986,26 +3003,6 @@
       "category": "notices",
       "nameRu": "Инструменты версии «Луна I» Genshin Impact уже здесь!",
       "nameEn": "The Genshin Impact Version Luna I Tools Update Is Here!"
-    },
-    {
-      "id": "40980472",
-      "kind": "news",
-      "name": "Подробности обновления «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще»",
-      "sourceName": "HoYoLAB — notices",
-      "sources": [
-        {
-          "name": "HoYoLAB — notices",
-          "url": "https://www.hoyolab.com/article/40980472",
-          "kind": "official"
-        }
-      ],
-      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2025/09/10 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна I». Компенсация за исправленные ошибки: Путешественники, до",
-      "publishedAt": "2025-09-09T23:00:07Z",
-      "typeName": "notices",
-      "officialPostId": "40980472",
-      "category": "notices",
-      "nameRu": "Подробности обновления «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще»",
-      "nameEn": "\"Song of the Welkin Moon: Segue - 'A Dance of Snowy Tides and Hoarfrost Groves'\": Version Luna I Update Details"
     }
   ],
   "sources": [
