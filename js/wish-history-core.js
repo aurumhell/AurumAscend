@@ -420,11 +420,16 @@
     const incomingId = text(incoming.id || incoming.wish_id);
     const previousOfficialId = officialRecordId(previous);
     const incomingOfficialId = officialRecordId(incoming);
-    // Exact source IDs take precedence over a stale banner slot. This is how
-    // an old IndexedDB copy is reconciled with its repaired Paimon counterpart.
+    const sharedHelperWishId = Boolean(
+      text(previous.wish_id) && text(previous.wish_id) === text(incoming.wish_id)
+    );
+    // Exact source IDs take precedence over a stale banner slot. A shared
+    // helper wish_id can also link an old pre-migration snapshot with the
+    // repaired record, even when the stale snapshot has no item_id yet.
     if (previousId && incomingId && previousId === incomingId) return true;
+    if (previousOfficialId && incomingOfficialId && previousOfficialId !== incomingOfficialId) return false;
     if (previousCode !== incomingCode &&
-        !isPaimonBannerCodeDuplicate(previous,incoming)) return false;
+        !isPaimonBannerCodeDuplicate(previous,incoming) && !sharedHelperWishId) return false;
     // Never collapse two different official HoYoverse records, even if an
     // earlier Paimon merge copied pity metadata onto one of them.
     if (previousOfficialId && incomingOfficialId && previousOfficialId !== incomingOfficialId) return false;
@@ -472,6 +477,7 @@
   function mergeRows(existing, incoming, uid = '') {
     const merged = [];
     const byId = new Map();
+    const byWishId = new Map();
     const byBase = new Map();
     const byUidTime = new Map();
     const uidTimeKey = row => [
@@ -484,6 +490,13 @@
       const identity = id ? recordKey(row,uid) : '';
       const base = naturalBaseKey(row, uid);
       let index = identity ? byId.get(identity) : undefined;
+      if (index === undefined) {
+        const helperId = text(row.wish_id);
+        const helperCandidate = helperId ? byWishId.get(helperId) : undefined;
+        if (helperCandidate !== undefined && isDuplicateRecord(merged[helperCandidate],row,uid)) {
+          index = helperCandidate;
+        }
+      }
       if (index === undefined) {
         const candidates = byBase.get(base) || [];
         index = candidates.find(candidate => isDuplicateRecord(merged[candidate], row, uid));
@@ -534,6 +547,8 @@
         merged[index] = combined;
         if (previousId || incomingId) byId.set(recordKey(combined,uid), index);
         if (id) byId.set(identity, index);
+        const helperId = text(combined.wish_id || row.wish_id || previous.wish_id);
+        if (helperId) byWishId.set(helperId,index);
         return;
       }
 
@@ -542,6 +557,8 @@
       if (identity) byId.set(identity, nextIndex);
       if (!byBase.has(base)) byBase.set(base, []);
       byBase.get(base).push(nextIndex);
+      const helperId = text(row.wish_id);
+      if (helperId) byWishId.set(helperId,nextIndex);
       const uidTime = uidTimeKey(row);
       if (!byUidTime.has(uidTime)) byUidTime.set(uidTime, []);
       byUidTime.get(uidTime).push(nextIndex);
