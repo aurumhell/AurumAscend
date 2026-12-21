@@ -53,6 +53,10 @@ const stygian = calendar.challenges.find(item =>
 assert.ok(stygian, 'The official Stygian Onslaught challenge must be present in the active schedule.');
 assert.equal(stygian.startTime, '2026-12-23T02:00:00Z');
 assert.equal(stygian.endTime, '2027-01-25T19:59:59Z');
+assert.equal(stygian.dateSource, 'HoYoLAB announcement body',
+  'An explicit official HoYoLAB date range must be promoted onto the matching schedule item.');
+assert.ok(Array.isArray(stygian.phases) && stygian.phases.length >= 2,
+  'The scheduled event should retain phase windows parsed from the HoYoLAB body.');
 assert.ok(!calendar.news.some(item =>
   /мрачный натиск|stygian onslaught/i.test([item.name,item.nameRu,item.nameEn].filter(Boolean).join(' '))
 ), 'An HoYoLAB notice for an event already present in the calendar must not be shown again.');
