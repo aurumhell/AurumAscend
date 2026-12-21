@@ -321,6 +321,31 @@ assert.equal(repairedLegacyBannerTwo[0].gachaType,'400',
 assert.equal(repairedLegacyBannerTwo[0].id,'555000',
   'The repaired merged wish must retain its HoYoverse record ID.');
 
+const legacySameSecondPaimon = Core.normalizeRows([
+  {uid:'700000001',gacha_type:'301',time:'2026-12-16 10:11:00',
+   name:'Mavuika',item_type:'Character',rank_type:'5',item_id:'10000106',
+   source_item_key:'mavuika',pity:'67'},
+  {uid:'700000001',gacha_type:'301',time:'2026-12-16 10:11:00',
+   name:'Mavuika',item_type:'Character',rank_type:'5',item_id:'10000106',
+   source_item_key:'mavuika',pity:'66'}
+],'700000001').pulls;
+const hoyoSameSecondBannerTwo = Core.normalizeRows([
+  {id:'555101',uid:'700000001',gacha_type:'400',time:'2026-12-16 10:11:00',
+   name:'Мавуика',item_type:'Character',rank_type:'5',item_id:'10000106'},
+  {id:'555102',uid:'700000001',gacha_type:'400',time:'2026-12-16 10:11:00',
+   name:'Мавуика',item_type:'Character',rank_type:'5',item_id:'10000106'}
+],'700000001').pulls;
+const mergedSameSecondBannerTwo = Core.mergeRows(
+  legacySameSecondPaimon,hoyoSameSecondBannerTwo,'700000001'
+);
+assert.equal(mergedSameSecondBannerTwo.length,2,
+  'Reconciling an old Paimon banner-code mismatch must keep two legitimate same-second copies of the same 5-star.');
+assert.deepEqual(
+  mergedSameSecondBannerTwo.map(row=>row.id).sort(),
+  ['555101','555102'],
+  'Both same-second HoYoverse record IDs must be preserved while repairing Paimon banner codes.'
+);
+
 const crossLanguageApi = [{
   id:'555001',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:10:00',
   name:'Мидзуки',item_type:'Character',rank_type:'5',item_id:'10000109'
