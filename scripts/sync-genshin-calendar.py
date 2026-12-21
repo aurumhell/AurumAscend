@@ -45,6 +45,8 @@ GLOBAL_SOURCES = [
 ]
 HISTORY_NOTICE_DAYS = 14
 
+# History entries are preserved independently of the active schedule.
+
 PAIMON_RU_NAMES = {
     "The World She Loves": "Мир, который она любит",
     "Battle Pass - Bequeathed Bounty": "Боевой пропуск — Унаследованная награда",
