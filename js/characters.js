@@ -154,19 +154,57 @@
           const pixelCount=width*height,mask=new Uint8Array(pixelCount);
           let visiblePixels=0;
           for(let index=0;index<pixelCount;index++){
-            if(pixels[index*4+3]>=56){mask[index]=1;visiblePixels++;}
+            if(pixels[index*4+3]>=56){visiblePixels++;}
           }
-          if(visiblePixels<pixelCount*.002||visiblePixels>=pixelCount*.985){resolve(full);return;}
+          if(visiblePixels<pixelCount*.002){resolve(full);return;}
+          const opaqueImage=visiblePixels>=pixelCount*.985;
+          if(!opaqueImage){
+            for(let index=0;index<pixelCount;index++){
+              if(pixels[index*4+3]>=56)mask[index]=1;
+            }
+          }else{
+            // Some providers export the character on an opaque, nearly solid
+            // backdrop. Estimate that backdrop from the most common edge colour
+            // and keep only foreground components that do not touch the canvas.
+            const borderColors=new Map();
+            const addBorderSample=index=>{
+              const offset=index*4;
+              if(pixels[offset+3]<56)return;
+              const red=pixels[offset],green=pixels[offset+1],blue=pixels[offset+2];
+              const key=(red>>4)+','+(green>>4)+','+(blue>>4);
+              const bucket=borderColors.get(key)||{count:0,red:0,green:0,blue:0};
+              bucket.count++;bucket.red+=red;bucket.green+=green;bucket.blue+=blue;
+              borderColors.set(key,bucket);
+            };
+            for(let x=0;x<width;x++){addBorderSample(x);addBorderSample((height-1)*width+x);}
+            for(let y=1;y<height-1;y++){addBorderSample(y*width);addBorderSample(y*width+width-1);}
+            const dominant=[...borderColors.values()].sort((a,b)=>b.count-a.count)[0];
+            const borderCount=2*width+2*height-4;
+            if(!dominant||dominant.count/borderCount<.18){resolve(full);return;}
+            const backgroundRed=dominant.red/dominant.count;
+            const backgroundGreen=dominant.green/dominant.count;
+            const backgroundBlue=dominant.blue/dominant.count;
+            const thresholdSquared=42*42;
+            for(let index=0;index<pixelCount;index++){
+              const offset=index*4;
+              if(pixels[offset+3]<56)continue;
+              const red=pixels[offset]-backgroundRed;
+              const green=pixels[offset+1]-backgroundGreen;
+              const blue=pixels[offset+2]-backgroundBlue;
+              if(red*red+green*green+blue*blue>thresholdSquared)mask[index]=1;
+            }
+          }
           const stack=new Int32Array(pixelCount),components=[];
           for(let start=0;start<pixelCount;start++){
             if(!mask[start])continue;
             let stackSize=1;stack[0]=start;mask[start]=0;
-            let area=0,minX=width,minY=height,maxX=-1,maxY=-1,sumX=0,sumY=0;
+            let area=0,minX=width,minY=height,maxX=-1,maxY=-1,sumX=0,sumY=0,touchesEdge=false;
             while(stackSize){
               const index=stack[--stackSize],x=index%width,y=Math.floor(index/width);
               area++;sumX+=x;sumY+=y;
               minX=Math.min(minX,x);maxX=Math.max(maxX,x);
               minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+              if(x===0||y===0||x===width-1||y===height-1)touchesEdge=true;
               for(let dy=-1;dy<=1;dy++){
                 const ny=y+dy;if(ny<0||ny>=height)continue;
                 for(let dx=-1;dx<=1;dx++){
@@ -177,12 +215,13 @@
                 }
               }
             }
-            components.push({area,minX,minY,maxX,maxY,centerX:sumX/area,centerY:sumY/area});
+            components.push({area,minX,minY,maxX,maxY,centerX:sumX/area,centerY:sumY/area,touchesEdge});
           }
-          components.sort((a,b)=>b.area-a.area);
-          const main=components[0];
+          const usableComponents=opaqueImage?components.filter(component=>!component.touchesEdge):components;
+          usableComponents.sort((a,b)=>b.area-a.area);
+          const main=usableComponents[0];
           if(!main){resolve(full);return;}
-          const relevant=components.filter(component=>component===main||
+          const relevant=usableComponents.filter(component=>component===main||
             (component.area>=main.area*.025&&
              component.centerX>=main.minX-width*.16&&component.centerX<=main.maxX+width*.16&&
              component.centerY>=main.minY-height*.18&&component.centerY<=main.maxY+height*.18));
