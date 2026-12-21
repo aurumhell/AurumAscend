@@ -448,7 +448,16 @@ try {
     db.close();
   },uid);
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '9',null,{timeout:10000});
+  await page.waitForFunction(()=>{
+    const message=document.querySelector('#auto-import-message')?.textContent||'';
+    return /Восстановлено из локального хранилища|Старая история Paimon\.moe исправлена|Не удалось загрузить локальную историю/.test(message);
+  },null,{timeout:20000});
+  const reloadDiagnostics=await page.evaluate(()=>({
+    total:document.querySelector('#stat-total')?.textContent||'',
+    message:document.querySelector('#auto-import-message')?.textContent||''
+  }));
+  assert.equal(reloadDiagnostics.total,'9',
+    'Legacy Paimon repair must finish during restore. Diagnostics: '+JSON.stringify(reloadDiagnostics));
   const repairedHistory=await page.evaluate(async uid=>{
     const db=await new Promise((resolve,reject)=>{
       const request=indexedDB.open('aurumascend-wish-history',1);
