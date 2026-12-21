@@ -47,7 +47,7 @@ for (const item of schedule) {
   assert.ok((item.sources || []).some(source => source.kind === 'official' && /hoyolab\.com/.test(source.url)),
     'Each current schedule item must link to an official HoYoLAB source: ' + item.name);
 }
-const isWallpaper = item => /(?:\\bwallpapers?\\b|обои|обоев|обоями)/i.test(
+const isWallpaper = item => /(?:\bwallpapers?\b|обои|обоев|обоями)/i.test(
   [item.name,item.nameRu,item.nameEn,item.officialTitle].filter(Boolean).join(' ')
 );
 for (const item of calendar.news) {
