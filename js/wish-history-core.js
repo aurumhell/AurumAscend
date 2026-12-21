@@ -414,13 +414,15 @@
     const incomingItemId = normalizeItemId(incoming);
     if (previousItemId && incomingItemId) {
       if (previousItemId !== incomingItemId) return false;
-      // Distinct pulls of the same item can share a second; keep them separate when
-      // both sources expose different record IDs and no matching pity position.
-      const crossBannerPaimonMatch = previousCode !== incomingCode &&
-        isPaimonBannerCodeDuplicate(previous,incoming);
+      // Distinct pulls of the same item can share a second; differing pity
+      // positions are never merged. If either row carries Paimon pity/identity,
+      // an otherwise exact same-time item match can reconcile a Hoyo row without pity.
+      const hasPaimonMetadata = Boolean(
+        sourceItemKey(previous) || sourceItemKey(incoming) || previousPity || incomingPity
+      );
       if (previousId && incomingId && previousId !== incomingId &&
           !(previousPity && incomingPity && previousPity === incomingPity) &&
-          !crossBannerPaimonMatch) return false;
+          !hasPaimonMetadata) return false;
       return true;
     }
     const previousSourceKey = sourceItemKey(previous);
@@ -436,7 +438,7 @@
     if (previousId && incomingId && previousId !== incomingId) {
       return Boolean(
         previousPity && incomingPity && previousPity === incomingPity ||
-        previousCode !== incomingCode && isPaimonBannerCodeDuplicate(previous,incoming)
+        sourceItemKey(previous) || sourceItemKey(incoming) || previousPity || incomingPity
       );
     }
     return true;
@@ -619,6 +621,8 @@
       pull.poolType = 'character';
       pull.itemType = 'character';
       pull.gachaType = matchingIndex === 1 ? '400' : '301';
+      pull.gacha_type = pull.gachaType;
+      pull.poolType = 'character';
       pull.banner = bannerLabel(pull.gachaType);
     });
     return pulls;
@@ -802,7 +806,7 @@
   return {
     POOLS, field, normalizeTime, timestamp, gachaType, poolType, bannerLabel,
     extractRows, extractPaimonAccounts, parsePaimonCatalog, normalizePaimonAccount, normalizeRows,
-    recordKey, naturalBaseKey, isDuplicateRecord, mergeRows, summarize, exportUigf,
+    recordKey, naturalBaseKey, isDuplicateRecord, mergeRows, reclassifyFeaturedEventCharacters, summarize, exportUigf,
     featuredStatus, normalizeName
   };
 });
