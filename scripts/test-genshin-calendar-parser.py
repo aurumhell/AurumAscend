@@ -27,6 +27,15 @@ assert parsed["phases"][0]["endTime"] == "2027-01-25T19:59:59Z"
 assert parsed["phases"][1]["name"] == "Всплеск флуктуаций"
 assert parsed["phases"][1]["endTime"] == "2027-01-01T19:59:59Z"
 
+label_edge = extract_periods(
+    "Завершение регистрации: 2027/01/25 03:59 Период игры: "
+    "2026/12/17 10:00 - 2027/01/25 03:59"
+)
+assert label_edge is not None
+assert label_edge["phases"][0]["name"] == "Период игры", (
+    "A nearby previous HH:MM value must not leak into the phase label."
+)
+
 post = normalise_item(
     {
         "id": "47893012",
