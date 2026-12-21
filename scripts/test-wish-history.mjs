@@ -424,6 +424,22 @@ assert.equal(helperIdRepair[0].gachaType,'400',
   'The official HoYoverse banner slot must remain authoritative after merging.');
 assert.equal(helperIdRepair[0].pity,'67',
   'The Paimon pity position must be retained when HoYoverse omits pity.');
+const stalePaimonSnapshot = {
+  id:'legacy-paimon-row',wish_id:'legacy-paimon-row',uid:'700000001',
+  gachaType:'301',time:'2026-12-16 10:12:00',name:'Mavuika',
+  itemType:'character',pity:'67'
+};
+const repairedPaimonSnapshot = {
+  ...stalePaimonSnapshot,gachaType:'400',gacha_type:'400',
+  sourceItemKey:'mavuika',itemId:'10000106',rarity:5
+};
+const mergedSnapshots = Core.mergeRows([stalePaimonSnapshot],[repairedPaimonSnapshot],'700000001');
+assert.equal(mergedSnapshots.length,1,
+  'The original and repaired IndexedDB snapshots with the same wish ID must consolidate.');
+assert.equal(mergedSnapshots[0].gachaType,'400',
+  'The repaired banner code must replace the stale code on the same wish ID.');
+assert.equal(mergedSnapshots[0].itemId,'10000106');
+
 
 const legacyWithoutPaimonMarker = Core.normalizeRows([{
   uid:'700000001',gacha_type:'301',time:'2026-12-16 10:12:00',
