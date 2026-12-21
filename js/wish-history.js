@@ -1420,8 +1420,8 @@
     if (!paimonLookupsPromise) {
       paimonLookupsPromise = (async () => {
         const urls = {
-          characters:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/furnishing/en.json',
-          weapons:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/weapons/en.json'
+          characters:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/characters.js',
+          weapons:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/weaponList.js'
         };
         if (!Object.keys(wishItemAssets).length) {
           try {
@@ -1436,17 +1436,20 @@
             }
           } catch { /* Shared item dictionaries can still resolve most names. */ }
         }
-        const fetchJson = async url => {
+        const fetchPaimonCatalog = async (url,kind) => {
           const response = await fetch(url, {
             cache:'force-cache',
-            signal:AbortSignal.timeout(15000)
+            signal:AbortSignal.timeout(20000)
           });
-          if (!response.ok) throw new Error('Lookup HTTP ' + response.status);
-          return response.json();
+          if (!response.ok) throw new Error('Paimon catalog HTTP ' + response.status);
+          const source = await response.text();
+          const catalog = Core.parsePaimonCatalog(source,kind);
+          if (!Object.keys(catalog).length) throw new Error('Paimon ' + kind + ' catalog did not contain item metadata.');
+          return catalog;
         };
         const [charactersResult,weaponsResult,itemIdsResult] = await Promise.allSettled([
-          fetchJson(urls.characters),
-          fetchJson(urls.weapons),
+          fetchPaimonCatalog(urls.characters,'characters'),
+          fetchPaimonCatalog(urls.weapons,'weapons'),
           loadUigfItemIdMap()
         ]);
         const lookups = {
