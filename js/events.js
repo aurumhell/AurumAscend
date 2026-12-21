@@ -3,7 +3,8 @@
 
   const DATA_URL = 'data/genshin-calendar.json';
   const REFRESH_MS = 5 * 60 * 1000;
-  const state = { data: null, filter: 'all', language: 'ru', error: false };
+  const state = { data: null, filter: 'all', view: 'current', language: 'ru', error: false };
+  const ACTIVE_NOTICE_DAYS = 14;
   const $ = selector => document.querySelector(selector);
   const copy = {
     ru: {
@@ -12,12 +13,11 @@
       lead:'События, молитвы, баннеры и обновления Genshin Impact — с обратным отсчётом и ежедневной сводкой.',
       updatedLabel:'Обновлено',dailyLabel:'Ежедневная проверка',
       dailyEyebrow:'СВОДКА НА СЕГОДНЯ',dailyTitle:'Что происходит в Тейвате',
-      loading:'Загружаем календарь…',calendarEyebrow:'РАСПИСАНИЕ',calendarTitle:'Все активности',
+      loading:'Загружаем календарь…',calendarEyebrow:'РАСПИСАНИЕ',calendarTitle:'Активные и предстоящие',
+      currentView:'Активные и предстоящие',historyView:'История событий',historyTitle:'История событий',
+      noHistory:'История пока пуста',noHistoryBody:'Завершённые события появятся здесь после обновления календаря.',
       filterAll:'Все',filterEvents:'События',filterBanners:'Баннеры',filterChallenges:'Испытания',filterNews:'Объявления',
       loadingTitle:'Получаем данные Тейвата',loadingBody:'Календарь загружается. Это может занять несколько секунд.',
-      sourcesEyebrow:'ПРОВЕРЯЕМЫЕ ИСТОЧНИКИ',sourcesTitle:'Откуда берутся данные',
-      sourcesCopy:'Даты и сведения обновляются автоматически. Анонсы HoYoverse имеют приоритет; игровые агрегаторы используются для календарной структуры и дополнительной сверки.',
-      disclaimer:'AurumAscend — независимый фанатский проект. Даты могут изменяться HoYoverse; при расхождении сверяйся с официальным объявлением в игре или на HoYoLAB.',
       startsToday:'Начинаются сегодня',endsToday:'Заканчиваются сегодня',activeNow:'Идут сейчас',
       noStarts:'Новых запусков не ожидается',noEnds:'Завершений на сегодня нет',activeCount:'активных событий и активностей',
       reportStarts:'Старт сегодня',reportEnds:'Финиш сегодня',noCalendar:'Пока нет записей календаря',
@@ -36,12 +36,11 @@
       lead:'Genshin Impact events, wishes, banners and updates — with countdowns and a daily report.',
       updatedLabel:'Last updated',dailyLabel:'Daily check',
       dailyEyebrow:'TODAY AT A GLANCE',dailyTitle:'What is happening in Teyvat',
-      loading:'Loading calendar…',calendarEyebrow:'SCHEDULE',calendarTitle:'All activities',
+      loading:'Loading calendar…',calendarEyebrow:'SCHEDULE',calendarTitle:'Active and upcoming',
+      currentView:'Active and upcoming',historyView:'Event history',historyTitle:'Event history',
+      noHistory:'No event history yet',noHistoryBody:'Completed events will appear here after the calendar syncs.',
       filterAll:'All',filterEvents:'Events',filterBanners:'Banners',filterChallenges:'Challenges',filterNews:'Notices',
       loadingTitle:'Fetching Teyvat data',loadingBody:'The calendar is loading. This may take a few seconds.',
-      sourcesEyebrow:'CHECKABLE SOURCES',sourcesTitle:'Where the data comes from',
-      sourcesCopy:'Dates and details are refreshed automatically. HoYoverse announcements take priority; game-data aggregators provide the calendar structure and a secondary cross-check.',
-      disclaimer:'AurumAscend is an independent fan project. HoYoverse may change dates; when information differs, check the in-game or HoYoLAB official notice.',
       startsToday:'Starting today',endsToday:'Ending today',activeNow:'Active now',
       noStarts:'No new starts expected',noEnds:'Nothing ends today',activeCount:'active events and activities',
       reportStarts:'Starts today',reportEnds:'Ends today',noCalendar:'No calendar entries yet',
@@ -217,9 +216,11 @@
 
     const footer = make('div','calendar-card-footer');
     const sourceList = Array.isArray(item.sources) ? item.sources : [];
-    const source = sourceList.find(entry => safeUrl(entry.url)) || null;
+    const source = sourceList.find(entry => entry.kind === 'official' && safeUrl(entry.url)) ||
+      sourceList.find(entry => safeUrl(entry.url)) || null;
     if (source) {
-      const link = make('a','',t('details') + ' ↗');
+      const label = String(source.name || 'HoYoLAB').trim();
+      const link = make('a','',(label || 'HoYoLAB') + ' ↗');
       link.href = safeUrl(source.url);
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
@@ -262,22 +263,40 @@
   }
   function renderCards() {
     const grid = $('#calendar-grid');
-    const items = allItems();
-    const visible = items.filter(item => state.filter === 'all' || item.kind === state.filter);
+    const all = allItems();
     const now = Date.now();
+    const history = (state.data?.history || []).map(item =>
+      item.kind ? item : Object.assign({kind:'event'},item)
+    );
+    const current = all.filter(item => {
+      if (item.kind === 'news') {
+        const published = parseDate(item.publishedAt);
+        return published == null || published >= now - ACTIVE_NOTICE_DAYS * 24 * 60 * 60 * 1000;
+      }
+      return getStatus(item,now) !== 'ended';
+    });
+    const viewItems = state.view === 'history' ? history : current;
+    const visible = viewItems.filter(item => state.filter === 'all' || item.kind === state.filter);
     grid.replaceChildren();
     if (!visible.length) {
       const empty = make('article','events-empty');
       empty.append(make('span','events-empty-mark','✦'));
-      empty.append(make('h3','',items.length ? t('noCalendar') : t('noCalendar')));
-      empty.append(make('p','',items.length ? t('noCalendarBody') : t('noCalendarBody')));
-      const retry = make('button','',t('retry'));
-      retry.type = 'button';
-      retry.addEventListener('click',load);
-      empty.append(retry);
+      empty.append(make('h3','',state.view === 'history' ? t('noHistory') : t('noCalendar')));
+      empty.append(make('p','',state.view === 'history' ? t('noHistoryBody') : t('noCalendarBody')));
+      if (state.view === 'current') {
+        const retry = make('button','',t('retry'));
+        retry.type = 'button';
+        retry.addEventListener('click',load);
+        empty.append(retry);
+      }
       grid.append(empty);
     } else {
       visible.sort((a,b) => {
+        if (state.view === 'history') {
+          const aTime = parseDate(a.endTime || a.publishedAt || a.startTime) ?? 0;
+          const bTime = parseDate(b.endTime || b.publishedAt || b.startTime) ?? 0;
+          return bTime - aTime;
+        }
         if (a.kind === 'news' && b.kind === 'news') {
           return (parseDate(b.publishedAt) || 0) - (parseDate(a.publishedAt) || 0);
         }
@@ -290,7 +309,9 @@
       visible.forEach(item => grid.append(createCard(item,now)));
     }
     $('#calendar-total').textContent = visible.length + ' ' + t('countItems');
-    renderReport(items,now);
+    const title = $('#calendar-section-title');
+    if (title) title.textContent = t(state.view === 'history' ? 'historyTitle' : 'calendarTitle');
+    renderReport(all,now);
     updateTimers();
   }
   function updateTimers() {
@@ -315,7 +336,11 @@
       if (copy[state.language][key]) node.textContent = copy[state.language][key];
     });
     const labels = document.querySelector('.events-filters');
-    if (labels) labels.setAttribute('aria-label',state.language === 'en' ? 'Calendar filter' : 'Фильтр календаря');
+    if (labels) labels.setAttribute('aria-label',state.language === 'en' ? 'Calendar category filter' : 'Фильтр категорий календаря');
+    const tabs = document.querySelector('.events-view-tabs');
+    if (tabs) tabs.setAttribute('aria-label',state.language === 'en' ? 'Calendar section' : 'Раздел календаря');
+    const title = $('#calendar-section-title');
+    if (title) title.textContent = t(state.view === 'history' ? 'historyTitle' : 'calendarTitle');
     $('#calendar-updated').textContent = state.data && state.data.generatedAt ? formatDate(state.data.generatedAt,true) : t('updatedEmpty');
   }
   async function load() {
@@ -360,7 +385,21 @@
     renderCards();
   }
 
+  function setView(view) {
+    state.view = view === 'history' ? 'history' : 'current';
+    document.querySelectorAll('[data-calendar-view]').forEach(button => {
+      const active = button.dataset.calendarView === state.view;
+      button.classList.toggle('is-active',active);
+      button.setAttribute('aria-selected',String(active));
+    });
+    applyCopy();
+    renderCards();
+  }
+
   document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click',() => setFilter(button.dataset.filter)));
+  document.querySelectorAll('[data-calendar-view]').forEach(button =>
+    button.addEventListener('click',() => setView(button.dataset.calendarView))
+  );
   document.addEventListener('aurum-language-change',() => {
     state.language = language();
     applyCopy();
