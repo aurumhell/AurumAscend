@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T10:48:22Z",
+  "generatedAt": "2026-12-21T11:17:37Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -13,7 +13,7 @@
       "originalName": "The World She Loves",
       "startTime": "2026-12-15T22:00:00Z",
       "endTime": "2027-01-26T06:59:59Z",
-      "sourceName": "HoYoLAB — официальные объявления",
+      "sourceName": "HoYoLAB — официальное объявление",
       "timezoneDependent": true,
       "sources": [
         {
@@ -37,7 +37,7 @@
       "originalName": "Battle Pass - Bequeathed Bounty",
       "startTime": "2026-12-15T22:00:00Z",
       "endTime": "2027-01-24T19:59:59Z",
-      "sourceName": "HoYoLAB — официальные объявления",
+      "sourceName": "HoYoLAB — официальное объявление",
       "timezoneDependent": true,
       "sources": [
         {
@@ -61,7 +61,7 @@
       "originalName": "A Study in Divergence",
       "startTime": "2026-12-18T02:00:00Z",
       "endTime": "2026-12-27T19:59:59Z",
-      "sourceName": "HoYoLAB — официальные объявления",
+      "sourceName": "HoYoLAB — официальное объявление",
       "timezoneDependent": true,
       "sources": [
         {
@@ -85,7 +85,7 @@
       "originalName": "The Wind's Refrain, the Flower's Name",
       "startTime": "2026-12-31T02:00:00Z",
       "endTime": "2027-01-17T19:59:59Z",
-      "sourceName": "HoYoLAB — официальные объявления",
+      "sourceName": "HoYoLAB — официальное объявление",
       "timezoneDependent": true,
       "sources": [
         {
@@ -173,7 +173,7 @@
       "originalName": "Darkest Night Turns to Dawn - Anastasya Banner",
       "startTime": "2026-12-15T22:00:00Z",
       "endTime": "2027-01-05T09:59:59Z",
-      "sourceName": "HoYoLAB — официальные объявления",
+      "sourceName": "HoYoLAB — официальное объявление",
       "timezoneDependent": true,
       "sources": [
         {
@@ -198,7 +198,7 @@
       "originalName": "In the Pale Star's Service - Danica Banner",
       "startTime": "2026-12-15T22:00:00Z",
       "endTime": "2027-01-05T09:59:59Z",
-      "sourceName": "HoYoLAB — официальные объявления",
+      "sourceName": "HoYoLAB — официальное объявление",
       "timezoneDependent": true,
       "sources": [
         {
@@ -223,7 +223,7 @@
       "originalName": "Epitome Invocation - Weapon Banner",
       "startTime": "2026-12-15T22:00:00Z",
       "endTime": "2027-01-05T09:59:59Z",
-      "sourceName": "HoYoLAB — официальные объявления",
+      "sourceName": "HoYoLAB — официальное объявление",
       "timezoneDependent": true,
       "sources": [
         {
@@ -866,37 +866,233 @@
       "nameEn": "The Version 7.3 Event Calendar exclusive wallpaper is now available!"
     }
   ],
-  "sources": [
-    {
-      "name": "HoYoLAB — официальные объявления и события",
-      "url": "https://www.hoyolab.com/official/2/notices",
-      "kind": "official"
-    }
-  ],
-  "sourceChecks": [
-    {
-      "name": "HoYoLAB official feed (notices)",
-      "ok": true,
-      "count": 50
-    },
-    {
-      "name": "HoYoLAB official feed (events)",
-      "ok": true,
-      "count": 50
-    },
-    {
-      "name": "HoYoLAB official feed (info)",
-      "ok": true,
-      "count": 50
-    },
-    {
-      "name": "Paimon.moe timeline",
-      "ok": true,
-      "count": 10,
-      "timeZone": "Asia Server (UTC+8), normalised to UTC"
-    }
-  ],
   "history": [
+    {
+      "id": "815447217db1d1f1",
+      "kind": "event",
+      "name": "The Grand Defense: Defy the Unjust Judgment",
+      "nameEn": "The Grand Defense: Defy the Unjust Judgment",
+      "nameRu": "Великая защита: вызов несправедливому суду",
+      "originalName": "The Grand Defense: Defy the Unjust Judgment",
+      "startTime": "2026-11-03T22:00:00Z",
+      "endTime": "2026-12-15T21:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": true,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47284166",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/The%20Grand%20Defense%20Defy%20the%20Unjust%20Judgment.png",
+      "officialPostId": "47284166"
+    },
+    {
+      "id": "e35eea2aa9ec39e0",
+      "kind": "challenge",
+      "name": "Spiral Abyss",
+      "nameEn": "Spiral Abyss",
+      "nameRu": "Витая Бездна",
+      "originalName": "Spiral Abyss",
+      "startTime": "2026-11-15T20:00:00Z",
+      "endTime": "2026-12-15T20:00:00Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальные объявления",
+          "url": "https://www.hoyolab.com/official/2/notices",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/spiral_abyss.jpg"
+    },
+    {
+      "id": "3d78df7b2cc16b87",
+      "kind": "event",
+      "name": "Hour of Ruin",
+      "nameEn": "Hour of Ruin",
+      "nameRu": "Час погибели",
+      "originalName": "Hour of Ruin",
+      "startTime": "2026-11-03T22:00:00Z",
+      "endTime": "2026-12-15T06:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": true,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47284167",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Hour%20of%20Ruin.png",
+      "officialPostId": "47284167"
+    },
+    {
+      "id": "0bf7e584dcc79b56",
+      "kind": "banner",
+      "name": "Harmonious Abundance - Zibai Banner",
+      "nameEn": "Harmonious Abundance - Zibai Banner",
+      "nameRu": "Harmonious Abundance - Zibai Banner",
+      "originalName": "Harmonious Abundance - Zibai Banner",
+      "startTime": "2026-11-24T10:00:00Z",
+      "endTime": "2026-12-15T06:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47494924",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Harmonious%20Abundance%202.png",
+      "officialPostId": "47494924",
+      "officialTitle": "События Молитв версии 7.2 - Выпуск II",
+      "description": "Молитва «Гармония изобилия»: повышен шанс получить персонажа «Быстротечные воды сокрытого ручья» Цзы Бай (Гео)! Эта Молитва поможет Путешественникам получить ещё больше персонажей и оружия для усиления своего отряда!",
+      "publishedAt": "2026-11-19T08:00:07Z",
+      "bannerType": "character"
+    },
+    {
+      "id": "09c20abd66dbefc2",
+      "kind": "banner",
+      "name": "Ya-hoho! Compendium - Linnea Banner",
+      "nameEn": "Ya-hoho! Compendium - Linnea Banner",
+      "nameRu": "Ya-hoho! Compendium - Linnea Banner",
+      "originalName": "Ya-hoho! Compendium - Linnea Banner",
+      "startTime": "2026-11-24T10:00:00Z",
+      "endTime": "2026-12-15T06:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47494924",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Ya-hoho%21%20Compendium%202.png",
+      "officialPostId": "47494924",
+      "officialTitle": "События Молитв версии 7.2 - Выпуск II",
+      "description": "Молитва «Гармония изобилия»: повышен шанс получить персонажа «Быстротечные воды сокрытого ручья» Цзы Бай (Гео)! Эта Молитва поможет Путешественникам получить ещё больше персонажей и оружия для усиления своего отряда!",
+      "publishedAt": "2026-11-19T08:00:07Z",
+      "bannerType": "character"
+    },
+    {
+      "id": "0ccf6b921f9f0bc7",
+      "kind": "banner",
+      "name": "Epitome Invocation - Weapon Banner",
+      "nameEn": "Epitome Invocation - Weapon Banner",
+      "nameRu": "Молитва воплощения божества — оружие",
+      "originalName": "Epitome Invocation - Weapon Banner",
+      "startTime": "2026-11-24T10:00:00Z",
+      "endTime": "2026-12-15T06:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47494924",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Epitome%20Invocation%20108.png",
+      "officialPostId": "47494924",
+      "officialTitle": "События Молитв версии 7.2 - Выпуск II",
+      "description": "Молитва «Гармония изобилия»: повышен шанс получить персонажа «Быстротечные воды сокрытого ручья» Цзы Бай (Гео)! Эта Молитва поможет Путешественникам получить ещё больше персонажей и оружия для усиления своего отряда!",
+      "publishedAt": "2026-11-19T08:00:07Z",
+      "bannerType": "weapon"
+    },
+    {
+      "id": "1f8cf7c8eae7b823",
+      "kind": "banner",
+      "name": "Names Forged Beneath Blazing Skies - Chronicled Wish Banner",
+      "nameEn": "Names Forged Beneath Blazing Skies - Chronicled Wish Banner",
+      "nameRu": "Names Forged Beneath Blazing Skies - Chronicled Wish Banner",
+      "originalName": "Names Forged Beneath Blazing Skies - Chronicled Wish Banner",
+      "startTime": "2026-11-24T10:00:00Z",
+      "endTime": "2026-12-15T06:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47494924",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Names%20Forged%20Beneath%20Blazing%20Skies%201.png",
+      "officialPostId": "47494924",
+      "officialTitle": "События Молитв версии 7.2 - Выпуск II",
+      "description": "Молитва «Гармония изобилия»: повышен шанс получить персонажа «Быстротечные воды сокрытого ручья» Цзы Бай (Гео)! Эта Молитва поможет Путешественникам получить ещё больше персонажей и оружия для усиления своего отряда!",
+      "publishedAt": "2026-11-19T08:00:07Z",
+      "bannerType": "character"
+    },
+    {
+      "id": "acbba43f210ace5f",
+      "kind": "challenge",
+      "name": "Stygian Onslaught",
+      "nameEn": "Stygian Onslaught",
+      "nameRu": "Мрачный натиск",
+      "originalName": "Stygian Onslaught",
+      "startTime": "2026-11-11T02:00:00Z",
+      "endTime": "2026-12-14T19:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальные объявления",
+          "url": "https://www.hoyolab.com/official/2/notices",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Stygian%20Onslaught.png"
+    },
+    {
+      "id": "918b81a999183f59",
+      "kind": "event",
+      "name": "Ley Line Overflow",
+      "nameEn": "Ley Line Overflow",
+      "nameRu": "Ley Line Overflow",
+      "originalName": "Ley Line Overflow",
+      "startTime": "2026-12-06T20:00:00Z",
+      "endTime": "2026-12-13T19:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47495002",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/leyline_overflow.jpg",
+      "officialPostId": "47495002",
+      "officialTitle": "Обзор событий версии 7.2 «Час погибели» - Выпуск II",
+      "description": "Привет, Путешественники! Давайте посмотрим, какие события проходят в этот период! Событие «Всеобщая оборона: Отпор», временное событие с наградами за выполнение задания Архонтов «Час погибели» и временное событие с наградами за исследование региона «Земля, где кристаллы словно лес» всё ещё продолжаются! Не забудьте забрать свои награды!",
+      "publishedAt": "2026-11-19T08:10:07Z"
+    },
+    {
+      "id": "286e30feb37d8768",
+      "kind": "event",
+      "name": "Battle Pass - Sacred Spirit Chronicle",
+      "nameEn": "Battle Pass - Sacred Spirit Chronicle",
+      "nameRu": "Battle Pass - Sacred Spirit Chronicle",
+      "originalName": "Battle Pass - Sacred Spirit Chronicle",
+      "startTime": "2026-11-03T22:00:00Z",
+      "endTime": "2026-12-13T19:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": true,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальные объявления",
+          "url": "https://www.hoyolab.com/official/2/notices",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Sacred%20Spirit%20Chronicle.webp"
+    },
     {
       "id": "47710161",
       "kind": "news",
@@ -916,6 +1112,30 @@
       "category": "info",
       "nameRu": "Демонстрация навыков персонажа: «Тень Зимнего дворца» Даника",
       "nameEn": "Character Skill Showcase — \"Winter Palace's Attendant Shadow\" Danica"
+    },
+    {
+      "id": "fab5364e200090d7",
+      "kind": "event",
+      "name": "Frames of Fierce Splendor",
+      "nameEn": "Frames of Fierce Splendor",
+      "nameRu": "Frames of Fierce Splendor",
+      "originalName": "Frames of Fierce Splendor",
+      "startTime": "2026-11-27T02:00:00Z",
+      "endTime": "2026-12-06T19:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47495002",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Frames%20of%20Fierce%20Splendor%20tmp.webp",
+      "officialPostId": "47495002",
+      "officialTitle": "Обзор событий версии 7.2 «Час погибели» - Выпуск II",
+      "description": "Привет, Путешественники! Давайте посмотрим, какие события проходят в этот период! Событие «Всеобщая оборона: Отпор», временное событие с наградами за выполнение задания Архонтов «Час погибели» и временное событие с наградами за исследование региона «Земля, где кристаллы словно лес» всё ещё продолжаются! Не забудьте забрать свои награды!",
+      "publishedAt": "2026-11-19T08:10:07Z"
     },
     {
       "id": "47695382",
@@ -1138,6 +1358,50 @@
       "nameEn": "Genshin Impact Version 7.3 Special Program Preview"
     },
     {
+      "id": "5d3192bfc6a1f428",
+      "kind": "challenge",
+      "name": "Imaginarium Theater",
+      "nameEn": "Imaginarium Theater",
+      "nameRu": "Театр «Воображариум»",
+      "originalName": "Imaginarium Theater",
+      "startTime": "2026-10-31T20:00:00Z",
+      "endTime": "2026-11-30T20:00:00Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальные объявления",
+          "url": "https://www.hoyolab.com/official/2/notices",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Imaginarium%20Theater%20tmp.png"
+    },
+    {
+      "id": "be9bf7e60422f014",
+      "kind": "event",
+      "name": "Stress Block Smashing Project",
+      "nameEn": "Stress Block Smashing Project",
+      "nameRu": "Stress Block Smashing Project",
+      "originalName": "Stress Block Smashing Project",
+      "startTime": "2026-11-20T02:00:00Z",
+      "endTime": "2026-11-29T19:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47482557",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Stress%20Block%20Smashing%20Project.png",
+      "officialPostId": "47482557",
+      "officialTitle": "Событие «План разрушения блоков давления»: Испытание по раскопкам",
+      "description": "〓 Награды события 〓 〓 Время события 〓 2026/11/20 10:00 - 2026/11/30 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Том VII. Глава VI: Вчерашний день с другого берега» и задание легенд «Сонный Тапир. Глава I».",
+      "publishedAt": "2026-11-18T04:00:05Z"
+    },
+    {
       "id": "47597059",
       "kind": "news",
       "name": "Путешествие к звёздам: Поэтическое вдохновение - Участвуйте и получайте Призматические кристаллы для Пёстрого сюрприза",
@@ -1216,6 +1480,72 @@
       "category": "info",
       "nameRu": "Событие «Хроника застывших теней»: Испытание по фотографированию",
       "nameEn": "\"Frames of Fierce Splendor\" Event: Photography Challenge"
+    },
+    {
+      "id": "aa3fa920a92811f3",
+      "kind": "banner",
+      "name": "Myriad Patterns Unfold - Mitya Banner",
+      "nameEn": "Myriad Patterns Unfold - Mitya Banner",
+      "nameRu": "Myriad Patterns Unfold - Mitya Banner",
+      "originalName": "Myriad Patterns Unfold - Mitya Banner",
+      "startTime": "2026-11-03T22:00:00Z",
+      "endTime": "2026-11-24T09:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": true,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47284168",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Myriad%20Patterns%20Unfold%201.png",
+      "officialPostId": "47284168",
+      "bannerType": "character"
+    },
+    {
+      "id": "4c8bb4f1594bc18e",
+      "kind": "banner",
+      "name": "Chanson of Many Waters - Furina Banner",
+      "nameEn": "Chanson of Many Waters - Furina Banner",
+      "nameRu": "Chanson of Many Waters - Furina Banner",
+      "originalName": "Chanson of Many Waters - Furina Banner",
+      "startTime": "2026-11-03T22:00:00Z",
+      "endTime": "2026-11-24T09:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": true,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47284168",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Chanson%20of%20Many%20Waters%205.png",
+      "officialPostId": "47284168",
+      "bannerType": "character"
+    },
+    {
+      "id": "b1c632c80bf8b242",
+      "kind": "banner",
+      "name": "Epitome Invocation - Weapon Banner",
+      "nameEn": "Epitome Invocation - Weapon Banner",
+      "nameRu": "Молитва воплощения божества — оружие",
+      "originalName": "Epitome Invocation - Weapon Banner",
+      "startTime": "2026-11-03T22:00:00Z",
+      "endTime": "2026-11-24T09:59:59Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": true,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47284168",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Epitome%20Invocation%20107.png",
+      "officialPostId": "47284168",
+      "bannerType": "weapon"
     },
     {
       "id": "47546919",
@@ -1421,6 +1751,26 @@
       "category": "info",
       "nameRu": "Genshin Impact | Картины Паймон 54 - Новый набор эмодзи!",
       "nameEn": "Genshin Impact ｜ Paimon's Paintings Set 54 Emojis Now Available!"
+    },
+    {
+      "id": "b0a394faaaea241c",
+      "kind": "challenge",
+      "name": "Spiral Abyss",
+      "nameEn": "Spiral Abyss",
+      "nameRu": "Витая Бездна",
+      "originalName": "Spiral Abyss",
+      "startTime": "2026-10-15T20:00:00Z",
+      "endTime": "2026-11-15T20:00:00Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальные объявления",
+          "url": "https://www.hoyolab.com/official/2/notices",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/spiral_abyss.jpg"
     },
     {
       "id": "47448142",
@@ -2656,6 +3006,36 @@
       "category": "notices",
       "nameRu": "Подробности обновления «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще»",
       "nameEn": "\"Song of the Welkin Moon: Segue - 'A Dance of Snowy Tides and Hoarfrost Groves'\": Version Luna I Update Details"
+    }
+  ],
+  "sources": [
+    {
+      "name": "HoYoLAB — официальные объявления и события",
+      "url": "https://www.hoyolab.com/official/2/notices",
+      "kind": "official"
+    }
+  ],
+  "sourceChecks": [
+    {
+      "name": "HoYoLAB official feed (notices)",
+      "ok": true,
+      "count": 50
+    },
+    {
+      "name": "HoYoLAB official feed (events)",
+      "ok": true,
+      "count": 50
+    },
+    {
+      "name": "HoYoLAB official feed (info)",
+      "ok": true,
+      "count": 50
+    },
+    {
+      "name": "Paimon.moe timeline",
+      "ok": true,
+      "count": 10,
+      "timeZone": "Asia Server (UTC+8), normalised to UTC"
     }
   ]
 }
