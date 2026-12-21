@@ -356,6 +356,11 @@
       img['icon-big']
     ].map(value=>({value,url:resolveImage(value)}))
       .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
+    const portraitCandidates=[
+      img.portrait,
+      registered.portrait
+    ].map(value=>({value,url:resolveImage(value)}))
+      .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
     const fallbacks=paimonKey?[
       'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/'+encodeURIComponent(paimonKey)+'.png'
     ]:[];
@@ -365,12 +370,7 @@
     );
     const verifiedFallbacks=fallbacks.map(value=>({value,url:resolveImage(value)}))
       .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
-    const portraitCandidates=[
-      img.portrait,
-      registered.portrait
-    ].map(value=>({value,url:resolveImage(value)}))
-      .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
-    return [...new Set(iconCandidates.concat(verifiedFallbacks,portraitCandidates))];
+    return [...new Set(iconCandidates.concat(portraitCandidates,verifiedFallbacks))];
   }
   function recentPortraitImage(row){
     const sources=recentPortraitSources(row);
