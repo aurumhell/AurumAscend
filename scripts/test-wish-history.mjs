@@ -311,6 +311,21 @@ assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.rank_type),['5','5'],
 assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.gacha_type),['400','400']);
 assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.item_id),['',''],
   'The rarity fallback must not invent Genshin item IDs when no reliable mapping exists.');
+const hardPityRegression = Core.summarize([
+  paimonWithNoUigfItemId.rows[0],
+  ...Array.from({length:89},(_,index)=>({
+    uid:'700000001',gacha_type:'400',
+    time:new Date(Date.UTC(2026,11,16,10,3,1+index)).toISOString().replace('T',' ').slice(0,19),
+    name:'Тестовое оружие '+index,item_type:'Weapon',rank_type:'3'
+  })),
+  paimonWithNoUigfItemId.rows[1]
+]);
+assert.equal(hardPityRegression.five,2,
+  'Paimon catalog rarity must ensure both 5-star pulls reset the character pity counter.');
+assert.equal(hardPityRegression.pulls.at(-1).pity5,90,
+  'Correct Paimon rarity metadata must prevent a false 91+ pity interval.');
+assert.ok(hardPityRegression.pulls.every(pull=>pull.pity5 == null || pull.pity5 <= 90),
+  'No correctly imported limited character-pool pity value may exceed the 90-pull hard pity.');
 assert.equal(paimonAccount.rows[3].gacha_type,'302');
 assert.equal(paimonAccount.rows[3].name,"Wolf's Gravestone");
 assert.equal(paimonAccount.rows[3].item_id,'12502');
