@@ -1520,8 +1520,11 @@
       return next;
     });
 
-    // Re-run the cross-source merge after filling IDs and Paimon identity. This
-    // matches both same-code duplicates and legacy 301/400 slot mismatches.
+    // The dated official banner archive can recover 301 vs 400 when old
+    // imports overwrote the original slot code. This also synchronizes aliases.
+    Core.reclassifyFeaturedEventCharacters(repaired,archiveRecords);
+
+    // Re-run the cross-source merge after filling IDs, pity and the dated slot.
     const merged = Core.mergeRows([],repaired,saved.uid);
     if (!changed && merged.length === saved.pulls.length) return false;
     saved = await persistHistory({...saved,pulls:merged});
