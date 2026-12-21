@@ -400,6 +400,12 @@ assert.deepEqual(
   ['74','75'],
   'Both same-second Furina pulls must preserve their distinct pity positions.'
 );
+const paimonPitySummary = Core.summarize(mergedAfterRealImportPath);
+assert.deepEqual(
+  paimonPitySummary.pulls.filter(row=>row.name==='Furina').map(row=>row.pity5).sort((a,b)=>a-b),
+  [74,75],
+  'The five-star summary must display each authoritative Paimon pity value, including two distinct same-second wishes.'
+);
 const enrichedThenApiRefresh = Core.mergeRows(mergedAfterRealImportPath,[
   {id:'900001',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:00:00',
    name:'Furina',item_type:'Character',rank_type:'5',item_id:'10000089',pity:''}
