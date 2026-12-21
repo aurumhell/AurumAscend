@@ -346,15 +346,19 @@
     // A Paimon row carries its item slug as source_item_key. That marker lets us
     // reconcile older records that were imported as 301 even when the real pull
     // belonged to banner 400. Require the exact item ID as an additional guard.
-    const hasPaimonIdentity = Boolean(sourceItemKey(previous) || sourceItemKey(incoming));
     const previousItemId = normalizeItemId(previous);
     const incomingItemId = normalizeItemId(incoming);
     const previousKey = sourceItemKey(previous);
     const incomingKey = sourceItemKey(incoming);
+    const isPaimonLike = row =>
+      Boolean(sourceItemKey(row) ||
+        (!text(row?.id || row?.wish_id) &&
+          text(row?.pity ?? row?.pityCounter ?? row?.pity_counter)));
     if (previousItemId && incomingItemId && previousItemId !== incomingItemId) return false;
     return Boolean(
       previousKey && incomingKey && previousKey === incomingKey ||
-      hasPaimonIdentity && previousItemId && incomingItemId && previousItemId === incomingItemId
+      (isPaimonLike(previous) || isPaimonLike(incoming)) &&
+        previousItemId && incomingItemId && previousItemId === incomingItemId
     );
   }
 
