@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T10:47:35Z",
+  "generatedAt": "2026-12-21T10:48:22Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -209,6 +209,9 @@
       ],
       "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Darkest%20Night%20Turns%20to%20Dawn%201.png",
       "officialPostId": "47788145",
+      "officialTitle": "События Молитв версии 7.3 - Выпуск I",
+      "description": "Молитва «На смену ночи придёт рассвет»: повышен шанс получить персонажа «Возрождение морозного венца» Анастасия (Крио)! Эта Молитва поможет Путешественникам получить ещё больше персонажей и оружия для усиления своего отряда!",
+      "publishedAt": "2026-12-14T04:00:06Z",
       "bannerType": "character"
     },
     {
@@ -236,6 +239,9 @@
       ],
       "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/In%20the%20Pale%20Stars%20Service%201.png",
       "officialPostId": "47788145",
+      "officialTitle": "События Молитв версии 7.3 - Выпуск I",
+      "description": "Молитва «На смену ночи придёт рассвет»: повышен шанс получить персонажа «Возрождение морозного венца» Анастасия (Крио)! Эта Молитва поможет Путешественникам получить ещё больше персонажей и оружия для усиления своего отряда!",
+      "publishedAt": "2026-12-14T04:00:06Z",
       "bannerType": "character"
     },
     {
@@ -263,6 +269,9 @@
       ],
       "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Epitome%20Invocation%20109.png",
       "officialPostId": "47788145",
+      "officialTitle": "События Молитв версии 7.3 - Выпуск I",
+      "description": "Молитва «На смену ночи придёт рассвет»: повышен шанс получить персонажа «Возрождение морозного венца» Анастасия (Крио)! Эта Молитва поможет Путешественникам получить ещё больше персонажей и оружия для усиления своего отряда!",
+      "publishedAt": "2026-12-14T04:00:06Z",
       "bannerType": "weapon"
     }
   ],
@@ -271,622 +280,2385 @@
       "id": "47893012",
       "kind": "news",
       "name": "Событие «Мрачный натиск»: Испытание флуктуаций артерий земли",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47893012",
           "kind": "official"
         }
       ],
       "description": "〓 Награды события 〓 〓 Время события 〓 Общее время события: 2026/12/23 10:00 - 2027/01/26 03:59 Всплеск флуктуаций: 2026/12/23 10:00 - 2027/01/02 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Опасная тропа».",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/18/a3ccca92b488195769b13f30e3784664_4899637533056257805.jpg",
       "publishedAt": "2026-12-21T04:00:04Z",
       "typeName": "info",
-      "officialPostId": "47893012"
+      "officialPostId": "47893012",
+      "category": "info",
+      "nameRu": "Событие «Мрачный натиск»: Испытание флуктуаций артерий земли",
+      "nameEn": "Stygian Onslaught Event: Disturbance-affected Ley Line challenges"
     },
     {
       "id": "47882741",
       "kind": "news",
       "name": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47882741",
           "kind": "official"
         }
       ],
       "description": "Нажмите, чтобы сохранить обои! Участвуйте в событии и выигрывайте Камни Истока >>",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/18/0/6351361b5d47b78c6a2d944843fa54d8_1024682780304994984.webp",
       "publishedAt": "2026-12-20T07:00:03Z",
       "typeName": "info",
-      "officialPostId": "47882741"
+      "officialPostId": "47882741",
+      "category": "info",
+      "nameRu": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
+      "nameEn": "\"Winter Nears Its End\" Web Event-Exclusive Wallpapers Now Available"
     },
     {
       "id": "47881218",
       "kind": "news",
       "name": "«Эта любовь... И правда, всё это время она была моей». - Воспоминания Ледяной Царицы",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47881218",
           "kind": "official"
         }
       ],
       "description": "Одни лишь слова о любви неизбежно вызывают ощущение, что вся эта любовь - не более чем фантазия. Идёт ли эта любовь к одному уголку рядом с тобой или простирается на весь огромный мир? Любовь в действии всегда даётся куда труднее, чем любовь в воображении.",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/18/0/f6b2e2993c4073d05b926c14fb7ee220_8044241049458911304.jpeg",
       "publishedAt": "2026-12-20T04:00:04Z",
       "typeName": "info",
-      "officialPostId": "47881218"
+      "officialPostId": "47881218",
+      "category": "info",
+      "nameRu": "«Эта любовь... И правда, всё это время она была моей». - Воспоминания Ледяной Царицы",
+      "nameEn": "\"This love... all along, it was mine.\" | The Tsaritsa's Recollection"
     },
     {
       "id": "47857299",
       "kind": "news",
       "name": "Открыт конкурс колонки талантов версии 7.3. Делитесь идеями по уровням и выигрывайте награды!",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47857299",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47313870",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46800042",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46243924",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45677715",
           "kind": "official"
         }
       ],
       "description": "Привет, Путешественники! Версия 7.3 уже доступна. Делитесь идеями по уровням и выигрывайте Камни Истока и Ядра арканы! Время события 18.12.2026 - 26.01.2027 23:59 (UTC+8) Результаты: список победителей появится в посте с этим событием после 14.02.2027",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/18/2c46ede109309f36d49517d7ba0ce2c5_4141979221430922415.jpg",
-      "publishedAt": "2026-12-18T09:00:08Z",
-      "typeName": "event",
-      "officialPostId": "47857299"
+      "publishedAt": "2026-12-18T09:00:07Z",
+      "typeName": "events",
+      "officialPostId": "47857299",
+      "category": "events",
+      "nameRu": "Открыт конкурс колонки талантов версии 7.3. Делитесь идеями по уровням и выигрывайте награды!",
+      "nameEn": "The Version 7.3 Genius Column Submission Event Begins! Share Your Stage Insights to Win Handsome Rewards!"
     },
     {
       "id": "47820217",
       "kind": "news",
       "name": "V7.3 Известные проблемы и обновления",
-      "sourceName": "HoYoLAB feed mirror — notices",
+      "sourceName": "HoYoLAB — notices",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/47820217",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/47312224",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/46794217",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/46236390",
           "kind": "official"
         }
       ],
       "description": "Дорогие Путешественники! Чтобы ваш игровой опыт стал ещё более приятным, разработчики непрерывно исправляют ошибки, оптимизируют и улучшают игру на основе ваших отзывов. 〓 Известные проблемы 〓 1.После выхода версии 7.3 на некоторых устройствах Vivo при запуске игры могут возникать чёрные полосы по краям экрана. Если вы столкнулись с этой проблемой, проведите пальцем от левого края экрана к центру, чтобы открыть боковую панель игры. В разделе «Игровые инструменты → Сверхвысокое разрешение в играх» выберите «Исходное качество изображения». Это временно исправит ошибку. Боковую панель игры можно включить в системных настройках устройства в разделе «Ультраигровой режим».",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/16/5bd2e493a021a73f832fb12d6c99ceab_2704410260244085886.webp",
       "publishedAt": "2026-12-16T09:05:03Z",
-      "typeName": "notice",
-      "officialPostId": "47820217"
+      "typeName": "notices",
+      "officialPostId": "47820217",
+      "category": "notices",
+      "nameRu": "V7.3 Известные проблемы и обновления",
+      "nameEn": "V7.3 Known Issues & Update"
     },
     {
       "id": "47811503",
       "kind": "news",
       "name": "Ради нового мира, который никогда не будет предан богами",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47811503",
           "kind": "official"
         }
       ],
       "description": "«Сбрось оковы, именуемые проклятием, и встреть незапятнанный рассвет». Задания Архонтов «Том VII: Навстречу чистому рассвету» и «Мир, который она так любит» доступны.",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/14/0/b7c76c59a1ec22dd117bd7a7d9fce01e_1107995921029842155.jpeg",
       "publishedAt": "2026-12-16T04:05:06Z",
       "typeName": "info",
-      "officialPostId": "47811503"
+      "officialPostId": "47811503",
+      "category": "info",
+      "nameRu": "Ради нового мира, который никогда не будет предан богами",
+      "nameEn": "For a New World Never Forsaken by Gods"
     },
     {
       "id": "47811355",
       "kind": "news",
       "name": "Событие «Исследование расхождений»: Испытание по проверке различий",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47811355",
           "kind": "official"
         }
       ],
       "description": "〓 Награды события 〓 〓 Время события 〓 2026/12/18 10:00 - 2026/12/28 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Том VII. Глава VIII: Мир, который она так любит» и задание мира «Давно провалившаяся Технология распознавания преступников».",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/14/c076da24bd084b3272341f67f886254f_9176919891720557188.jpg",
       "publishedAt": "2026-12-16T04:00:07Z",
       "typeName": "info",
-      "officialPostId": "47811355"
+      "officialPostId": "47811355",
+      "category": "info",
+      "nameRu": "Событие «Исследование расхождений»: Испытание по проверке различий",
+      "nameEn": "\"A Study in Divergence\" Event: Difference Check Challenge"
     },
     {
       "id": "47811352",
       "kind": "news",
       "name": "Временное браузерное событие «Зима подходит к концу» началось!",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47811352",
           "kind": "official"
         }
       ],
       "description": ">> Принять участие << 〓 Время события 〓 16.12.2026 - 29.12.2026 23:59:59 (UTC+8) * Когда событие завершится, неполученные награды забрать будет невозможно. Постарайтесь забрать их вовремя. 〓 Условия участия 〓",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/15/0/349aeef5e01ac76de99d8a3d3da91f1f_5202960584180553251.jpeg",
-      "publishedAt": "2026-12-16T04:00:06Z",
-      "typeName": "event",
-      "officialPostId": "47811352"
+      "publishedAt": "2026-12-16T04:00:05Z",
+      "typeName": "events",
+      "officialPostId": "47811352",
+      "category": "events",
+      "nameRu": "Временное браузерное событие «Зима подходит к концу» началось!",
+      "nameEn": "The new limited-time web event \"Winter Nears Its End\" is now available"
     },
     {
       "id": "47808675",
       "kind": "news",
       "name": "Событие Центра пополнения HoYoverse версии 7.3: Поделитесь и получите шанс выиграть Камни Истока - Выпуск I",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47808675",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47546927",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/47307205",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/47066240",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46792780",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46533710",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46236984",
           "kind": "official"
         }
       ],
       "description": "Olah! Привет, Путешественники! Центр пополнения HoYoverse версии 7.3 Genshin Impact уже доступен! Перейдите в центр пополнения и получите 300 Камней Истока при первом пополнении с начала версии «Луна VI»! Также доступен",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/15/f4515d23e2fd105229a17dbe904a57f0_9197303734349323116.jpg",
       "publishedAt": "2026-12-16T02:00:11Z",
-      "typeName": "event",
-      "officialPostId": "47808675"
+      "typeName": "events",
+      "officialPostId": "47808675",
+      "category": "events",
+      "nameRu": "Событие Центра пополнения HoYoverse версии 7.3: Поделитесь и получите шанс выиграть Камни Истока - Выпуск I",
+      "nameEn": "Version 7.3 Share HoYoverse Top-Up Center Event: Win Primogems, Phase 1"
     },
     {
       "id": "47808674",
       "kind": "news",
       "name": "Камни Истока в награду: Выиграйте Камни Истока в тематическом обсуждении Анастасии и Даники!",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47808674",
           "kind": "official"
         }
       ],
       "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Анастасия В Снежной растёт цветок под названием морозник. Как бы люто ни бушевала метель, он всегда расцветает в свой срок. Веснушка рассказала мне, что на языке цветов он означает стойкость и неугасимую надежду. Какое точное описание. Ведь там, где землю покрывают снег и иней, следующей весной травы и деревья часто растут ещё пышнее. Есть ли цветок, который занимает особое место в вашем сердце? Поделитесь с её величеством Царицей!",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/15/44773d996df7f4a4e6984fd9460aeb0a_7502032642734304103.jpg",
-      "publishedAt": "2026-12-16T02:00:08Z",
-      "typeName": "event",
-      "officialPostId": "47808674"
+      "publishedAt": "2026-12-16T02:00:07Z",
+      "typeName": "events",
+      "officialPostId": "47808674",
+      "category": "events",
+      "nameRu": "Камни Истока в награду: Выиграйте Камни Истока в тематическом обсуждении Анастасии и Даники!",
+      "nameEn": "Primogem Rewards: Participate in Anastasya and Danica's Topic Discussions and Earn Primogems"
     },
     {
       "id": "47808673",
       "kind": "news",
       "name": "Обновление и исправления редактора и «Милиастра Сэндбокс» (Miliastra Sandbox) версии 7.3",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47808673",
           "kind": "official"
         }
       ],
       "description": "Дорогие авторы уровней (создатели)! Чтобы обеспечить создателям плавный рабочий процесс и улучшить творческий опыт, команда разработчиков продолжит улучшать редактор и «Милиастра Сэндбокс» (Miliastra Sandbox) на основе ваших ценных отзывов.",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/14/92b8be25ba0ec5823fb73d2f119a4157_7203373632817591655.jpg",
       "publishedAt": "2026-12-16T02:00:04Z",
       "typeName": "info",
-      "officialPostId": "47808673"
+      "officialPostId": "47808673",
+      "category": "info",
+      "nameRu": "Обновление и исправления редактора и «Милиастра Сэндбокс» (Miliastra Sandbox) версии 7.3",
+      "nameEn": "Version 7.3 - Editor and Miliastra Sandbox Update and Fix Notes"
     },
     {
       "id": "47807626",
       "kind": "news",
       "name": "Подробности обновления версии 7.3 «Мир, который она так любит»",
-      "sourceName": "HoYoLAB feed mirror — notices",
+      "sourceName": "HoYoLAB — notices",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/47807626",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47788213",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47725768",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47722989",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47663960",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47663783",
           "kind": "official"
         }
       ],
       "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии 7.3 «Мир, который она так любит» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/12/16 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии 7.3. Компенсация за исправление ошибок: Путешественники, достигшие Ранга приключений 5 и выше до 2",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/15/0/af106b629041f659139823379ea72d60_6005488556519982348.png",
       "publishedAt": "2026-12-15T23:00:06Z",
-      "typeName": "notice",
-      "officialPostId": "47807626"
+      "typeName": "notices",
+      "officialPostId": "47807626",
+      "category": "notices",
+      "nameRu": "Подробности обновления версии 7.3 «Мир, который она так любит»",
+      "nameEn": "Version 7.3 \"The World She Loves\" Update Details"
     },
     {
       "id": "47800870",
       "kind": "news",
       "name": "Сезон состязаний: Объявление начала сезона",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47800870",
           "kind": "official"
         }
       ],
       "description": "〓 Время сезона 〓 Период подготовки: после обновления до версии 7.3 - 2026/12/17 09:59 Период игры: 2026/12/17 10:00 - 2027/01/26 03:59 Период демонстрации: 2027/01/26 04:00 - завершение версии 7.3 〓 Условия участия 〓",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/14/4781f7ea0fd30ec0fca8908af78c9cdb_9067760197658233252.jpg",
       "publishedAt": "2026-12-15T09:00:04Z",
       "typeName": "info",
-      "officialPostId": "47800870"
+      "officialPostId": "47800870",
+      "category": "info",
+      "nameRu": "Сезон состязаний: Объявление начала сезона",
+      "nameEn": "\"Contest Season\" Season Opening Announcement"
     },
     {
       "id": "47800507",
       "kind": "news",
       "name": "Изысканные наряды: Безграничная отвага - Участвуйте и получите комплект образа Манекена «Ледяной клинок» на выбор",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47800507",
           "kind": "official"
         }
       ],
       "description": "〓 Время события 〓 После обновления до версии 7.3 - 2027/01/27 05:59 〓 Награды события 〓 Комплект образа Манекена «Ледяной клинок» на выбор, Жеоды воссоздания 〓 Условия участия 〓 Пробудить Манекена Астрального предела",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/14/596da88bef7a0a4bfbb76395156be159_8983662761454083421.jpg",
       "publishedAt": "2026-12-15T08:00:07Z",
       "typeName": "info",
-      "officialPostId": "47800507"
+      "officialPostId": "47800507",
+      "category": "info",
+      "nameRu": "Изысканные наряды: Безграничная отвага - Участвуйте и получите комплект образа Манекена «Ледяной клинок» на выбор",
+      "nameEn": "Participate in \"Raiment Collection: Valor Unbound\" to Obtain the \"Frostline Carver\" Manekin Cosmetics Set of Your Choice"
     },
     {
       "id": "47800254",
       "kind": "news",
       "name": "Сокровище пределов: Сияние облаков в тумане - Доступны новые образы Манекенов!",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47800254",
           "kind": "official"
         }
       ],
       "description": "〓Время Оды〓 После выхода обновления 7.3 - 2027/01/26 14:59 〓 Описание Оды 〓 ● Во время события в Оде события образов - 2 будут представлены эксклюзивный легендарный (5★) образ «Заоблачное великолепие», а также элитные (4★) образы «Божественный расчёт», «Накал эмоций» и «Кап-кап, ква-ква»! ● Во время события при получении легендарного (5★) образа «Заоблачное великолепие» для Манекена одного и того же пола во 2-й раз (неважно, каким способом: выиграли в Оде, приобрели в магазине или получили в подарок) откроется соответствующий эффект возвышения «Заоблачное великолепие: Пылающее сияние». ※ Правила текущей Оды события - 2 остаются такими же, как и в прошедших. Хотите узнать об Одах больше? Нажм",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/14/9ca92b526f9536aee76ff71bad334416_3007456282908871556.jpg",
       "publishedAt": "2026-12-15T07:30:06Z",
       "typeName": "info",
-      "officialPostId": "47800254"
+      "officialPostId": "47800254",
+      "category": "info",
+      "nameRu": "Сокровище пределов: Сияние облаков в тумане - Доступны новые образы Манекенов!",
+      "nameEn": "\"Wonderland Treasures: Cloudglow in the Drifting Mist\" – Manekin Cosmetics Now Available"
     },
     {
       "id": "47800063",
       "kind": "news",
       "name": "Сокровище пределов: Тактическое состязание - Доступны новые образы Манекенов!",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47800063",
           "kind": "official"
         }
       ],
       "description": "Во время этого события вы сможете получить желаемые образы Манекенов в Оде «Тактическое состязание», Летописи состязаний или Астральном магазине. Проходите популярные пределы, экипировав новые комплекты или пробные плащи, и вы сможете получить 60 Камней Истока!",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/14/ffb3090325a77972cf8ca82aa5aa447a_6269401295767820086.jpg",
       "publishedAt": "2026-12-15T07:00:05Z",
       "typeName": "info",
-      "officialPostId": "47800063"
+      "officialPostId": "47800063",
+      "category": "info",
+      "nameRu": "Сокровище пределов: Тактическое состязание - Доступны новые образы Манекенов!",
+      "nameEn": "\"Wonderland Treasures: A Game of Formation and Finesse\" – New Manekin Cosmetics Now Available"
     },
     {
       "id": "47798916",
       "kind": "news",
       "name": "«Кружение якорного клинка» Даника - Трейлер персонажа | Genshin Impact",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47798916",
           "kind": "official"
         }
       ],
       "description": "Помехи могут прийти откуда угодно: от противников, от окружения и даже... от союзников. Подними клинок и смети их все разом.",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/15/0/6ae9220874324a644830c2a5ba525b8e_3281336221317767511.jpeg",
       "publishedAt": "2026-12-15T04:00:05Z",
       "typeName": "info",
-      "officialPostId": "47798916"
+      "officialPostId": "47798916",
+      "category": "info",
+      "nameRu": "«Кружение якорного клинка» Даника - Трейлер персонажа | Genshin Impact",
+      "nameEn": "Character Trailer - \"Danica: Whirling Anchorblade\" | Genshin Impact"
     },
     {
       "id": "47788140",
       "kind": "news",
       "name": "«Рассвет» Анастасия - Трейлер персонажа | Genshin Impact",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47788140",
           "kind": "official"
         }
       ],
       "description": "О ночь! Привычная к бескрайней горькой тишине, помнишь ли ты свет Полярной звезды?",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/14/0/34b3cc38fb5e49aabe9579894d016c01_3493898229208226161.jpeg",
       "publishedAt": "2026-12-14T04:00:05Z",
       "typeName": "info",
-      "officialPostId": "47788140"
+      "officialPostId": "47788140",
+      "category": "info",
+      "nameRu": "«Рассвет» Анастасия - Трейлер персонажа | Genshin Impact",
+      "nameEn": "Character Trailer - \"Anastasya: Dawnbreak\" | Genshin Impact"
     },
     {
       "id": "47788141",
       "kind": "news",
       "name": "Описание задания мира «Самосовершенствование придворной горничной»",
-      "sourceName": "HoYoLAB feed mirror — info",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — info",
+          "name": "HoYoLAB — info",
           "url": "https://www.hoyolab.com/article/47788141",
           "kind": "official"
         }
       ],
       "description": "Достигнув необходимого Ранга приключений и выполнив предварительные условия, вы автоматически получите задание мира «Самосовершенствование придворной горничной». Выполнение задания «Самосовершенствование придворной горничной» принесёт особенные награды: «Маленький подарок для Даники» и рецепт «хрустящий ягодный рулет» ※ С помощью «Маленького подарка для Даники» можно сменить украшение для волос Даники на другое.",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/10/7dd8416938de2658f73f4e97f5020959_1001408948145659001.jpg",
       "publishedAt": "2026-12-14T04:00:05Z",
       "typeName": "info",
-      "officialPostId": "47788141"
+      "officialPostId": "47788141",
+      "category": "info",
+      "nameRu": "Описание задания мира «Самосовершенствование придворной горничной»",
+      "nameEn": "\"Palace Maid's Discipline\" World Quest Overview"
+    },
+    {
+      "id": "47788143",
+      "kind": "news",
+      "name": "Священный призыв семерых: В пламени горна - Битва умов",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47788143",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Награды события 〓 〓 Время события 〓 Доступно в течение всей версии 7.3 〓 Условия участия 〓 Ранг приключений 32 и выше Выполнить задание Архонтов «Пролог: Акт III. Песнь о драконьей свободе» Выполнить задание мира «Поле битвы дайсов, карт и котов»",
+      "publishedAt": "2026-12-14T04:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47788143",
+      "category": "info",
+      "nameRu": "Священный призыв семерых: В пламени горна - Битва умов",
+      "nameEn": "\"Genius Invokation TCG\" The Forge Realm's Temper: Game of Wits"
     },
     {
       "id": "47787792",
       "kind": "news",
       "name": "Технические работы в связи с выходом версии 7.3",
-      "sourceName": "HoYoLAB feed mirror — notices",
+      "sourceName": "HoYoLAB — notices",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/47787792",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/47283828",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/46771203",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/46208157",
           "kind": "official"
         }
       ],
       "description": "Дорогой Путешественник! Команда разработчиков планирует 2026/12/16 06:00 (UTC+8) начать технические работы по обновлению. После завершения работ игра будет обновлена до новой версии 7.3 «Мир, который она так любит». Предзагрузка версии 7.3 уже доступна. Вы можете заранее скачать часть ресурсов, чтобы быстрее войти в игру после завершения технических работ по обновлению версии. Согласно официальным требованиям Apple App Store, после обновления до версии 7.3 минимальная поддерживаемая версия системы на устройствах iOS будет изменена с iOS 14 на iOS 15. Остальные системные требования остаются без изменений.",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/11/0/695f172546c3cde0896a05296ff00c6e_3651958129087149636.jpeg",
       "publishedAt": "2026-12-14T03:10:06Z",
-      "typeName": "notice",
-      "officialPostId": "47787792"
+      "typeName": "notices",
+      "officialPostId": "47787792",
+      "category": "notices",
+      "nameRu": "Технические работы в связи с выходом версии 7.3",
+      "nameEn": "Version 7.3 Update Maintenance Preview"
+    },
+    {
+      "id": "47757008",
+      "kind": "news",
+      "name": "Провидение доступно познанию, а судьбоносный час близок",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47757008",
+          "kind": "official"
+        }
+      ],
+      "publishedAt": "2026-12-11T10:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47757008",
+      "category": "info",
+      "nameRu": "Провидение доступно познанию, а судьбоносный час близок",
+      "nameEn": "Fate can be divined, and fortune draws near."
+    },
+    {
+      "id": "47754103",
+      "kind": "news",
+      "name": "Неужели нашлось нечто, способное вывести из равновесия даже невозмутимую старшую горничную Данику? Что же это могло быть?..",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47754103",
+          "kind": "official"
+        }
+      ],
+      "description": "Для Даники, старшей горничной Заполярного дворца, главное правило - всё должно быть идеально! Кого бы ей ни довелось принимать и какие бы трудности ни возникали, она всегда сохраняет невозмутимость и с блеском справляется с любыми задачами.",
+      "publishedAt": "2026-12-11T04:10:05Z",
+      "typeName": "info",
+      "officialPostId": "47754103",
+      "category": "info",
+      "nameRu": "Неужели нашлось нечто, способное вывести из равновесия даже невозмутимую старшую горничную Данику? Что же это могло быть?..",
+      "nameEn": "What Could Possibly Fluster the Ever-Composed Head Maid Danica...?"
+    },
+    {
+      "id": "47743976",
+      "kind": "news",
+      "name": "«Ночной покой» Анастасия - Истории персонажей | Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47743976",
+          "kind": "official"
+        }
+      ],
+      "description": "Полярная ночь, словно застывший лёд, преломляет лучи далёкого рассвета. Она дарит ночной покой всем, кто скитается меж стужей и ненавистью.",
+      "publishedAt": "2026-12-10T04:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47743976",
+      "category": "info",
+      "nameRu": "«Ночной покой» Анастасия - Истории персонажей | Genshin Impact",
+      "nameEn": "Character Teaser - \"Anastasya: A Night of Peaceful Slumber\" | Genshin Impact"
+    },
+    {
+      "id": "47733884",
+      "kind": "news",
+      "name": "«Море ледяных пиков» Даника - Истории персонажей | Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47733884",
+          "kind": "official"
+        }
+      ],
+      "description": "Преодолев страх, чувство собственной незначительности и растерянность, люди за свою недолгую жизнь обретают прочную опору. Устремив взгляд к далёкой мечте, они вновь выходят навстречу бурям.",
+      "publishedAt": "2026-12-09T04:00:06Z",
+      "typeName": "info",
+      "officialPostId": "47733884",
+      "category": "info",
+      "nameRu": "«Море ледяных пиков» Даника - Истории персонажей | Genshin Impact",
+      "nameEn": "Character Teaser - \"Danica: Sea of Ice and Steel\" | Genshin Impact"
+    },
+    {
+      "id": "47723023",
+      "kind": "news",
+      "name": "Эксклюзивные обои календаря событий версии 7.3 уже доступны!",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47723023",
+          "kind": "official"
+        }
+      ],
+      "description": "Нажмите, чтобы сохранить обои!",
+      "publishedAt": "2026-12-08T04:10:06Z",
+      "typeName": "info",
+      "officialPostId": "47723023",
+      "category": "info",
+      "nameRu": "Эксклюзивные обои календаря событий версии 7.3 уже доступны!",
+      "nameEn": "The Version 7.3 Event Calendar exclusive wallpaper is now available!"
+    },
+    {
+      "id": "47710161",
+      "kind": "news",
+      "name": "Демонстрация навыков персонажа: «Тень Зимнего дворца» Даника",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47710161",
+          "kind": "official"
+        }
+      ],
+      "description": "Даника - старшая горничная, преданная своему долгу и заботливо опекающая компаньонов. В критический момент она может показать себя во всей красе и устранить любые препятствия. Молитва события «Обряд во имя Бледной звезды» откроется после выхода версии 7.3 16 декабря. Шанс получить «Тень Зимнего дворца» Данику (Электро) значительно возрастёт!",
+      "publishedAt": "2026-12-07T04:00:09Z",
+      "typeName": "info",
+      "officialPostId": "47710161",
+      "category": "info",
+      "nameRu": "Демонстрация навыков персонажа: «Тень Зимнего дворца» Даника",
+      "nameEn": "Character Skill Showcase — \"Winter Palace's Attendant Shadow\" Danica"
+    },
+    {
+      "id": "47695382",
+      "kind": "news",
+      "name": "Демонстрация навыков персонажа: «Возрождение морозного венца» Анастасия",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47695382",
+          "kind": "official"
+        }
+      ],
+      "description": "«Моя государыня, моя суровая Царица...» Те, кто разделил с тобой лютый холод, следуют за тобой к концу долгой ночи... Рассвет склонится перед тобой. Молитва события «На смену ночи придёт рассвет» откроется после выхода версии 7.3 16 декабря. Шанс получить Анастасию будет значительно повышен!",
+      "publishedAt": "2026-12-06T04:00:09Z",
+      "typeName": "info",
+      "officialPostId": "47695382",
+      "category": "info",
+      "nameRu": "Демонстрация навыков персонажа: «Возрождение морозного венца» Анастасия",
+      "nameEn": "Character Skill Showcase — \"Frostcrown Revival\" Anastasya"
+    },
+    {
+      "id": "47682678",
+      "kind": "news",
+      "name": "Её «оковы», её «любовь»: Истории Анастасии",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47682678",
+          "kind": "official"
+        }
+      ],
+      "description": "Говорят, в глазах Царицы отражается каждая пядь промёрзшей земли Снежной... Царица всегда должна принимать единственно верные решения, пусть даже со стороны они кажутся жестокими и беспощадными. Но те из её подданных, кто продолжает к ней тянуться, видят, что каждое её решение продиктовано нежностью и теплотой.",
+      "publishedAt": "2026-12-05T10:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47682678",
+      "category": "info",
+      "nameRu": "Её «оковы», её «любовь»: Истории Анастасии",
+      "nameEn": "Her Chains, Her Love — Anecdotes of Anastasya"
+    },
+    {
+      "id": "47665080",
+      "kind": "news",
+      "name": "Календарь событий версии 7.3",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47665080",
+          "kind": "official"
+        }
+      ],
+      "description": "Нажмите на изображение, чтобы узнать о текущих наградах версии",
+      "publishedAt": "2026-12-04T13:30:03Z",
+      "typeName": "info",
+      "officialPostId": "47665080",
+      "category": "info",
+      "nameRu": "Календарь событий версии 7.3",
+      "nameEn": "Version 7.3 Event Calendar"
     },
     {
       "id": "47663312",
       "kind": "news",
       "name": "Сайт Genshin Impact: Воспоминания о Тейвате уже доступен!",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47663312",
           "kind": "official"
         }
       ],
       "description": ">> Принять участие << «Тейват в миниатюре» - памятный альбом, в котором собраны впечатления и истории команды разработчиков, накопленные за всё время пути. Мы приглашаем каждого Путешественника вместе с нами оставить свой след в летописи Тейвата. ● Галерея воспоминаний уже открыта, пока в ней представлены две главы: «Путешественник» и «Паймон». Остальные главы со временем будут открываться бесплатно одна за другой - следите за обновлениями.",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/03/0/b13652c04d554a58ce941046bd946dc2_6529752169583237890.jpeg",
       "publishedAt": "2026-12-04T12:30:06Z",
-      "typeName": "event",
-      "officialPostId": "47663312"
+      "typeName": "events",
+      "officialPostId": "47663312",
+      "category": "events",
+      "nameRu": "Сайт Genshin Impact: Воспоминания о Тейвате уже доступен!",
+      "nameEn": "Genshin Impact · Memories of Teyvat is now live!"
     },
     {
       "id": "47662629",
       "kind": "news",
       "name": "Обсуждение версии 7.3! Переплетающиеся судьбы ×500 в подарок!",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47662629",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/47175933",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46659242",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46076842",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45507794",
           "kind": "official"
         }
       ],
       "description": "Olah! Привет, Путешественники! Скоро выходит новая версия! Давайте обсудим, что нас ожидает! Способ участия №1: Обсуждение версии После начала специального стрима версии 7.3 поделитесь в комментариях вашими скриншотами и мыслями о самых ярких моментах стрима. Награды события",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/04/ae654575a4a39608543cad0358745fa2_3411016003920012843.jpg",
       "publishedAt": "2026-12-04T11:55:05Z",
-      "typeName": "event",
-      "officialPostId": "47662629"
+      "typeName": "events",
+      "officialPostId": "47662629",
+      "category": "events",
+      "nameRu": "Обсуждение версии 7.3! Переплетающиеся судьбы ×500 в подарок!",
+      "nameEn": "Version 7.3 Preview Discussion Room! Intertwined Fate ×500 Giveaway!"
     },
     {
       "id": "47660807",
       "kind": "news",
       "name": "Участвуйте в событии и получите шанс выиграть Переплетающиеся судьбы ×10!",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47660807",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/47174982",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46657762",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46075115",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45506617",
           "kind": "official"
         }
       ],
-      "description": "Привет, Путешественники! Специальный стрим версии 7.3 пройдёт 04.12.2026 в 15:00 (UTC+3)! > > > Twitch < < < > > > YouTube < < < Из этого стрима вы узнаете подробности сюжета и больше информации о новой версии. Вас также ждут промокоды и другие награды! Скоро увидимся, Путешественники!",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/04/0cb1e9783003b2e09ac8e3fff2146901_4230735372854064297.jpg",
-      "publishedAt": "2026-12-04T10:07:44Z",
-      "typeName": "event",
-      "officialPostId": "47660807"
+      "description": "Привет, Путешественники! Специальный стрим версии 7.3 пройдёт 04.12.2026 в 15:00 (UTC+3)! > > > Twitch > > YouTube < < < Из этого стрима вы узнаете подробности сюжета и больше информации о новой версии. Вас также ждут промокоды и другие награды! Скоро увидимся, Путешественники!",
+      "publishedAt": "2026-12-04T10:07:43Z",
+      "typeName": "events",
+      "officialPostId": "47660807",
+      "category": "events",
+      "nameRu": "Участвуйте в событии и получите шанс выиграть Переплетающиеся судьбы ×10!",
+      "nameEn": "Take part in the event and get a chance to win Intertwined Fate ×10!"
     },
     {
       "id": "47654973",
       "kind": "news",
       "name": "Временное браузерное событие «Долгая ночь» началось",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47654973",
           "kind": "official"
         }
       ],
       "description": ">> Принять участие << 〓 Время события 〓 04.12.2026 - 15.12.2026 23:59 (UTC+8) * Когда событие завершится, неполученные награды забрать будет невозможно. Постарайтесь забрать их вовремя. 〓 Условия участия 〓",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/12/03/0/6dfd27c91b965c0c08868f0e62f76696_5306256906587888244.jpeg",
-      "publishedAt": "2026-12-04T04:00:07Z",
-      "typeName": "event",
-      "officialPostId": "47654973"
+      "publishedAt": "2026-12-04T04:00:06Z",
+      "typeName": "events",
+      "officialPostId": "47654973",
+      "category": "events",
+      "nameRu": "Временное браузерное событие «Долгая ночь» началось",
+      "nameEn": "The new limited-time web event \"Long Night\" is now available"
+    },
+    {
+      "id": "47654970",
+      "kind": "news",
+      "name": "Событие «Разлив артерий земли»: двойные награды Цветов богатства и Цветов озарения!",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47654970",
+          "kind": "official"
+        }
+      ],
+      "description": "Во время события проходите испытания «Артерии земли: Цветы богатства» или «Артерии земли: Цветы озарения», чтобы получить удвоенную награду. 〓 Время события 〓 2026/12/07 04:00 - 2026/12/14 03:59 〓 Условия участия 〓",
+      "publishedAt": "2026-12-04T04:00:03Z",
+      "typeName": "info",
+      "officialPostId": "47654970",
+      "category": "info",
+      "nameRu": "Событие «Разлив артерий земли»: двойные награды Цветов богатства и Цветов озарения!",
+      "nameEn": "\"Ley Line Overflow\" Event - Double Drops From Blossoms of Wealth and Blossoms of Revelation!"
+    },
+    {
+      "id": "47629506",
+      "kind": "news",
+      "name": "Специальный стрим Genshin Impact версии 7.3",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47629506",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Пришла пора стрима! Трансляция специального стрима новой версии Genshin Impact начнётся 04.12.2026 в 15:00 (UTC+3) на официальных каналах на Twitch и YouTube. Из этого стрима вы узнаете подробности сюжета и другие интересные факты о версии 7.3. Вас также ждут промокоды и другие щедрые награды!",
+      "publishedAt": "2026-12-02T04:00:02Z",
+      "typeName": "info",
+      "officialPostId": "47629506",
+      "category": "info",
+      "nameRu": "Специальный стрим Genshin Impact версии 7.3",
+      "nameEn": "Genshin Impact Version 7.3 Special Program Preview"
+    },
+    {
+      "id": "47597059",
+      "kind": "news",
+      "name": "Путешествие к звёздам: Поэтическое вдохновение - Участвуйте и получайте Призматические кристаллы для Пёстрого сюрприза",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47597059",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Время события 〓 Общее время события: 2026/11/30 10:00 - 2026/12/14 03:59 Время выполнения заданий: 2026/11/30 10:00 ~ 2026/12/10 04:00 〓 Награды события 〓 Призматические кристаллы 〓 Условия участия 〓",
+      "publishedAt": "2026-11-29T04:00:02Z",
+      "typeName": "info",
+      "officialPostId": "47597059",
+      "category": "info",
+      "nameRu": "Путешествие к звёздам: Поэтическое вдохновение - Участвуйте и получайте Призматические кристаллы для Пёстрого сюрприза",
+      "nameEn": "Participate in \"Starlight Voyage: Spontaneous Composition\" to Obtain Prismatic Crystals, the Token for the Colorful Surprise Box"
     },
     {
       "id": "47579095",
       "kind": "news",
       "name": "Временное браузерное событие «Сезон воспоминаний пределов» уже началось!",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47579095",
           "kind": "official"
         }
       ],
       "description": ">> Принять участие << 〓 Время события 〓 27.11.2026 - 08.12.2026 03:59:59 (UTC+8) * Когда событие завершится, неполученные награды забрать будет невозможно. Постарайтесь забрать их вовремя. 〓 Условия участия 〓",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/11/26/0/251eff8d7121c1771860c5e72de01ead_5549157316365837575.png",
       "publishedAt": "2026-11-27T09:00:06Z",
-      "typeName": "event",
-      "officialPostId": "47579095"
+      "typeName": "events",
+      "officialPostId": "47579095",
+      "category": "events",
+      "nameRu": "Временное браузерное событие «Сезон воспоминаний пределов» уже началось!",
+      "nameEn": "The \"Miliastra Wonderland: Moments to Treasure\" web event is now live for a limited time!"
+    },
+    {
+      "id": "47558483",
+      "kind": "news",
+      "name": "Серия обоев «Час погибели» уже доступна!",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47558483",
+          "kind": "official"
+        }
+      ],
+      "description": "Перейдите по ссылке, чтобы загрузить обои в разном разрешении! https://hoyo.link/e3nNBVgb5",
+      "publishedAt": "2026-11-25T04:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47558483",
+      "category": "info",
+      "nameRu": "Серия обоев «Час погибели» уже доступна!",
+      "nameEn": "The \"Hour of Ruin\" wallpaper collection is now available!"
+    },
+    {
+      "id": "47558481",
+      "kind": "news",
+      "name": "Событие «Хроника застывших теней»: Испытание по фотографированию",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47558481",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Награды события 〓 〓 Время события 〓 2026/11/27 10:00 - 2026/12/07 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» Выполнить «Выстрелы в земле безмолвия» задания Архонтов «Том VII. Глава I: Безжалостный мороз» ※ Чтобы проходить событие было ещё интереснее, рекомендуем сначала выполнить все задания мира в Дневнике приключений Снежной.",
+      "publishedAt": "2026-11-25T04:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47558481",
+      "category": "info",
+      "nameRu": "Событие «Хроника застывших теней»: Испытание по фотографированию",
+      "nameEn": "\"Frames of Fierce Splendor\" Event: Photography Challenge"
     },
     {
       "id": "47546919",
       "kind": "news",
       "name": "Выиграйте Камни Истока в тематическом обсуждении Цзы Бай и Линнеи!",
-      "sourceName": "HoYoLAB feed mirror — events",
+      "sourceName": "HoYoLAB — events",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — events",
+          "name": "HoYoLAB — events",
           "url": "https://www.hoyolab.com/article/47546919",
           "kind": "official"
         }
       ],
       "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Цзы Бай Я и сейчас люблю много читать. Ведь родные края и люди, которых я помню, пожалуй, сохранились лишь на страницах этих книг. А когда замечаю неточности или ошибки, оставляю пометки на полях. А какие книги вы любите? Поделитесь и с Цзы Бай!",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/11/23/59ef4f8dc822fd4946668a467f2f5484_9064962669766492685.jpg",
       "publishedAt": "2026-11-24T03:59:07Z",
-      "typeName": "event",
-      "officialPostId": "47546919"
+      "typeName": "events",
+      "officialPostId": "47546919",
+      "category": "events",
+      "nameRu": "Выиграйте Камни Истока в тематическом обсуждении Цзы Бай и Линнеи!",
+      "nameEn": "Primogem Rewards: Participate in Zibai and Linnea's Topic Discussions and Earn Primogems"
     },
     {
-      "id": "47306125",
+      "id": "47529570",
       "kind": "news",
-      "name": "Подробности обновления версии 7.2 «Час погибели»",
-      "sourceName": "HoYoLAB feed mirror — notices",
+      "name": "Значит, я должна умереть с ними. Ведь я их божество. | Записи о Цзы Бай",
+      "sourceName": "HoYoLAB — info",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47529570",
+          "kind": "official"
+        }
+      ],
+      "description": "Чтобы защитить родную землю, Цзы Бай когда-то бросила вызов небесной каре. К счастью, лунный свет указал ей путь домой, на землю, которую она так любила. Привет, Путешественники! Молитва «Гармония изобилия» откроется",
+      "publishedAt": "2026-11-22T10:00:06Z",
+      "typeName": "info",
+      "officialPostId": "47529570",
+      "category": "info",
+      "nameRu": "Значит, я должна умереть с ними. Ведь я их божество. | Записи о Цзы Бай",
+      "nameEn": "Then, as their god, I shall die among them — Notes on Zibai"
+    },
+    {
+      "id": "47526860",
+      "kind": "news",
+      "name": "Дорог может быть очень много, но конечная точка у них одна | Записи о Линнее",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47526860",
+          "kind": "official"
+        }
+      ],
+      "description": "Надо жить прямо сейчас, не откладывая жизнь на потом. Судьбу изменить нельзя, но и связь между близкими людьми, предначертанная судьбой, остаётся неизменной. Молитва события «Энциклопедия я-хо-хо!» откроется",
+      "publishedAt": "2026-11-22T04:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47526860",
+      "category": "info",
+      "nameRu": "Дорог может быть очень много, но конечная точка у них одна | Записи о Линнее",
+      "nameEn": "The end may have already been marked out for us, but there is more than one path that leads to it | Notes on Linnea"
+    },
+    {
+      "id": "47515888",
+      "kind": "news",
+      "name": "До возрождения святой земли: Интерлюдия - Сопротивление",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47515888",
+          "kind": "official"
+        }
+      ],
+      "description": "Нод-Край, Снежная... Судьба Тейвата зависит от каждой пылающей линии фронта. Подчинение воле небес не даст нам выхода. Мы должны бороться до конца.",
+      "publishedAt": "2026-11-21T04:00:03Z",
+      "typeName": "info",
+      "officialPostId": "47515888",
+      "category": "info",
+      "nameRu": "До возрождения святой земли: Интерлюдия - Сопротивление",
+      "nameEn": "Before the Holy Soil Phenomenon Resumes - Interlude: \"Resistance\""
+    },
+    {
+      "id": "47503139",
+      "kind": "news",
+      "name": "До возрождения святой земли II: Взаимопомощь",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47503139",
+          "kind": "official"
+        }
+      ],
+      "description": "Сумеру, Фонтейн, Натлан... Пророчество о конце света... Так называемое предначертание Небесного порядка никогда не включало в себя нынешних «нас». Но судьбу нельзя загонять в рамки, а жизнь не должна становиться «топливом».",
+      "publishedAt": "2026-11-20T04:00:07Z",
+      "typeName": "info",
+      "officialPostId": "47503139",
+      "category": "info",
+      "nameRu": "До возрождения святой земли II: Взаимопомощь",
+      "nameEn": "Before the Holy Soil Phenomenon Resumes - Part II: \"Shoulder to Shoulder\""
+    },
+    {
+      "id": "47495002",
+      "kind": "news",
+      "name": "Обзор событий версии 7.2 «Час погибели» - Выпуск II",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47495002",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/47306125",
           "kind": "official"
         }
       ],
-      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии 7.2 «Час погибели» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/11/04 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии 7.2. Компенсация за исправление ошибок: Путешественники, достигшие Ранга приключений 5 и выше до 2026/11/04 06:0",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/11/03/0/990d9972dc53697e228e5ae78b5613c0_3844398562576864087.jpeg",
-      "publishedAt": "2026-11-03T23:00:05Z",
-      "typeName": "notice",
-      "officialPostId": "47306125"
+      "description": "Привет, Путешественники! Давайте посмотрим, какие события проходят в этот период! Событие «Всеобщая оборона: Отпор», временное событие с наградами за выполнение задания Архонтов «Час погибели» и временное событие с наградами за исследование региона «Земля, где кристаллы словно лес» всё ещё продолжаются! Не забудьте забрать свои награды!",
+      "publishedAt": "2026-11-19T08:10:07Z",
+      "typeName": "info",
+      "officialPostId": "47495002",
+      "category": "info",
+      "nameRu": "Обзор событий версии 7.2 «Час погибели» - Выпуск II",
+      "nameEn": "\"Hour of Ruin\" Version 7.2 Events Overview - Phase II"
+    },
+    {
+      "id": "47493297",
+      "kind": "news",
+      "name": "Священный призыв семерых: Горячая битва - Скоростные стратагемы",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47493297",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Награды события 〓 〓 Особые правила 〓 Во время фазы броска вы сразу получаете 4 Универсальных дайса и 4 дайса разных случайных элементов. Первая карта действия в каждом раунде расходует на 2 дайса меньше. Смена персонажа считается быстрым действием.",
+      "publishedAt": "2026-11-19T04:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47493297",
+      "category": "info",
+      "nameRu": "Священный призыв семерых: Горячая битва - Скоростные стратагемы",
+      "nameEn": "\"Genius Invokation TCG\" Heated Battle Mode: Sprinting Stratagems"
+    },
+    {
+      "id": "47493298",
+      "kind": "news",
+      "name": "До возрождения святой земли I - Объединение усилий",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47493298",
+          "kind": "official"
+        }
+      ],
+      "description": "Мондштадт, Ли Юэ, Инадзума... «Обнуление» мира приостановлено, но никто не примет предложение Небесного порядка... Только сами аллогены могут определять свою судьбу. А последний контракт вот-вот будет исполнен...",
+      "publishedAt": "2026-11-19T04:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47493298",
+      "category": "info",
+      "nameRu": "До возрождения святой земли I - Объединение усилий",
+      "nameEn": "Before the Holy Soil Phenomenon Resumes - Part I: \"Hand in Hand\""
+    },
+    {
+      "id": "47482557",
+      "kind": "news",
+      "name": "Событие «План разрушения блоков давления»: Испытание по раскопкам",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47482557",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Награды события 〓 〓 Время события 〓 2026/11/20 10:00 - 2026/11/30 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Том VII. Глава VI: Вчерашний день с другого берега» и задание легенд «Сонный Тапир. Глава I».",
+      "publishedAt": "2026-11-18T04:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47482557",
+      "category": "info",
+      "nameRu": "Событие «План разрушения блоков давления»: Испытание по раскопкам",
+      "nameEn": "\"Stress Block Smashing Project\" Event: Digging Challenge"
+    },
+    {
+      "id": "47459956",
+      "kind": "news",
+      "name": "Genshin Impact | Картины Паймон 54 - Новый набор эмодзи!",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47459956",
+          "kind": "official"
+        }
+      ],
+      "description": "Привет, Путешественники! Новый набор эмодзи Genshin Impact уже доступен на HoYoLAB! В «Картинах Паймон» собраны чиби-эмодзи разных персонажей Genshin Impact. Паймон надеется, что они вам понравятся!",
+      "publishedAt": "2026-11-16T04:00:07Z",
+      "typeName": "info",
+      "officialPostId": "47459956",
+      "category": "info",
+      "nameRu": "Genshin Impact | Картины Паймон 54 - Новый набор эмодзи!",
+      "nameEn": "Genshin Impact ｜ Paimon's Paintings Set 54 Emojis Now Available!"
+    },
+    {
+      "id": "47448142",
+      "kind": "news",
+      "name": "На фоне потрясений вновь возникают подозрения...",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47448142",
+          "kind": "official"
+        }
+      ],
+      "description": "На фоне потрясений в Новокитежграде тоже не всё спокойно. Скрытые «пятна» всплывают на поверхность, и Путешественникам с друзьями предстоит их «очистить». Давайте вместе проанализируем улики, которые помогут раскрыть эту загадку.",
+      "publishedAt": "2026-11-15T04:05:06Z",
+      "typeName": "info",
+      "officialPostId": "47448142",
+      "category": "info",
+      "nameRu": "На фоне потрясений вновь возникают подозрения...",
+      "nameEn": "Amid the Turmoil, New Mysteries Emerge..."
+    },
+    {
+      "id": "47448094",
+      "kind": "news",
+      "name": "Врата высокого неба | Анимация Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47448094",
+          "kind": "official"
+        }
+      ],
+      "description": "Словно приняв все полученные ответы, высокое небо открыло перед ними врата, ведущие к эпилогу. Но кто примет ответ, который высокое небо приготовило для них?",
+      "publishedAt": "2026-11-15T04:00:06Z",
+      "typeName": "info",
+      "officialPostId": "47448094",
+      "category": "info",
+      "nameRu": "Врата высокого неба | Анимация Genshin Impact",
+      "nameEn": "Cutscene Animation: \"The Gates of the Firmament\" | Genshin Impact"
+    },
+    {
+      "id": "47436368",
+      "kind": "news",
+      "name": "Тизер «Любовь, дарованная свыше» | Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47436368",
+          "kind": "official"
+        }
+      ],
+      "description": "Божество посылало отпущенную ему любовь, избавляя всех живущих в этом мире от бесчисленных страданий. Но однажды кто-то задал вопрос: а откуда берётся любовь? И почему появляются страдания?",
+      "publishedAt": "2026-11-14T04:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47436368",
+      "category": "info",
+      "nameRu": "Тизер «Любовь, дарованная свыше» | Genshin Impact",
+      "nameEn": "Story Teaser: \"The Bestowed Love\" | Genshin Impact"
+    },
+    {
+      "id": "47424977",
+      "kind": "news",
+      "name": "Молнии и вечность | Анимация Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47424977",
+          "kind": "official"
+        }
+      ],
+      "description": "Нет смысла вести диалог с тем, кто не приемлет разумных доводов. С помощью Мусо иссин она принесла Небесному порядку ответ о вечности.",
+      "publishedAt": "2026-11-13T04:00:06Z",
+      "typeName": "info",
+      "officialPostId": "47424977",
+      "category": "info",
+      "nameRu": "Молнии и вечность | Анимация Genshin Impact",
+      "nameEn": "Cutscene Animation: \"Thunder and Eternity\" | Genshin Impact"
+    },
+    {
+      "id": "47413470",
+      "kind": "news",
+      "name": "Камень и контракты | Анимация Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47413470",
+          "kind": "official"
+        }
+      ],
+      "description": "Когда мора, символизирующая контракт, обрела форму в руках бога контрактов, испытание Ли Юэ было пройдено. С этого момента первый символ Шипа наказания исчез.",
+      "publishedAt": "2026-11-12T04:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47413470",
+      "category": "info",
+      "nameRu": "Камень и контракты | Анимация Genshin Impact",
+      "nameEn": "Cutscene Animation: \"Stone and Contracts\" | Genshin Impact"
+    },
+    {
+      "id": "47307204",
+      "kind": "news",
+      "name": "Выиграйте Камни Истока в обсуждении Мити и Фурины!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/47307204",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Митя В такой напряжённый момент для сотрудника, который, как я, занимается секретными исследованиями, даже обычный отпуск стал непозволительной роскошью, не говоря уже о поездке за границу. Если удастся пережить это бедствие, обязательно устрою себе полноценный отдых. Поделитесь с Митей идеями для отпуска! Вкусная еда, красивые места, интересные развлечения, подойдёт всё что угодно!",
+      "publishedAt": "2026-11-04T02:00:07Z",
+      "typeName": "events",
+      "officialPostId": "47307204",
+      "category": "events",
+      "nameRu": "Выиграйте Камни Истока в обсуждении Мити и Фурины!",
+      "nameEn": "Primogem Rewards: Participate in Mitya and Furina's Topic Discussions and Earn Primogems"
     },
     {
       "id": "47247786",
       "kind": "news",
       "name": "Остерегайтесь фишинговых сайтов и защищайте свою учётную запись",
-      "sourceName": "HoYoLAB feed mirror — notices",
+      "sourceName": "HoYoLAB — notices",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/47247786",
           "kind": "official"
         }
       ],
       "description": "Дорогие Путешественники! В последнее время в некоторых регионах участились случаи кражи учётных записей Путешественников с помощью фишинговых сайтов. В целях обеспечения безопасности учётных записей Путешественников мы продолжим усиливать соответствующие меры по предупреждению и пресечению нарушений и при необходимости принимать дополнительные меры правового характера. В связи с этим напоминаем Путешественникам: Обязательно используйте только официальные каналы для входа в учётную запись и управления ею. l Входите в учётную запись, просматривайте и изменяйте сведения о ней только через официальный клиент Genshin Impact и официальный сайт. l Не переходите по ссылкам из неизвестных источников ",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/10/29/0/75c578dfa23cdaaca34d423a13972be5_4616226878868234251.png",
       "publishedAt": "2026-10-30T03:30:07Z",
-      "typeName": "notice",
-      "officialPostId": "47247786"
+      "typeName": "notices",
+      "officialPostId": "47247786",
+      "category": "notices",
+      "nameRu": "Остерегайтесь фишинговых сайтов и защищайте свою учётную запись",
+      "nameEn": "Beware of Phishing Websites: Keep Your Account Secure"
+    },
+    {
+      "id": "47163124",
+      "kind": "news",
+      "name": "Дорогой Путешественник! В браузерном событии «Звёздный фестиваль» доступен новый контент. Участвуйте и получайте Жеоды воссоздания, предметы Астрального предела, а также другие награды!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/47163124",
+          "kind": "official"
+        }
+      ],
+      "description": ">> Принять участие << 〓 Условия участия 〓 Участвовать в событии могут Путешественники Ранга приключений 1 и выше. * Данные для итогового отчёта Астрального предела события «Звёздный фестиваль» будут собираться с момента выхода обновления «Луна II» до 18.10.2026, 00:00:00 (UTC+8) (возможна погрешность около 30 минут).",
+      "publishedAt": "2026-10-22T07:00:06Z",
+      "typeName": "events",
+      "officialPostId": "47163124",
+      "category": "events",
+      "nameRu": "Дорогой Путешественник! В браузерном событии «Звёздный фестиваль» доступен новый контент. Участвуйте и получайте Жеоды воссоздания, предметы Астрального предела, а также другие награды!",
+      "nameEn": "Dear Traveler, more content is now available in the \"Starlit Gala\" Web Event! Take part to earn in-game rewards such as Geodes of Replication, \"Miliastra Wonderland\" items, and more!"
+    },
+    {
+      "id": "47066235",
+      "kind": "news",
+      "name": "Камни Истока в награду: Выиграйте Камни Истока в обсуждении Скирк и Эскофье!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/47066235",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Скирк Самое сложное в длительных тренировках - это справиться с физической болью и усталостью. Поэтому я освоила упражнения на растяжку - они удивительно эффективны. У вас есть другие способы расслабиться? Поделитесь ими со Скирк и узнайте, какой из них подойдёт лучше всего.",
+      "publishedAt": "2026-10-13T03:59:06Z",
+      "typeName": "events",
+      "officialPostId": "47066235",
+      "category": "events",
+      "nameRu": "Камни Истока в награду: Выиграйте Камни Истока в обсуждении Скирк и Эскофье!",
+      "nameEn": "Primogem Rewards: Participate in Skirk and Escoffier's Topic Discussions and Earn Primogems"
+    },
+    {
+      "id": "46928428",
+      "kind": "news",
+      "name": "Браузерное событие Астрального предела Genshin Impact «Звёздный фестиваль» доступно на ограниченное время!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46928428",
+          "kind": "official"
+        }
+      ],
+      "description": ">> Принять участие << 〓 Время события 〓 01.10.2026 - 03.11.2026 04:00 (UTC+8) * Когда событие завершится, неполученные награды забрать будет невозможно. Постарайтесь забрать их вовремя. 〓 Условия участия 〓",
+      "publishedAt": "2026-10-02T02:00:06Z",
+      "typeName": "events",
+      "officialPostId": "46928428",
+      "category": "events",
+      "nameRu": "Браузерное событие Астрального предела Genshin Impact «Звёздный фестиваль» доступно на ограниченное время!",
+      "nameEn": "Genshin Impact Miliastra Wonderland \"Starlit Gala\" Web Event Now Live for a Limited Time!"
+    },
+    {
+      "id": "46863658",
+      "kind": "news",
+      "name": "Временное браузерное событие «Памятный альбом к годовщине» уже началось!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46863658",
+          "kind": "official"
+        }
+      ],
+      "description": ">> Принять участие << 〓 Время события 〓 28.09.2026 - 18.10.2026 23:59 (UTC+8) 〓 Условия участия 〓 Ранг приключений 10 и выше 〓 Описание события 〓 Вспомните свои приключения в Тейвате вместе с Паймон! В событии представлены три основных игровых процесса: 1. В Памятном альбоме к годовщине вместе с Паймон вы сможете вспомнить самые яркие моменты путешествия. 2. В Театре воспоминаний показывают лучшие моменты приключений за этот год. 3. Не забудьте заглянуть в Звёздный путеводитель, чтобы узнать стиль приключений!",
+      "publishedAt": "2026-09-28T04:00:10Z",
+      "typeName": "events",
+      "officialPostId": "46863658",
+      "category": "events",
+      "nameRu": "Временное браузерное событие «Памятный альбом к годовщине» уже началось!",
+      "nameEn": "The \"Anniversary Memories Album\" web event is now live for a limited time."
+    },
+    {
+      "id": "46863656",
+      "kind": "news",
+      "name": "Событие форума в честь шестой годовщины Genshin Impact! Выиграйте «Благословение полой луны»! Количество не ограничено!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46863656",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Событие форума в честь шестой годовщины Genshin Impact началось! Оставьте комментарий и получите шанс выиграть Благословение полой луны! В этом событии количество наград не ограничено. Чем больше участников, тем больше наград! Зовите друзей и участвуйте вместе! Награды события",
+      "publishedAt": "2026-09-28T04:00:07Z",
+      "typeName": "events",
+      "officialPostId": "46863656",
+      "category": "events",
+      "nameRu": "Событие форума в честь шестой годовщины Genshin Impact! Выиграйте «Благословение полой луны»! Количество не ограничено!",
+      "nameEn": "Genshin Impact 6th Anniversary Forum Commenting Event! Unlimited \"Blessings of the Welkin Moon\" up for Grabs!"
+    },
+    {
+      "id": "46792782",
+      "kind": "news",
+      "name": "Камни Истока в награду: участвуйте в тематическом обсуждении Весны и Водяницы и выигрывайте Камни Истока",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46792782",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Весна Хм? Даника говорит, что я плохо вожу? Не слушай её, я вожу очень даже хорошо. Как говорится, в полном единении с транспортным средством! Подожди, пока с меня снимут запрет на вождение. Прокачу с ветерком! Куда вы хотите поехать кататься вместе с Весной?",
+      "publishedAt": "2026-09-23T02:00:10Z",
+      "typeName": "events",
+      "officialPostId": "46792782",
+      "category": "events",
+      "nameRu": "Камни Истока в награду: участвуйте в тематическом обсуждении Весны и Водяницы и выигрывайте Камни Истока",
+      "nameEn": "Primogem Rewards: Participate in Vesna and Vodyanitsa's Topic Discussions and Earn Primogems"
     },
     {
       "id": "46791577",
       "kind": "news",
       "name": "Подробности обновления версии 7.1 «Реквием загробного мира»",
-      "sourceName": "HoYoLAB feed mirror — notices",
+      "sourceName": "HoYoLAB — notices",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/46791577",
           "kind": "official"
         }
       ],
       "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии 7.1 «Реквием загробного мира» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/09/23 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии 7.1. Компенсация за исправление ошибок: Путешественники, достигшие Ранга приключений 5 и выше до 2026",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/09/22/0/e3e0aab440d95319fc6bac7e90b49797_9170118153201193360.jpeg",
       "publishedAt": "2026-09-22T23:00:02Z",
-      "typeName": "notice",
-      "officialPostId": "46791577"
+      "typeName": "notices",
+      "officialPostId": "46791577",
+      "category": "notices",
+      "nameRu": "Подробности обновления версии 7.1 «Реквием загробного мира»",
+      "nameEn": "\"A Rekviem for the Underworld\" Version 7.1 Update Details"
     },
     {
       "id": "46701187",
       "kind": "news",
       "name": "Genshin Impact - сброс бонуса первого пополнения",
-      "sourceName": "HoYoLAB feed mirror — notices",
+      "sourceName": "HoYoLAB — notices",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/46701187",
           "kind": "official"
         }
       ],
       "description": "После обновления Genshin Impact до версии 7.1 в разделе пополнения кристаллов сбросится бонус первого пополнения на все продукты. 〓 Время сброса 〓 После выхода версии 7.1 ※ Время выхода версии 7.1: 2026/09/23 06:00",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/09/14/730ecf06a0bc12a3de9e462ec5baad96_1152865368553800332.jpg",
       "publishedAt": "2026-09-15T04:00:03Z",
-      "typeName": "notice",
-      "officialPostId": "46701187"
+      "typeName": "notices",
+      "officialPostId": "46701187",
+      "category": "notices",
+      "nameRu": "Genshin Impact - сброс бонуса первого пополнения",
+      "nameEn": "Genshin Impact - Initial Top-Up Bonus Reset"
+    },
+    {
+      "id": "46533699",
+      "kind": "news",
+      "name": "Выиграйте Камни Истока в обсуждении Флинса и Инеффы!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46533699",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Флинс Тебя интересуют старинные монеты или древние самоцветы? Они ценны сами по себе, но следы, что годы оставляют на них, делают их ещё прекраснее... Как у хорошо выдержанного вина. Что вы успели собрать в своих странствиях? Поделись с Флинсом!",
+      "publishedAt": "2026-09-01T03:59:06Z",
+      "typeName": "events",
+      "officialPostId": "46533699",
+      "category": "events",
+      "nameRu": "Выиграйте Камни Истока в обсуждении Флинса и Инеффы!",
+      "nameEn": "Primogem Rewards: Participate in Flins and Ineffa's Topic Discussions and Earn Primogems"
+    },
+    {
+      "id": "46239232",
+      "kind": "news",
+      "name": "Браузерное событие «Путеводитель по Снежной» временно доступно",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46239232",
+          "kind": "official"
+        }
+      ],
+      "description": ">> Принять участие << 〓 Время события 〓 12.08.2026 - 25.08.2026 23:59 (UTC+8) * Когда событие завершится, неполученные награды забрать будет невозможно. Постарайтесь забрать их вовремя. 〓 Условия участия 〓",
+      "publishedAt": "2026-08-12T06:00:06Z",
+      "typeName": "events",
+      "officialPostId": "46239232",
+      "category": "events",
+      "nameRu": "Браузерное событие «Путеводитель по Снежной» временно доступно",
+      "nameEn": "The new limited-time web event \"Snezhnaya Travel Guide\" is now available"
+    },
+    {
+      "id": "46235025",
+      "kind": "news",
+      "name": "Выиграйте Камни Истока в обсуждении Одетты и Арлекино!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46235025",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Одетта Когда танцевальный класс окончен, Одетту ждёт сбалансированный обед - точно по расписанию. Она предпочитает такую еду, которая насыщает энергией, при этом не оставляя после себя чувства тяжести. Путешественники, а у вас есть любимые блюда, которые никогда не надоедают? Каким из них вы бы хотели поделиться с Одеттой? P. S. Подведены итоги опроса Одетты о пасхалках! Напишите в комментариях имя персонажа, которого вы выбрали. Давайте посмотрим, совпал ли ваш выбор с победившей пасхалкой!",
+      "publishedAt": "2026-08-12T02:00:08Z",
+      "typeName": "events",
+      "officialPostId": "46235025",
+      "category": "events",
+      "nameRu": "Выиграйте Камни Истока в обсуждении Одетты и Арлекино!",
+      "nameEn": "Primogem Rewards: Participate in Odette and Arlecchino's Topic Discussions and Earn Primogems"
     },
     {
       "id": "46233468",
       "kind": "news",
       "name": "Подробности обновления версии 7.0 «Безжалостный мороз»",
-      "sourceName": "HoYoLAB feed mirror — notices",
+      "sourceName": "HoYoLAB — notices",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/46233468",
           "kind": "official"
         }
       ],
       "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии 7.0 «Безжалостный мороз» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/08/12 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии 7.0. Компенсация за исправление ошибок: Путешественники, достигшие Ранга приключений 5 и выше до 2026/08/1",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/08/11/0/37559f5a81c4fcc0e73944924f05841f_1975120570707516624.jpeg",
       "publishedAt": "2026-08-11T23:00:03Z",
-      "typeName": "notice",
-      "officialPostId": "46233468"
+      "typeName": "notices",
+      "officialPostId": "46233468",
+      "category": "notices",
+      "nameRu": "Подробности обновления версии 7.0 «Безжалостный мороз»",
+      "nameEn": "\"Everwinter Without Mercy\" Version 7.0 Update Details"
+    },
+    {
+      "id": "46068352",
+      "kind": "news",
+      "name": "Временное браузерное событие «Снежная ждёт» началось!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46068352",
+          "kind": "official"
+        }
+      ],
+      "description": ">> Принять участие << 〓 Время события 〓 31.07.2026 - 11.08.2026 23:59 (UTC+8) *Когда событие завершится, неполученные награды забрать будет невозможно. Постарайтесь забрать их вовремя. Награды будут отправлены на игровую почту после выхода версии 7.0.*",
+      "publishedAt": "2026-07-31T04:00:06Z",
+      "typeName": "events",
+      "officialPostId": "46068352",
+      "category": "events",
+      "nameRu": "Временное браузерное событие «Снежная ждёт» началось!",
+      "nameEn": "The new limited-time web event \"Snezhnaya Awaits\" is now available."
+    },
+    {
+      "id": "45941011",
+      "kind": "news",
+      "name": "Центр пополнения HoYoverse версии «Луна VIII»: поделитесь постером и выиграйте Камни Истока - Выпуск II",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45941011",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45672915",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Бонусы события центра пополнения HoYoverse версии «Луна VIII»! Перейдите в центр пополнения и получите 300 Камней Истока при первом пополнении с начала версии «Луна VI»! Также доступен",
+      "publishedAt": "2026-07-21T04:00:07Z",
+      "typeName": "events",
+      "officialPostId": "45941011",
+      "category": "events",
+      "nameRu": "Центр пополнения HoYoverse версии «Луна VIII»: поделитесь постером и выиграйте Камни Истока - Выпуск II",
+      "nameEn": "Version \"Luna VIII\" HoYoverse Top-Up Center Event: Share the Promotional Image to Win Primogems — Phase 2"
+    },
+    {
+      "id": "45941004",
+      "kind": "news",
+      "name": "Выиграйте Камни Истока в тематическом обсуждении Коломбины и сёгуна Райдэн!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45941004",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Коломбина Мне нравится подниматься на Луну и наблюдать, как Тейват безмолвно вращается. Это приносит мне умиротворение. Отправляйтесь на Луну и запечатлейте с помощью фотокамеры вращение Тейвата глазами Коломбины!",
+      "publishedAt": "2026-07-21T03:59:06Z",
+      "typeName": "events",
+      "officialPostId": "45941004",
+      "category": "events",
+      "nameRu": "Выиграйте Камни Истока в тематическом обсуждении Коломбины и сёгуна Райдэн!",
+      "nameEn": "Primogem Rewards: Participate in Columbina and Raiden Shogun's Topic Discussions and Earn Primogems"
+    },
+    {
+      "id": "45858067",
+      "kind": "news",
+      "name": "Проведите весёлое лето в Астральном пределе! Временное браузерное событие уже доступно!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45858067",
+          "kind": "official"
+        }
+      ],
+      "description": ">> Принять участие << 〓 Время события 〓 15.07.2026 - 28.07.2026 03:59:59 (время сервера) * Когда событие завершится, неполученные награды забрать будет невозможно. Постарайтесь забрать их вовремя.",
+      "publishedAt": "2026-07-15T09:00:09Z",
+      "typeName": "events",
+      "officialPostId": "45858067",
+      "category": "events",
+      "nameRu": "Проведите весёлое лето в Астральном пределе! Временное браузерное событие уже доступно!",
+      "nameEn": "\"Have a Smashing Summer With Miliastra Wonderland!\" New Limited-Time Web Event Now Available!"
     },
     {
       "id": "45785814",
       "kind": "news",
       "name": "Предупреждение о требованиях к характеристикам устройств в версии 7.0 Genshin Impact",
-      "sourceName": "HoYoLAB feed mirror — notices",
+      "sourceName": "HoYoLAB — notices",
       "sources": [
         {
-          "name": "HoYoLAB feed mirror — notices",
+          "name": "HoYoLAB — notices",
           "url": "https://www.hoyolab.com/article/45785814",
           "kind": "official"
         }
       ],
       "description": "Дорогие Путешественники! С момента выхода Genshin Impact прошло уже почти шесть лет, и игра продолжает развиваться благодаря регулярным обновлениям контента и улучшениям графики. Но прежде всего команда разработчиков по-прежнему уделяет особое внимание масштабированию производительности и улучшению совместимости. В версии 7.0 качество графики станет ещё выше (в том числе благодаря улучшенным моделям новых персонажей, новым текстурам окружения и визуальным эффектам),",
-      "imageUrl": "https://upload-os-bbs.hoyolab.com/upload/2026/07/08/05c288b456815fbaf6aeb54f362f4f9f_9141775770297201978.png",
       "publishedAt": "2026-07-09T04:10:05Z",
-      "typeName": "notice",
-      "officialPostId": "45785814"
+      "typeName": "notices",
+      "officialPostId": "45785814",
+      "category": "notices",
+      "nameRu": "Предупреждение о требованиях к характеристикам устройств в версии 7.0 Genshin Impact",
+      "nameEn": "Genshin Impact Version 7.0 Device Performance Requirements Preview"
+    },
+    {
+      "id": "45673007",
+      "kind": "news",
+      "name": "Луна VIII: Подробности обновления и оптимизаций",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/45673007",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/43970902",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/40989405",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Чтобы ваш игровой опыт стал ещё более приятным, разработчики непрерывно исправляют ошибки, оптимизируют и улучшают игру на основе ваших отзывов. 〓 Известные проблемы 〓 В настоящее время при выполнении первого удара обычной атаки Коломбины часть связанных с ней реплик может отсутствовать. Ошибка будет исправлена в версии 7.0. На некоторых ПК при переключении на Ситлали в костюме «Шёпот звёзд и дыма» или Шарлотту в костюме «Вариации Харлока» в определённых меню или в некоторых сценах возможны серьёзные просадки производительности игры. Если вы столкнулись с этой проблемой на ПК, отключите режим совместимости для исполняемого файла игры (Yuanshen.exe или GenshinImpact.e",
+      "publishedAt": "2026-07-01T04:05:01Z",
+      "typeName": "notices",
+      "officialPostId": "45673007",
+      "category": "notices",
+      "nameRu": "Луна VIII: Подробности обновления и оптимизаций",
+      "nameEn": "Version Luna VIII Version Details - What's New"
+    },
+    {
+      "id": "45671219",
+      "kind": "news",
+      "name": "Выиграйте Камни Истока в обсуждении Сандроне и Ситлали!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45671219",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Сандроне Сандроне часто приглашает друзей на чаепитие и угощает их сладостями и напитками, которые готовит сама. Говорят, ей особенно нравятся маленькие изысканные десерты, сочетающие красоту и превосходный вкус. Посоветуй, какую выпечку принести на следующее чаепитие, чтобы угостить всех?",
+      "publishedAt": "2026-07-01T02:00:06Z",
+      "typeName": "events",
+      "officialPostId": "45671219",
+      "category": "events",
+      "nameRu": "Выиграйте Камни Истока в обсуждении Сандроне и Ситлали!",
+      "nameEn": "Primogem Rewards: Participate in Sandrone and Citlali's Topic Discussions and Earn Primogems"
+    },
+    {
+      "id": "45670084",
+      "kind": "news",
+      "name": "Подробности обновления «Луна VIII. Песня полой луны: Скерцо - Лето! Возвращение? Фонтиналия!»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/45670084",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна VIII. Песня полой луны: Скерцо - Лето! Возвращение? Фонтиналия!» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/07/01 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна VIII». Компенсация за исправление ошибок: Путешественн",
+      "publishedAt": "2026-06-30T23:00:03Z",
+      "typeName": "notices",
+      "officialPostId": "45670084",
+      "category": "notices",
+      "nameRu": "Подробности обновления «Луна VIII. Песня полой луны: Скерцо - Лето! Возвращение? Фонтиналия!»",
+      "nameEn": "\"Song of the Welkin Moon: Scherzo — Sunny Summer Fontinalia\": Version \"Luna VIII\" Update Details"
+    },
+    {
+      "id": "45647248",
+      "kind": "news",
+      "name": "Технические работы по обновлению до версии «Луна VIII»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/45647248",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/43911547",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/40952102",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогой Путешественник! Команда разработчиков планирует 2026/07/01 06:00 (UTC+8) начать технические работы по обновлению. После завершения работ игра будет обновлена до новой версии «Луна VIII. Песня полой луны: Скерцо - Лето! Возвращение? Фонтиналия!». Предзагрузка версии «Луна VIII» уже доступна. Вы можете заранее скачать часть ресурсов, чтобы быстрее войти в игру после завершения технических работ по обновлению версии.",
+      "publishedAt": "2026-06-29T03:10:07Z",
+      "typeName": "notices",
+      "officialPostId": "45647248",
+      "category": "notices",
+      "nameRu": "Технические работы по обновлению до версии «Луна VIII»",
+      "nameEn": "Version \"Luna VIII\" Update Maintenance Preview"
+    },
+    {
+      "id": "45478660",
+      "kind": "news",
+      "name": "Описание проблемы со входом в игру",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/45478660",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/44474988",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Проблема со входом в игру была решена успешно, вам всего лишь нужно произвести повторный вход в игру. Благодарим вас за терпение и поддержку и приносим искренние извинения за доставленные неудобства!Во избежание возможных проблем со входом в учётную запись рекомендуем перейти по ссылке ниже на страницу учётной записи HoYoverse и привязать электронную почту для входа.",
+      "publishedAt": "2026-06-16T04:24:47Z",
+      "typeName": "notices",
+      "officialPostId": "45478660",
+      "category": "notices",
+      "nameRu": "Описание проблемы со входом в игру",
+      "nameEn": "X Login Failure Issue Summary"
+    },
+    {
+      "id": "45409131",
+      "kind": "news",
+      "name": "Доступно временное браузерное событие «Время спортивных игр!»",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45409131",
+          "kind": "official"
+        }
+      ],
+      "description": ">> Принять участие << 〓 Время события 〓 10.06.2026 - 25.06.2026 03:59:59 (время сервера) * После завершения события награды получить будет нельзя. Постарайтесь забрать свои награды вовремя.* 〓 Условия участия 〓",
+      "publishedAt": "2026-06-10T09:00:06Z",
+      "typeName": "events",
+      "officialPostId": "45409131",
+      "category": "events",
+      "nameRu": "Доступно временное браузерное событие «Время спортивных игр!»",
+      "nameEn": "The \"Time to Get Moving!\" web event is now available for a limited time."
+    },
+    {
+      "id": "45389563",
+      "kind": "news",
+      "name": "Центр пополнения HoYoverse версии «Луна VII»: поделитесь именной картой и выиграйте Камни Истока - Выпуск II",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45389563",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45096987",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Бонусы события центра пополнения HoYoverse версии «Луна VII»! Перейдите в центр пополнения и получите 300 Камней Истока при первом пополнении с начала версии «Луна VI»! Также доступен",
+      "publishedAt": "2026-06-09T04:09:05Z",
+      "typeName": "events",
+      "officialPostId": "45389563",
+      "category": "events",
+      "nameRu": "Центр пополнения HoYoverse версии «Луна VII»: поделитесь именной картой и выиграйте Камни Истока - Выпуск II",
+      "nameEn": "Version \"Luna VII\" HoYoverse Top-Up Center Event: Share Your Namecard to Win Primogems, Phase 2"
+    },
+    {
+      "id": "45389493",
+      "kind": "news",
+      "name": "Камни Истока в награду: Выиграйте Камни Истока в обсуждении Лоэна и Мавуики!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45389493",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Лоэн Помимо сражений, моё любимое занятие - подбрасывать товарищам небольшие «сюрпризы», чтобы разбавить их скучную жизнь. Это тоже часть тренировок. Те ребята, которые недавно проголосовали за меня в рейтинге самых безбашенных бойцов, как раз сейчас нуждаются в помощи. Есть ли у вас какие-нибудь секреты тренировок? Поделитесь с Лоэном!",
+      "publishedAt": "2026-06-09T03:59:06Z",
+      "typeName": "events",
+      "officialPostId": "45389493",
+      "category": "events",
+      "nameRu": "Камни Истока в награду: Выиграйте Камни Истока в обсуждении Лоэна и Мавуики!",
+      "nameEn": "Primogem Rewards: Participate in Lohen and Mavuika's Topic Discussions and Earn Primogems"
+    },
+    {
+      "id": "45098985",
+      "kind": "news",
+      "name": "Временное браузерное событие «Чаепитие ведьмы Николь» уже доступно!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45098985",
+          "kind": "official"
+        }
+      ],
+      "description": ">> Принять участие << 〓 Время события 〓 20.05.2026 - 02.06.2026 23:59:59 (UTC+8) * Когда событие завершится, неполученные награды забрать будет невозможно. Постарайтесь забрать их вовремя. 〓 Условия участия 〓",
+      "publishedAt": "2026-05-20T04:00:07Z",
+      "typeName": "events",
+      "officialPostId": "45098985",
+      "category": "events",
+      "nameRu": "Временное браузерное событие «Чаепитие ведьмы Николь» уже доступно!",
+      "nameEn": "The new limited-time web event \"Mage Nicole's Tea Party\" is now available."
+    },
+    {
+      "id": "45098549",
+      "kind": "news",
+      "name": "Луна VII: Подробности обновления и оптимизаций",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/45098549",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Чтобы ваш игровой опыт стал ещё более приятным, разработчики непрерывно исправляют ошибки, оптимизируют и улучшают игру на основе ваших отзывов. 〓 Известные проблемы 〓 1.После выхода версии «Луна VIII» разработчики планируют улучшить японское озвучивание одной из кат-сцен в задании Архонтов «Миллионы путей, изменение и угасание». В связанных сюжетных роликах, которые будут опубликованы позднее, будет использоваться новая версия озвучивания. 2.В настоящее время, когда персонаж Николь стоит неподвижно на наклонной поверхности, элементы её костюма могут некорректно проходить сквозь модель персонажа. Разработчики планируют исправить это в версии «Луна VIII». 3.В настояще",
+      "publishedAt": "2026-05-20T03:28:39Z",
+      "typeName": "notices",
+      "officialPostId": "45098549",
+      "category": "notices",
+      "nameRu": "Луна VII: Подробности обновления и оптимизаций",
+      "nameEn": "Version Luna VII Version Details - What's New"
+    },
+    {
+      "id": "45097663",
+      "kind": "news",
+      "name": "Выиграйте Камни Истока в обсуждении Николь и Дурина!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45097663",
+          "kind": "official"
+        }
+      ],
+      "description": "Olah! Привет, Путешественники! Присоединяйтесь к обсуждению персонажей, чтобы гарантированно получить рамки аватара, а также шанс выиграть Камни Истока! Тематическое обсуждение: Николь Правда хочешь выслушать, что меня интересует?! Хм, тогда не обессудь... Статуи белок в образе героев, захватывающие идеи для романов и лучшие места с сокровищами со всего мира. - Кхм-кхм, некоторые сундуки придётся искать долго, но чем больше усилий, тем ценнее момент, когда наконец их находишь. Правда ведь? Расскажите Николь, что интересного случилось с вами в пути! P. S. Подведены итоги опроса Николь о пасхалках! Напишите в комментариях имя персонажа, которого вы выбрали. Давайте посмотрим, совпал ли ваш выб",
+      "publishedAt": "2026-05-20T02:00:07Z",
+      "typeName": "events",
+      "officialPostId": "45097663",
+      "category": "events",
+      "nameRu": "Выиграйте Камни Истока в обсуждении Николь и Дурина!",
+      "nameEn": "Primogem Rewards: Participate in Nicole and Durin's Topic Discussions and Earn Primogems"
+    },
+    {
+      "id": "45096719",
+      "kind": "news",
+      "name": "Подробности обновления «Луна VII. Песня полой луны: Анданте - Истина среди страниц Пураны»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/45096719",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна VII. Песня полой луны: Анданте - Истина среди страниц Пураны» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/05/20 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна VII». Компенсация за исправление ошибок: Путешественники,",
+      "publishedAt": "2026-05-19T23:00:04Z",
+      "typeName": "notices",
+      "officialPostId": "45096719",
+      "category": "notices",
+      "nameRu": "Подробности обновления «Луна VII. Песня полой луны: Анданте - Истина среди страниц Пураны»",
+      "nameEn": "\"Song of the Welkin Moon: Andante — Truth Amongst the Pages of Purana\" Version \"Luna VII\" Update Details"
+    },
+    {
+      "id": "45076465",
+      "kind": "news",
+      "name": "Технические работы по обновлению до версии «Луна VII»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/45076465",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогой Путешественник! Команда разработчиков планирует 2026/05/20 06:00 (UTC+8) начать технические работы по обновлению. После завершения работ игра будет обновлена до новой версии «Луна VII. Песня полой луны: Анданте - Истина среди страниц Пураны». Предзагрузка версии «Луна VII» уже доступна. Вы можете заранее скачать часть ресурсов, чтобы быстрее войти в игру после завершения технических работ по обновлению версии.",
+      "publishedAt": "2026-05-18T03:10:06Z",
+      "typeName": "notices",
+      "officialPostId": "45076465",
+      "category": "notices",
+      "nameRu": "Технические работы по обновлению до версии «Луна VII»",
+      "nameEn": "Version \"Luna VII\" Update Maintenance Preview"
+    },
+    {
+      "id": "44546513",
+      "kind": "news",
+      "name": "Луна VI: Подробности обновления и оптимизаций",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/44546513",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Чтобы ваш игровой опыт стал ещё более приятным, разработчики непрерывно исправляют ошибки, оптимизируют и улучшают игру на основе ваших отзывов. 〓 Известные проблемы 〓 В настоящее время при определённых условиях в Астральном пределе в меню «Искать пределы» при использовании фильтров может возникать некорректное отображение результатов. Если вы столкнулись с этой ошибкой, откройте меню Паймон, выберите «Перейти на страницу входа» и закройте игровой клиент. После повторного входа ошибка будет временно устранена. Исправление будет внесено в одном из следующих обновлений.",
+      "publishedAt": "2026-04-08T08:10:07Z",
+      "typeName": "notices",
+      "officialPostId": "44546513",
+      "category": "notices",
+      "nameRu": "Луна VI: Подробности обновления и оптимизаций",
+      "nameEn": "Version Luna VI Version Details - What's New"
+    },
+    {
+      "id": "44539280",
+      "kind": "news",
+      "name": "Подробности обновления «Луна VI. Песня полой луны: Рондо - Предсказанная встреча»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/44539280",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна VI. Песня полой луны: Рондо - Предсказанная встреча» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/04/08 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна VI». Компенсация за исправление ошибок: Путешественники, достигшие",
+      "publishedAt": "2026-04-07T23:00:05Z",
+      "typeName": "notices",
+      "officialPostId": "44539280",
+      "category": "notices",
+      "nameRu": "Подробности обновления «Луна VI. Песня полой луны: Рондо - Предсказанная встреча»",
+      "nameEn": "\"Song of the Welkin Moon: Rondo — Augured Homecoming\" Version Luna VI Update Details"
+    },
+    {
+      "id": "44512349",
+      "kind": "news",
+      "name": "Технические работы по обновлению до версии «Луна VI»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/44512349",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогой Путешественник! Команда разработчиков планирует 2026/04/08 06:00 (UTC+8) начать технические работы по обновлению. После завершения работ игра будет обновлена до новой версии «Луна VI. Песня полой луны: Рондо - Предсказанная встреча». Предзагрузка версии «Луна VI» уже доступна. Вы можете заранее скачать часть ресурсов, чтобы быстрее войти в игру после завершения технических работ по обновлению версии.",
+      "publishedAt": "2026-04-06T03:10:06Z",
+      "typeName": "notices",
+      "officialPostId": "44512349",
+      "category": "notices",
+      "nameRu": "Технические работы по обновлению до версии «Луна VI»",
+      "nameEn": "Version \"Luna VI\" Update Maintenance Preview"
+    },
+    {
+      "id": "43935248",
+      "kind": "news",
+      "name": "Подробности обновления «Луна V. Песня полой луны: Вариация - Возвращение ловца ветра»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/43935248",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна V. Песня полой луны: Вариация - Возвращение ловца ветра» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/02/25 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна V». Компенсация за исправление ошибок: Путешественники, достиг",
+      "publishedAt": "2026-02-24T23:00:04Z",
+      "typeName": "notices",
+      "officialPostId": "43935248",
+      "category": "notices",
+      "nameRu": "Подробности обновления «Луна V. Песня полой луны: Вариация - Возвращение ловца ветра»",
+      "nameEn": "\"Song of the Welkin Moon: Variation — Homeward, He Who Caught the Wind\": Version \"Luna V\" Update Details"
+    },
+    {
+      "id": "43222182",
+      "kind": "news",
+      "name": "Луна IV: Подробности обновления и оптимизаций(11/02)",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/43222182",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Чтобы ваш игровой опыт стал ещё более приятным, разработчики непрерывно исправляют ошибки, оптимизируют и улучшают игру на основе ваших отзывов. 〓 Известные проблемы 〓 1.В настоящее время у персонажа «Распорядитель неумолимого суда» Нёвиллет (Гидро) при использовании костюма «Подарок мелюзин» после применения взрыва стихии и выполнения определённых действий (например, перемещения, обычной атаки и т. д.) задняя часть костюма теряет эффект развевания. Эта проблема будет исправлена после выхода версии «Луна V». 2.Команда разработки планирует после выхода новой версии «Луна V» улучшить музыкальное сопровождение в одной из кат-сцен задания Архонтов «Истинная луна». В даль",
+      "publishedAt": "2026-01-14T02:20:05Z",
+      "typeName": "notices",
+      "officialPostId": "43222182",
+      "category": "notices",
+      "nameRu": "Луна IV: Подробности обновления и оптимизаций(11/02)",
+      "nameEn": "Version Luna IV Version Details - What's New (02/11)"
+    },
+    {
+      "id": "43220659",
+      "kind": "news",
+      "name": "Подробности обновления «Луна IV. Песня полой луны: Финал - Если однажды зимней ночью путешественник»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/43220659",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна IV. Песня полой луны: Финал - Если однажды зимней ночью путешественник» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/01/14 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна IV». Компенсация за исправление ошибок: Путешес",
+      "publishedAt": "2026-01-13T23:00:05Z",
+      "typeName": "notices",
+      "officialPostId": "43220659",
+      "category": "notices",
+      "nameRu": "Подробности обновления «Луна IV. Песня полой луны: Финал - Если однажды зимней ночью путешественник»",
+      "nameEn": "Song of the Welkin Moon: Postlude — \"A Traveler on a Winter's Night\": Version \"Luna IV\" Update Details"
+    },
+    {
+      "id": "43194715",
+      "kind": "news",
+      "name": "Технические работы по обновлению до версии «Луна IV»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/43194715",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогой Путешественник! Команда разработчиков планирует провести технические работы 2026/01/14 06:00 (UTC+8). После завершения обслуживания игра будет обновлена до версии «Луна IV. Песня полой луны: Финал - Если однажды зимней ночью путешественник». Предзагрузка версии «Луна IV» уже доступна, вы можете заранее скачать часть ресурсов, чтобы быстрее войти в игру после завершения технических работ по обновлению версии.",
+      "publishedAt": "2026-01-12T03:10:04Z",
+      "typeName": "notices",
+      "officialPostId": "43194715",
+      "category": "notices",
+      "nameRu": "Технические работы по обновлению до версии «Луна IV»",
+      "nameEn": "Version \"Luna IV\" Update Maintenance Preview"
+    },
+    {
+      "id": "42595144",
+      "kind": "news",
+      "name": "Луна III: Подробности обновления и оптимизаций(25/12)",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/42595144",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Чтобы ваш игровой опыт стал ещё более приятным, разработчики непрерывно исправляют ошибки, оптимизируют и улучшают игру на основе ваших отзывов. 〓 Известные проблемы 〓 1.В настоящее время, если при установке украшения для волос Манекена (ж) с образом «Причёска - Маг при свечах: Тыквенная конфета» в «Настройке частей» выбрана опция «Скрыть длинные волосы», отображается некорректный цвет узла волос. Эта ошибка будет исправлена в последующих обновлениях. 2.Из-за проблемы с сохранением результатов испытаний персонажей из Натлана в событии «Тестовый забег» Путешественники, у которых уже есть соответствующие персонажи с ранее завершёнными испытаниями, не смогут получить на",
+      "publishedAt": "2025-12-03T06:52:07Z",
+      "typeName": "notices",
+      "officialPostId": "42595144",
+      "category": "notices",
+      "nameRu": "Луна III: Подробности обновления и оптимизаций(25/12)",
+      "nameEn": "Version Luna III Version Details - What's New(12/25)"
+    },
+    {
+      "id": "42588332",
+      "kind": "news",
+      "name": "Подробности обновления «Луна III. Песня полой луны: Интерлюдия - Ноктюрн крайнего севера»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/42588332",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна III. Песня полой луны: Интерлюдия - Ноктюрн крайнего севера» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2025/12/03 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна III». Компенсация за исправление ошибок: Путешественники, ",
+      "publishedAt": "2025-12-02T23:00:05Z",
+      "typeName": "notices",
+      "officialPostId": "42588332",
+      "category": "notices",
+      "nameRu": "Подробности обновления «Луна III. Песня полой луны: Интерлюдия - Ноктюрн крайнего севера»",
+      "nameEn": "\"Song of the Welkin Moon: Interlude - A Nocturne of the Far North\": Version \"Luna III\" Update Details"
+    },
+    {
+      "id": "42563529",
+      "kind": "news",
+      "name": "Технические работы по обновлению до версии «Луна III»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/42563529",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогой Путешественник! Команда разработчиков планирует провести технические работы 2025/12/03 06:00 (UTC+8). После завершения обслуживания игра будет обновлена до новой версии «Луна III»: «Песня полой луны: Интерлюдия - Ноктюрн крайнего севера». Предзагрузка версии «Луна III» уже доступна, вы можете заранее скачать часть ресурсов, чтобы быстрее войти в игру после завершения технических работ по обновлению версии.",
+      "publishedAt": "2025-12-01T03:10:05Z",
+      "typeName": "notices",
+      "officialPostId": "42563529",
+      "category": "notices",
+      "nameRu": "Технические работы по обновлению до версии «Луна III»",
+      "nameEn": "Version \"Luna III\" Update Maintenance Preview"
+    },
+    {
+      "id": "42217517",
+      "kind": "news",
+      "name": "Уведомление о мерах против нарушений, связанных со сторонними инструментами",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/42217517",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Мы уже давно замечаем, что некоторые игроки используют несанкционированные сторонние инструменты, такие как макросы мыши и скрипты автоматизации, нарушающие честность игрового процесса. Чтобы сохранить честную игровую среду,",
+      "publishedAt": "2025-11-07T10:00:04Z",
+      "typeName": "notices",
+      "officialPostId": "42217517",
+      "category": "notices",
+      "nameRu": "Уведомление о мерах против нарушений, связанных со сторонними инструментами",
+      "nameEn": "Notice Regarding Recent Actions Taken Against Third-Party Tool Violations"
+    },
+    {
+      "id": "41878073",
+      "kind": "news",
+      "name": "Исправлены ошибки пополнения",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41878073",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Из-за ошибки в сервисах PlayStation™Network некоторые Путешественники не смогли пополнить счёт. Работа серверов восстановлена. Сервисы пополнения возобновлены. Мы просим прощения за доставленные неудобства и благодарим вас за понимание и поддержку.",
+      "publishedAt": "2025-10-22T05:02:16Z",
+      "typeName": "notices",
+      "officialPostId": "41878073",
+      "category": "notices",
+      "nameRu": "Исправлены ошибки пополнения",
+      "nameEn": "Fixes to In-Game Top-Up Issues"
+    },
+    {
+      "id": "41877654",
+      "kind": "news",
+      "name": "Луна II: Подробности обновления и оптимизаций (26/11)",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41877654",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Чтобы ваш игровой опыт стал ещё более приятным, разработчики непрерывно исправляют ошибки, оптимизируют и улучшают игру на основе ваших отзывов. 〓 Известные проблемы 〓 1.В настоящее время в Астральном пределе на ПК, могут возникать ситуации, когда «Навык персонажа 4» и «Назначение клавиш создателя 12» назначены на одну и ту же кнопку Z. Если вы столкнулись с этой ошибкой, откройте Настройки → Кнопки. Затем выберите «По умолчанию» или при необходимости настройте заново, чтобы устранить проблему. 2.В настоящее время у некоторых персонажей отсутствуют отдельные звуковые эффекты, в том числе у Гань Юй, Кэ Цин и Фремине. Ошибка будет исправлена в одном из следующих обновл",
+      "publishedAt": "2025-10-22T04:31:40Z",
+      "typeName": "notices",
+      "officialPostId": "41877654",
+      "category": "notices",
+      "nameRu": "Луна II: Подробности обновления и оптимизаций (26/11)",
+      "nameEn": "Version Luna I Version Details - What's New (11/26)"
+    },
+    {
+      "id": "41874586",
+      "kind": "news",
+      "name": "Подробности обновления «Луна II. Песня полой луны: Реприза - Элегия угасшего лунного света»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41874586",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна II. Песня полой луны: Реприза - Элегия угасшего лунного света» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×420 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2025/10/22 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна II». Компенсация за исправленные ошибки: Путешественники",
+      "publishedAt": "2025-10-21T23:00:07Z",
+      "typeName": "notices",
+      "officialPostId": "41874586",
+      "category": "notices",
+      "nameRu": "Подробности обновления «Луна II. Песня полой луны: Реприза - Элегия угасшего лунного света»",
+      "nameEn": "Song of the Welkin Moon: Reprise — \"An Elegy for Faded Moonlight\": Version \"Luna II\" Update Details"
+    },
+    {
+      "id": "41852048",
+      "kind": "news",
+      "name": "Объявление о решении проблемы",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41852048",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Из-за ошибки сервиса Epic в игре возникли следующие неполадки. Соответствующая ошибка была исправлена. • Нельзя выполнить пополнение • Нельзя войти в игру Устройства, которые затронула эта проблема: Игра запущена через Epic Games Launcher",
+      "publishedAt": "2025-10-20T10:50:48Z",
+      "typeName": "notices",
+      "officialPostId": "41852048",
+      "category": "notices",
+      "nameRu": "Объявление о решении проблемы",
+      "nameEn": "Issue Fix Details"
+    },
+    {
+      "id": "41850966",
+      "kind": "news",
+      "name": "Описание некоторых ошибок в игре",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41850966",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Из-за ошибки сервиса Epic в игре возникли следующие неполадки. Сейчас разработчики в срочном порядке работают над устранением неполадок. • Нельзя выполнить пополнение • Нельзя войти в игру Устройства, которые затронула эта проблема: Игра запущена через Epic Games Launcher Как только работа соответствующих сервисов будет восстановлена, мы сразу оповестим вас через официальные уведомления. Мы просим прощения за доставленные неудобства и благодарим вас за понимание и поддержку.",
+      "publishedAt": "2025-10-20T09:08:14Z",
+      "typeName": "notices",
+      "officialPostId": "41850966",
+      "category": "notices",
+      "nameRu": "Описание некоторых ошибок в игре",
+      "nameEn": "In-Game Issue Summary"
+    },
+    {
+      "id": "41847776",
+      "kind": "news",
+      "name": "Технические работы по обновлению до версии «Луна II»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41847776",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогой Путешественник! Команда разработчиков планирует провести техническое обслуживание для обновления версии 2025/10/22 06:00 (UTC+8). После завершения обслуживания игра будет обновлена до новой версии «Луна II»: «Песня полой луны: Реприза - Элегия угасшего лунного света». Предзагрузка версии «Луна II» уже доступна, вы можете заранее скачать часть ресурсов, чтобы быстрее войти в игру после завершения технических работ по обновлению версии.",
+      "publishedAt": "2025-10-20T03:05:06Z",
+      "typeName": "notices",
+      "officialPostId": "41847776",
+      "category": "notices",
+      "nameRu": "Технические работы по обновлению до версии «Луна II»",
+      "nameEn": "Version \"Luna II\" Update Maintenance Preview"
+    },
+    {
+      "id": "41541083",
+      "kind": "news",
+      "name": "Событие «Разлив благодати»: Удвоенные награды артефактов",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41541083",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Время события 〓 2025/10/06 04:00 - 2025/10/13 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Открыть соответствующие Подземелья благословения 〓 Описание события 〓 ● Во время события «Разлив благодати» проходите Подземелья благословения и расходуйте Первородную смолу, чтобы получить двойную награду. Каждый день доступно 3 шанса удвоения наград!",
+      "publishedAt": "2025-10-04T04:00:03Z",
+      "typeName": "notices",
+      "officialPostId": "41541083",
+      "category": "notices",
+      "nameRu": "Событие «Разлив благодати»: Удвоенные награды артефактов",
+      "nameEn": "\"Overflowing Favor\" Event: Double Drops With Artifacts"
+    },
+    {
+      "id": "41429062",
+      "kind": "news",
+      "name": "Технические работы в событии «Звёздное воссоединение»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41429062",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! С целью улучшения игрового опыта в версии «Луна II» мы проведём оптимизацию системы «Звёздного воссоединения». До обновления «Луна II» «Звёздному воссоединению» потребуется техническое обслуживание, из-за чего система будет временно недоступна.",
+      "publishedAt": "2025-09-29T04:00:06Z",
+      "typeName": "notices",
+      "officialPostId": "41429062",
+      "category": "notices",
+      "nameRu": "Технические работы в событии «Звёздное воссоединение»",
+      "nameEn": "Stellar Reunion Maintenance Details"
+    },
+    {
+      "id": "41364136",
+      "kind": "news",
+      "name": "Решение проблемы с запуском игры (для некоторых видеокарт NVIDIA)",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41364136",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогой Путешественник! Недавно пользователи ПК с видеокартами NVIDIA серий GeForce RTX™ 50 и GeForce RTX™ 40 сообщили о невозможности запуска игр. В частности, при попытке открыть загрузчик или запустить игру загрузчик или игра неожиданно прекращают работу и не запускаются должным образом. Эта неполадка, помимо прочего, распространяется на Genshin Impact. Исследование неполадки показало, что это может быть вызвано функцией ИИ-генерации кадров графических карт Nvidia. Если вы столкнулись с такой неполадкой, попробуйте воспользоваться следующими способами решения: Способ 1: в приложении NVIDIA APP выберите раздел «Графика», перейдите во вкладку «Глобальные параметры» и отключите «Плавное движ",
+      "publishedAt": "2025-09-26T10:00:05Z",
+      "typeName": "notices",
+      "officialPostId": "41364136",
+      "category": "notices",
+      "nameRu": "Решение проблемы с запуском игры (для некоторых видеокарт NVIDIA)",
+      "nameEn": "Solutions for Game Launch Issues (For Some NVIDIA Graphics Card Devices)"
+    },
+    {
+      "id": "41199988",
+      "kind": "news",
+      "name": "Genshin Impact: Подробности и временное решение проблем с работой игры на некоторых устройствах Huawei",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/41199988",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Разработчики обнаружили, что после обновления до версии «Луна I» на некоторых устройствах Huawei, где используется GBox для установки сервисов GMS, при запуске игры могут возникать внезапные вылеты или сбои. Чтобы обеспечить стабильный игровой процесс для всех Путешественников, мы предлагаем следующее временное решение. Если предложенные шаги не помогут, обратитесь в службу поддержки. 〓 Временное решение проблем с работой игры на некоторых устройствах Huawei 〓 Вы можете воспользоваться следующей инструкцией, чтобы перенести Genshin Impact из виртуальной среды в среду текущего устройства: https://gboxlab.com/HOW-TO-INSTALL-AN-APP-ON-A-REAL-DEVICE-USING-GBOX.html После",
+      "publishedAt": "2025-09-17T08:14:43Z",
+      "typeName": "notices",
+      "officialPostId": "41199988",
+      "category": "notices",
+      "nameRu": "Genshin Impact: Подробности и временное решение проблем с работой игры на некоторых устройствах Huawei",
+      "nameEn": "Genshin Impact: Details and Temporary Solution for Operation Issues on Certain Huawei Devices"
+    },
+    {
+      "id": "40999289",
+      "kind": "news",
+      "name": "Инструменты версии «Луна I» Genshin Impact уже здесь!",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/40999289",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Версия «Луна I» Genshin Impact уже доступна. Врата Нод-Края уже открыты для всех Путешественников! Новое приключение вот-вот начнётся! По этому случаю HoYoLAB подготовила для вас обновлённые инструменты Genshin Impact, чтобы помочь в путешествии по новой версии.",
+      "publishedAt": "2025-09-10T11:00:06Z",
+      "typeName": "notices",
+      "officialPostId": "40999289",
+      "category": "notices",
+      "nameRu": "Инструменты версии «Луна I» Genshin Impact уже здесь!",
+      "nameEn": "The Genshin Impact Version Luna I Tools Update Is Here!"
+    },
+    {
+      "id": "40980472",
+      "kind": "news",
+      "name": "Подробности обновления «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/40980472",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2025/09/10 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии «Луна I». Компенсация за исправленные ошибки: Путешественники, до",
+      "publishedAt": "2025-09-09T23:00:07Z",
+      "typeName": "notices",
+      "officialPostId": "40980472",
+      "category": "notices",
+      "nameRu": "Подробности обновления «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще»",
+      "nameEn": "\"Song of the Welkin Moon: Segue - 'A Dance of Snowy Tides and Hoarfrost Groves'\": Version Luna I Update Details"
     }
   ],
   "sources": [
@@ -909,33 +2681,18 @@
   "sourceChecks": [
     {
       "name": "HoYoLAB official feed (notices)",
-      "ok": false,
-      "error": "HoYoLAB feed contained rows but no usable official post records; row keys=['post', 'forum', 'topics', 'user', 'self_operation', 'stat', 'help_sys', 'cover', 'image_list', 'is_official_master', 'is_user_master', 'hot_reply_exist', 'vote_coun"
-    },
-    {
-      "name": "HoYoLAB news mirror (notices)",
       "ok": true,
-      "count": 15
+      "count": 50
     },
     {
       "name": "HoYoLAB official feed (events)",
-      "ok": false,
-      "error": "HoYoLAB feed contained rows but no usable official post records; row keys=['post', 'forum', 'topics', 'user', 'self_operation', 'stat', 'help_sys', 'cover', 'image_list', 'is_official_master', 'is_user_master', 'hot_reply_exist', 'vote_coun"
-    },
-    {
-      "name": "HoYoLAB news mirror (events)",
       "ok": true,
-      "count": 12
+      "count": 50
     },
     {
       "name": "HoYoLAB official feed (info)",
-      "ok": false,
-      "error": "HoYoLAB feed contained rows but no usable official post records; row keys=['post', 'forum', 'topics', 'user', 'self_operation', 'stat', 'help_sys', 'cover', 'image_list', 'is_official_master', 'is_user_master', 'hot_reply_exist', 'vote_coun"
-    },
-    {
-      "name": "HoYoLAB news mirror (info)",
       "ok": true,
-      "count": 15
+      "count": 50
     },
     {
       "name": "Paimon.moe timeline",
