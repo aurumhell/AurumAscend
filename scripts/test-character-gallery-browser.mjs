@@ -307,7 +307,7 @@ try {
       }));
       assert.equal(splashRejected.empty,true,
         'Recently viewed must show an empty portrait placeholder rather than substitute a database splash-art asset.');
-      assert.equal(/splash-art|\\/full\\//i.test(splashRejected.source),false);
+      assert.equal(splashRejected.source.toLowerCase().includes('splash-art') || splashRejected.source.toLowerCase().includes('/full/'),false);
 
       // Local custom-character portraits must also resolve correctly on GitHub Pages subpaths.
       await page.evaluate(()=>{
