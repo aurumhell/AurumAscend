@@ -42,9 +42,8 @@ HOYOLAB_HEADERS = {
 
 GLOBAL_SOURCES = [
     {"name": "HoYoLAB — официальные объявления и события", "url": "https://www.hoyolab.com/official/2/notices", "kind": "official"},
-    {"name": "Paimon.moe — Timeline (даты и периоды)", "url": "https://paimon.moe/timeline", "kind": "community"},
-    {"name": "Paimon.moe — открытый исходный код таймлайна", "url": "https://github.com/MadeBaruna/paimon-moe", "kind": "community"},
 ]
+HISTORY_NOTICE_DAYS = 14
 
 PAIMON_RU_NAMES = {
     "The World She Loves": "Мир, который она любит",
@@ -378,6 +377,52 @@ def merge_news_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return merged
 
 
+def merge_history_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep a deduplicated, newest-first archive of completed schedule rows and old notices."""
+    merged: dict[tuple[str, str], dict[str, Any]] = {}
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        kind = str(item.get("kind") or "event")
+        identifier = str(item.get("id") or "")
+        if not identifier:
+            identifier = hashlib.sha1(
+                "|".join((kind, normalise_title(item.get("name")), item.get("startTime", ""), item.get("endTime", ""))).encode("utf-8")
+            ).hexdigest()[:16]
+        key = (kind, identifier)
+        if key not in merged:
+            merged[key] = dict(item)
+            merged[key]["kind"] = kind
+            continue
+        target = merged[key]
+        for field, value in item.items():
+            if field == "sources":
+                sources = target.setdefault("sources", [])
+                for source in value if isinstance(value, list) else []:
+                    if source not in sources:
+                        sources.append(source)
+            elif not target.get(field) and value:
+                target[field] = value
+    def archive_timestamp(item: dict[str, Any]) -> str:
+        return str(item.get("endTime") or item.get("publishedAt") or item.get("startTime") or "")
+    return sorted(merged.values(), key=archive_timestamp, reverse=True)
+
+
+def parse_utc(value: Any) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def schedule_item_ended(item: dict[str, Any], now: datetime) -> bool:
+    end = parse_utc(item.get("endTime"))
+    return end is not None and end < now
+
+
 def strip_post_content(value: Any) -> str:
     text = html_lib.unescape(str(value or ""))
     text = re.sub(r"<br\s*/?>", " ", text, flags=re.I)
@@ -632,15 +677,23 @@ def build_paimon_schedule(
                 "originalName": name,
                 "startTime": start,
                 "endTime": end,
-                "sourceName": "Paimon.moe Timeline",
+                "sourceName": "HoYoLAB — официальные объявления",
                 "timezoneDependent": js_bool_property(object_source, "timezoneDependent"),
-                "sources": [{"name": "Paimon.moe Timeline", "url": "https://paimon.moe/timeline", "kind": "community"}],
+                "sources": [{
+                    "name": "HoYoLAB — официальные объявления",
+                    "url": "https://www.hoyolab.com/official/2/notices",
+                    "kind": "official",
+                }],
             }
             if image_name:
                 item["imageUrl"] = PAIMON_RAW + "/events/" + quote(image_name, safe="")
             if post_id:
                 item["officialPostId"] = post_id
-                item["sources"].append({"name": "HoYoLAB — официальное объявление", "url": official_url, "kind": "official"})
+                item["sources"] = [{
+                    "name": "HoYoLAB — официальное объявление",
+                    "url": official_url,
+                    "kind": "official",
+                }]
             if official.get("name"):
                 item["officialTitle"] = official["name"]
             if official.get("description"):
@@ -724,10 +777,10 @@ def main() -> int:
             except Exception as fallback_error:
                 source_checks.append({"name": f"HoYoLAB news mirror ({category_name})", "ok": False, "error": str(fallback_error)[:240]})
 
+    now = datetime.now(timezone.utc)
     paimon_ok = False
     try:
         timeline_source = fetch_text(PAIMON_TIMELINE, attempts=3)
-        now = datetime.now(timezone.utc)
         event_items, banner_items, challenge_items = build_paimon_schedule(timeline_source, official_posts, now)
         paimon_count = len(event_items) + len(banner_items) + len(challenge_items)
         if paimon_count == 0:
@@ -764,13 +817,38 @@ def main() -> int:
         except Exception as error:
             source_checks.append({"name": "HoYoverse calendar mirror (fallback)", "ok": False, "error": str(error)[:240]})
 
-    events = merge_items(event_items)
-    challenges = merge_items(challenge_items)
-    banners = merge_items(banner_items)
-    schedule = events + challenges + banners
-    news = hide_news_already_represented(merge_news_items(news_items), schedule)
+    schedule_all = merge_items(event_items + challenge_items + banner_items)
+    expired_schedule = [item for item in schedule_all if schedule_item_ended(item, now)]
+    previous_schedule = [
+        item
+        for key in ("events", "challenges", "banners")
+        for item in previous.get(key, [])
+        if isinstance(item, dict) and schedule_item_ended(item, now)
+    ]
+    history_cutoff = now - timedelta(days=HISTORY_NOTICE_DAYS)
+    all_news = hide_news_already_represented(merge_news_items(news_items), schedule_all)
+    previous_news = previous.get("news", []) if isinstance(previous.get("news"), list) else []
+    old_news = [
+        item for item in all_news + previous_news
+        if isinstance(item, dict)
+        and parse_utc(item.get("publishedAt")) is not None
+        and parse_utc(item.get("publishedAt")) < history_cutoff
+    ]
+    news = [
+        item for item in all_news
+        if parse_utc(item.get("publishedAt")) is None
+        or parse_utc(item.get("publishedAt")) >= history_cutoff
+    ]
+    history = merge_history_items(
+        (previous.get("history", []) if isinstance(previous.get("history"), list) else [])
+        + previous_schedule + expired_schedule + old_news
+    )
+    current_schedule = [item for item in schedule_all if not schedule_item_ended(item, now)]
+    events = [item for item in current_schedule if item.get("kind") == "event"]
+    challenges = [item for item in current_schedule if item.get("kind") == "challenge"]
+    banners = [item for item in current_schedule if item.get("kind") == "banner"]
 
-    record_count = len(schedule)
+    record_count = len(current_schedule)
     previous_count = sum(len(previous.get(key, [])) for key in ("events", "challenges", "banners"))
     if record_count == 0 and previous_count > 0:
         print("All schedule providers failed; keeping the last published calendar unchanged.", file=sys.stderr)
@@ -788,6 +866,7 @@ def main() -> int:
         "challenges": challenges,
         "banners": banners,
         "news": news,
+        "history": history,
         "sources": GLOBAL_SOURCES,
         "sourceChecks": source_checks,
     }
@@ -798,7 +877,8 @@ def main() -> int:
         + str(len(events)) + " events, "
         + str(len(challenges)) + " challenges, "
         + str(len(banners)) + " banners and "
-        + str(len(news)) + " unique notices."
+        + str(len(news)) + " current notices, "
+        + str(len(history)) + " archived records."
     )
     for check in source_checks:
         status = "OK" if check["ok"] else "WARN"
