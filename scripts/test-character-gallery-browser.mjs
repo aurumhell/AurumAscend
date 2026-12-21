@@ -179,6 +179,7 @@ try {
             splashPixels:splash?.dataset.artworkPixels||'',
             splashBounds:splash?.dataset.visibleArtworkBounds||'',
             splashZoom:splash?.dataset.artworkZoom||'1',
+            splashVerticalShift:splash?.dataset.artworkVerticalShift||'0',
             splashRect:(()=>{const r=splash.getBoundingClientRect(),a=art.getBoundingClientRect();const b=(splash.dataset.visibleArtworkBounds||'').split(',').map(Number);return {imageWidth:r.width,imageHeight:r.height,artWidth:a.width,artHeight:a.height,visibleWidth:b.length===4?r.width*(b[2]-b[0]):0,visibleHeight:b.length===4?r.height*(b[3]-b[1]):0};})(),
             splashZ:getComputedStyle(splash).zIndex,
             atmosphereSrc:getComputedStyle(atmosphere).backgroundImage,
@@ -217,9 +218,14 @@ try {
       assert.equal(row.splashFit,'fill',`${key} foreground must use the exact source ratio after transparent margins are measured.`);
       assert.equal(row.splashPixels,'800x1100',`${key} must expose its natural image pixel dimensions.`);
       assert.ok(row.splashBounds, `${key} must have measured alpha bounds.`);
-      if(['danica','pingmo','anastasya','qingping'].includes(key)){
-        assert.equal(row.splashZoom,'1.58',`${key} must use the explicit larger artwork scale.`);
-        assert.equal(Number(row.splashZoom),1.58);
+      const expectedZoom={danica:1.58,pingmo:1.58,anastasya:1.82,qingping:1.32};
+      const expectedVerticalShift={anastasya:-.045,qingping:.03};
+      if(Object.hasOwn(expectedZoom,key)){
+        assert.equal(Number(row.splashZoom),expectedZoom[key],`${key} must use its dedicated artwork scale.`);
+      }
+      if(Object.hasOwn(expectedVerticalShift,key)){
+        assert.equal(Number(row.splashVerticalShift),expectedVerticalShift[key],
+          `${key} must use its dedicated vertical framing.`);
       }
       assert.ok(row.splashRect.visibleHeight>=row.splashRect.artHeight*.90,
         `${key} visible figure must fill at least 90% of the card art height; got ${row.splashRect.visibleHeight}/${row.splashRect.artHeight}.`);
@@ -249,7 +255,8 @@ try {
     'registered namecard backgrounds are assigned directly to CSS background layers',
     'characters without a namecard still receive their own blurred splash art as the CSS background',
     'transparent and opaque artwork both scale from measured visible figure bounds and fill the art window',
-    'mobile and desktop card layouts preserve the full visible character and all backdrop layers',
+    'mobile and desktop card layouts preserve the visible character and all backdrop layers',
+    'Tsaritsa receives a larger, higher-framed splash while Qingping is slightly smaller and lowered to reveal her head',
     'the complete public roster is merged with the curated Supabase subset and missing portraits use Paimon.moe fallbacks'
   ]},null,2));
 } finally {
