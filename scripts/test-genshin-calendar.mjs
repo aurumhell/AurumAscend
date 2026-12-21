@@ -63,7 +63,7 @@ assert.doesNotMatch(page, /paimon\.moe/i, 'The calendar page must not display Pa
 assert.doesNotMatch(page, /events-sources|events-disclaimer/);
 const calendarScript = fs.readFileSync('js/events.js', 'utf8');
 assert.match(calendarScript, /ACTIVE_NOTICE_DAYS\s*=\s*14/);
-assert.match(calendarScript, /data\.history/);
+assert.match(calendarScript, /state\.data\?\.history/);
 assert.match(calendarScript, /function setView/);
 const syncScript = fs.readFileSync('scripts/sync-genshin-calendar.py', 'utf8');
 assert.match(syncScript, /HISTORY_NOTICE_DAYS\s*=\s*14/);
