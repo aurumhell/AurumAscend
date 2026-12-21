@@ -132,7 +132,8 @@
   }
   // These four custom roster artworks contain unusually wide internal margins.
   // Keep their foreground figures visibly comparable with the rest of the gallery.
-  const DIRECTORY_ART_ZOOM = {danica:1.58,pingmo:1.58,anastasya:1.58,qingping:1.58};
+  const DIRECTORY_ART_ZOOM = {danica:1.58,pingmo:1.58,anastasya:1.82,qingping:1.28};
+  const DIRECTORY_ART_VERTICAL_SHIFT = {anastasya:-.045};
   const characterArtworkBoundsCache = new Map();
 
   function inspectCharacterArtwork(source){
@@ -263,12 +264,14 @@
     const visibleWidth=Math.max(.01,bounds.right-bounds.left)*sourceWidth;
     const visibleHeight=Math.max(.01,bounds.bottom-bounds.top)*sourceHeight;
     const characterKey=slugKey(host.dataset.characterKey||'');
-    const artworkZoom=host.closest('.directory-character-card')?(DIRECTORY_ART_ZOOM[characterKey]||1):1;
+    const isDirectoryCard=Boolean(host.closest('.directory-character-card'));
+    const artworkZoom=isDirectoryCard?(DIRECTORY_ART_ZOOM[characterKey]||1):1;
+    const verticalShift=isDirectoryCard?(DIRECTORY_ART_VERTICAL_SHIFT[characterKey]||0):0;
     const scale=Math.min(boxWidth*.96/visibleWidth,boxHeight*.975/visibleHeight)*artworkZoom;
     const imageWidth=sourceWidth*scale,imageHeight=sourceHeight*scale;
     const visibleCenterX=(bounds.left+bounds.right)*.5*sourceWidth;
     const left=boxWidth*.5-visibleCenterX*scale;
-    const top=boxHeight*.985-bounds.bottom*sourceHeight*scale;
+    const top=boxHeight*.985-bounds.bottom*sourceHeight*scale+boxHeight*verticalShift;
     Object.assign(image.style,{
       width:imageWidth+'px',height:imageHeight+'px',
       left:left+'px',top:top+'px',right:'auto',bottom:'auto',
@@ -276,6 +279,7 @@
     });
     image.dataset.artworkPixels=sourceWidth+'x'+sourceHeight;
     image.dataset.artworkZoom=String(artworkZoom);
+    image.dataset.artworkVerticalShift=String(verticalShift);
     image.dataset.visibleArtworkBounds=[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',');
   }
 
