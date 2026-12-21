@@ -133,12 +133,16 @@ async function uploadToStorage(sourceUrl, storagePath) {
   try { parsedSource = new URL(sourceUrl); } catch { return ''; }
   const isGachaBaseSource = parsedSource.protocol === 'https:' &&
     (parsedSource.hostname === 'gachabase.net' || parsedSource.hostname.endsWith('.gachabase.net'));
+  const isGenshinApiCharacterImage = parsedSource.protocol === 'https:' &&
+    parsedSource.hostname === 'gi.deve.sh' &&
+    /^\\/[a-z0-9-]+\\/(?:portrait|icon-big|icon)\\.png$/i.test(parsedSource.pathname);
   const isApprovedExternalMaterialIcon = ALLOWED_EXTERNAL_MATERIAL_ICON_URLS.has(parsedSource.href);
-  if (!isGachaBaseSource && !isApprovedExternalMaterialIcon) return '';
+  if (!isGachaBaseSource && !isGenshinApiCharacterImage && !isApprovedExternalMaterialIcon) return '';
   try {
     const sourceResponse = await fetch(sourceUrl, {
       headers: {
-        Referer: isApprovedExternalMaterialIcon ? `${parsedSource.origin}/` : `${GACHABASE_BASE}/`,
+        Referer: isApprovedExternalMaterialIcon ? `${parsedSource.origin}/` :
+          isGenshinApiCharacterImage ? 'https://gi.deve.sh/' : `${GACHABASE_BASE}/`,
         'User-Agent': 'Mozilla/5.0 AurumAscend/2.0'
       },
       signal: AbortSignal.timeout(30_000)
@@ -217,9 +221,12 @@ async function loadRegisteredAssetCatalog() {
       };
       if (row.source_url) current.sourceUrl = row.source_url;
       if (type === 'namecard-background' && row.source_url) current.namecardSourceUrl = row.source_url;
-      if (type === 'splash-art' || type === 'portrait') {
-        current.image = url;
+      if (type === 'portrait') {
         current.portrait = url;
+        current.portraitSourceUrl = row.source_url || current.portraitSourceUrl || '';
+      }
+      if (type === 'splash-art') {
+        current.image = url;
         current.splashArt = url;
       }
       catalog.characters[ownerId] = current;
@@ -243,6 +250,80 @@ async function loadRegisteredAssetCatalog() {
 
   console.log(`Реестр Supabase: ${rows.length} файлов, ${Object.keys(catalog.characters).length} персонажей, ${Object.keys(catalog.materials).length} материалов.`);
   return { catalog, rows };
+}
+
+async function uploadCharacterPortraitAssets(characters, registeredRows = []) {
+  const publicStoragePrefix = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
+  const existingById = new Map((registeredRows || []).map(row => [row.id, row]));
+  const candidates = characters.map(character => {
+    const image = character.img || {};
+    const sourceUrl = image.portrait || image['icon-big'] || image.icon || '';
+    if (!sourceUrl) return null;
+    let parsed;
+    try { parsed = new URL(sourceUrl); } catch { return null; }
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'gi.deve.sh' ||
+        !/^\\/[a-z0-9-]+\\/(?:portrait|icon-big|icon)\\.png$/i.test(parsed.pathname)) return null;
+    const id = `character:${character.key}:portrait`;
+    const existing = existingById.get(id);
+    return { character, sourceUrl, existing, id };
+  }).filter(Boolean);
+
+  const uploaded = await mapLimit(candidates, 6, async item => {
+    const { character, sourceUrl, existing, id } = item;
+    let publicUrl = '';
+    let storagePath = '';
+    if (existing?.source_url === sourceUrl &&
+        typeof existing.public_url === 'string' && existing.public_url.startsWith(publicStoragePrefix)) {
+      publicUrl = existing.public_url;
+      storagePath = existing.storage_path;
+    } else {
+      const ext = (new URL(sourceUrl).pathname.match(/\\.(png|jpe?g|webp)$/i)?.[1] || 'png').toLowerCase().replace('jpeg', 'jpg');
+      storagePath = `characters/${character.key}/portrait.${ext}`;
+      publicUrl = await uploadToStorage(sourceUrl, storagePath);
+      if (!publicUrl) {
+        console.warn(`  Не удалось кешировать портрет ${character.name}; в реестр будет сохранена открытая ссылка.`);
+        publicUrl = sourceUrl;
+        storagePath = `external/characters/${character.key}/portrait.${ext}`;
+      }
+    }
+    const meta = UPLOADED_ASSET_METADATA.get(storagePath) || {};
+    return {
+      id,
+      owner_type: 'character',
+      owner_id: character.key,
+      asset_type: 'portrait',
+      storage_path: storagePath,
+      public_url: publicUrl,
+      source_url: sourceUrl,
+      mime_type: meta.mime_type || 'image/png',
+      file_size: meta.file_size || existing?.file_size || null,
+      checksum: meta.checksum || existing?.checksum || null,
+      source: 'Genshin Impact API — character portrait',
+      updated_at: new Date().toISOString()
+    };
+  });
+
+  if (uploaded.length) {
+    const endpoint = `${SUPABASE_URL}/rest/v1/aa_assets?on_conflict=id`;
+    for (let offset = 0; offset < uploaded.length; offset += 100) {
+      const batch = uploaded.slice(offset, offset + 100);
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          ...supabaseHeaders('application/json'),
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify(batch),
+        signal: AbortSignal.timeout(60_000)
+      });
+      if (!response.ok) {
+        const detail = await response.text().catch(() => 'не удалось прочитать ответ');
+        throw new Error(`Не удалось зарегистрировать портреты в aa_assets: HTTP ${response.status} ${detail.slice(0, 900)}`);
+      }
+    }
+  }
+  console.log(`Реестр портретов: ${uploaded.length}/${candidates.length} персонажей, включая ${uploaded.filter(row => row.public_url.startsWith(publicStoragePrefix)).length} изображений в Supabase Storage.`);
+  return uploaded;
 }
 
 async function uploadGachaBaseCharacterMedia(existingCharacters = {}) {
@@ -1147,6 +1228,18 @@ async function main() {
   console.log('Читаю существующие изображения и иконки из реестра aa_assets…');
   const registered = await loadRegisteredAssetCatalog();
   const assetCatalog = registered.catalog;
+  const portraitAssets = await uploadCharacterPortraitAssets(completeCatalog, registered.rows);
+  for (const asset of portraitAssets) {
+    const current = assetCatalog.characters[asset.owner_id] || { key: asset.owner_id, name: asset.owner_id };
+    current.portrait = asset.public_url;
+    current.portraitSourceUrl = asset.source_url;
+    current['portrait-meta'] = {
+      mime_type: asset.mime_type || null,
+      file_size: asset.file_size || null,
+      checksum: asset.checksum || null
+    };
+    assetCatalog.characters[asset.owner_id] = current;
+  }
   const manualCharacterMedia = await uploadGachaBaseCharacterMedia(assetCatalog.characters);
   assetCatalog.characters = { ...assetCatalog.characters, ...manualCharacterMedia };
   assetCatalog.materials = mergeExtraMaterialMetadata(assetCatalog.materials);
