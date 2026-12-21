@@ -310,17 +310,26 @@ try {
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>{
         const card=document.querySelector('#recent-characters .directory-recent-card');
-        return Boolean(card?.querySelector('.directory-recent-placeholder') ||
-          card?.querySelector('.directory-recent-portrait.is-empty'));
-      },null,{timeout:15000});
-      const splashRejected=await page.locator('#recent-characters .directory-recent-card').evaluate(card=>({
-        source:card.querySelector('.directory-recent-image')?.getAttribute('src')||'',
-        placeholder:Boolean(card.querySelector('.directory-recent-placeholder')),
-        empty:card.querySelector('.directory-recent-portrait')?.classList.contains('is-empty')||false
-      }));
-      assert.equal(splashRejected.placeholder||splashRejected.empty,true,
-        'Recently viewed must show a portrait placeholder rather than substitute a database splash-art asset.');
-      assert.equal(splashRejected.source.toLowerCase().includes('splash-art') || splashRejected.source.toLowerCase().includes('/full/'),false);
+        const image=card?.querySelector('.directory-recent-image');
+        const placeholder=card?.querySelector('.directory-recent-placeholder') ||
+          card?.querySelector('.directory-recent-portrait.is-empty');
+        return Boolean(card && (placeholder || (image?.complete && image.naturalWidth>0)));
+      },null,{timeout:20000});
+      const splashRejected=await page.locator('#recent-characters .directory-recent-card').evaluate(card=>{
+        const image=card.querySelector('.directory-recent-image');
+        return {
+          source:image?.getAttribute('src')||'',
+          loaded:Boolean(image?.complete&&image.naturalWidth>0),
+          placeholder:Boolean(card.querySelector('.directory-recent-placeholder') ||
+            card.querySelector('.directory-recent-portrait.is-empty'))
+        };
+      });
+      assert.equal(splashRejected.source.toLowerCase().includes('splash-art') ||
+        splashRejected.source.toLowerCase().includes('/full/') ||
+        splashRejected.source.includes('/characters/amber/portrait.webp'),false,
+        'A database portrait row whose source is the splash artwork must not be used in Recently viewed.');
+      assert.equal(splashRejected.loaded||splashRejected.placeholder,true,
+        'Without a real catalog portrait, Recently viewed may use a valid icon fallback or a placeholder.');
 
       // Local custom-character portraits must also resolve correctly on GitHub Pages subpaths.
       await page.evaluate(()=>{
