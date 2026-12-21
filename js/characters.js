@@ -69,7 +69,7 @@
   const slugKey=key=>String(key||'').toLowerCase().replace(/_/g,'-');
   const PAIMON_CHARACTER_ALIASES = {
     raiden:'raiden_shogun','raiden-shogun':'raiden_shogun','shogun-raiden':'raiden_shogun',
-    hutao:'hu_tao','hu-tao':'hu_tao','yae:'yae_miko','yae-miko':'yae_miko',
+    hutao:'hu_tao','hu-tao':'hu_tao',yae:'yae_miko','yae-miko':'yae_miko',
     ayaka:'kamisato_ayaka','kamisato-ayaka':'kamisato_ayaka',
     ayato:'kamisato_ayato','kamisato-ayato':'kamisato_ayato',
     kazuha:'kaedehara_kazuha','kaedehara-kazuha':'kaedehara_kazuha',

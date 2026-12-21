@@ -37,6 +37,7 @@ HOYOLAB_HEADERS = {
     "Origin": "https://www.hoyolab.com",
     "x-rpc-app_version": "1.5.0",
     "x-rpc-client_type": "5",
+    "x-rpc-language": "ru-ru",
 }
 
 GLOBAL_SOURCES = [
@@ -44,6 +45,21 @@ GLOBAL_SOURCES = [
     {"name": "Paimon.moe — Timeline (даты и периоды)", "url": "https://paimon.moe/timeline", "kind": "community"},
     {"name": "Paimon.moe — открытый исходный код таймлайна", "url": "https://github.com/MadeBaruna/paimon-moe", "kind": "community"},
 ]
+
+PAIMON_RU_NAMES = {
+    "The World She Loves": "Мир, который она любит",
+    "Battle Pass - Bequeathed Bounty": "Боевой пропуск — Унаследованная награда",
+    "A Study in Divergence": "Исследование расхождений",
+    "The Wind's Refrain, the Flower's Name": "Песнь ветра и имя цветка",
+    "The Grand Defense: Defy the Unjust Judgment": "Великая защита: вызов несправедливому суду",
+    "Hour of Ruin": "Час погибели",
+    "Stygian Onslaught": "Мрачный натиск",
+    "Spiral Abyss": "Витая Бездна",
+    "Imaginarium Theater": "Театр «Воображариум»",
+    "Darkest Night Turns to Dawn - Anastasya Banner": "Самая тёмная ночь сменяется рассветом",
+    "In the Pale Star's Service - Danica Banner": "На службе бледной звезды",
+    "Epitome Invocation - Weapon Banner": "Молитва воплощения божества — оружие",
+}
 
 
 def utc_now() -> str:
@@ -257,6 +273,10 @@ def normalise_item(record: dict[str, Any], kind: str, source_name: str, source_u
     resolved_kind = "official" if resolved_url and any(host in resolved_url for host in ("hoyolab.com", "hoyoverse.com", "genshin.hoyoverse.com")) else source_kind
     result["sources"].append({"name": source_name, "url": resolved_url, "kind": resolved_kind})
     post_id = pick(record, "post_id", "officialPostId")
+    if not post_id:
+        linked_url = safe_url(pick(record, "url", "source_url", "link", "article_url"))
+        post_match = re.search(r"/article/(\d+)", linked_url or "")
+        post_id = post_match.group(1) if post_match else None
     if post_id:
         result["officialPostId"] = str(post_id)
     category = pick(record, "category", "news_category")
@@ -371,13 +391,19 @@ def official_news_posts(category_type: int, category_name: str) -> list[dict[str
         "gids": 2,
         "type": category_type,
         "page_size": 50,
-        "page": 1,
-        "lang": "ru-ru",
     })
     payload = fetch_json(HOYOLAB_NEWS + "?" + query, attempts=3, extra_headers=HOYOLAB_HEADERS)
     if isinstance(payload, dict) and payload.get("retcode") not in (None, 0):
         raise RuntimeError(f"HoYoLAB retcode {payload.get('retcode')}: {payload.get('message', '')}")
     rows = as_list(payload, "list")
+    if not rows:
+        data = payload.get("data") if isinstance(payload, dict) else None
+        data_keys = list(data.keys()) if isinstance(data, dict) else []
+        raise RuntimeError(
+            "HoYoLAB API returned an empty list; "
+            + "retcode=" + str(payload.get("retcode") if isinstance(payload, dict) else "unknown")
+            + ", data keys=" + str(data_keys)
+        )
     result: list[dict[str, Any]] = []
     for row in rows:
         post = row.get("post") if isinstance(row.get("post"), dict) else row
@@ -410,7 +436,11 @@ def official_news_posts(category_type: int, category_name: str) -> list[dict[str
         if normalised:
             normalised["officialPostId"] = str(post_id)
             normalised["category"] = category_name
+            normalised["nameRu"] = str(subject)
+            normalised["nameEn"] = str(subject)
             result.append(normalised)
+    if not result:
+        raise RuntimeError("HoYoLAB feed contained rows but no usable official post records.")
     return result
 
 
@@ -554,7 +584,9 @@ def build_paimon_schedule(
             item: dict[str, Any] = {
                 "id": hashlib.sha1(digest_source.encode("utf-8")).hexdigest()[:16],
                 "kind": kind,
-                "name": official.get("name") or name,
+                "name": name,
+                "nameEn": name,
+                "nameRu": PAIMON_RU_NAMES.get(name, name),
                 "originalName": name,
                 "startTime": start,
                 "endTime": end,
@@ -567,6 +599,8 @@ def build_paimon_schedule(
             if post_id:
                 item["officialPostId"] = post_id
                 item["sources"].append({"name": "HoYoLAB — официальное объявление", "url": official_url, "kind": "official"})
+            if official.get("name"):
+                item["officialTitle"] = official["name"]
             if official.get("description"):
                 item["description"] = official["description"]
             if official.get("publishedAt"):

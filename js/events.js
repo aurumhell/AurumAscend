@@ -63,6 +63,11 @@
     } catch { return 'ru'; }
   }
   function t(key) { return copy[state.language][key] || copy.ru[key] || key; }
+  function itemName(item) {
+    return state.language === 'en'
+      ? (item?.nameEn || item?.name || '')
+      : (item?.nameRu || item?.name || '');
+  }
   function escapeText(value) { return String(value == null ? '' : value); }
   function parseDate(value) {
     if (value == null || value === '') return null;
@@ -143,7 +148,7 @@
     const status = getStatus(item, now);
     const card = make('article','calendar-card');
     const imageUrl = safeUrl(item.imageUrl);
-    const title = escapeText(item.name || 'Genshin Impact');
+    const title = escapeText(itemName(item) || 'Genshin Impact');
     if (imageUrl) {
       const art = make('div','calendar-card-art');
       const image = document.createElement('img');
@@ -242,7 +247,7 @@
     const grid = $('#daily-report');
     grid.replaceChildren();
     const tiles = [
-      {value:String(starts.length),label:starts.length ? t('startsToday') : t('noStarts'),detail:starts.slice(0,2).map(item=>item.name).join(' · ')},
+      {value:String(starts.length),label:starts.length ? t('startsToday') : t('noStarts'),detail:starts.slice(0,2).map(itemName).join(' · ')},
       {value:String(ends.length),label:ends.length ? t('endsToday') : t('noEnds'),detail:ends.slice(0,2).map(item=>item.name).join(' · ')},
       {value:String(active.length),label:t('activeNow'),detail:t('activeCount')}
     ];

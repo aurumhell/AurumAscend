@@ -1,7 +1,7 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v49';
+const CACHE_VERSION = 'aurumascend-shell-v50';
 const IMAGE_CACHE = 'aurumascend-images-v5';
 const CORS_IMAGE_CACHE = 'aurumascend-images-cors-v1';
 const BASE = new URL('./', self.location.href);
@@ -15,6 +15,7 @@ const SHELL_FILES = [
   'privacy-policy.html',
   'card.html',
   'banners.html',
+  'characters.html',
   'events.html',
   'banner-studio.html',
   'offline.html',
@@ -28,6 +29,7 @@ const SHELL_FILES = [
   'css/wish-lab.css',
   'css/privacy-policy.css',
   'js/banners-i18n.js',
+  'js/characters.js',
   'js/events.js',
   'data/genshin-calendar.json',
   'js/banners.js?v=20261220-banner-fixes',
@@ -143,8 +145,10 @@ self.addEventListener('fetch', event => {
     url.hostname === 'wbovmojglwjwfabejpxg.supabase.co' &&
     url.pathname.startsWith('/storage/v1/object/public/aurum-assets/');
   const isGameCdnImage = /(^|\.)(gi\.deve\.sh|gachabase\.net|hoyobuild\.com|enka\.network|gi\.yatta\.moe|static\.nanoka\.cc|upload-os-bbs\.mihoyo\.com)$/i.test(url.hostname);
+  const isPaimonImage = url.hostname === 'raw.githubusercontent.com' &&
+    url.pathname.startsWith('/MadeBaruna/paimon-moe/main/static/images/');
 
-  if (request.destination === 'image' && (isProjectStorageImage || isGameCdnImage)) {
+  if (request.destination === 'image' && (isProjectStorageImage || isGameCdnImage || isPaimonImage)) {
     event.respondWith(cachedGameImage(request));
     return;
   }
