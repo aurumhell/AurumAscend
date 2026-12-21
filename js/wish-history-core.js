@@ -399,14 +399,16 @@
     const incomingTime = normalizeTime(incoming.time || incoming.date);
     if (previousUid !== incomingUid || !previousCode || !incomingCode ||
         !previousTime || previousTime !== incomingTime) return false;
-    if (previousCode !== incomingCode &&
-        !isPaimonBannerCodeDuplicate(previous,incoming)) return false;
 
     const previousId = text(previous.id || previous.wish_id);
     const incomingId = text(incoming.id || incoming.wish_id);
     const previousOfficialId = text(previous.id);
     const incomingOfficialId = text(incoming.id);
+    // Exact source IDs take precedence over a stale banner slot. This is how
+    // an old IndexedDB copy is reconciled with its repaired Paimon counterpart.
     if (previousId && incomingId && previousId === incomingId) return true;
+    if (previousCode !== incomingCode &&
+        !isPaimonBannerCodeDuplicate(previous,incoming)) return false;
     // Never collapse two different official HoYoverse records, even if an
     // earlier Paimon merge copied pity metadata onto one of them.
     if (previousOfficialId && incomingOfficialId && previousOfficialId !== incomingOfficialId) return false;
@@ -485,10 +487,22 @@
         const previousOfficialId = text(previous.id);
         const incomingOfficialId = text(row.id);
         const bannerCodeMismatch = gachaType(previous) !== gachaType(row);
+        const previousCompleteness =
+          (normalizeItemId(previous) ? 4 : 0) +
+          (sourceItemKey(previous) ? 3 : 0) +
+          (previous.rarity != null && previous.rarity !== '' ? 1 : 0) +
+          (text(previous.pity ?? previous.pityCounter ?? '') ? 1 : 0);
+        const incomingCompleteness =
+          (normalizeItemId(row) ? 4 : 0) +
+          (sourceItemKey(row) ? 3 : 0) +
+          (row.rarity != null && row.rarity !== '' ? 1 : 0) +
+          (text(row.pity ?? row.pityCounter ?? '') ? 1 : 0);
         const combined = {...previous, ...row};
         if (bannerCodeMismatch) {
-          // A real HoYoverse id wins over a helper wish_id from a Paimon backup.
-          const codeSource = incomingOfficialId ? row : previousOfficialId ? previous : previousId ? previous : row;
+          // Official HoYoverse IDs win; otherwise prefer the more complete,
+          // repaired metadata row over an older snapshot with the same wish ID.
+          const codeSource = incomingOfficialId ? row : previousOfficialId ? previous :
+            incomingCompleteness > previousCompleteness ? row : previousId ? previous : row;
           combined.gachaType = gachaType(codeSource);
           combined.gacha_type = gachaType(codeSource);
           combined.poolType = poolType(gachaType(codeSource));
