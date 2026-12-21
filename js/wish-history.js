@@ -1447,10 +1447,12 @@
     // The local wish manifest contains current character IDs and icon names,
     // including new/custom characters which may not yet be present in UIGF.
     const gameItemIdByPaimonKey = new Map();
+    const itemIdByAssetName = new Map();
     for (const [itemId,asset] of Object.entries(lookups.itemAssets || wishItemAssets || {})) {
       const image = String(asset?.image || '');
       const iconMatch = image.match(/UI_AvatarIcon_([^/?#]+?)(?:\.[a-z0-9]+)?(?:[?#]|$)/i);
       if (iconMatch?.[1]) gameItemIdByPaimonKey.set(Core.normalizeName(iconMatch[1]),itemId);
+      if (asset?.name) itemIdByAssetName.set(Core.normalizeName(asset.name),itemId);
     }
 
     let changed = false;
@@ -1461,12 +1463,18 @@
       const inferredKey = storedKey || nameKey;
       const metadata = lookups.characters?.[storedKey] || lookups.weapons?.[storedKey] ||
         catalogByName.get(nameKey) || catalogByName.get(Core.normalizeName(inferredKey)) || {};
-      const currentItemId = String(pull.itemId || pull.item_id || pull.raw?.item_id || '').trim();
+      const currentItemIdRaw = String(pull.itemId || pull.item_id || pull.raw?.item_id || '').trim();
+      const currentItemId = /^\d+$/.test(currentItemIdRaw) && !/^0+$/.test(currentItemIdRaw)
+        ? currentItemIdRaw : '';
       const resolvedName = String(metadata.name || pull.name || '').trim();
-      const lookupName = Core.normalizeName(resolvedName || pull.name || '');
+      const lookupName = Core.normalizeName(pull.name || resolvedName || '');
+      const catalogName = Core.normalizeName(resolvedName);
       const mappedItemId = String(
         lookups.itemIds?.[lookupName] ||
         lookups.itemIds?.[resolvedName] ||
+        lookups.itemIds?.[catalogName] ||
+        itemIdByAssetName.get(lookupName) ||
+        itemIdByAssetName.get(catalogName) ||
         gameItemIdByPaimonKey.get(Core.normalizeName(metadata.key || storedKey || '')) ||
         ''
       ).trim();
