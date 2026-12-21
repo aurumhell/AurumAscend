@@ -369,14 +369,16 @@ body.mobile-menu-open{overflow:hidden}
 .directory-recent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
 .directory-recent-card{min-width:0;min-height:78px;padding:8px;display:grid;grid-template-columns:50px minmax(0,1fr) 15px;align-items:center;gap:10px;color:#eef2fa;text-decoration:none;border:1px solid rgba(173,194,231,.1);border-radius:10px;background:rgba(7,14,32,.45);transition:border-color .18s ease,background .18s ease}
 .directory-recent-card:hover{border-color:rgba(216,189,131,.4);background:rgba(216,189,131,.05)}
-.directory-recent-card .directory-character-art{width:50px;height:62px;min-height:0;aspect-ratio:auto;border-radius:6px}
-.directory-recent-card .directory-character-art img{width:100%;height:100%;object-fit:cover}
-.directory-recent-card .directory-rarity{font-size:7px;letter-spacing:-.08em}
+.directory-recent-portrait{position:relative;display:block;width:50px;height:62px;overflow:hidden;border:1px solid rgba(226,209,171,.6);border-radius:7px;background:linear-gradient(155deg,rgba(117,206,222,.26),rgba(22,39,71,.94));box-shadow:inset 0 0 0 2px rgba(255,255,255,.09),0 3px 12px rgba(0,0,0,.24)}
+.directory-recent-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center 18%;border-radius:6px}
+.directory-recent-portrait-frame{position:absolute;inset:3px;border:1px solid rgba(244,230,196,.48);border-radius:4px;pointer-events:none;box-shadow:inset 0 0 9px rgba(3,10,26,.17)}
+.directory-recent-portrait.is-empty{display:grid;place-items:center;color:#e5d4a9;font-size:23px}
+.directory-recent-placeholder{display:grid;place-items:center;width:100%;height:100%}
 .directory-recent-copy{min-width:0;display:grid;gap:4px}
 .directory-recent-copy b{overflow:hidden;color:#f0eadc;font-size:11px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
 .directory-recent-copy small{color:#91a1bf;font-size:9px;line-height:1.35}
 .directory-recent-arrow{color:#cdb782;font-size:13px;text-align:right}
-@media(max-width:600px){.directory-recent{width:calc(100% - 28px);margin-bottom:22px;padding:15px}.directory-recent-heading{align-items:flex-start;flex-direction:column;gap:10px}.directory-recent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.directory-recent-card{grid-template-columns:42px minmax(0,1fr) 11px;gap:7px;padding:6px}.directory-recent-card .directory-character-art{width:42px;height:54px}.directory-recent-copy b{font-size:10px}.directory-recent-copy small{font-size:8px}}
+@media(max-width:600px){.directory-recent{width:calc(100% - 28px);margin-bottom:22px;padding:15px}.directory-recent-heading{align-items:flex-start;flex-direction:column;gap:10px}.directory-recent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.directory-recent-card{grid-template-columns:42px minmax(0,1fr) 11px;gap:7px;padding:6px}.directory-recent-portrait{width:42px;height:54px}.directory-recent-copy b{font-size:10px}.directory-recent-copy small{font-size:8px}}
 
 
 /* Tier list: role lanes, transparent methodology and constellation-aware mode */
