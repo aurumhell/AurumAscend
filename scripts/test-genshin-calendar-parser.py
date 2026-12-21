@@ -71,4 +71,23 @@ assert hide_news([post], active_schedule) == [], (
     "A HoYoLAB announcement for an event already present in the active calendar must be hidden."
 )
 
+undated_schedule = [
+    {
+        "kind": "challenge",
+        "name": "Stygian Onslaught",
+        "nameEn": "Stygian Onslaught",
+        "nameRu": "Мрачный натиск",
+        "sources": [{"name": "Paimon timeline", "url": "https://paimon.moe/timeline", "kind": "community"}],
+    }
+]
+enriched_schedule = calendar_sync["apply_hoyolab_notice_dates"]([dict(undated_schedule[0])], [post])
+assert enriched_schedule[0]["startTime"] == parsed["startTime"]
+assert enriched_schedule[0]["endTime"] == parsed["endTime"]
+assert enriched_schedule[0]["dateSource"] == "HoYoLAB announcement body"
+assert enriched_schedule[0]["phases"] == parsed["phases"]
+assert enriched_schedule[0]["officialPostId"] == "47893012"
+assert hide_news([post], enriched_schedule) == [], (
+    "The event notice must enrich the active schedule and then disappear from the notices list."
+)
+
 print("HoYoLAB date parsing and active-event deduplication tests passed.")
