@@ -27,8 +27,14 @@ jobs:
         with:
           persist-credentials: true
 
+      - name: Test HoYoLAB event date extraction and deduplication
+        run: python scripts/test-genshin-calendar-parser.py
+
       - name: Build calendar snapshot
         run: python scripts/sync-genshin-calendar.py
+
+      - name: Verify the generated calendar
+        run: node scripts/test-genshin-calendar.mjs
 
       - name: Publish changed calendar data
         run: |
