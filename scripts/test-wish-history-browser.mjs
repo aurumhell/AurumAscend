@@ -434,9 +434,9 @@ try {
         record.pulls.push({
           id:'',uid,gachaType:'301',poolType:'character',banner:'Молитва события персонажа',
           time:'2026-12-16 10:02:00',name:'Danica',itemType:'character',rarity:null,
-          itemId:'',sourceItemKey:'danica',pity:'15',
+          itemId:'',pity:'15',
           raw:{uid,gacha_type:'301',time:'2026-12-16 10:02:00',name:'Danica',
-            item_type:'Character',rank_type:'',item_id:'',source_item_key:'danica',pity:'15'}
+            item_type:'Character',rank_type:'',item_id:'',pity:'15'}
         });
         store.put(record);
       };
