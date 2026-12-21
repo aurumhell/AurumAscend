@@ -210,7 +210,7 @@ try {
   assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Меч Сокола'));
   assert.ok((await page.locator('#wish-drop-cards').textContent()).includes('Дилюк'));
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image').count(),4);
-  assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image[src*="UI_AvatarIcon_Side_Anastasya.png"]').count(),1);
+  assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image[src*="UI_AvatarIcon_Anastasya.png"]').count(),1);
   assert.equal(await page.locator('#wish-drop-cards .wish-lab-drop-image[src*="UI_EquipIcon_Sword_Falcon.png"]').count(),1);
   const cardLayout = await page.locator('#wish-drop-cards .wish-lab-drop-card.is-character').first().evaluate(card=>{
     const css = selector=>getComputedStyle(card.querySelector(selector)).fontSize;
