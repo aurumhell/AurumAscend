@@ -350,15 +350,18 @@
       }catch{return false;}
       return true;
     };
+    const databasePortraitCandidates=[
+      registered.portrait,
+      registered.icon
+    ].map(value=>({value,url:resolveImage(value)}))
+      .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
     const iconCandidates=[
       img.icon,
-      registered.icon,
       img['icon-big']
     ].map(value=>({value,url:resolveImage(value)}))
       .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
     const portraitCandidates=[
-      img.portrait,
-      registered.portrait
+      img.portrait
     ].map(value=>({value,url:resolveImage(value)}))
       .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
     const fallbacks=paimonKey?[
@@ -370,7 +373,7 @@
     );
     const verifiedFallbacks=fallbacks.map(value=>({value,url:resolveImage(value)}))
       .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
-    return [...new Set(iconCandidates.concat(portraitCandidates,verifiedFallbacks))];
+    return [...new Set(databasePortraitCandidates.concat(iconCandidates,portraitCandidates,verifiedFallbacks))];
   }
   function recentPortraitImage(row){
     const sources=recentPortraitSources(row);
