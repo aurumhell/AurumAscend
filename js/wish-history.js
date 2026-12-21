@@ -1449,7 +1449,7 @@
     const gameItemIdByPaimonKey = new Map();
     for (const [itemId,asset] of Object.entries(lookups.itemAssets || wishItemAssets || {})) {
       const image = String(asset?.image || '');
-      const iconMatch = image.match(/UI_AvatarIcon_([^/?#]+?)(?:\\.[a-z0-9]+)?(?:[?#]|$)/i);
+      const iconMatch = image.match(/UI_AvatarIcon_([^/?#]+?)(?:\.[a-z0-9]+)?(?:[?#]|$)/i);
       if (iconMatch?.[1]) gameItemIdByPaimonKey.set(Core.normalizeName(iconMatch[1]),itemId);
     }
 
