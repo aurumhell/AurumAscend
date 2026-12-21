@@ -130,6 +130,9 @@
     });
     return Array.isArray(snapshot?.characters)?snapshot.characters:[];
   }
+  // These four custom roster artworks contain unusually wide internal margins.
+  // Keep their foreground figures visibly comparable with the rest of the gallery.
+  const DIRECTORY_ART_ZOOM = {danica:1.58,pingmo:1.58,anastasya:1.58,qingping:1.58};
   const characterArtworkBoundsCache = new Map();
 
   function inspectCharacterArtwork(source){
@@ -259,7 +262,9 @@
     const sourceWidth=image.naturalWidth,sourceHeight=image.naturalHeight;
     const visibleWidth=Math.max(.01,bounds.right-bounds.left)*sourceWidth;
     const visibleHeight=Math.max(.01,bounds.bottom-bounds.top)*sourceHeight;
-    const scale=Math.min(boxWidth*.96/visibleWidth,boxHeight*.975/visibleHeight);
+    const characterKey=slugKey(host.dataset.characterKey||'');
+    const artworkZoom=DIRECTORY_ART_ZOOM[characterKey]||1;
+    const scale=Math.min(boxWidth*.96/visibleWidth,boxHeight*.975/visibleHeight)*artworkZoom;
     const imageWidth=sourceWidth*scale,imageHeight=sourceHeight*scale;
     const visibleCenterX=(bounds.left+bounds.right)*.5*sourceWidth;
     const left=boxWidth*.5-visibleCenterX*scale;
@@ -270,6 +275,7 @@
       padding:'0',objectFit:'fill',maxWidth:'none',maxHeight:'none'
     });
     image.dataset.artworkPixels=sourceWidth+'x'+sourceHeight;
+    image.dataset.artworkZoom=String(artworkZoom);
     image.dataset.visibleArtworkBounds=[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',');
   }
 
@@ -291,7 +297,7 @@
     const artClass=namecard?'directory-character-art has-namecard-background':'directory-character-art';
     const splashStyle=image?'--directory-splash-image:url(&quot;'+esc(image)+'&quot;);':'';
     const backdropStyle=namecard?';--directory-card-backdrop:url(&quot;'+esc(namecard)+'&quot;)':'';
-    return '<div class="'+artClass+'" data-element="'+esc(String(row.vision||'').toLowerCase())+'" style="--directory-element-color:'+color+';'+splashStyle+backdropStyle+'" data-fallback="' + esc(fallback) + '" data-glyph="' + glyph + '">' +
+    return '<div class="'+artClass+'" data-character-key="'+esc(row.key)+'" data-element="'+esc(String(row.vision||'').toLowerCase())+'" style="--directory-element-color:'+color+';'+splashStyle+backdropStyle+'" data-fallback="' + esc(fallback) + '" data-glyph="' + glyph + '">' +
       (image
         ? '<span class="directory-character-atmosphere" aria-hidden="true"></span>'+
           (namecard?'<span class="directory-character-background" aria-hidden="true"></span>':'')+
