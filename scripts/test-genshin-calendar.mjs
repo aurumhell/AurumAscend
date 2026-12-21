@@ -17,6 +17,28 @@ for (const key of ['events', 'challenges', 'banners', 'news']) {
     }
   }
 }
+const schedule = [...calendar.events, ...calendar.challenges, ...calendar.banners];
+const scheduleKeys = new Set();
+const schedulePostIds = new Set();
+for (const item of schedule) {
+  const title = String(item.name).normalize('NFKC').toLowerCase().replace(/[^a-zа-яё0-9]+/gi, ' ').trim();
+  const key = [item.kind, title, item.startTime || '', item.endTime || ''].join('|');
+  assert.ok(!scheduleKeys.has(key), 'The same schedule period must not appear twice: ' + item.name);
+  scheduleKeys.add(key);
+  if (item.officialPostId) schedulePostIds.add(String(item.officialPostId));
+}
+const newsKeys = new Set();
+for (const item of calendar.news) {
+  const title = String(item.name).normalize('NFKC').toLowerCase().replace(/[^a-zа-яё0-9]+/gi, ' ').trim();
+  assert.ok(!newsKeys.has(title), 'Repeated HoYoLAB notices should be collapsed: ' + item.name);
+  newsKeys.add(title);
+  assert.ok(!item.officialPostId || !schedulePostIds.has(String(item.officialPostId)),
+    'A notice already represented by a scheduled event must not be repeated in news: ' + item.name);
+}
+assert.ok(schedule.some(item => (item.sources || []).some(source => /paimon\.moe\/timeline/.test(source.url))),
+  'The published schedule must retain its Paimon timeline date reference.');
+assert.ok(calendar.sources.some(source => /hoyolab\.com/.test(source.url)),
+  'The source registry must include official HoYoLAB.');
 const page = fs.readFileSync('events.html', 'utf8');
 assert.match(page, /data-page="events"/);
 assert.match(page, /id="daily-report"/);

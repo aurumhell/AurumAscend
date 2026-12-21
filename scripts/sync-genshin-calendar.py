@@ -10,33 +10,39 @@ Only GitHub Actions writes the generated file; GitHub Pages serves it statically
 from __future__ import annotations
 
 import hashlib
+import html as html_lib
 import json
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "genshin-calendar.json"
 USER_AGENT = "AurumAscend-GenshinCalendar/1.0 (+https://github.com/aurumhell/AurumAscend)"
+PAIMON_TIMELINE = "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/timeline.js"
+PAIMON_RAW = "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images"
+HOYOLAB_NEWS = "https://bbs-api-os.hoyolab.com/community/post/wapi/getNewsList"
 ENNEAD_CALENDAR = "https://api.ennead.cc/mihoyo/genshin/calendar?lang=ru-ru"
 ENNEAD_NEWS = "https://api.ennead.cc/mihoyo/genshin/news/{category}?lang=ru-ru"
+ASIA_SERVER_TZ = ZoneInfo("Asia/Shanghai")
+HOYOLAB_HEADERS = {
+    "Referer": "https://www.hoyolab.com/",
+    "Origin": "https://www.hoyolab.com",
+    "x-rpc-app_version": "1.5.0",
+    "x-rpc-client_type": "5",
+}
 
 GLOBAL_SOURCES = [
-    {
-        "name": "HoYoLAB — официальные объявления",
-        "url": "https://www.hoyolab.com/official/2/notices",
-        "kind": "official",
-    },
-    {
-        "name": "HoYoverse API — описание календарного агрегатора",
-        "url": "https://github.com/torikushiii/hoyoverse-api",
-        "kind": "community",
-    },
+    {"name": "HoYoLAB — официальные объявления и события", "url": "https://www.hoyolab.com/official/2/notices", "kind": "official"},
+    {"name": "Paimon.moe — Timeline (даты и периоды)", "url": "https://paimon.moe/timeline", "kind": "community"},
+    {"name": "Paimon.moe — открытый исходный код таймлайна", "url": "https://github.com/MadeBaruna/paimon-moe", "kind": "community"},
 ]
 
 
@@ -44,11 +50,13 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def fetch_json(url: str, attempts: int = 2) -> Any:
+def fetch_json(url: str, attempts: int = 2, extra_headers: dict[str, str] | None = None) -> Any:
     last_error: Exception | None = None
     for attempt in range(attempts):
         try:
-            request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+            headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+            headers.update(extra_headers or {})
+            request = Request(url, headers=headers)
             with urlopen(request, timeout=25) as response:
                 if response.status < 200 or response.status >= 300:
                     raise RuntimeError(f"HTTP {response.status} for {url}")
@@ -57,6 +65,25 @@ def fetch_json(url: str, attempts: int = 2) -> Any:
                 raise RuntimeError(f"Response is unexpectedly large: {url}")
             return json.loads(payload.decode("utf-8"))
         except (HTTPError, URLError, TimeoutError, ValueError, RuntimeError) as error:
+            last_error = error
+            if attempt + 1 < attempts:
+                time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"Unable to fetch {url}: {last_error}")
+
+
+def fetch_text(url: str, attempts: int = 2) -> str:
+    last_error: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/plain, application/javascript, */*"})
+            with urlopen(request, timeout=30) as response:
+                if response.status < 200 or response.status >= 300:
+                    raise RuntimeError(f"HTTP {response.status} for {url}")
+                payload = response.read()
+            if len(payload) > 5_000_000:
+                raise RuntimeError(f"Response is unexpectedly large: {url}")
+            return payload.decode("utf-8")
+        except (HTTPError, URLError, TimeoutError, UnicodeDecodeError, RuntimeError) as error:
             last_error = error
             if attempt + 1 < attempts:
                 time.sleep(2 * (attempt + 1))
@@ -229,30 +256,350 @@ def normalise_item(record: dict[str, Any], kind: str, source_name: str, source_u
     resolved_url = item_url or source_url
     resolved_kind = "official" if resolved_url and any(host in resolved_url for host in ("hoyolab.com", "hoyoverse.com", "genshin.hoyoverse.com")) else source_kind
     result["sources"].append({"name": source_name, "url": resolved_url, "kind": resolved_kind})
+    post_id = pick(record, "post_id", "officialPostId")
+    if post_id:
+        result["officialPostId"] = str(post_id)
+    category = pick(record, "category", "news_category")
+    if category:
+        result["category"] = str(category)
     return result
 
 
+def normalise_title(value: Any) -> str:
+    text = html_lib.unescape(str(value or "")).casefold()
+    text = re.sub(r"https?://\S+", " ", text)
+    text = re.sub(r"[^\w]+", " ", text, flags=re.UNICODE)
+    return " ".join(text.split())
+
+
+def story_tokens(value: Any) -> set[str]:
+    stop_words = {
+        "genshin", "impact", "event", "events", "notice", "notices", "official",
+        "announcement", "announcements", "preview", "details", "information",
+        "update", "updates", "the", "and", "for", "with", "of", "a", "an",
+        "версия", "обновление", "обновления", "событие", "события", "ивент",
+        "официальное", "объявление", "объявления", "подробности", "информация",
+        "в", "на", "и", "для", "по", "о", "об", "из", "к",
+    }
+    return {
+        token for token in normalise_title(value).split()
+        if token not in stop_words and len(token) > 1 and not token.isdigit()
+    }
+
+
+def same_story(left: Any, right: Any, threshold: float = 0.78) -> bool:
+    left_key = normalise_title(left)
+    right_key = normalise_title(right)
+    if not left_key or not right_key:
+        return False
+    if left_key == right_key:
+        return True
+    left_tokens = story_tokens(left)
+    right_tokens = story_tokens(right)
+    if not left_tokens or not right_tokens:
+        return False
+    overlap = left_tokens & right_tokens
+    if len(overlap) < 2:
+        return False
+    jaccard = len(overlap) / len(left_tokens | right_tokens)
+    containment = len(overlap) / min(len(left_tokens), len(right_tokens))
+    return jaccard >= threshold or containment >= 0.92
+
+
 def merge_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    merged: dict[str, dict[str, Any]] = {}
+    """Schedule items are duplicates only when their actual periods are identical."""
+    merged: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     for item in items:
-        key_name = re.sub(r"[^a-z0-9а-я]+", " ", item.get("name", "").lower()).strip()
-        key = "|".join((item.get("kind", ""), key_name, item.get("startTime", "")))
+        key = (
+            item.get("kind", ""),
+            normalise_title(item.get("name", "")),
+            item.get("startTime", ""),
+            item.get("endTime", ""),
+        )
         if key not in merged:
             merged[key] = item
             continue
         target = merged[key]
-        for field in ("description", "imageUrl", "startTime", "endTime", "version", "typeName", "characters", "weapons", "rewards", "publishedAt"):
+        for field in ("description", "imageUrl", "version", "typeName", "characters", "weapons", "rewards", "publishedAt", "officialPostId"):
             if not target.get(field) and item.get(field):
                 target[field] = item[field]
-        existing_sources = target.setdefault("sources", [])
         for source in item.get("sources", []):
-            if source not in existing_sources:
-                existing_sources.append(source)
+            if source not in target.setdefault("sources", []):
+                target["sources"].append(source)
     result = list(merged.values())
-    if result and result[0].get("kind") == "news":
-        result.sort(key=lambda item: item.get("publishedAt") or "", reverse=True)
-    else:
-        result.sort(key=lambda item: item.get("startTime") or item.get("publishedAt") or "9999")
+    result.sort(key=lambda item: item.get("startTime") or item.get("publishedAt") or "9999")
+    return result
+
+
+def merge_news_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Retain the newest HoYoLAB publication for each repeated story."""
+    ordered = sorted(items, key=lambda item: item.get("publishedAt") or "", reverse=True)
+    merged: list[dict[str, Any]] = []
+    for item in ordered:
+        duplicate = None
+        item_id = str(item.get("officialPostId") or "")
+        for existing in merged:
+            existing_id = str(existing.get("officialPostId") or "")
+            if item_id and existing_id and item_id == existing_id:
+                duplicate = existing
+                break
+            if same_story(item.get("name"), existing.get("name"), threshold=0.76):
+                duplicate = existing
+                break
+        if duplicate is None:
+            merged.append(item)
+            continue
+        for field in ("description", "imageUrl", "category"):
+            if not duplicate.get(field) and item.get(field):
+                duplicate[field] = item[field]
+        for source in item.get("sources", []):
+            if source not in duplicate.setdefault("sources", []):
+                duplicate["sources"].append(source)
+    return merged
+
+
+def strip_post_content(value: Any) -> str:
+    text = html_lib.unescape(str(value or ""))
+    text = re.sub(r"<br\s*/?>", " ", text, flags=re.I)
+    text = re.sub(r"</p\s*>", " ", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    return re.sub(r"\s+", " ", text).strip()[:900]
+
+
+def official_news_posts(category_type: int, category_name: str) -> list[dict[str, Any]]:
+    query = urlencode({
+        "gids": 2,
+        "type": category_type,
+        "page_size": 50,
+        "page": 1,
+        "lang": "ru-ru",
+    })
+    payload = fetch_json(HOYOLAB_NEWS + "?" + query, attempts=3, extra_headers=HOYOLAB_HEADERS)
+    if isinstance(payload, dict) and payload.get("retcode") not in (None, 0):
+        raise RuntimeError(f"HoYoLAB retcode {payload.get('retcode')}: {payload.get('message', '')}")
+    rows = as_list(payload, "list")
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        post = row.get("post") if isinstance(row.get("post"), dict) else row
+        post_id = pick(post, "post_id", "id")
+        subject = pick(post, "subject", "title", "name")
+        if not post_id or not subject:
+            continue
+        status = post.get("post_status") if isinstance(post.get("post_status"), dict) else {}
+        if status.get("is_official") is False:
+            continue
+        images = post.get("images") if isinstance(post.get("images"), list) else []
+        image = safe_url(pick(post, "cover", "cover_url", "image_url"))
+        if not image and images:
+            image = safe_url(images[0])
+        record = {
+            "id": str(post_id),
+            "post_id": str(post_id),
+            "name": str(subject),
+            "title": str(subject),
+            "content": strip_post_content(pick(post, "content", "structured_content")),
+            "created_at": pick(post, "created_at", "publish_time"),
+            "image_url": image,
+            "url": f"https://www.hoyolab.com/article/{post_id}",
+            "category": category_name,
+        }
+        normalised = normalise_item(
+            record, "news", f"HoYoLAB — {category_name}",
+            "https://www.hoyolab.com/official/2/notices", "official"
+        )
+        if normalised:
+            normalised["officialPostId"] = str(post_id)
+            normalised["category"] = category_name
+            result.append(normalised)
+    return result
+
+
+def extract_js_groups(source: str) -> list[str]:
+    anchor = source.find("eventsData")
+    if anchor < 0:
+        raise ValueError("Paimon timeline source does not contain eventsData.")
+    start = source.find("[", anchor)
+    if start < 0:
+        raise ValueError("Paimon timeline eventsData array was not found.")
+    groups: list[str] = []
+    depth = 0
+    group_start: int | None = None
+    quote_char: str | None = None
+    escaped = False
+    for index, char in enumerate(source[start:], start):
+        if quote_char:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote_char:
+                quote_char = None
+            continue
+        if char in ("'", '"', chr(96)):
+            quote_char = char
+            continue
+        if char == "[":
+            depth += 1
+            if depth == 2:
+                group_start = index + 1
+        elif char == "]":
+            if depth == 2 and group_start is not None:
+                groups.append(source[group_start:index])
+                group_start = None
+            depth -= 1
+            if depth == 0:
+                break
+    if not groups:
+        raise ValueError("Paimon timeline contains no event groups.")
+    return groups
+
+
+def extract_js_objects(source: str) -> list[str]:
+    objects: list[str] = []
+    depth = 0
+    object_start: int | None = None
+    quote_char: str | None = None
+    escaped = False
+    for index, char in enumerate(source):
+        if quote_char:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote_char:
+                quote_char = None
+            continue
+        if char in ("'", '"', chr(96)):
+            quote_char = char
+            continue
+        if char == "{":
+            if depth == 0:
+                object_start = index
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0 and object_start is not None:
+                objects.append(source[object_start:index + 1])
+                object_start = None
+    return objects
+
+
+def js_string_property(source: str, key: str) -> str | None:
+    match = re.search(rf"(?<![\w$]){re.escape(key)}\s*:\s*", source)
+    if not match:
+        return None
+    index = match.end()
+    if index >= len(source) or source[index] not in ("'", '"', chr(96)):
+        return None
+    quote_char = source[index]
+    index += 1
+    output: list[str] = []
+    while index < len(source):
+        char = source[index]
+        if char == quote_char:
+            return "".join(output)
+        if char == "\\" and index + 1 < len(source):
+            index += 1
+            escaped = source[index]
+            output.append({"n": "\n", "r": "\r", "t": "\t"}.get(escaped, escaped))
+        else:
+            output.append(char)
+        index += 1
+    return None
+
+
+def js_bool_property(source: str, key: str) -> bool:
+    match = re.search(rf"(?<![\w$]){re.escape(key)}\s*:\s*(true|false)", source)
+    return bool(match and match.group(1) == "true")
+
+
+def paimon_date_to_utc(value: str | None) -> str | None:
+    if not value:
+        return None
+    parsed = datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S")
+    # Paimon.moe's timeline defaults to Asia Server; store the timestamp in UTC.
+    parsed = parsed.replace(tzinfo=ASIA_SERVER_TZ)
+    return parsed.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def build_paimon_schedule(
+    timeline_source: str,
+    official_posts: dict[str, dict[str, Any]],
+    now: datetime,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    group_kinds = [
+        "event", "event", "event", "event",
+        "banner", "banner", "banner", "banner",
+        "challenge", "challenge", "challenge", "event",
+    ]
+    events: list[dict[str, Any]] = []
+    banners: list[dict[str, Any]] = []
+    challenges: list[dict[str, Any]] = []
+    for group_index, group in enumerate(extract_js_groups(timeline_source)):
+        kind = group_kinds[group_index] if group_index < len(group_kinds) else "event"
+        for object_source in extract_js_objects(group):
+            name = js_string_property(object_source, "name")
+            start = paimon_date_to_utc(js_string_property(object_source, "start"))
+            end = paimon_date_to_utc(js_string_property(object_source, "end"))
+            if not name or not start or not end:
+                continue
+            if datetime.fromisoformat(end.replace("Z", "+00:00")) < now - timedelta(hours=12):
+                continue
+            official_url = safe_url(js_string_property(object_source, "url"))
+            post_match = re.search(r"/article/(\d+)", official_url or "")
+            post_id = post_match.group(1) if post_match else None
+            official = official_posts.get(post_id or "", {})
+            image_name = js_string_property(object_source, "image")
+            digest_source = "|".join((kind, name, start, end))
+            item: dict[str, Any] = {
+                "id": hashlib.sha1(digest_source.encode("utf-8")).hexdigest()[:16],
+                "kind": kind,
+                "name": official.get("name") or name,
+                "originalName": name,
+                "startTime": start,
+                "endTime": end,
+                "sourceName": "Paimon.moe Timeline",
+                "timezoneDependent": js_bool_property(object_source, "timezoneDependent"),
+                "sources": [{"name": "Paimon.moe Timeline", "url": "https://paimon.moe/timeline", "kind": "community"}],
+            }
+            if image_name:
+                item["imageUrl"] = PAIMON_RAW + "/events/" + quote(image_name, safe="")
+            if post_id:
+                item["officialPostId"] = post_id
+                item["sources"].append({"name": "HoYoLAB — официальное объявление", "url": official_url, "kind": "official"})
+            if official.get("description"):
+                item["description"] = official["description"]
+            if official.get("publishedAt"):
+                item["publishedAt"] = official["publishedAt"]
+            version_match = re.search(r"\b\d+\.\d+\b", name)
+            if version_match:
+                item["version"] = version_match.group(0)
+            if kind == "banner":
+                item["bannerType"] = "weapon" if "weapon" in name.casefold() or "epitome" in name.casefold() else "character"
+                banners.append(item)
+            elif kind == "challenge":
+                challenges.append(item)
+            else:
+                events.append(item)
+    return merge_items(events), merge_items(banners), merge_items(challenges)
+
+
+def hide_news_already_represented(news: list[dict[str, Any]], schedule: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    schedule_ids = {str(item.get("officialPostId")) for item in schedule if item.get("officialPostId")}
+    schedule_titles = [
+        title
+        for item in schedule
+        for title in (item.get("name"), item.get("originalName"))
+        if title
+    ]
+    result = []
+    for item in news:
+        post_id = str(item.get("officialPostId") or "")
+        if post_id and post_id in schedule_ids:
+            continue
+        if any(same_story(item.get("name"), title, threshold=0.68) for title in schedule_titles):
+            continue
+        result.append(item)
     return result
 
 
@@ -264,55 +611,103 @@ def main() -> int:
         except (OSError, json.JSONDecodeError):
             previous = {}
 
-    event_items: list[dict[str, Any]] = []
-    challenge_items: list[dict[str, Any]] = []
-    banner_items: list[dict[str, Any]] = []
-    news_items: list[dict[str, Any]] = []
     source_checks: list[dict[str, Any]] = []
-    calendar_sources_ok = 0
+    event_items: list[dict[str, Any]] = []
+    banner_items: list[dict[str, Any]] = []
+    challenge_items: list[dict[str, Any]] = []
+    news_items: list[dict[str, Any]] = []
+    official_posts: dict[str, dict[str, Any]] = {}
 
-    try:
-        payload = fetch_json(ENNEAD_CALENDAR)
-        calendar_sources_ok += 1
-        raw_events = as_list(payload, "events")
-        raw_challenges = as_list(payload, "challenges")
-        raw_banners = as_list(payload, "banners")
-        event_items.extend(filter(None, (normalise_item(item, "event", "HoYoverse calendar mirror", ENNEAD_CALENDAR) for item in raw_events)))
-        challenge_items.extend(filter(None, (normalise_item(item, "challenge", "HoYoverse calendar mirror", ENNEAD_CALENDAR) for item in raw_challenges)))
-        banner_items.extend(filter(None, (normalise_item(item, "banner", "HoYoverse calendar mirror", ENNEAD_CALENDAR) for item in raw_banners)))
-        source_checks.append({"name": "HoYoverse calendar mirror", "ok": True, "count": len(raw_events) + len(raw_challenges) + len(raw_banners)})
-    except Exception as error:
-        source_checks.append({"name": "HoYoverse calendar mirror", "ok": False, "error": str(error)[:240]})
-
-    if calendar_sources_ok == 0:
-        print("All calendar data providers failed; keeping the last published JSON unchanged.", file=sys.stderr)
-        return 1
-
-    for category in ("events", "notices", "info"):
-        url = ENNEAD_NEWS.format(category=category)
+    for category_type, category_name in [(1, "notices"), (2, "events"), (3, "info")]:
         try:
-            payload = fetch_json(url)
-            raw_news = as_list(payload, "news", "items", "list", "posts")
-            name = "HoYoLAB official " + category
-            news_items.extend(filter(None, (normalise_item(item, "news", name, "https://www.hoyolab.com/official/2/notices", "official") for item in raw_news)))
-            source_checks.append({"name": "HoYoLAB " + category, "ok": True, "count": len(raw_news)})
+            posts = official_news_posts(category_type, category_name)
+            for post in posts:
+                post_id = str(post.get("officialPostId") or "")
+                if post_id:
+                    official_posts[post_id] = post
+            news_items.extend(posts)
+            source_checks.append({"name": f"HoYoLAB official feed ({category_name})", "ok": True, "count": len(posts)})
         except Exception as error:
-            source_checks.append({"name": "HoYoLAB " + category, "ok": False, "error": str(error)[:240]})
+            source_checks.append({"name": f"HoYoLAB official feed ({category_name})", "ok": False, "error": str(error)[:240]})
+            try:
+                payload = fetch_json(ENNEAD_NEWS.format(category=category_name))
+                raw_news = as_list(payload, "news", "items", "list", "posts")
+                fallback_posts = list(filter(None, (
+                    normalise_item(
+                        item, "news", f"HoYoLAB feed mirror — {category_name}",
+                        "https://www.hoyolab.com/official/2/notices", "official"
+                    )
+                    for item in raw_news
+                )))
+                news_items.extend(fallback_posts)
+                for post in fallback_posts:
+                    post_id = str(post.get("officialPostId") or "")
+                    if post_id:
+                        official_posts[post_id] = post
+                source_checks.append({"name": f"HoYoLAB news mirror ({category_name})", "ok": True, "count": len(fallback_posts)})
+            except Exception as fallback_error:
+                source_checks.append({"name": f"HoYoLAB news mirror ({category_name})", "ok": False, "error": str(fallback_error)[:240]})
+
+    paimon_ok = False
+    try:
+        timeline_source = fetch_text(PAIMON_TIMELINE, attempts=3)
+        now = datetime.now(timezone.utc)
+        event_items, banner_items, challenge_items = build_paimon_schedule(timeline_source, official_posts, now)
+        paimon_count = len(event_items) + len(banner_items) + len(challenge_items)
+        if paimon_count == 0:
+            raise RuntimeError("Paimon timeline returned no current or upcoming schedule rows.")
+        paimon_ok = True
+        source_checks.append({
+            "name": "Paimon.moe timeline",
+            "ok": True,
+            "count": paimon_count,
+            "timeZone": "Asia Server (UTC+8), normalised to UTC",
+        })
+    except Exception as error:
+        source_checks.append({"name": "Paimon.moe timeline", "ok": False, "error": str(error)[:240]})
+
+    if not paimon_ok:
+        try:
+            payload = fetch_json(ENNEAD_CALENDAR)
+            raw_events = as_list(payload, "events")
+            raw_challenges = as_list(payload, "challenges")
+            raw_banners = as_list(payload, "banners")
+            event_items = list(filter(None, (
+                normalise_item(item, "event", "HoYoverse calendar mirror", ENNEAD_CALENDAR)
+                for item in raw_events
+            )))
+            challenge_items = list(filter(None, (
+                normalise_item(item, "challenge", "HoYoverse calendar mirror", ENNEAD_CALENDAR)
+                for item in raw_challenges
+            )))
+            banner_items = list(filter(None, (
+                normalise_item(item, "banner", "HoYoverse calendar mirror", ENNEAD_CALENDAR)
+                for item in raw_banners
+            )))
+            source_checks.append({"name": "HoYoverse calendar mirror (fallback)", "ok": True, "count": len(event_items) + len(challenge_items) + len(banner_items)})
+        except Exception as error:
+            source_checks.append({"name": "HoYoverse calendar mirror (fallback)", "ok": False, "error": str(error)[:240]})
 
     events = merge_items(event_items)
     challenges = merge_items(challenge_items)
     banners = merge_items(banner_items)
-    news = merge_items(news_items)
+    schedule = events + challenges + banners
+    news = hide_news_already_represented(merge_news_items(news_items), schedule)
 
-    record_count = len(events) + len(challenges) + len(banners)
-    if record_count == 0 and sum(len(previous.get(key, [])) for key in ("events", "challenges", "banners")) > 0:
-        print("Providers returned no calendar records; keeping the previous snapshot to avoid publishing an accidental empty calendar.", file=sys.stderr)
+    record_count = len(schedule)
+    previous_count = sum(len(previous.get(key, [])) for key in ("events", "challenges", "banners"))
+    if record_count == 0 and previous_count > 0:
+        print("All schedule providers failed; keeping the last published calendar unchanged.", file=sys.stderr)
+        return 1
+    if record_count == 0:
+        print("No schedule records were returned; refusing to publish an empty calendar.", file=sys.stderr)
         return 1
 
     output = {
         "schemaVersion": 1,
         "generatedAt": utc_now(),
         "timeZone": "UTC",
+        "scheduleTimeZone": "Asia Server (UTC+8)",
         "events": events,
         "challenges": challenges,
         "banners": banners,
@@ -322,7 +717,13 @@ def main() -> int:
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("Calendar snapshot saved: " + str(record_count) + " schedule items, " + str(len(news)) + " notices.")
+    print(
+        "Calendar snapshot saved: "
+        + str(len(events)) + " events, "
+        + str(len(challenges)) + " challenges, "
+        + str(len(banners)) + " banners and "
+        + str(len(news)) + " unique notices."
+    )
     for check in source_checks:
         status = "OK" if check["ok"] else "WARN"
         print(f"[{status}] {check['name']}: {check.get('count', check.get('error', 'no details'))}")
