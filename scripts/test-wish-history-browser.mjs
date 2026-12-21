@@ -151,7 +151,7 @@ try {
       return route.fulfill({
         status:200,contentType:'application/json',
         body:JSON.stringify({items:{
-          anastasya:{id:'10000149'},danica:{id:'10000147'},mavuika:{id:'10000106'}
+          anastasya:{id:'10000149'},mavuika:{id:'10000106'}
         }})
       });
     }
@@ -159,7 +159,7 @@ try {
       return route.fulfill({
         status:200,contentType:'application/json',
         body:JSON.stringify({items:{
-          'Анастасия':{id:'10000149'},'Даника':{id:'10000147'},'Мавуика':{id:'10000106'}
+          'Анастасия':{id:'10000149'},'Мавуика':{id:'10000106'}
         }})
       });
     }
@@ -471,6 +471,22 @@ try {
     'The history restore must automatically remove an old Paimon/HoYoverse duplicate.');
   assert.deepEqual(repairedHistory.danica,[{id:'100003',gachaType:'400',pity:'15'}],
     'The repaired banner-II wish must keep its HoYoverse ID, correct gacha_type 400, and Paimon pity metadata.');
+  const danicaAssetId = await page.evaluate(async uid=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('aurumascend-wish-history',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const data=await new Promise((resolve,reject)=>{
+      const request=db.transaction('histories','readonly').objectStore('histories').get('uid:'+uid);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    return data?.pulls?.find(row=>row.id==='100003')?.itemId || '';
+  },uid);
+  assert.equal(danicaAssetId,'10000147',
+    'The legacy Paimon character item ID must be inferred from its local UI_AvatarIcon asset when the UIGF dictionary has no entry.');
   await page.locator('#wish-tab-pulls').click();
 
   // Filters act on the history table rather than deleting records.
