@@ -51,8 +51,8 @@ const opaqueSplash = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width=
   <path d="M290 250 C230 300 180 430 190 610 L210 1035 Q214 1080 270 1080 L530 1080 Q586 1080 590 1035 L610 610 C620 430 570 300 510 250 C480 365 445 420 400 420 C355 420 320 365 290 250 Z" fill="#d9c18c"/>
 </svg>`);
 const characterRows = [
-  {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,nation:'Sumeru',img:{}},
-  {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,nation:'Fontaine',img:{}},
+  {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,nation:'Sumeru',img:{portrait:'https://gi.deve.sh/nahida/portrait.png'}},
+  {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,nation:'Fontaine',img:{portrait:'https://gi.deve.sh/furina/portrait.png'}},
   {key:'amber',name:'Amber',nameRu:'Эмбер',vision:'Pyro',weapon:'Bow',rarity:4,nation:'Mondstadt',img:{}}
 ];
 const assetUrl = (key,type) =>
@@ -110,6 +110,11 @@ try {
         body:isSplash?visibleSplash:visibleArtwork
       });
     });
+    await page.route('https://gi.deve.sh/**',route=>route.fulfill({
+      status:200,contentType:'image/svg+xml',
+      headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
+      body:visibleSplash
+    }));
     await page.route('https://genshin-api.deve.sh/**',route=>route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({characters:[
         {key:'kaeya',name:'Kaeya',nameRu:'Кэйа',vision:'Cryo',weapon:'Sword',rarity:4,nation:'Mondstadt',img:{}}
@@ -247,8 +252,35 @@ try {
     assert.ok(byKey.kaeya, 'The public API roster must remain visible alongside the smaller Supabase catalog.');
     assert.ok(byKey.kaeya.splashSrc.includes('/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png'),
       'A character without a registered Supabase asset must load the Paimon.moe full portrait fallback.');
+    if(width===360){
+      await page.evaluate(()=>{
+        localStorage.setItem('aurumascend-character-recent',JSON.stringify([
+          {key:'furina',viewedAt:new Date().toISOString()}
+        ]));
+      });
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>{
+        const section=document.querySelector('#recently-viewed-characters');
+        const image=section?.querySelector('.directory-recent-image');
+        return Boolean(section&&!section.hidden&&image?.complete&&image.naturalWidth>0);
+      },null,{timeout:20000});
+      const recentPortrait=await page.locator('#recent-characters .directory-recent-card').evaluate(card=>{
+        const image=card.querySelector('.directory-recent-image');
+        return {
+          src:image?.getAttribute('src')||'',
+          loaded:Boolean(image?.naturalWidth),
+          frame:Boolean(card.querySelector('.directory-recent-portrait-frame')),
+          hasSplashCard:Boolean(card.querySelector('.directory-character-art'))
+        };
+      });
+      assert.ok(recentPortrait.src.includes('/furina/portrait.png'),
+        'Recently viewed must prefer the dedicated character portrait over the splash artwork.');
+      assert.equal(recentPortrait.loaded,true,'The recent character portrait must load.');
+      assert.equal(recentPortrait.frame,true,'The recent portrait must use the framed portrait card treatment.');
+      assert.equal(recentPortrait.hasSplashCard,false,'Recently viewed must not render the full splash-art gallery card.');
+    }
     assert.equal(pageErrors.length,0,`Unexpected browser errors: ${pageErrors.join('; ')}`);
-    results.push({width,characters:composition.map(row=>({key:row.key,namecard:row.hasNamecard,splashLoaded:row.splashLoaded,backgroundLoaded:row.atmosphereLoaded})),pageErrors});
+    results.push({width,characters:composition.map(row=>({key:row.key,namecard:row.hasNamecard,splashLoaded:row.splashLoaded,backgroundLoaded:row.atmosphereLoaded})),recentPortrait:width===360?'verified':undefined,pageErrors});
     await page.close();
   }
   console.log(JSON.stringify({status:'passed',viewports:results,assertions:[
