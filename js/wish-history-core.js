@@ -353,6 +353,22 @@
       row?.raw?.source_item_key || row?.raw?.sourceItemKey);
   }
 
+  function officialRecordId(row) {
+    const id = text(row?.id);
+    if (!id) return '';
+    const helperId = text(row?.wish_id || row?.raw?.wish_id);
+    const rawId = text(row?.raw?.id);
+    const hasPaimonMetadata = Boolean(
+      sourceItemKey(row) ||
+      text(row?.pity ?? row?.pityCounter ?? row?.pity_counter)
+    );
+    // Some historical imports copied wish_id into id. Actual HoYoverse wish
+    // IDs are numeric; a non-numeric Paimon-marked id is only a helper key.
+    if (hasPaimonMetadata && !/^\d+$/.test(id) &&
+        (id === helperId || !rawId)) return '';
+    return id;
+  }
+
   function isPaimonBannerCodeDuplicate(previous, incoming) {
     const previousCode = gachaType(previous);
     const incomingCode = gachaType(incoming);
@@ -402,8 +418,8 @@
 
     const previousId = text(previous.id || previous.wish_id);
     const incomingId = text(incoming.id || incoming.wish_id);
-    const previousOfficialId = text(previous.id);
-    const incomingOfficialId = text(incoming.id);
+    const previousOfficialId = officialRecordId(previous);
+    const incomingOfficialId = officialRecordId(incoming);
     // Exact source IDs take precedence over a stale banner slot. This is how
     // an old IndexedDB copy is reconciled with its repaired Paimon counterpart.
     if (previousId && incomingId && previousId === incomingId) return true;
@@ -484,8 +500,8 @@
         const previous = merged[index];
         const previousId = text(previous.id || previous.wish_id);
         const incomingId = text(row.id || row.wish_id);
-        const previousOfficialId = text(previous.id);
-        const incomingOfficialId = text(row.id);
+        const previousOfficialId = officialRecordId(previous);
+        const incomingOfficialId = officialRecordId(row);
         const bannerCodeMismatch = gachaType(previous) !== gachaType(row);
         const previousCompleteness =
           (normalizeItemId(previous) ? 4 : 0) +
@@ -825,7 +841,7 @@
 
   return {
     POOLS, field, normalizeTime, timestamp, gachaType, poolType, bannerLabel,
-    extractRows, extractPaimonAccounts, parsePaimonCatalog, normalizePaimonAccount, normalizeRows,
+    extractRows, extractPaimonAccounts, parsePaimonCatalog, normalizePaimonAccount, normalizeRows, officialRecordId,
     recordKey, naturalBaseKey, isDuplicateRecord, mergeRows, reclassifyFeaturedEventCharacters, summarize, exportUigf,
     featuredStatus, normalizeName
   };
