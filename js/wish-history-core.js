@@ -418,7 +418,7 @@
       // positions are never merged. If either row carries Paimon pity/identity,
       // an otherwise exact same-time item match can reconcile a Hoyo row without pity.
       const hasPaimonMetadata = Boolean(
-        sourceItemKey(previous) || sourceItemKey(incoming) || previousPity || incomingPity
+        sourceItemKey(previous) || sourceItemKey(incoming)
       );
       if (previousId && incomingId && previousId !== incomingId &&
           !(previousPity && incomingPity && previousPity === incomingPity) &&
@@ -438,7 +438,7 @@
     if (previousId && incomingId && previousId !== incomingId) {
       return Boolean(
         previousPity && incomingPity && previousPity === incomingPity ||
-        sourceItemKey(previous) || sourceItemKey(incoming) || previousPity || incomingPity
+        sourceItemKey(previous) || sourceItemKey(incoming)
       );
     }
     return true;
