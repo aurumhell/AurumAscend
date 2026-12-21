@@ -334,9 +334,55 @@ try {
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7');
   await page.locator('#wish-tab-pulls').click();
 
+  // A second local save snapshot (for example imported from another browser) must
+  // be merged with IndexedDB before the next import is persisted.
+  const secondLocationPull = {
+    id:'100008',uid,gacha_type:'200',time:'2026-12-16 10:07:00',
+    name:'Холодное лезвие',item_type:'Weapon',rank_type:'3',item_id:'11301'
+  };
+  await page.evaluate(({uid,row})=>{
+    localStorage.setItem('aurumascend.wish-history.profile.'+uid,JSON.stringify({
+      version:2,uid,region:'os_euro',server:'Europe',
+      updatedAt:'2026-12-21T18:00:00.000Z',pulls:[row]
+    }));
+  },{uid,row:secondLocationPull});
+  const ownPull = {
+    id:'100009',uid,gacha_type:'200',time:'2026-12-16 10:08:00',
+    name:'Клятва стрелка',item_type:'Weapon',rank_type:'3',item_id:'11302'
+  };
+  const followupImport = {
+    info:{uid,timezone:1,version:'v4.2'},
+    hk4e:[{uid,timezone:1,lang:'ru-ru',list:[ownPull]}]
+  };
+  await page.locator('#wish-tab-import').click();
+  await page.locator('#json-input').fill(JSON.stringify(followupImport));
+  await page.locator('#analyze-button').click();
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '9',null,{timeout:10000});
+  assert.equal(await page.locator('#stat-total').textContent(),'9',
+    'Adding a local import after merging a second stored snapshot must keep all previous and new pulls.');
+  const storedPullIds = await page.evaluate(async uid=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('aurumascend-wish-history',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const data=await new Promise((resolve,reject)=>{
+      const request=db.transaction('histories','readonly').objectStore('histories').get('uid:'+uid);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    return (data?.pulls||[]).map(row=>row.id);
+  },uid);
+  assert.ok(storedPullIds.includes('100008'),'The imported snapshot from another location must survive the subsequent local import.');
+  assert.ok(storedPullIds.includes('100009'),'The new local import must be saved alongside the imported snapshot.');
+  assert.equal(await page.evaluate(uid=>localStorage.getItem('aurumascend.wish-history.profile.'+uid),uid),null,
+    'Consolidated fallback copies should be removed after they have been safely merged into IndexedDB.');
+  await page.locator('#wish-tab-pulls').click();
+
   // Filters act on the history table rather than deleting records.
   await page.locator('#history-banner-filter').selectOption('standard');
-  assert.equal(await page.locator('#wish-rows tr').count(),3);
+  assert.equal(await page.locator('#wish-rows tr').count(),5);
   await page.locator('#history-banner-filter').selectOption('all');
   await page.locator('#history-rarity-filter').selectOption('5');
   assert.equal(await page.locator('#wish-rows tr').count(),4);
@@ -347,8 +393,8 @@ try {
 
   // Reload proves history is restored from IndexedDB without the authkey.
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7',null,{timeout:10000});
-  assert.equal(await page.locator('#stat-total').textContent(),'7');
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '9',null,{timeout:10000});
+  assert.equal(await page.locator('#stat-total').textContent(),'9');
   const idbSecretStored = await page.evaluate(async secret=>{
     const db = await new Promise((resolve,reject)=>{
       const request=indexedDB.open('aurumascend-wish-history',1);
@@ -368,7 +414,7 @@ try {
   assert.ok(viewportAfter.scrollWidth <= viewportAfter.width,'Wish page overflows at 360px after results: '+JSON.stringify(viewportAfter));
   assert.deepEqual(failures,[],'Unexpected browser errors: '+failures.join('; '));
 
-  console.log('Wish history browser test passed: six-type auto-import, gacha_type 400, idempotent updates, UIGF merge, filters, IndexedDB restore, authkey privacy and 360px layout.');
+  console.log('Wish history browser test passed: six-type auto-import, gacha_type 400, idempotent updates, cross-snapshot and UIGF merges, filters, IndexedDB restore, authkey privacy and 360px layout.');
 } finally {
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
