@@ -706,9 +706,18 @@
       counter.since5++;
       counter.since4++;
       pull.pullNumber = counter.total;
-      pull.pity5 = counter.since5;
+      const suppliedPaimonPity = Number(pull.pity);
+      const hasAuthoritativePaimonPity = Boolean(
+        pull.sourceItemKey || pull.raw?.source_item_key || pull.raw?.sourceItemKey
+      ) && Number.isInteger(suppliedPaimonPity) &&
+        suppliedPaimonPity >= 1 && suppliedPaimonPity <= aggregate.hardPity;
+      // Paimon.moe stores the calculated pity on each exported wish. Keep that
+      // value for 5-star drops when a local/API merge has incomplete rows; a
+      // counter rebuilt from a partial history can otherwise exceed hard pity.
+      pull.pity5 = pull.rarity === 5 && hasAuthoritativePaimonPity
+        ? suppliedPaimonPity : counter.since5;
       pull.pity4 = counter.since4;
-      pull.pity5Partial = !counter.hasFiveAnchor;
+      pull.pity5Partial = !counter.hasFiveAnchor && !hasAuthoritativePaimonPity;
       pull.pity4Partial = !counter.hasFourAnchor;
       aggregate.pulls++;
 
