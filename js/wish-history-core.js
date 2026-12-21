@@ -412,8 +412,11 @@
       if (previousItemId !== incomingItemId) return false;
       // Distinct pulls of the same item can share a second; keep them separate when
       // both sources expose different record IDs and no matching pity position.
+      const crossBannerPaimonMatch = previousCode !== incomingCode &&
+        isPaimonBannerCodeDuplicate(previous,incoming);
       if (previousId && incomingId && previousId !== incomingId &&
-          !(previousPity && incomingPity && previousPity === incomingPity)) return false;
+          !(previousPity && incomingPity && previousPity === incomingPity) &&
+          !crossBannerPaimonMatch) return false;
       return true;
     }
     const previousSourceKey = sourceItemKey(previous);
@@ -427,7 +430,10 @@
     // that the records describe the same pull. An ID-less Paimon row can still match
     // the corresponding HoYoverse/UIGF row by name and timestamp.
     if (previousId && incomingId && previousId !== incomingId) {
-      return Boolean(previousPity && incomingPity && previousPity === incomingPity);
+      return Boolean(
+        previousPity && incomingPity && previousPity === incomingPity ||
+        previousCode !== incomingCode && isPaimonBannerCodeDuplicate(previous,incoming)
+      );
     }
     return true;
   }
@@ -463,12 +469,13 @@
         const previous = merged[index];
         const previousId = text(previous.id || previous.wish_id);
         const incomingId = text(row.id || row.wish_id);
+        const previousOfficialId = text(previous.id);
+        const incomingOfficialId = text(row.id);
         const bannerCodeMismatch = gachaType(previous) !== gachaType(row);
         const combined = {...previous, ...row};
         if (bannerCodeMismatch) {
-          // HoYoverse's numbered wish record is authoritative. If neither source
-          // has a numbered record, the newly imported Paimon per-pull code wins.
-          const codeSource = incomingId ? row : previousId ? previous : row;
+          // A real HoYoverse id wins over a helper wish_id from a Paimon backup.
+          const codeSource = incomingOfficialId ? row : previousOfficialId ? previous : previousId ? previous : row;
           combined.gachaType = gachaType(codeSource);
           combined.gacha_type = gachaType(codeSource);
           combined.poolType = poolType(gachaType(codeSource));
@@ -478,9 +485,12 @@
         for (const [key,value] of Object.entries(previous)) {
           if ((combined[key] === '' || combined[key] == null) && value !== '' && value != null) combined[key] = value;
         }
-        if (previousId) combined.id = previousId;
+        if (previousOfficialId) combined.id = previousOfficialId;
+        else if (incomingOfficialId) combined.id = incomingOfficialId;
+        else if (previousId) combined.id = previousId;
+        else if (incomingId) combined.id = incomingId;
         merged[index] = combined;
-        if (previousId) byId.set(recordKey(combined,uid), index);
+        if (previousId || incomingId) byId.set(recordKey(combined,uid), index);
         if (id) byId.set(identity, index);
         return;
       }
