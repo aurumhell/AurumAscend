@@ -420,9 +420,22 @@ def parse_utc(value: Any) -> datetime | None:
         return None
 
 
-def schedule_item_ended(item: dict[str, Any], now: datetime) -> bool:
+def is_wallpaper_notice(item: dict[str, Any]) -> bool:
+    title = " ".join(
+        str(item.get(field) or "")
+        for field in ("name", "nameRu", "nameEn", "officialTitle")
+    )
+    return bool(re.search(r"(?:\\bwallpapers?\\b|обои|обоев|обоями)", title, flags=re.I))
+
+
+def schedule_item_needs_history(item: dict[str, Any], now: datetime) -> bool:
+    start = parse_utc(item.get("startTime"))
     end = parse_utc(item.get("endTime"))
-    return end is not None and end < now
+    return start is None or end is None or end < now
+
+
+def schedule_item_ended(item: dict[str, Any], now: datetime) -> bool:
+    return schedule_item_needs_history(item, now)
 
 
 def strip_post_content(value: Any) -> str:
@@ -661,14 +674,14 @@ def build_paimon_schedule(
             name = js_string_property(object_source, "name")
             start = paimon_date_to_utc(js_string_property(object_source, "start"))
             end = paimon_date_to_utc(js_string_property(object_source, "end"))
-            if not name or not start or not end:
+            if not name:
                 continue
             official_url = safe_url(js_string_property(object_source, "url"))
             post_match = re.search(r"/article/(\d+)", official_url or "")
             post_id = post_match.group(1) if post_match else None
             official = official_posts.get(post_id or "", {})
             image_name = js_string_property(object_source, "image")
-            digest_source = "|".join((kind, name, start, end))
+            digest_source = "|".join((kind, name, start or "", end or ""))
             item: dict[str, Any] = {
                 "id": hashlib.sha1(digest_source.encode("utf-8")).hexdigest()[:16],
                 "kind": kind,
@@ -676,8 +689,8 @@ def build_paimon_schedule(
                 "nameEn": name,
                 "nameRu": PAIMON_RU_NAMES.get(name, name),
                 "originalName": name,
-                "startTime": start,
-                "endTime": end,
+                **({"startTime": start} if start else {}),
+                **({"endTime": end} if end else {}),
                 "sourceName": "HoYoLAB — официальные объявления",
                 "timezoneDependent": js_bool_property(object_source, "timezoneDependent"),
                 "sources": [{
@@ -706,7 +719,7 @@ def build_paimon_schedule(
                 item["version"] = version_match.group(0)
             if kind == "banner":
                 item["bannerType"] = "weapon" if "weapon" in name.casefold() or "epitome" in name.casefold() else "character"
-            if datetime.fromisoformat(end.replace("Z", "+00:00")) < now:
+            if not start or not end or datetime.fromisoformat(end.replace("Z", "+00:00")) < now:
                 history.append(item)
             elif kind == "banner":
                 banners.append(item)
@@ -839,12 +852,12 @@ def main() -> int:
             }]
 
     schedule_all = merge_items(event_items + challenge_items + banner_items)
-    expired_schedule = [item for item in schedule_all if schedule_item_ended(item, now)]
+    expired_schedule = [item for item in schedule_all if schedule_item_needs_history(item, now)]
     previous_schedule = [
         item
         for key in ("events", "challenges", "banners")
         for item in previous.get(key, [])
-        if isinstance(item, dict) and schedule_item_ended(item, now)
+        if isinstance(item, dict) and schedule_item_needs_history(item, now)
     ]
     history_cutoff = now - timedelta(days=HISTORY_NOTICE_DAYS)
     all_news = hide_news_already_represented(merge_news_items(news_items), schedule_all)
@@ -852,19 +865,27 @@ def main() -> int:
     old_news = [
         item for item in all_news + previous_news
         if isinstance(item, dict)
-        and parse_utc(item.get("publishedAt")) is not None
-        and parse_utc(item.get("publishedAt")) < history_cutoff
+        and (
+            is_wallpaper_notice(item)
+            or (
+                parse_utc(item.get("publishedAt")) is not None
+                and parse_utc(item.get("publishedAt")) < history_cutoff
+            )
+        )
     ]
     news = [
         item for item in all_news
-        if parse_utc(item.get("publishedAt")) is None
-        or parse_utc(item.get("publishedAt")) >= history_cutoff
+        if not is_wallpaper_notice(item)
+        and (
+            parse_utc(item.get("publishedAt")) is None
+            or parse_utc(item.get("publishedAt")) >= history_cutoff
+        )
     ]
     history = merge_history_items(
         (previous.get("history", []) if isinstance(previous.get("history"), list) else [])
         + timeline_history + previous_schedule + expired_schedule + old_news
     )
-    current_schedule = [item for item in schedule_all if not schedule_item_ended(item, now)]
+    current_schedule = [item for item in schedule_all if not schedule_item_needs_history(item, now)]
     events = [item for item in current_schedule if item.get("kind") == "event"]
     challenges = [item for item in current_schedule if item.get("kind") == "challenge"]
     banners = [item for item in current_schedule if item.get("kind") == "banner"]
