@@ -6,7 +6,7 @@ assert.equal(calendar.schemaVersion, 1, 'Calendar schema version must be 1');
 for (const key of ['events', 'challenges', 'banners', 'news', 'sources']) {
   assert.ok(Array.isArray(calendar[key]), key + ' must be an array');
 }
-for (const key of ['events', 'challenges', 'banners', 'news']) {
+for (const key of ['events', 'challenges', 'banners', 'news', 'history']) {
   for (const item of calendar[key]) {
     assert.ok(item.id && item.name, key + ' records need stable ids and names');
     for (const dateKey of ['startTime', 'endTime', 'publishedAt']) {
@@ -35,15 +35,41 @@ for (const item of calendar.news) {
   assert.ok(!item.officialPostId || !schedulePostIds.has(String(item.officialPostId)),
     'A notice already represented by a scheduled event must not be repeated in news: ' + item.name);
 }
-assert.ok(schedule.some(item => (item.sources || []).some(source => /paimon\.moe\/timeline/.test(source.url))),
-  'The published schedule must retain its Paimon timeline date reference.');
+const now = Date.now();
+const historyCutoff = now - 14 * 24 * 60 * 60 * 1000;
+assert.ok(Array.isArray(calendar.history), 'Historical events must be persisted in a separate history array.');
+assert.ok(calendar.history.length > 0, 'The historical archive should retain completed records.');
+for (const item of schedule) {
+  assert.ok(!item.endTime || Date.parse(item.endTime) >= now,
+    'Completed schedule items must be moved out of the active calendar: ' + item.name);
+  assert.ok((item.sources || []).some(source => source.kind === 'official' && /hoyolab\.com/.test(source.url)),
+    'Each current schedule item must link to an official HoYoLAB source: ' + item.name);
+}
+for (const item of calendar.news) {
+  assert.ok(!item.publishedAt || Date.parse(item.publishedAt) >= historyCutoff,
+    'Older notices must be moved to the history tab: ' + item.name);
+}
 assert.ok(calendar.sources.some(source => /hoyolab\.com/.test(source.url)),
   'The source registry must include official HoYoLAB.');
+assert.ok(calendar.sources.every(source => !/paimon\.moe/i.test(source.url + source.name)),
+  'Visible source registry must not advertise Paimon.moe.');
 const page = fs.readFileSync('events.html', 'utf8');
 assert.match(page, /data-page="events"/);
 assert.match(page, /id="daily-report"/);
 assert.match(page, /data-filter="banner"/);
-assert.match(page, /js\/events\.js/);
+assert.match(page, /data-calendar-view="current"/);
+assert.match(page, /data-calendar-view="history"/);
+assert.doesNotMatch(page, /paimon\.moe/i, 'The calendar page must not display Paimon.moe references.');
+assert.doesNotMatch(page, /events-sources|events-disclaimer/);
+const calendarScript = fs.readFileSync('js/events.js', 'utf8');
+assert.match(calendarScript, /ACTIVE_NOTICE_DAYS\s*=\s*14/);
+assert.match(calendarScript, /data\.history/);
+assert.match(calendarScript, /function setView/);
+const syncScript = fs.readFileSync('scripts/sync-genshin-calendar.py', 'utf8');
+assert.match(syncScript, /HISTORY_NOTICE_DAYS\s*=\s*14/);
+assert.match(syncScript, /timeline_history/);
+assert.match(syncScript, /"history": history/);
+assert.match(syncScript, /HoYoLAB — официальные объявления/);
 const worker = fs.readFileSync('service-worker.js', 'utf8');
 for (const path of ['events.html', 'css/events.css', 'js/events.js', 'data/genshin-calendar.json']) {
   assert.ok(worker.includes(path), 'Service worker shell is missing ' + path);
