@@ -247,6 +247,9 @@ def extract_hoyolab_event_periods(value: Any) -> dict[str, Any] | None:
         prefix = text[max(previous_range_end, match.start() - 180):match.start()]
         label_match = re.search(r"([^〓:：]{1,90})[:：]\s*$", prefix)
         label = re.sub(r"\s+", " ", label_match.group(1)).strip(" -—") if label_match else ""
+        before_label = prefix[:label_match.start(1)] if label_match else ""
+        if re.search(r"\d{1,2}:$", before_label) and re.match(r"^\d{1,2}\s+", label):
+            label = re.sub(r"^\d{1,2}\s+", "", label)
         if not label:
             label = "Общий период события" if index == 1 else f"Этап {index - 1}"
         phases.append({"name": label, "startTime": start, "endTime": end})
