@@ -324,13 +324,15 @@ try {
     'Cross-source duplicate wishes must appear only once in the journal.');
 
   await page.locator('#wish-tab-import').click();
-  await page.locator('#json-input').fill(JSON.stringify(uigf));
-  await page.locator('#analyze-button').click();
+  await page.locator('#file-input').setInputFiles({
+    name:'uigf-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(uigf))
+  });
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7');
   assert.equal(await page.locator('#stat-total').textContent(),'7');
   await page.locator('#wish-tab-import').click();
-  await page.locator('#json-input').fill(JSON.stringify(uigf));
-  await page.locator('#analyze-button').click();
+  await page.locator('#file-input').setInputFiles({
+    name:'uigf-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(uigf))
+  });
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7');
   await page.locator('#wish-tab-pulls').click();
 
@@ -355,8 +357,9 @@ try {
     hk4e:[{uid,timezone:1,lang:'ru-ru',list:[ownPull]}]
   };
   await page.locator('#wish-tab-import').click();
-  await page.locator('#json-input').fill(JSON.stringify(followupImport));
-  await page.locator('#analyze-button').click();
+  await page.locator('#file-input').setInputFiles({
+    name:'followup-import.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(followupImport))
+  });
   await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '9',null,{timeout:10000});
   assert.equal(await page.locator('#stat-total').textContent(),'9',
     'Adding a local import after merging a second stored snapshot must keep all previous and new pulls.');
