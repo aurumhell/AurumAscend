@@ -318,7 +318,7 @@ const hardPityRegression = Core.summarize([
     time:new Date(Date.UTC(2026,11,16,10,3,1+index)).toISOString().replace('T',' ').slice(0,19),
     name:'Тестовое оружие '+index,item_type:'Weapon',rank_type:'3'
   })),
-  paimonWithNoUigfItemId.rows[1]
+  {...paimonWithNoUigfItemId.rows[1],time:'2026-12-16 10:05:00'}
 ]);
 assert.equal(hardPityRegression.five,2,
   'Paimon catalog rarity must ensure both 5-star pulls reset the character pity counter.');
