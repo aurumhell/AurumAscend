@@ -7,6 +7,7 @@
     {href:'card.html', key:'card', ru:'Карточка', en:'Planner'},
     {href:'weapons.html', key:'weapons', ru:'Оружие', en:'Weapons'},
     {href:'banners.html', key:'banners', ru:'Баннеры', en:'Banners'},
+    {href:'events.html', key:'events', ru:'Календарь', en:'Calendar'},
     {href:'wish-history.html', key:'wish-history', ru:'История круток', en:'Wish History'},
     {href:'my-teyvat.html', key:'my-teyvat', ru:'Мой Тейват', en:'My Teyvat'},
     {href:'characters.html', key:'characters', ru:'Персонажи', en:'Characters'},

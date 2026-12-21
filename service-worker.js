@@ -1,7 +1,7 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v48';
+const CACHE_VERSION = 'aurumascend-shell-v49';
 const IMAGE_CACHE = 'aurumascend-images-v5';
 const CORS_IMAGE_CACHE = 'aurumascend-images-cors-v1';
 const BASE = new URL('./', self.location.href);
@@ -15,17 +15,21 @@ const SHELL_FILES = [
   'privacy-policy.html',
   'card.html',
   'banners.html',
+  'events.html',
   'banner-studio.html',
   'offline.html',
   'manifest.webmanifest',
   'css/style.css',
   'css/aurum-experience.css',
+  'css/events.css',
   'css/banner-studio.css',
   'css/home.css',
   'css/my-teyvat.css',
   'css/wish-lab.css',
   'css/privacy-policy.css',
   'js/banners-i18n.js',
+  'js/events.js',
+  'data/genshin-calendar.json',
   'js/banners.js?v=20261220-banner-fixes',
   'js/banner-history.js?v=20261220-banner-fixes',
   'data/banner-history.json',

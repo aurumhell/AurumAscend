@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": null,
+  "timeZone": "UTC",
+  "events": [],
+  "challenges": [],
+  "banners": [],
+  "news": [],
+  "sources": [
+    {
+      "name": "HoYoLAB — официальные объявления",
+      "url": "https://www.hoyolab.com/official/2/notices",
+      "kind": "official"
+    },
+    {
+      "name": "GenshinDrop — открытые данные",
+      "url": "https://tools.genshindrop.io/data",
+      "kind": "community"
+    },
+    {
+      "name": "HoYoverse API — описание календарного агрегатора",
+      "url": "https://github.com/torikushiii/hoyoverse-api",
+      "kind": "community"
+    }
+  ],
+  "sourceChecks": []
+}

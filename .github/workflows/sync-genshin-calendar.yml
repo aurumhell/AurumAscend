@@ -1,0 +1,44 @@
+name: Update Genshin Impact calendar
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/sync-genshin-calendar.py'
+      - '.github/workflows/sync-genshin-calendar.yml'
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: genshin-calendar-sync
+  cancel-in-progress: false
+
+jobs:
+  update-calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Build calendar snapshot
+        run: python scripts/sync-genshin-calendar.py
+
+      - name: Publish changed calendar data
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/genshin-calendar.json; then
+            echo "Calendar data is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/genshin-calendar.json
+          git commit -m "chore: update Genshin calendar data"
+          git push

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a3c">
+  <meta name="description" content="Календарь событий, молитв, баннеров и обновлений Genshin Impact в AurumAscend.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/aurum-experience.css">
+  <link rel="stylesheet" href="css/events.css">
+  <title>Календарь Genshin Impact — AurumAscend</title>
+</head>
+<body data-page="events">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar"></header>
+
+  <main class="events-shell" id="main-content">
+    <section class="events-hero">
+      <p class="eyebrow" data-copy="eyebrow">AURUMASCEND · КАЛЕНДАРЬ ТЕЙВАТА</p>
+      <div class="events-hero-row">
+        <div>
+          <h1 data-copy="title">Календарь событий</h1>
+          <p class="events-lead" data-copy="lead">События, молитвы, баннеры и обновления Genshin Impact — с обратным отсчётом и ежедневной сводкой.</p>
+        </div>
+        <div class="events-update-card">
+          <span data-copy="updatedLabel">Обновлено</span>
+          <strong id="calendar-updated">Загрузка…</strong>
+          <span class="events-live-dot"><i></i><span data-copy="dailyLabel">Ежедневная проверка</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="events-report" aria-labelledby="daily-report-title">
+      <div class="events-section-heading">
+        <div>
+          <p class="eyebrow" data-copy="dailyEyebrow">СВОДКА НА СЕГОДНЯ</p>
+          <h2 id="daily-report-title" data-copy="dailyTitle">Что происходит в Тейвате</h2>
+        </div>
+        <span class="events-local-time" id="local-timezone"></span>
+      </div>
+      <div class="events-report-grid" id="daily-report" aria-live="polite">
+        <article class="events-report-tile"><strong>—</strong><span data-copy="loading">Загружаем календарь…</span></article>
+      </div>
+    </section>
+
+    <section class="events-calendar-section" aria-labelledby="calendar-section-title">
+      <div class="events-section-heading">
+        <div>
+          <p class="eyebrow" data-copy="calendarEyebrow">РАСПИСАНИЕ</p>
+          <h2 id="calendar-section-title" data-copy="calendarTitle">Все активности</h2>
+        </div>
+        <span class="events-total" id="calendar-total"></span>
+      </div>
+      <div class="events-filters" role="group" aria-label="Фильтр календаря">
+        <button type="button" class="is-active" data-filter="all" aria-pressed="true" data-copy="filterAll">Все</button>
+        <button type="button" data-filter="event" aria-pressed="false" data-copy="filterEvents">События</button>
+        <button type="button" data-filter="banner" aria-pressed="false" data-copy="filterBanners">Баннеры</button>
+        <button type="button" data-filter="challenge" aria-pressed="false" data-copy="filterChallenges">Испытания</button>
+        <button type="button" data-filter="news" aria-pressed="false" data-copy="filterNews">Объявления</button>
+      </div>
+      <div class="events-grid" id="calendar-grid" aria-live="polite">
+        <article class="events-empty"><span class="events-empty-mark">✦</span><h3 data-copy="loadingTitle">Получаем данные Тейвата</h3><p data-copy="loadingBody">Календарь загружается. Это может занять несколько секунд.</p></article>
+      </div>
+    </section>
+
+    <section class="events-sources">
+      <div>
+        <p class="eyebrow" data-copy="sourcesEyebrow">ПРОВЕРЯЕМЫЕ ИСТОЧНИКИ</p>
+        <h2 data-copy="sourcesTitle">Откуда берутся данные</h2>
+        <p data-copy="sourcesCopy">Даты и сведения обновляются автоматически. Анонсы HoYoverse имеют приоритет; игровые агрегаторы используются для календарной структуры и дополнительной сверки.</p>
+      </div>
+      <div class="events-source-links">
+        <a href="https://www.hoyolab.com/official/2/notices" target="_blank" rel="noopener noreferrer">HoYoLAB · официальные объявления ↗</a>
+        <a href="https://tools.genshindrop.io/data" target="_blank" rel="noopener noreferrer">GenshinDrop · открытые данные ↗</a>
+        <a href="https://github.com/torikushiii/hoyoverse-api" target="_blank" rel="noopener noreferrer">HoYoverse API · описание источника ↗</a>
+      </div>
+    </section>
+    <p class="events-disclaimer" data-copy="disclaimer">AurumAscend — независимый фанатский проект. Даты могут изменяться HoYoverse; при расхождении сверяйся с официальным объявлением в игре или на HoYoLAB.</p>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/site-i18n.js"></script>
+  <script src="js/site-nav.js"></script>
+  <script src="js/pwa.js"></script>
+  <script src="js/events.js"></script>
+</body>
+</html>

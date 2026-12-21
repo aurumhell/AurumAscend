@@ -32,13 +32,16 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp index.html account.html my-teyvat.html offline.html manifest.webmanifest service-worker.js privacy-policy.html google8bf8b021d55e0a6a.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-history.html banner-studio.html wish-lab-7d4c9f2b8a61e3f0c5d9.html _site/
+          cp index.html account.html my-teyvat.html offline.html manifest.webmanifest service-worker.js privacy-policy.html google8bf8b021d55e0a6a.html card.html weapons.html weapon.html banners.html builds.html characters.html character.html tier-list.html wish-history.html banner-studio.html wish-lab-7d4c9f2b8a61e3f0c5d9.html events.html _site/
           cp avatar.png tsaritsa-icon.png danica-icon.webp Silverdawn-splash-art.webp _site/
           cp -R css js assets i18n data _site/
           mkdir -p _site/scripts
           cp scripts/get-genshin-wish-url.ps1 _site/scripts/
           echo "Files prepared for GitHub Pages:"
           find _site -maxdepth 2 -type f | sort
+          test -s _site/events.html
+          test -s _site/css/events.css
+          test -s _site/js/events.js
           test -s _site/wish-history.html
           test -s _site/banner-studio.html
           test -s _site/css/banner-studio.css
@@ -116,11 +119,13 @@ jobs:
           node --check _site/js/tier-list.js
           node --check _site/js/character-detail.js
           node --check _site/js/site-nav.js
+          node --check _site/js/events.js
           node --check _site/js/banners-i18n.js
           node --check _site/js/editorial-builds-i18n.js
           node --check _site/js/custom-character-kits.js
-          node -e "for (const file of ['_site/i18n/ru.json','_site/i18n/en.json','_site/data/character-tier-list.json','_site/data/character-role-tiers-7.3.json','_site/data/character-constellation-tiers-7.3.json','_site/data/banner-history.json']) JSON.parse(require('fs').readFileSync(file,'utf8'))"
+          node -e "for (const file of ['_site/i18n/ru.json','_site/i18n/en.json','_site/data/character-tier-list.json','_site/data/character-role-tiers-7.3.json','_site/data/character-constellation-tiers-7.3.json','_site/data/banner-history.json','_site/data/genshin-calendar.json']) JSON.parse(require('fs').readFileSync(file,'utf8'))"
           node scripts/test-banner-history.mjs
+          node scripts/test-genshin-calendar.mjs
           node scripts/test-wish-history.mjs
           node scripts/test-tier-data.mjs
           node - <<'NODE'
@@ -139,6 +144,7 @@ jobs:
           }
           NODE
           grep -Fq 'href="banners.html"' _site/index.html
+          grep -Fq 'events.html' _site/js/site-nav.js
           if grep -Fq 'href="builds.html"' _site/index.html _site/card.html _site/weapons.html _site/weapon.html _site/banners.html _site/characters.html _site/character.html; then echo "Retired Builds navigation link remains"; exit 1; fi
           grep -Fq 'href="characters.html"' _site/index.html
           grep -Fq 'tier-list.html' _site/js/site-nav.js
