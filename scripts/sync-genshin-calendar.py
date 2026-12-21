@@ -234,18 +234,23 @@ def extract_hoyolab_event_periods(value: Any) -> dict[str, Any] | None:
         return None
 
     phases: list[dict[str, str]] = []
+    previous_range_end = 0
     for index, match in enumerate(HOYOLAB_DATE_RANGE_RE.finditer(text), start=1):
         try:
             start = parse_hoyolab_server_datetime(match.group("start"))
             end = parse_hoyolab_server_datetime(match.group("end"), end_of_minute=True)
         except ValueError:
+            previous_range_end = match.end()
             continue
-        prefix = text[max(0, match.start() - 180):match.start()]
-        label_match = re.search(r"([^〓\n\r:：]{1,90})[:：]\s*$", prefix)
-        label = re.sub(r"\s+", " ", label_match.group(1)).strip(" -—") if label_match else ""
+        # The label belongs to the text since the previous date range, so a
+        # preceding HH:MM timestamp cannot be mistaken for part of its name.
+        prefix = text[max(previous_range_end, match.start() - 180):match.start()]
+        label_match = re.search(r"([^〓\\n\\r:：]{1,90})[:：]\\s*$", prefix)
+        label = re.sub(r"\\s+", " ", label_match.group(1)).strip(" -—") if label_match else ""
         if not label:
             label = "Общий период события" if index == 1 else f"Этап {index - 1}"
         phases.append({"name": label, "startTime": start, "endTime": end})
+        previous_range_end = match.end()
 
     if not phases:
         return None
