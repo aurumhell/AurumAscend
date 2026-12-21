@@ -336,21 +336,24 @@
       img.banner,img.card,img.full
     ].map(value=>String(value||'').trim()).filter(Boolean));
     const portraitSource=String(registered.portraitSourceUrl||'').trim();
+    const registeredSources = [
+      [registered.portrait,portraitSource],
+      [registered.icon,String(registered.iconSourceUrl||'').trim()]
+    ];
     const isPortrait=(url,original='')=>{
       if(!url||splashUrls.has(url))return false;
-      if(original===registered.portrait&&portraitSource&&splashSourceUrls.has(portraitSource))return false;
+      const sourceUrl=registeredSources.find(([value])=>value===original)?.[1]||'';
+      if(sourceUrl&&splashSourceUrls.has(sourceUrl))return false;
       try{
         const path=new URL(url).pathname.toLowerCase();
         if(path.includes('/full/')||path.includes('splash-art')||path.includes('/banner/')||path.includes('/namecard'))return false;
       }catch{return false;}
       return true;
     };
-    const catalogCandidates=[
+    const iconCandidates=[
       img.icon,
       registered.icon,
-      img['icon-big'],
-      img.portrait,
-      registered.portrait
+      img['icon-big']
     ].map(value=>({value,url:resolveImage(value)}))
       .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
     const fallbacks=paimonKey?[
@@ -360,9 +363,14 @@
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon-big',
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon'
     );
-    return [...new Set(catalogCandidates.concat(
-      fallbacks.map(resolveImage).filter(url=>isPortrait(url))
-    ))];
+    const verifiedFallbacks=fallbacks.map(value=>({value,url:resolveImage(value)}))
+      .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
+    const portraitCandidates=[
+      img.portrait,
+      registered.portrait
+    ].map(value=>({value,url:resolveImage(value)}))
+      .filter(item=>isPortrait(item.url,item.value)).map(item=>item.url);
+    return [...new Set(iconCandidates.concat(verifiedFallbacks,portraitCandidates))];
   }
   function recentPortraitImage(row){
     const sources=recentPortraitSources(row);
