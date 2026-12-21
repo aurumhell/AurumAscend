@@ -228,11 +228,43 @@ assert.equal(paimonAccounts[0].total,4);
 assert.equal(paimonAccounts[1].uid,'800000002');
 assert.equal(paimonAccounts[1].total,1);
 
+const paimonCharacterCatalog = Core.parsePaimonCatalog(`export const characters = {
+  furina: {
+    id: 'furina',
+    name: 'Furina',
+    rarity: 5,
+    weapon: weapons.sword,
+  },
+  mavuika: {
+    id: 'mavuika',
+    name: 'Mavuika',
+    rarity: 5,
+    weapon: weapons.claymore,
+  },
+  anastasya: {
+    id: 'anastasya',
+    name: 'Anastasya',
+    rarity: 5,
+    weapon: weapons.sword,
+  },
+};`,'characters');
+const paimonWeaponCatalog = Core.parsePaimonCatalog(`export const weaponList = {
+  wolfs_gravestone: {
+    name: "Wolf's Gravestone",
+    id: 'wolfs_gravestone',
+    rarity: 5,
+    atk: 46,
+  },
+};`,'weapons');
+assert.equal(paimonCharacterCatalog.mavuika.rarity,5,
+  'The Paimon character catalog parser must read rarity from the actual characters.js module.');
+assert.equal(paimonWeaponCatalog.wolfs_gravestone.rarity,5,
+  'The Paimon weapon catalog parser must read rarity from the actual weaponList.js module.');
 const paimonLookups = {
-  characters:{furina:{name:'Furina',rarity:5}},
+  characters:paimonCharacterCatalog,
   weapons:{
-    wolf_s_gravestone:{name:"Wolf's Gravestone",rarity:5},
-    lost_prayer_to_the_sacred_winds:{name:'Lost Prayer to the Sacred Winds',rarity:5}
+    ...paimonWeaponCatalog,
+    lost_prayer_to_the_sacred_winds:{id:'lost_prayer_to_the_sacred_winds',name:'Lost Prayer to the Sacred Winds',rarity:5}
   },
   itemIds:{
     furina:'10000089',
@@ -259,6 +291,26 @@ assert.equal(paimonAccount.rows[2].gacha_type,'400',
 assert.equal(paimonAccount.rows[2].name,'Нёвиллет','The local wish asset catalog should resolve a Paimon slug even when the Paimon dictionary lacks the character.');
 assert.equal(paimonAccount.rows[2].rank_type,'5','The local wish asset catalog should supply the character rarity.');
 assert.equal(paimonAccount.rows[2].item_id,'10000087');
+
+// A character that is absent from the UIGF item-ID dictionary must still be
+// marked 5-star from Paimon's real characters.js catalog, otherwise the pity
+// counter can drift above the game's 90-pull hard limit.
+const paimonWithNoUigfItemId = Core.normalizePaimonAccount({
+  'main-wish-uid':'700000001',
+  'main-wish-counter-character-event':{
+    pulls:[
+      {id:'mavuika',time:'2026-12-16 10:03:00',type:'character',code:'400',pity:67},
+      {id:'anastasya',time:'2026-12-16 10:04:00',type:'character',code:'400',pity:1}
+    ]
+  }
+},paimonAccounts[0],{
+  characters:paimonCharacterCatalog,weapons:{},itemIds:{},itemAssets:{}
+});
+assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.rank_type),['5','5'],
+  'Missing item-ID translations must not remove rarity when Paimon metadata already knows the character.');
+assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.gacha_type),['400','400']);
+assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.item_id),['',''],
+  'The rarity fallback must not invent Genshin item IDs when no reliable mapping exists.');
 assert.equal(paimonAccount.rows[3].gacha_type,'302');
 assert.equal(paimonAccount.rows[3].name,"Wolf's Gravestone");
 assert.equal(paimonAccount.rows[3].item_id,'12502');
