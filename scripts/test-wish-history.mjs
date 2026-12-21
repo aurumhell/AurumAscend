@@ -39,6 +39,8 @@ const normalized = Core.normalizeRows(extracted.rows,extracted.uid);
 assert.equal(normalized.pulls.length,6);
 assert.equal(normalized.pulls[0].time,'2026-12-16 10:00:00','Wish timestamp must be preserved verbatim');
 assert.equal(Core.poolType('400'),'character','The second character event code shares the character pity pool');
+assert.equal(Core.gachaType({gachaType:'400',gacha_type:'301'}),'400',
+  'The canonical normalized camelCase banner code must override a stale imported snake_case alias.');
 assert.equal(Core.poolType('302'),'weapon');
 
 const summary = Core.summarize(rows,archive);
