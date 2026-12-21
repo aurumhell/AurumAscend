@@ -109,15 +109,37 @@ try {
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(driveFile)});
     }
     if (url.hostname === 'raw.githubusercontent.com' &&
-        url.pathname.endsWith('/src/data/furnishing/en.json')) {
+        url.pathname.endsWith('/src/data/characters.js')) {
       return route.fulfill({
-        status:200,contentType:'application/json',
-        body:JSON.stringify({anastasya:{name:'Anastasya',rarity:5,type:'character'}})
+        status:200,contentType:'text/javascript',
+        body:`export const characters = {
+  anastasya: {
+    id: 'anastasya',
+    name: 'Anastasya',
+    rarity: 5,
+    weapon: weapons.sword,
+  },
+  mavuika: {
+    id: 'mavuika',
+    name: 'Mavuika',
+    rarity: 5,
+    weapon: weapons.claymore,
+  },
+};`
       });
     }
     if (url.hostname === 'raw.githubusercontent.com' &&
-        url.pathname.endsWith('/src/data/weapons/en.json')) {
-      return route.fulfill({status:200,contentType:'application/json',body:'{}'});
+        url.pathname.endsWith('/src/data/weaponList.js')) {
+      return route.fulfill({
+        status:200,contentType:'text/javascript',
+        body:`export const weaponList = {
+  travelers_sword: {
+    name: "Traveler's Handy Sword",
+    id: 'travelers_sword',
+    rarity: 3,
+  },
+};`
+      });
     }
     if (url.hostname === 'api.uigf.org' && url.pathname.endsWith('/en.json')) {
       return route.fulfill({
