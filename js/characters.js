@@ -43,9 +43,9 @@
   };
   const customCharacters = [
     {key:'anastasya',name:'Anastasya',nameRu:'Анастасия',title:'Tsaritsa',vision:'Cryo',weapon:'Bow',nation:'Snezhnaya',rarity:5,
-      img:{banner:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',card:'https://hoyobuild.com/assets/img/games/genshin/splash/anastasya.webp',icon:'tsaritsa-icon.png',portrait:'tsaritsa-icon.png'}},
+      img:{banner:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/anastasya.png',card:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/anastasya.png',icon:'tsaritsa-icon.png',portrait:'tsaritsa-icon.png'}},
     {key:'danica',name:'Danica',nameRu:'Даника',title:'The Maid of the Winter Palace',vision:'Electro',weapon:'Claymore',nation:'Snezhnaya',rarity:5,
-      img:{banner:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',card:'https://hoyobuild.com/assets/img/games/genshin/splash/danica.webp',icon:'danica-icon.webp',portrait:'danica-icon.webp'}},
+      img:{banner:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/danica.png',card:'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/danica.png',icon:'danica-icon.webp',portrait:'danica-icon.webp'}},
     {key:'qingping',name:'Qingping',nameRu:'Цинпин',title:'',vision:'Cryo',weapon:'Catalyst',nation:'Liyue',rarity:4,
       gachabaseId:10000144,gachabaseUrl:'https://gi.gachabase.net/characters/10000144/qingping/beta?lang=ru',
       img:{card:'https://i.gachabase.net/h9eG2-WpAq1aGhf_oVgaYzXzXDlAhVEBV93tKuYdQF4/q%3A50/f%3Awebp/plain/gi/assets/fea1f8188e5a5deac14720af6384df91.png',portrait:'https://i.gachabase.net/h9eG2-WpAq1aGhf_oVgaYzXzXDlAhVEBV93tKuYdQF4/q%3A50/f%3Awebp/plain/gi/assets/fea1f8188e5a5deac14720af6384df91.png'}},
@@ -67,15 +67,37 @@
   const transliterate = value => String(value||'').replace(/([a-z])/gi, ch => ({a:'а',b:'б',c:'к',d:'д',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'дж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'к',r:'р',s:'с',t:'т',u:'у',v:'в',w:'в',x:'кс',y:'й',z:'з'}[ch.toLowerCase()]||ch)).replace(/\b([А-Яа-я])/g, ch=>ch.toUpperCase());
   const label=(row)=>language==='ru'?(row.nameRu||dictionaries.characters[row.key]||fallbackRu[row.key]||transliterate(row.name)):row.name;
   const slugKey=key=>String(key||'').toLowerCase().replace(/_/g,'-');
+  const PAIMON_CHARACTER_ALIASES = {
+    raiden:'raiden_shogun','raiden-shogun':'raiden_shogun','shogun-raiden':'raiden_shogun',
+    hutao:'hu_tao','hu-tao':'hu_tao','yae:'yae_miko','yae-miko':'yae_miko',
+    ayaka:'kamisato_ayaka','kamisato-ayaka':'kamisato_ayaka',
+    ayato:'kamisato_ayato','kamisato-ayato':'kamisato_ayato',
+    kazuha:'kaedehara_kazuha','kaedehara-kazuha':'kaedehara_kazuha',
+    kokomi:'sangonomiya_kokomi','sangonomiya-kokomi':'sangonomiya_kokomi',
+    itto:'arataki_itto','arataki-itto':'arataki_itto',
+    'kuki-shinobu':'kuki_shinobu','shikanoin-heizou':'shikanoin_heizou',
+    mizuki:'yumemizuki_mizuki','yumemizuki-mizuki':'yumemizuki_mizuki',
+    'lan-yan':'lan_yan','yun-jin':'yun_jin','hu-tao':'hu_tao'
+  };
+  function paimonCharacterKey(value){
+    const key=slugKey(value);
+    if(['traveler-aether','traveler-lumine','traveler'].includes(key))return '';
+    return PAIMON_CHARACTER_ALIASES[key]||key.replace(/-/g,'_');
+  }
   function imageSources(row){
     const img=row.img||row.images||{};
     const registered=registeredCharacterAssets[slugKey(row.key)]||registeredCharacterAssets[row.key]||{};
     const databaseImage=registered.splashArt||registered['splash-art']||registered.image||registered.portrait||registered.banner||'';
     const sources=[databaseImage,registered.card,registered.icon,img.banner,img.card,img.portrait,img['icon-big'],img.icon,img.full];
-    const fallbacks=[
+    const paimonKey=paimonCharacterKey(row.key);
+    const fallbacks=paimonKey?[
+      'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/'+encodeURIComponent(paimonKey)+'.png',
+      'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/'+encodeURIComponent(paimonKey)+'.png'
+    ]:[];
+    fallbacks.push(
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon-big',
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon'
-    ];
+    );
     const validImage = value => typeof value === 'string' &&
       (value.startsWith('http') || ['.png', '.webp', '.jpg', '.jpeg'].some(extension => value.toLowerCase().endsWith(extension))) &&
       !value.includes('..');
@@ -439,7 +461,9 @@
     ]);
     const primary=sources[0].status==='fulfilled'?(sources[0].value.characters||[]):[];
     const secondary=sources[1].status==='fulfilled'?(Array.isArray(sources[1].value)?sources[1].value:[]):[];
-    const rows=databaseRows.length?databaseRows:[...primary,...secondary];
+    // Supabase supplies curated records and registered media, but it may contain
+    // only a subset of the full roster. Merge it with both public game catalogs.
+    const rows=[...primary,...secondary,...databaseRows];
     characters=addCustom(rows);
     if(!rows.length)loadError=true;
     total.textContent=characters.length;

@@ -106,18 +106,32 @@ try {
       });
     });
     await page.route('https://genshin-api.deve.sh/**',route=>route.fulfill({
-      status:200,contentType:'application/json',body:JSON.stringify({characters:[],weapons:[]})
+      status:200,contentType:'application/json',body:JSON.stringify({characters:[
+        {key:'kaeya',name:'Kaeya',nameRu:'Кэйа',vision:'Cryo',weapon:'Sword',rarity:4,nation:'Mondstadt',img:{}}
+      ],weapons:[]})
     }));
     await page.route('https://genshin.jmp.blue/**',route=>route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify([])
     }));
+    await page.route('https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png',route=>route.fulfill({
+      status:200,contentType:'image/svg+xml',
+      headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
+      body:visibleSplash
+    }));
+    for (const key of ['anastasya','danica']) {
+      await page.route('https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/' + key + '.png',route=>route.fulfill({
+        status:200,contentType:'image/svg+xml',
+        headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
+        body:visibleSplash
+      }));
+    }
     await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/**',route=>route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({})
     }));
 
     await page.goto(`http://127.0.0.1:${port}/characters.html`,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(() =>
-      ['nahida','furina','amber'].every(key =>
+      ['nahida','furina','amber','kaeya'].every(key =>
         Boolean(document.querySelector(`.directory-character-card[href="character.html?name=${key}"] .directory-character-splash`))
       ),null,{timeout:20000});
     for(const key of ['nahida','furina','amber']){
@@ -137,7 +151,7 @@ try {
     }
 
     const composition = await page.locator('.directory-character-card').evaluateAll(cards =>
-      cards.filter(card=>['nahida','furina','amber'].some(key=>card.getAttribute('href')===`character.html?name=${key}`))
+      cards.filter(card=>['nahida','furina','amber','kaeya'].some(key=>card.getAttribute('href')===`character.html?name=${key}`))
         .map(card=>{
           const art=card.querySelector('.directory-character-art');
           const splash=art.querySelector('.directory-character-splash');
@@ -169,10 +183,14 @@ try {
       assert.ok(byKey[key]?.namecardLoaded);
     }
     assert.equal(byKey.amber?.hasNamecard,false,'Amber fixture has no dedicated namecard background.');
-    for (const key of ['nahida','furina','amber']) {
+    for (const key of ['nahida','furina','amber','kaeya']) {
       const row=byKey[key];
       assert.ok(row,`Missing ${key} character card.`);
-      assert.ok(row.splashSrc.includes(`/characters/${key}/splash-art.webp`));
+      if (key === 'kaeya') {
+        assert.ok(row.splashSrc.includes('/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png'));
+      } else {
+        assert.ok(row.splashSrc.includes(`/characters/${key}/splash-art.webp`));
+      }
       assert.ok(row.splashLoaded,`${key} splash art must load.`);
       assert.equal(row.splashFit,'fill',`${key} foreground must use the exact source ratio after transparent margins are measured.`);
       assert.equal(row.splashPixels,'800x1100',`${key} must expose its natural image pixel dimensions.`);
@@ -184,10 +202,15 @@ try {
       assert.ok(row.splashRect.imageWidth/row.splashRect.imageHeight>0.70 &&
         row.splashRect.imageWidth/row.splashRect.imageHeight<0.76,
         `${key} must preserve its 800x1100 source ratio.`);
-      assert.ok(row.atmosphereSrc.includes(`/characters/${key}/splash-art.webp`));
+      assert.ok(key === 'kaeya'
+        ? row.atmosphereSrc.includes('/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png')
+        : row.atmosphereSrc.includes(`/characters/${key}/splash-art.webp`));
       assert.ok(row.atmosphereLoaded,`${key} must have a blurred splash atmosphere.`);
       assert.match(row.atmosphereFilter,/blur\(/,`${key} atmosphere must be softened behind the character.`);
     }
+    assert.ok(byKey.kaeya, 'The public API roster must remain visible alongside the smaller Supabase catalog.');
+    assert.ok(byKey.kaeya.splashSrc.includes('/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png'),
+      'A character without a registered Supabase asset must load the Paimon.moe full portrait fallback.');
     assert.equal(pageErrors.length,0,`Unexpected browser errors: ${pageErrors.join('; ')}`);
     results.push({width,characters:composition.map(row=>({key:row.key,namecard:row.hasNamecard,splashLoaded:row.splashLoaded,backgroundLoaded:row.atmosphereLoaded})),pageErrors});
     await page.close();
@@ -196,7 +219,8 @@ try {
     'registered namecard backgrounds are assigned directly to CSS background layers',
     'characters without a namecard still receive their own blurred splash art as the CSS background',
     'every figure is scaled from its measured visible alpha bounds and fills the art window',
-    'mobile and desktop card layouts preserve the full visible character and all backdrop layers'
+    'mobile and desktop card layouts preserve the full visible character and all backdrop layers',
+    'the complete public roster is merged with the curated Supabase subset and missing portraits use Paimon.moe fallbacks'
   ]},null,2));
 } finally {
   await browser.close();
