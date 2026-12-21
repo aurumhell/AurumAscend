@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T12:02:42Z",
+  "generatedAt": "2026-12-21T12:05:48Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -68,13 +68,27 @@
           "name": "HoYoLAB — официальное объявление",
           "url": "https://www.hoyolab.com/article/47788213",
           "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47811355",
+          "kind": "official"
         }
       ],
       "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/A%20Study%20in%20Divergence%20tmp.webp",
-      "officialPostId": "47788213",
+      "officialPostId": "47811355",
       "officialTitle": "Обзор событий версии 7.3 «Мир, который она так любит» - Выпуск I",
       "description": "Привет, Путешественники! Версия 7.3 «Мир, который она так любит» выйдет уже совсем скоро. Давайте узнаем больше о событиях и наградах новой версии! * Подробности в объявлении версии 7.3",
-      "publishedAt": "2026-12-14T04:10:07Z"
+      "publishedAt": "2026-12-14T04:10:07Z",
+      "phases": [
+        {
+          "name": "Общий период события",
+          "startTime": "2026-12-18T02:00:00Z",
+          "endTime": "2026-12-27T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
     },
     {
       "id": "24c35b2335b75836",
@@ -158,9 +172,29 @@
           "name": "HoYoLAB — официальные объявления",
           "url": "https://www.hoyolab.com/official/2/notices",
           "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47893012",
+          "kind": "official"
         }
       ],
-      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Stygian%20Onslaught.png"
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Stygian%20Onslaught.png",
+      "phases": [
+        {
+          "name": "Общее время события",
+          "startTime": "2026-12-23T02:00:00Z",
+          "endTime": "2027-01-25T19:59:59Z"
+        },
+        {
+          "name": "Всплеск флуктуаций",
+          "startTime": "2026-12-23T02:00:00Z",
+          "endTime": "2027-01-01T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)",
+      "officialPostId": "47893012"
     }
   ],
   "banners": [
