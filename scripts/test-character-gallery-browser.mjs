@@ -157,8 +157,9 @@ try {
           const splash=art.querySelector('.directory-character-splash');
           const atmosphere=art.querySelector('.directory-character-atmosphere');
           const namecard=art.querySelector('.directory-character-background');
+          const key=card.getAttribute('href').split('name=')[1];
           return {
-            key:card.getAttribute('href').split('name=')[1],
+            key,
             hasNamecard:art.classList.contains('has-namecard-background'),
             splashSrc:splash?.getAttribute('src')||'',
             splashLoaded:Boolean(splash?.naturalWidth),
