@@ -315,7 +315,8 @@ try {
   });
   await page.waitForFunction(()=>document.querySelector('#paimon-account-picker')?.hidden === false);
   await page.locator('#paimon-import-selected').click();
-  await page.waitForFunction(()=>document.querySelector('#import-message')?.textContent.includes('Импорт Paimon.moe завершён'));
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '6' &&
+    document.querySelector('#import-message')?.textContent.includes('Добавлено записей: 0'),null,{timeout:15000});
   assert.ok((await page.locator('#import-message').textContent()).includes('Добавлено записей: 0'),
     'The Paimon import summary must report zero new wishes when every record is already present.');
   assert.equal(await page.locator('#stat-total').textContent(),'6',
