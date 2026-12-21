@@ -273,6 +273,7 @@
         itemId:text(row.item_id || row.itemId),
         gachaId:text(row.gacha_id || row.gachaId),
         count:text(row.count || '1'),
+        pity:text(row.pity ?? row.pityCounter ?? row.pity_counter ?? row.counter ?? ''),
         raw:row
       });
     }
@@ -324,7 +325,7 @@
     const incomingCode = gachaType(incoming);
     const previousTime = normalizeTime(previous.time || previous.date);
     const incomingTime = normalizeTime(incoming.time || incoming.date);
-    if (!previousUid || previousUid !== incomingUid || !previousCode ||
+    if (previousUid !== incomingUid || !previousCode ||
         previousCode !== incomingCode || !previousTime || previousTime !== incomingTime) return false;
 
     const previousId = text(previous.id || previous.wish_id);
@@ -377,6 +378,10 @@
         const previous = merged[index];
         const previousId = text(previous.id || previous.wish_id);
         const combined = {...previous, ...row};
+        // Keep useful metadata from the earlier source when a later import omits it.
+        for (const [key,value] of Object.entries(previous)) {
+          if ((combined[key] === '' || combined[key] == null) && value !== '' && value != null) combined[key] = value;
+        }
         if (previousId) combined.id = previousId;
         merged[index] = combined;
         if (previousId) byId.set(recordKey(combined,uid), index);
