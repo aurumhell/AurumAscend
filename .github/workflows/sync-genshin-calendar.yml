@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/sync-genshin-calendar.py'
+      - 'scripts/test-genshin-calendar-parser.py'
+      - 'scripts/test-genshin-calendar.mjs'
       - '.github/workflows/sync-genshin-calendar.yml'
   schedule:
     - cron: '17 5 * * *'
