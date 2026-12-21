@@ -258,26 +258,46 @@ async function loadRegisteredAssetCatalog() {
 async function uploadCharacterPortraitAssets(characters, registeredRows = []) {
   const publicStoragePrefix = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
   const existingById = new Map((registeredRows || []).map(row => [row.id, row]));
+  const splashFallbackByKey = new Map((registeredRows || [])
+    .filter(row => row?.owner_type === 'character' && row.asset_type === 'splash-art')
+    .map(row => [row.owner_id, row]));
   const candidates = characters.map(character => {
     const image = character.img || {};
-    const sourceUrl = image.portrait || image['icon-big'] || image.icon || '';
-    if (!sourceUrl) return null;
-    let parsed;
-    try { parsed = new URL(sourceUrl); } catch { return null; }
-    const pathParts = parsed.pathname.split('/').filter(Boolean);
-    if (parsed.protocol !== 'https:' || parsed.hostname !== 'gi.deve.sh' ||
-        pathParts.length !== 2 || !/^[a-z0-9-]+$/i.test(pathParts[0]) ||
-        !['portrait.png', 'icon-big.png', 'icon.png'].includes(pathParts[1].toLowerCase())) return null;
-    const id = `character:${character.key}:portrait`;
-    const existing = existingById.get(id);
-    return { character, sourceUrl, existing, id };
+    const fallback = splashFallbackByKey.get(character.key);
+    const apiSourceUrl = image.portrait || image['icon-big'] || image.icon || '';
+    if (apiSourceUrl) {
+      let parsed;
+      try { parsed = new URL(apiSourceUrl); } catch { return null; }
+      const pathParts = parsed.pathname.split('/').filter(Boolean);
+      if (parsed.protocol !== 'https:' || parsed.hostname !== 'gi.deve.sh' ||
+          pathParts.length !== 2 || !/^[a-z0-9-]+$/i.test(pathParts[0]) ||
+          !['portrait.png', 'icon-big.png', 'icon.png'].includes(pathParts[1].toLowerCase())) return null;
+      const id = `character:${character.key}:portrait`;
+      const existing = existingById.get(id);
+      return { character, sourceUrl: apiSourceUrl, existing, fallback: null, id };
+    }
+    if (fallback?.public_url?.startsWith(publicStoragePrefix)) {
+      const id = `character:${character.key}:portrait`;
+      const existing = existingById.get(id);
+      return {
+        character,
+        sourceUrl: fallback.source_url || fallback.public_url,
+        existing,
+        fallback,
+        id
+      };
+    }
+    return null;
   }).filter(Boolean);
 
   const uploaded = await mapLimit(candidates, 6, async item => {
-    const { character, sourceUrl, existing, id } = item;
+    const { character, sourceUrl, existing, fallback, id } = item;
     let publicUrl = '';
     let storagePath = '';
-    if (existing?.source_url === sourceUrl &&
+    if (fallback?.public_url?.startsWith(publicStoragePrefix) && !existing) {
+      publicUrl = fallback.public_url;
+      storagePath = `external/characters/${character.key}/portrait-reference.webp`;
+    } else if (existing?.source_url === sourceUrl &&
         typeof existing.public_url === 'string' && existing.public_url.startsWith(publicStoragePrefix)) {
       publicUrl = existing.public_url;
       storagePath = existing.storage_path;
@@ -304,7 +324,7 @@ async function uploadCharacterPortraitAssets(characters, registeredRows = []) {
       mime_type: meta.mime_type || 'image/png',
       file_size: meta.file_size || existing?.file_size || null,
       checksum: meta.checksum || existing?.checksum || null,
-      source: 'Genshin Impact API — character portrait',
+      source: fallback ? 'GachaBase cached character artwork — portrait fallback' : 'Genshin Impact API — character portrait',
       updated_at: new Date().toISOString()
     };
   });
