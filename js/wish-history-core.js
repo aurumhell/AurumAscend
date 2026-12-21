@@ -65,6 +65,10 @@
   }
 
   function gachaType(row) {
+    // Normalized Aurum rows use camelCase as the canonical field. Prefer it
+    // over a stale snake_case alias that may survive inside imported backups.
+    const canonical = text(row?.gachaType);
+    if (canonical && ['100','200','301','302','400','500'].includes(canonical)) return canonical;
     const value = field(row, ['gacha_type','gachaType']);
     if (value != null && value !== '') return String(value);
     const compatible = field(row, ['uigf_gacha_type','banner_type','wish_type','banner','祈愿类型','祈愿类别','тип молитвы','баннер']);
