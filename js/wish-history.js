@@ -1415,6 +1415,61 @@
     return uigfItemIdPromise;
   }
 
+  async function repairStoredPaimonMetadata() {
+    const sourceKey = pull => String(
+      pull?.sourceItemKey || pull?.source_item_key ||
+      pull?.raw?.source_item_key || pull?.raw?.sourceItemKey || ''
+    ).trim();
+    if (!saved.pulls.some(pull=>sourceKey(pull))) return false;
+
+    const lookups = await loadPaimonLookups();
+    let changed = false;
+    const repaired = saved.pulls.map(pull=>{
+      const key = sourceKey(pull);
+      if (!key) return pull;
+      const character = lookups.characters?.[key];
+      const weapon = lookups.weapons?.[key];
+      const metadata = character || weapon || {};
+      const currentItemId = String(pull.itemId || pull.item_id || pull.raw?.item_id || '').trim();
+      const resolvedName = String(metadata.name || pull.name || '').trim();
+      const mappedItemId = String(
+        lookups.itemIds?.[Core.normalizeName(resolvedName)] ||
+        lookups.itemIds?.[resolvedName] ||
+        metadata.item_id || metadata.itemId || ''
+      ).trim();
+      const itemId = currentItemId || mappedItemId;
+      const asset = lookups.itemAssets?.[itemId] || wishItemAssets[itemId] || {};
+      const rarityRaw = pull.rarity ?? metadata.rarity ?? asset.rarity;
+      const rarity = rarityRaw == null || rarityRaw === '' ? null : Number(rarityRaw);
+      const next = {
+        ...pull,
+        name:resolvedName || pull.name,
+        itemType:character ? 'character' : weapon ? 'weapon' : pull.itemType,
+        itemId:itemId || pull.itemId || '',
+        rarity:Number.isFinite(rarity) ? rarity : pull.rarity
+      };
+      if (pull.raw && typeof pull.raw === 'object') {
+        next.raw = {
+          ...pull.raw,
+          ...(itemId ? {item_id:itemId} : {}),
+          ...(Number.isFinite(rarity) ? {rank_type:String(rarity)} : {})
+        };
+      }
+      const rowChanged = next.name !== pull.name || next.itemId !== pull.itemId ||
+        next.rarity !== pull.rarity || next.itemType !== pull.itemType;
+      if (rowChanged) changed = true;
+      return next;
+    });
+
+    // Re-run the cross-source merge after filling item IDs. This can now match
+    // old ID-less Paimon rows to their HoYoverse records, including legacy 301/400
+    // banner-code mismatches, without collapsing different pity positions.
+    const merged = Core.mergeRows([],repaired,saved.uid);
+    if (!changed && merged.length === saved.pulls.length) return false;
+    saved = await persistHistory({...saved,pulls:merged});
+    return true;
+  }
+
   async function loadPaimonLookups() {
     if (paimonLookups) return paimonLookups;
     if (!paimonLookupsPromise) {
@@ -1865,13 +1920,23 @@
     });
 
     saved = await loadSavedHistory();
+    let paimonHistoryRepaired = false;
+    try {
+      paimonHistoryRepaired = await repairStoredPaimonMetadata();
+    } catch (error) {
+      console.warn('Could not repair legacy Paimon wish metadata.',error);
+    }
     await renderAccountSelector();
     if (saved.pulls.length) {
       const summary = updateResults();
       activateMainTab('pulls');
-      showMessage(ui.autoMessage,'Восстановлено из локального хранилища: ' +
-        summary.total.toLocaleString('ru-RU') + ' записей' +
-        (saved.uid ? ' · UID ' + saved.uid : '') + '. Временная ссылка не нужна для просмотра.','success');
+      showMessage(ui.autoMessage,paimonHistoryRepaired
+        ? 'Старая история Paimon.moe исправлена: редкость и ID предметов восстановлены, дубликаты объединены. ' +
+          summary.total.toLocaleString('ru-RU') + ' записей · UID ' + saved.uid + '.'
+        : 'Восстановлено из локального хранилища: ' +
+          summary.total.toLocaleString('ru-RU') + ' записей' +
+          (saved.uid ? ' · UID ' + saved.uid : '') + '. Временная ссылка не нужна для просмотра.',
+        'success');
       showMessage(ui.importMessage,'Сохранённая история восстановлена. Новые записи можно добавить автоимпортом или файлом.');
     } else {
       ui.results.hidden = true;
