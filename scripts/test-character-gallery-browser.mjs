@@ -45,6 +45,12 @@ const visibleSplash = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width
   <path d="M306 278 C218 338 185 465 196 646 L222 1005 Q228 1056 281 1056 L519 1056 Q572 1056 578 1005 L604 646 C615 465 582 338 494 278 C475 390 443 432 400 432 C357 432 325 390 306 278 Z" fill="url(#figure)"/>
   <path d="M222 1005 Q400 1070 578 1005" fill="none" stroke="#fff1d2" stroke-width="18"/>
 </svg>`);
+const visiblePortrait = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520" viewBox="0 0 400 520">
+  <rect width="400" height="520" rx="32" fill="#263c5a"/>
+  <circle cx="200" cy="186" r="112" fill="#e7d4ae"/>
+  <path d="M60 520 C74 370 126 316 200 316 C274 316 326 370 340 520Z" fill="#8bbdc5"/>
+  <path d="M90 164 C112 36 288 36 310 164 C266 112 134 112 90 164Z" fill="#2a2a3d"/>
+</svg>`);
 const opaqueSplash = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100">
   <rect width="800" height="1100" fill="#162a42"/>
   <ellipse cx="400" cy="165" rx="112" ry="118" fill="#ead9b5"/>
@@ -120,7 +126,7 @@ try {
     await page.route('https://gi.deve.sh/**',route=>route.fulfill({
       status:200,contentType:'image/svg+xml',
       headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
-      body:visibleSplash
+      body:route.request().url().includes('/portrait.png')?visiblePortrait:visibleSplash
     }));
     await page.route('https://genshin-api.deve.sh/**',route=>route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({characters:[
@@ -276,6 +282,7 @@ try {
         return {
           src:image?.getAttribute('src')||'',
           loaded:Boolean(image?.naturalWidth),
+          dimensions:image?image.naturalWidth+'x'+image.naturalHeight:'',
           frame:Boolean(card.querySelector('.directory-recent-portrait-frame')),
           hasSplashCard:Boolean(card.querySelector('.directory-character-art'))
         };
@@ -283,6 +290,8 @@ try {
       assert.ok(recentPortrait.src.includes('/furina/portrait.png'),
         'Recently viewed must prefer the dedicated character portrait over the splash artwork.');
       assert.equal(recentPortrait.loaded,true,'The recent character portrait must load.');
+      assert.equal(recentPortrait.dimensions,'400x520',
+        'The recently viewed tile must render the dedicated portrait image rather than the portrait-card splash image.');
       assert.equal(recentPortrait.frame,true,'The recent portrait must use the framed portrait card treatment.');
       assert.equal(recentPortrait.hasSplashCard,false,'Recently viewed must not render the full splash-art gallery card.');
 
