@@ -200,6 +200,73 @@ def participant_list(value: Any) -> list[dict[str, Any]]:
     return result
 
 
+HOYOLAB_DATE_RANGE_RE = re.compile(
+    r"(?P<start>\d{4}[/-]\d{1,2}[/-]\d{1,2}\s+\d{1,2}:\d{2})"
+    r"\s*(?:-|–|—|~|～|至|到)\s*"
+    r"(?P<end>\d{4}[/-]\d{1,2}[/-]\d{1,2}\s+\d{1,2}:\d{2})"
+)
+
+
+def parse_hoyolab_server_datetime(value: str, *, end_of_minute: bool = False) -> str:
+    parsed = None
+    for fmt in ("%Y/%m/%d %H:%M", "%Y-%m-%d %H:%M"):
+        try:
+            parsed = datetime.strptime(value.strip(), fmt)
+            break
+        except ValueError:
+            continue
+    if parsed is None:
+        raise ValueError(f"Unsupported HoYoLAB event date: {value!r}")
+    if end_of_minute:
+        parsed += timedelta(seconds=59)
+    parsed = parsed.replace(tzinfo=ASIA_SERVER_TZ).astimezone(timezone.utc)
+    return parsed.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def extract_hoyolab_event_periods(value: Any) -> dict[str, Any] | None:
+    """Extract the overall event window and named phases from an official HoYoLAB post."""
+    text = html_lib.unescape(str(value or ""))
+    text = re.sub(r"<br\s*/?>", " ", text, flags=re.I)
+    text = re.sub(r"</p\s*>", " ", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if not text:
+        return None
+
+    phases: list[dict[str, str]] = []
+    for index, match in enumerate(HOYOLAB_DATE_RANGE_RE.finditer(text), start=1):
+        try:
+            start = parse_hoyolab_server_datetime(match.group("start"))
+            end = parse_hoyolab_server_datetime(match.group("end"), end_of_minute=True)
+        except ValueError:
+            continue
+        prefix = text[max(0, match.start() - 180):match.start()]
+        label_match = re.search(r"([^〓\n\r:：]{1,90})[:：]\s*$", prefix)
+        label = re.sub(r"\s+", " ", label_match.group(1)).strip(" -—") if label_match else ""
+        if not label:
+            label = "Общий период события" if index == 1 else f"Этап {index - 1}"
+        phases.append({"name": label, "startTime": start, "endTime": end})
+
+    if not phases:
+        return None
+
+    primary_index = next((
+        index for index, phase in enumerate(phases)
+        if re.search(
+            r"(?:общее\s+время\s+события|период\s+события|event\s+period|overall\s+(?:event\s+)?duration|event\s+duration)",
+            phase["name"], flags=re.I
+        )
+    ), 0)
+    primary = phases[primary_index]
+    return {
+        "startTime": primary["startTime"],
+        "endTime": primary["endTime"],
+        "phases": phases,
+        "dateSource": "HoYoLAB announcement body",
+        "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)",
+    }
+
+
 def normalise_item(record: dict[str, Any], kind: str, source_name: str, source_url: str,
                    source_kind: str = "community") -> dict[str, Any] | None:
     name = pick(record, "name", "title", "event_name", "banner_name", "challenge_name", "display_name")
@@ -223,7 +290,12 @@ def normalise_item(record: dict[str, Any], kind: str, source_name: str, source_u
 
     description = pick(record, "description", "desc", "summary", "content")
     if description:
-        result["description"] = re.sub(r"\s+", " ", str(description)).strip()[:700]
+        description_text = re.sub(r"\s+", " ", str(description)).strip()
+        if kind == "news":
+            parsed_period = extract_hoyolab_event_periods(description_text)
+            if parsed_period:
+                result.update(parsed_period)
+        result["description"] = description_text[:700]
 
     image = safe_url(pick(record, "image_url", "image", "banner", "cover", "cover_url", "icon_url"))
     if image:
@@ -441,10 +513,11 @@ def schedule_item_ended(item: dict[str, Any], now: datetime) -> bool:
 
 def strip_post_content(value: Any) -> str:
     text = html_lib.unescape(str(value or ""))
+    # Keep the complete notice for date-range extraction; the visible description is shortened later.
     text = re.sub(r"<br\s*/?>", " ", text, flags=re.I)
     text = re.sub(r"</p\s*>", " ", text, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
-    return re.sub(r"\s+", " ", text).strip()[:900]
+    return re.sub(r"\s+", " ", text).strip()[:20_000]
 
 
 def find_hoyolab_post_record(value: Any, depth: int = 0) -> dict[str, Any] | None:
@@ -736,7 +809,10 @@ def hide_news_already_represented(news: list[dict[str, Any]], schedule: list[dic
     schedule_titles = [
         title
         for item in schedule
-        for title in (item.get("name"), item.get("originalName"))
+        for title in (
+            item.get("name"), item.get("nameRu"), item.get("nameEn"),
+            item.get("originalName"), item.get("officialTitle"),
+        )
         if title
     ]
     result = []
@@ -744,7 +820,16 @@ def hide_news_already_represented(news: list[dict[str, Any]], schedule: list[dic
         post_id = str(item.get("officialPostId") or "")
         if post_id and post_id in schedule_ids:
             continue
-        if any(same_story(item.get("name"), title, threshold=0.68) for title in schedule_titles):
+        news_titles = [
+            item.get(field)
+            for field in ("name", "nameRu", "nameEn", "officialTitle")
+            if item.get(field)
+        ]
+        if any(
+            same_story(news_title, schedule_title, threshold=0.68)
+            for news_title in news_titles
+            for schedule_title in schedule_titles
+        ):
             continue
         result.append(item)
     return result
