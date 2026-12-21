@@ -388,6 +388,20 @@ assert.equal(repairedLegacyBannerTwo[0].gachaType,'400',
 assert.equal(repairedLegacyBannerTwo[0].id,'555000',
   'The repaired merged wish must retain its HoYoverse record ID.');
 
+const legacyWithoutPaimonMarker = Core.normalizeRows([{
+  uid:'700000001',gacha_type:'301',time:'2026-12-16 10:12:00',
+  name:'Mavuika',item_type:'Character',rank_type:'',item_id:'10000106',pity:'67'
+}],'700000001').pulls;
+const hoyo400ForLegacy = Core.normalizeRows([{
+  id:'555200',uid:'700000001',gacha_type:'400',time:'2026-12-16 10:12:00',
+  name:'Мавуика',item_type:'Character',rank_type:'5',item_id:'10000106'
+}],'700000001').pulls;
+const migratedNoMarker = Core.mergeRows(legacyWithoutPaimonMarker,hoyo400ForLegacy,'700000001');
+assert.equal(migratedNoMarker.length,1,
+  'Legacy Paimon rows without source_item_key must still reconcile using their empty HoYoverse ID, pity marker and item ID.');
+assert.equal(migratedNoMarker[0].id,'555200');
+assert.equal(migratedNoMarker[0].gachaType,'400');
+
 // IndexedDB performs a merge against the old stored snapshot as well. If the
 // old Paimon row has no item ID, a second merge pass must now reconcile it via
 // the shared Paimon source key copied onto the enriched HoYoverse row.
