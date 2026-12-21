@@ -812,6 +812,55 @@ def build_paimon_schedule(
     return merge_items(events), merge_items(banners), merge_items(challenges), merge_history_items(history)
 
 
+def apply_hoyolab_notice_dates(
+    schedule: list[dict[str, Any]],
+    news: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Promote explicit dates in official HoYoLAB notices onto matching schedule rows."""
+    dated_notices = [
+        item for item in news
+        if item.get("dateSource") == "HoYoLAB announcement body"
+        and parse_utc(item.get("startTime")) is not None
+        and parse_utc(item.get("endTime")) is not None
+    ]
+    for scheduled in schedule:
+        schedule_titles = [
+            scheduled.get(field)
+            for field in ("name", "nameRu", "nameEn", "originalName", "officialTitle")
+            if scheduled.get(field)
+        ]
+        if not schedule_titles:
+            continue
+        matching_notice = None
+        for notice in dated_notices:
+            notice_titles = [
+                notice.get(field)
+                for field in ("name", "nameRu", "nameEn", "officialTitle")
+                if notice.get(field)
+            ]
+            if any(
+                same_story(notice_title, schedule_title, threshold=0.68)
+                for notice_title in notice_titles
+                for schedule_title in schedule_titles
+            ):
+                matching_notice = notice
+                break
+        if not matching_notice:
+            continue
+
+        # The official announcement is authoritative for the event window.
+        # This also rescues an undated Paimon row before it could be archived.
+        for field in ("startTime", "endTime", "phases", "dateSource", "dateTimeZone"):
+            if matching_notice.get(field):
+                scheduled[field] = matching_notice[field]
+        if matching_notice.get("officialPostId"):
+            scheduled["officialPostId"] = str(matching_notice["officialPostId"])
+        for source in matching_notice.get("sources", []):
+            if source not in scheduled.setdefault("sources", []):
+                scheduled["sources"].append(source)
+    return schedule
+
+
 def hide_news_already_represented(news: list[dict[str, Any]], schedule: list[dict[str, Any]]) -> list[dict[str, Any]]:
     schedule_ids = {str(item.get("officialPostId")) for item in schedule if item.get("officialPostId")}
     schedule_titles = [
@@ -945,7 +994,9 @@ def main() -> int:
                 "kind": "official",
             }]
 
+    official_news = merge_news_items(news_items)
     schedule_all = merge_items(event_items + challenge_items + banner_items)
+    schedule_all = apply_hoyolab_notice_dates(schedule_all, official_news)
     expired_schedule = [item for item in schedule_all if schedule_item_needs_history(item, now)]
     previous_schedule = [
         item
@@ -954,7 +1005,7 @@ def main() -> int:
         if isinstance(item, dict) and schedule_item_needs_history(item, now)
     ]
     history_cutoff = now - timedelta(days=HISTORY_NOTICE_DAYS)
-    all_news = hide_news_already_represented(merge_news_items(news_items), schedule_all)
+    all_news = hide_news_already_represented(official_news, schedule_all)
     previous_news = previous.get("news", []) if isinstance(previous.get("news"), list) else []
     old_news = [
         item for item in all_news + previous_news
