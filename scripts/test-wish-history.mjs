@@ -210,7 +210,7 @@ const paimonExport = {
     pulls:[
       {id:'furina',time:'2026-12-16 10:00:00',type:'character',pity:75},
       {id:'furina',time:'2026-12-16 10:00:00',type:'character',pity:74},
-      {id:'neuvillette',time:'2026-12-16 10:01:00',type:'character',pity:12}
+      {id:'neuvillette',time:'2026-12-16 10:01:00',type:'character',pity:12,code:'400'}
     ]
   },
   'main-wish-counter-weapon-event': {
@@ -254,6 +254,8 @@ assert.equal(paimonAccount.rows[0].gacha_type,'301');
 assert.equal(paimonAccount.rows[0].name,'Furina');
 assert.equal(paimonAccount.rows[0].rank_type,'5');
 assert.equal(paimonAccount.rows[0].item_id,'10000089');
+assert.equal(paimonAccount.rows[2].gacha_type,'400',
+  'Paimon imports must preserve per-pull code 400 even though its shared character wish counter is stored in the 301 group.');
 assert.equal(paimonAccount.rows[2].name,'Нёвиллет','The local wish asset catalog should resolve a Paimon slug even when the Paimon dictionary lacks the character.');
 assert.equal(paimonAccount.rows[2].rank_type,'5','The local wish asset catalog should supply the character rarity.');
 assert.equal(paimonAccount.rows[2].item_id,'10000087');
@@ -299,6 +301,25 @@ const mergedPaimon = Core.mergeRows(existingPaimonMatch,paimonAccount.rows,'7000
 assert.equal(mergedPaimon.length,4,'Paimon entries without record IDs should deduplicate against an existing API wish with the same UID, type, time and name.');
 assert.equal(mergedPaimon.find(row=>row.name==='Furina').id,'900001','The existing API record ID should be retained when merging a Paimon record.');
 assert.equal(mergedPaimon.filter(row=>row.name==='Furina').length,2,'Distinct Paimon pulls at the same timestamp must not be collapsed when their pity values differ.');
+
+// A pre-fix Paimon import could store banner-II pulls as 301 even though
+// the original Paimon pull.code was 400. A matching HoYoverse row must repair it.
+const legacyPaimonBannerTwo = Core.normalizeRows([{
+  id:'',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:09:00',
+  name:'Neuvillette',item_type:'Character',rank_type:'5',item_id:'10000087',
+  source_item_key:'neuvillette',pity:'12'
+}],'700000001').pulls;
+const hoyoBannerTwo = Core.normalizeRows([{
+  id:'555000',uid:'700000001',gacha_type:'400',time:'2026-12-16 10:09:00',
+  name:'Нёвиллет',item_type:'Character',rank_type:'5',item_id:'10000087'
+}],'700000001').pulls;
+const repairedLegacyBannerTwo = Core.mergeRows(legacyPaimonBannerTwo,hoyoBannerTwo,'700000001');
+assert.equal(repairedLegacyBannerTwo.length,1,
+  'An old Paimon 301 row with source_item_key must deduplicate against the matching HoYoverse 400 row.');
+assert.equal(repairedLegacyBannerTwo[0].gachaType,'400',
+  'When repairing an old Paimon row, preserve the authoritative HoYoverse banner code.');
+assert.equal(repairedLegacyBannerTwo[0].id,'555000',
+  'The repaired merged wish must retain its HoYoverse record ID.');
 
 const crossLanguageApi = [{
   id:'555001',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:10:00',
