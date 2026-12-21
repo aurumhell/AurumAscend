@@ -271,7 +271,7 @@
     const current = all.filter(item => {
       if (item.kind === 'news') {
         const title = [item.name,item.nameRu,item.nameEn].filter(Boolean).join(' ');
-        if (/(?:\\bwallpapers?\\b|обои|обоев|обоями)/i.test(title)) return false;
+        if (/(?:\bwallpapers?\b|обои|обоев|обоями)/i.test(title)) return false;
         const published = parseDate(item.publishedAt);
         return published == null || published >= now - ACTIVE_NOTICE_DAYS * 24 * 60 * 60 * 1000;
       }
