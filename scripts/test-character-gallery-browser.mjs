@@ -45,6 +45,11 @@ const visibleSplash = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width
   <path d="M306 278 C218 338 185 465 196 646 L222 1005 Q228 1056 281 1056 L519 1056 Q572 1056 578 1005 L604 646 C615 465 582 338 494 278 C475 390 443 432 400 432 C357 432 325 390 306 278 Z" fill="url(#figure)"/>
   <path d="M222 1005 Q400 1070 578 1005" fill="none" stroke="#fff1d2" stroke-width="18"/>
 </svg>`);
+const opaqueSplash = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100">
+  <rect width="800" height="1100" fill="#162a42"/>
+  <ellipse cx="400" cy="165" rx="112" ry="118" fill="#ead9b5"/>
+  <path d="M290 250 C230 300 210 430 220 610 L244 1035 Q248 1080 290 1080 L510 1080 Q552 1080 556 1035 L580 610 C590 430 570 300 510 250 C480 365 445 420 400 420 C355 420 320 365 290 250 Z" fill="#d9c18c"/>
+</svg>`);
 const characterRows = [
   {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,nation:'Sumeru',img:{}},
   {key:'furina',name:'Furina',nameRu:'Фурина',vision:'Hydro',weapon:'Sword',rarity:5,nation:'Fontaine',img:{}},
@@ -122,7 +127,7 @@ try {
       await page.route('https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/' + key + '.png',route=>route.fulfill({
         status:200,contentType:'image/svg+xml',
         headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
-        body:visibleSplash
+        body:key==='anastasya'?opaqueSplash:visibleSplash
       }));
     }
     await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/src/i18n/**',route=>route.fulfill({
@@ -131,7 +136,7 @@ try {
 
     await page.goto(`http://127.0.0.1:${port}/characters.html`,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(() =>
-      ['nahida','furina','amber','kaeya'].every(key =>
+      ['nahida','furina','amber','kaeya','anastasya'].every(key =>
         Boolean(document.querySelector(`.directory-character-card[href="character.html?name=${key}"] .directory-character-splash`))
       ),null,{timeout:20000});
     for(const key of ['nahida','furina','amber']){
@@ -151,7 +156,7 @@ try {
     }
 
     const composition = await page.locator('.directory-character-card').evaluateAll(cards =>
-      cards.filter(card=>['nahida','furina','amber','kaeya'].some(key=>card.getAttribute('href')===`character.html?name=${key}`))
+      cards.filter(card=>['nahida','furina','amber','kaeya','anastasya'].some(key=>card.getAttribute('href')===`character.html?name=${key}`))
         .map(card=>{
           const art=card.querySelector('.directory-character-art');
           const splash=art.querySelector('.directory-character-splash');
@@ -193,6 +198,8 @@ try {
       assert.ok(row,`Missing ${key} character card.`);
       if (key === 'kaeya') {
         assert.ok(row.splashSrc.includes('/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png'));
+      } else if (key === 'anastasya') {
+        assert.ok(row.splashSrc.includes('/MadeBaruna/paimon-moe/main/static/images/characters/full/anastasya.png'));
       } else {
         assert.ok(row.splashSrc.includes(`/characters/${key}/splash-art.webp`));
       }
@@ -207,8 +214,8 @@ try {
       assert.ok(row.splashRect.imageWidth/row.splashRect.imageHeight>0.70 &&
         row.splashRect.imageWidth/row.splashRect.imageHeight<0.76,
         `${key} must preserve its 800x1100 source ratio.`);
-      assert.ok(key === 'kaeya'
-        ? row.atmosphereSrc.includes('/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png')
+      assert.ok(key === 'kaeya' || key === 'anastasya'
+        ? row.atmosphereSrc.includes(`/MadeBaruna/paimon-moe/main/static/images/characters/full/${key}.png`)
         : row.atmosphereSrc.includes(`/characters/${key}/splash-art.webp`));
       assert.ok(row.atmosphereLoaded,`${key} must have a blurred splash atmosphere.`);
       assert.match(row.atmosphereFilter,/blur\(/,`${key} atmosphere must be softened behind the character.`);
@@ -223,7 +230,7 @@ try {
   console.log(JSON.stringify({status:'passed',viewports:results,assertions:[
     'registered namecard backgrounds are assigned directly to CSS background layers',
     'characters without a namecard still receive their own blurred splash art as the CSS background',
-    'every figure is scaled from its measured visible alpha bounds and fills the art window',
+    'transparent and opaque artwork both scale from measured visible figure bounds and fill the art window',
     'mobile and desktop card layouts preserve the full visible character and all backdrop layers',
     'the complete public roster is merged with the curated Supabase subset and missing portraits use Paimon.moe fallbacks'
   ]},null,2));
