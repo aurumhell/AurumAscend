@@ -338,7 +338,7 @@
     const isPortrait=value=>{
       const url=resolveImage(value);
       if(!url||splashUrls.has(url))return false;
-      if(portraitSource&&splashSourceUrls.has(portraitSource))return false;
+      if(value===registered.portrait&&portraitSource&&splashSourceUrls.has(portraitSource))return false;
       try{
         const path=new URL(url).pathname.toLowerCase();
         if(path.includes('/full/')||path.includes('splash-art')||path.includes('/banner/')||path.includes('/namecard'))return false;
