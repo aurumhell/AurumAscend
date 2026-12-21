@@ -133,9 +133,12 @@ async function uploadToStorage(sourceUrl, storagePath) {
   try { parsedSource = new URL(sourceUrl); } catch { return ''; }
   const isGachaBaseSource = parsedSource.protocol === 'https:' &&
     (parsedSource.hostname === 'gachabase.net' || parsedSource.hostname.endsWith('.gachabase.net'));
+  const genshinPath = parsedSource.pathname.split('/').filter(Boolean);
   const isGenshinApiCharacterImage = parsedSource.protocol === 'https:' &&
     parsedSource.hostname === 'gi.deve.sh' &&
-    /^\\/[a-z0-9-]+\\/(?:portrait|icon-big|icon)\\.png$/i.test(parsedSource.pathname);
+    genshinPath.length === 2 &&
+    /^[a-z0-9-]+$/i.test(genshinPath[0]) &&
+    ['portrait.png', 'icon-big.png', 'icon.png'].includes(genshinPath[1].toLowerCase());
   const isApprovedExternalMaterialIcon = ALLOWED_EXTERNAL_MATERIAL_ICON_URLS.has(parsedSource.href);
   if (!isGachaBaseSource && !isGenshinApiCharacterImage && !isApprovedExternalMaterialIcon) return '';
   try {
@@ -261,8 +264,10 @@ async function uploadCharacterPortraitAssets(characters, registeredRows = []) {
     if (!sourceUrl) return null;
     let parsed;
     try { parsed = new URL(sourceUrl); } catch { return null; }
+    const pathParts = parsed.pathname.split('/').filter(Boolean);
     if (parsed.protocol !== 'https:' || parsed.hostname !== 'gi.deve.sh' ||
-        !/^\\/[a-z0-9-]+\\/(?:portrait|icon-big|icon)\\.png$/i.test(parsed.pathname)) return null;
+        pathParts.length !== 2 || !/^[a-z0-9-]+$/i.test(pathParts[0]) ||
+        !['portrait.png', 'icon-big.png', 'icon.png'].includes(pathParts[1].toLowerCase())) return null;
     const id = `character:${character.key}:portrait`;
     const existing = existingById.get(id);
     return { character, sourceUrl, existing, id };
@@ -277,7 +282,8 @@ async function uploadCharacterPortraitAssets(characters, registeredRows = []) {
       publicUrl = existing.public_url;
       storagePath = existing.storage_path;
     } else {
-      const ext = (new URL(sourceUrl).pathname.match(/\\.(png|jpe?g|webp)$/i)?.[1] || 'png').toLowerCase().replace('jpeg', 'jpg');
+      const pathExt = new URL(sourceUrl).pathname.split('.').pop().toLowerCase();
+      const ext = ['png', 'jpg', 'jpeg', 'webp'].includes(pathExt) ? pathExt.replace('jpeg', 'jpg') : 'png';
       storagePath = `characters/${character.key}/portrait.${ext}`;
       publicUrl = await uploadToStorage(sourceUrl, storagePath);
       if (!publicUrl) {
