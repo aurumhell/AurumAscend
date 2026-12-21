@@ -201,10 +201,16 @@
                 : sourceType || '';
         const rarity = [pull.rank_type, pull.rarity, pull.stars, metadata.rarity, asset.rarity]
           .find(value => value !== undefined && value !== null && value !== '');
+        // Paimon stores both character-event banners in one shared counter
+        // bucket, but preserves the original 301/400 banner code on each pull.
+        // Prefer that per-pull code; the group code is only a legacy fallback.
+        const originalCode = text(pull.code || pull.gacha_type || pull.gachaType);
+        const gachaCode = ['100','200','301','302','400','500'].includes(originalCode)
+          ? originalCode : group.gachaType;
         rows.push({
           id:'',
           uid,
-          gacha_type:group.gachaType,
+          gacha_type:gachaCode,
           time:rawTime,
           name:rawName,
           item_type:kind,
@@ -272,6 +278,7 @@
         banner:bannerLabel(code),
         itemId:text(row.item_id || row.itemId),
         gachaId:text(row.gacha_id || row.gachaId),
+        sourceItemKey:text(row.source_item_key || row.sourceItemKey || row.raw?.source_item_key || row.raw?.sourceItemKey),
         count:text(row.count || '1'),
         pity:text(row.pity ?? row.pityCounter ?? row.pity_counter ?? row.counter ?? ''),
         raw:row
@@ -304,6 +311,26 @@
     return value && !/^0+$/.test(value) ? value : '';
   }
 
+  function sourceItemKey(row) {
+    return text(row?.sourceItemKey || row?.source_item_key ||
+      row?.raw?.source_item_key || row?.raw?.sourceItemKey);
+  }
+
+  function isPaimonBannerCodeDuplicate(previous, incoming) {
+    const previousCode = gachaType(previous);
+    const incomingCode = gachaType(incoming);
+    if (!['301','400'].includes(previousCode) || !['301','400'].includes(incomingCode) ||
+        previousCode === incomingCode) return false;
+    // A Paimon row carries its item slug as source_item_key. That marker lets us
+    // reconcile older records that were imported as 301 even when the real pull
+    // belonged to banner 400. Require the exact item ID as an additional guard.
+    const hasPaimonIdentity = Boolean(sourceItemKey(previous) || sourceItemKey(incoming));
+    const previousItemId = normalizeItemId(previous);
+    const incomingItemId = normalizeItemId(incoming);
+    return hasPaimonIdentity && previousItemId && incomingItemId &&
+      previousItemId === incomingItemId;
+  }
+
   function naturalBaseKey(row, uid = '') {
     const recordUid = text(uid || row.uid);
     const code = gachaType(row);
@@ -325,8 +352,10 @@
     const incomingCode = gachaType(incoming);
     const previousTime = normalizeTime(previous.time || previous.date);
     const incomingTime = normalizeTime(incoming.time || incoming.date);
-    if (previousUid !== incomingUid || !previousCode ||
-        previousCode !== incomingCode || !previousTime || previousTime !== incomingTime) return false;
+    if (previousUid !== incomingUid || !previousCode || !incomingCode ||
+        !previousTime || previousTime !== incomingTime) return false;
+    if (previousCode !== incomingCode &&
+        !isPaimonBannerCodeDuplicate(previous,incoming)) return false;
 
     const previousId = text(previous.id || previous.wish_id);
     const incomingId = text(incoming.id || incoming.wish_id);
@@ -363,6 +392,11 @@
     const merged = [];
     const byId = new Map();
     const byBase = new Map();
+    const byUidTime = new Map();
+    const uidTimeKey = row => [
+      text(uid || row.uid),
+      normalizeTime(row.time || row.date)
+    ].join(':');
     const add = row => {
       if (!row || typeof row !== 'object') return;
       const id = text(row.id || row.wish_id);
@@ -373,11 +407,29 @@
         const candidates = byBase.get(base) || [];
         index = candidates.find(candidate => isDuplicateRecord(merged[candidate], row, uid));
       }
+      if (index === undefined) {
+        // Older Paimon imports may already have the wrong 301 code on a pull that
+        // actually came from banner 400. Match by UID + exact timestamp, then let
+        // isDuplicateRecord require the Paimon marker and identical item ID.
+        const candidates = byUidTime.get(uidTimeKey(row)) || [];
+        index = candidates.find(candidate => isDuplicateRecord(merged[candidate], row, uid));
+      }
 
       if (index !== undefined) {
         const previous = merged[index];
         const previousId = text(previous.id || previous.wish_id);
+        const incomingId = text(row.id || row.wish_id);
+        const bannerCodeMismatch = gachaType(previous) !== gachaType(row);
         const combined = {...previous, ...row};
+        if (bannerCodeMismatch) {
+          // HoYoverse's numbered wish record is authoritative. If neither source
+          // has a numbered record, the newly imported Paimon per-pull code wins.
+          const codeSource = incomingId ? row : previousId ? previous : row;
+          combined.gachaType = gachaType(codeSource);
+          combined.gacha_type = gachaType(codeSource);
+          combined.poolType = poolType(gachaType(codeSource));
+          combined.banner = bannerLabel(gachaType(codeSource));
+        }
         // Keep useful metadata from the earlier source when a later import omits it.
         for (const [key,value] of Object.entries(previous)) {
           if ((combined[key] === '' || combined[key] == null) && value !== '' && value != null) combined[key] = value;
@@ -394,6 +446,9 @@
       if (identity) byId.set(identity, nextIndex);
       if (!byBase.has(base)) byBase.set(base, []);
       byBase.get(base).push(nextIndex);
+      const uidTime = uidTimeKey(row);
+      if (!byUidTime.has(uidTime)) byUidTime.set(uidTime, []);
+      byUidTime.get(uidTime).push(nextIndex);
     };
 
     for (const row of existing || []) add(row);
