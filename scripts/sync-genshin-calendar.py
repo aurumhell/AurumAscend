@@ -702,10 +702,11 @@ def build_paimon_schedule(
             version_match = re.search(r"\b\d+\.\d+\b", name)
             if version_match:
                 item["version"] = version_match.group(0)
+            if kind == "banner":
+                item["bannerType"] = "weapon" if "weapon" in name.casefold() or "epitome" in name.casefold() else "character"
             if datetime.fromisoformat(end.replace("Z", "+00:00")) < now:
                 history.append(item)
             elif kind == "banner":
-                item["bannerType"] = "weapon" if "weapon" in name.casefold() or "epitome" in name.casefold() else "character"
                 banners.append(item)
             elif kind == "challenge":
                 challenges.append(item)
@@ -818,6 +819,22 @@ def main() -> int:
             source_checks.append({"name": "HoYoverse calendar mirror (fallback)", "ok": True, "count": len(event_items) + len(challenge_items) + len(banner_items)})
         except Exception as error:
             source_checks.append({"name": "HoYoverse calendar mirror (fallback)", "ok": False, "error": str(error)[:240]})
+
+    for item in event_items + challenge_items + banner_items:
+        official_sources = [
+            source for source in item.get("sources", [])
+            if source.get("kind") == "official" and "hoyolab.com" in str(source.get("url", ""))
+        ]
+        if official_sources:
+            item["sources"] = official_sources
+            item["sourceName"] = official_sources[0].get("name") or "HoYoLAB — официальные объявления"
+        else:
+            item["sourceName"] = "HoYoLAB — официальные объявления"
+            item["sources"] = [{
+                "name": "HoYoLAB — официальные объявления",
+                "url": "https://www.hoyolab.com/official/2/notices",
+                "kind": "official",
+            }]
 
     schedule_all = merge_items(event_items + challenge_items + banner_items)
     expired_schedule = [item for item in schedule_all if schedule_item_ended(item, now)]
