@@ -304,13 +304,17 @@ const paimonWithNoUigfItemId = Core.normalizePaimonAccount({
     ]
   }
 },paimonAccounts[0],{
-  characters:paimonCharacterCatalog,weapons:{},itemIds:{},itemAssets:{}
+  characters:paimonCharacterCatalog,weapons:{},itemIds:{},
+  itemAssets:{
+    '10000106':{kind:'character',rarity:5,name:'Мавуика',image:'https://enka.network/ui/UI_AvatarIcon_Mavuika.png'},
+    '10000149':{kind:'character',rarity:5,name:'Анастасия',image:'https://enka.network/ui/UI_AvatarIcon_Anastasya.png'}
+  }
 });
 assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.rank_type),['5','5'],
   'Missing item-ID translations must not remove rarity when Paimon metadata already knows the character.');
 assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.gacha_type),['400','400']);
-assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.item_id),['',''],
-  'The rarity fallback must not invent Genshin item IDs when no reliable mapping exists.');
+assert.deepEqual(paimonWithNoUigfItemId.rows.map(row=>row.item_id),['10000106','10000149'],
+  'Paimon item keys must resolve to current game IDs through local avatar icon assets even without UIGF dictionary entries.');
 const hardPityRegression = Core.summarize([
   paimonWithNoUigfItemId.rows[0],
   ...Array.from({length:89},(_,index)=>({
