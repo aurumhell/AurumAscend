@@ -52,5 +52,17 @@ jobs:
           # Another workflow or a manual change may update main while the
           # calendar is being built. Rebase this generated snapshot on top of
           # the latest branch before publishing it.
-          git pull --rebase origin main
+          if ! git pull --rebase origin main; then
+            # Concurrent calendar runs can both update the generated JSON.
+            # During rebase, prefer the freshly built snapshot from this run
+            # while retaining all unrelated changes from the updated main.
+            if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
+              git checkout --theirs data/genshin-calendar.json
+              git add data/genshin-calendar.json
+              GIT_EDITOR=true git rebase --continue
+            else
+              echo "Calendar rebase failed without a recoverable rebase state." >&2
+              exit 1
+            fi
+          fi
           git push
