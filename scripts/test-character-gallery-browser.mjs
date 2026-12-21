@@ -48,7 +48,7 @@ const visibleSplash = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width
 const opaqueSplash = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100">
   <rect width="800" height="1100" fill="#162a42"/>
   <ellipse cx="400" cy="165" rx="112" ry="118" fill="#ead9b5"/>
-  <path d="M290 250 C230 300 210 430 220 610 L244 1035 Q248 1080 290 1080 L510 1080 Q552 1080 556 1035 L580 610 C590 430 570 300 510 250 C480 365 445 420 400 420 C355 420 320 365 290 250 Z" fill="#d9c18c"/>
+  <path d="M290 250 C230 300 180 430 190 610 L210 1035 Q214 1080 270 1080 L530 1080 Q586 1080 590 1035 L610 610 C620 430 570 300 510 250 C480 365 445 420 400 420 C355 420 320 365 290 250 Z" fill="#d9c18c"/>
 </svg>`);
 const characterRows = [
   {key:'nahida',name:'Nahida',nameRu:'Нахида',vision:'Dendro',weapon:'Catalyst',rarity:5,nation:'Sumeru',img:{}},
@@ -211,6 +211,10 @@ try {
         `${key} visible figure must fill at least 90% of the card art height; got ${row.splashRect.visibleHeight}/${row.splashRect.artHeight}.`);
       assert.ok(row.splashRect.visibleWidth>=row.splashRect.artWidth*.40,
         `${key} visible figure must be sized to the card width, not left as a tiny central figure.`);
+      if(key==='anastasya'){
+        assert.ok(row.splashRect.visibleWidth<=row.splashRect.artWidth*.65,
+          'Anastasya must be cropped to its central foreground figure, not scaled as a full opaque background image.');
+      }
       assert.ok(row.splashRect.imageWidth/row.splashRect.imageHeight>0.70 &&
         row.splashRect.imageWidth/row.splashRect.imageHeight<0.76,
         `${key} must preserve its 800x1100 source ratio.`);
