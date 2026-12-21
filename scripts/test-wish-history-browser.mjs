@@ -452,10 +452,32 @@ try {
     const message=document.querySelector('#auto-import-message')?.textContent||'';
     return /Восстановлено из локального хранилища|Старая история Paimon\.moe исправлена|Не удалось загрузить локальную историю/.test(message);
   },null,{timeout:20000});
-  const reloadDiagnostics=await page.evaluate(()=>({
-    total:document.querySelector('#stat-total')?.textContent||'',
-    message:document.querySelector('#auto-import-message')?.textContent||''
-  }));
+  const reloadDiagnostics=await page.evaluate(async uid=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('aurumascend-wish-history',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const data=await new Promise((resolve,reject)=>{
+      const request=db.transaction('histories','readonly').objectStore('histories').get('uid:'+uid);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    return {
+      total:document.querySelector('#stat-total')?.textContent||'',
+      message:document.querySelector('#auto-import-message')?.textContent||'',
+      danicaRows:(data?.pulls||[]).filter(row=>
+        String(row.time||'')==='2026-12-16 10:02:00' ||
+        /danica|даника/i.test(String(row.name||'')) ||
+        String(row.itemId||row.item_id||'')==='10000147'
+      ).map(row=>({
+        id:row.id,gachaType:row.gachaType||row.gacha_type,itemId:row.itemId||row.item_id,
+        name:row.name,sourceItemKey:row.sourceItemKey,pity:row.pity,rarity:row.rarity,
+        itemType:row.itemType,raw:row.raw
+      }))
+    };
+  },uid);
   assert.equal(reloadDiagnostics.total,'9',
     'Legacy Paimon repair must finish during restore. Diagnostics: '+JSON.stringify(reloadDiagnostics));
   const repairedHistory=await page.evaluate(async uid=>{
