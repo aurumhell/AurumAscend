@@ -425,7 +425,7 @@ def is_wallpaper_notice(item: dict[str, Any]) -> bool:
         str(item.get(field) or "")
         for field in ("name", "nameRu", "nameEn", "officialTitle")
     )
-    return bool(re.search(r"(?:\\bwallpapers?\\b|обои|обоев|обоями)", title, flags=re.I))
+    return bool(re.search(r"(?:\bwallpapers?\b|обои|обоев|обоями)", title, flags=re.I))
 
 
 def schedule_item_needs_history(item: dict[str, Any], now: datetime) -> bool:
