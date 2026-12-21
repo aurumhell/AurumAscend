@@ -57,6 +57,10 @@
         </div>
         <span class="events-total" id="calendar-total"></span>
       </div>
+      <div class="events-view-tabs" role="tablist" aria-label="Раздел календаря">
+        <button type="button" class="is-active" data-calendar-view="current" role="tab" aria-selected="true" data-copy="currentView">Активные и предстоящие</button>
+        <button type="button" data-calendar-view="history" role="tab" aria-selected="false" data-copy="historyView">История событий</button>
+      </div>
       <div class="events-filters" role="group" aria-label="Фильтр календаря">
         <button type="button" class="is-active" data-filter="all" aria-pressed="true" data-copy="filterAll">Все</button>
         <button type="button" data-filter="event" aria-pressed="false" data-copy="filterEvents">События</button>
@@ -69,20 +73,6 @@
       </div>
     </section>
 
-    <section class="events-sources">
-      <div>
-        <p class="eyebrow" data-copy="sourcesEyebrow">ПРОВЕРЯЕМЫЕ ИСТОЧНИКИ</p>
-        <h2 data-copy="sourcesTitle">Откуда берутся данные</h2>
-        <p data-copy="sourcesCopy">Даты расписания сверяются с Paimon.moe. Сначала программа запрашивает официальную ленту HoYoLAB; если она возвращает пустой ответ или недоступна, используется резервный источник. Повторные публикации одного события объединяются.</p>
-      </div>
-      <div class="events-source-links">
-        <a href="https://www.hoyolab.com/official/2/notices" target="_blank" rel="noopener noreferrer">HoYoLAB · официальные объявления ↗</a>
-        <a href="https://paimon.moe/timeline" target="_blank" rel="noopener noreferrer">Paimon.moe · календарь и даты ↗</a>
-        <a href="https://github.com/MadeBaruna/paimon-moe" target="_blank" rel="noopener noreferrer">Paimon.moe · открытые данные ↗</a>
-        <a href="https://github.com/torikushiii/hoyoverse-api" target="_blank" rel="noopener noreferrer">HoYoverse API · описание источника ↗</a>
-      </div>
-    </section>
-    <p class="events-disclaimer" data-copy="disclaimer">AurumAscend — независимый фанатский проект. Даты могут изменяться HoYoverse; при расхождении сверяйся с официальным объявлением в игре или на HoYoLAB.</p>
   </main>
 
   <script src="js/i18n.js"></script>
