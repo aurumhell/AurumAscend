@@ -349,8 +349,13 @@
     const hasPaimonIdentity = Boolean(sourceItemKey(previous) || sourceItemKey(incoming));
     const previousItemId = normalizeItemId(previous);
     const incomingItemId = normalizeItemId(incoming);
-    return hasPaimonIdentity && previousItemId && incomingItemId &&
-      previousItemId === incomingItemId;
+    const previousKey = sourceItemKey(previous);
+    const incomingKey = sourceItemKey(incoming);
+    if (previousItemId && incomingItemId && previousItemId !== incomingItemId) return false;
+    return Boolean(
+      previousKey && incomingKey && previousKey === incomingKey ||
+      hasPaimonIdentity && previousItemId && incomingItemId && previousItemId === incomingItemId
+    );
   }
 
   function naturalBaseKey(row, uid = '') {
@@ -397,6 +402,9 @@
           !(previousPity && incomingPity && previousPity === incomingPity)) return false;
       return true;
     }
+    const previousSourceKey = sourceItemKey(previous);
+    const incomingSourceKey = sourceItemKey(incoming);
+    if (previousSourceKey && incomingSourceKey && previousSourceKey === incomingSourceKey) return true;
 
     const previousName = normalizeName(previous.name || previous.item_name);
     const incomingName = normalizeName(incoming.name || incoming.item_name);
