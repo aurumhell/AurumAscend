@@ -432,7 +432,7 @@ try {
       request.onsuccess=()=>{
         const record=request.result;
         record.pulls.push({
-          id:'',wish_id:'legacy-paimon-row',uid,gachaType:'301',poolType:'character',banner:'Молитва события персонажа',
+          id:'legacy-paimon-row',wish_id:'legacy-paimon-row',uid,gachaType:'301',poolType:'character',banner:'Молитва события персонажа',
           time:'2026-12-16 10:02:00',name:'Danica',itemType:'character',rarity:null,
           itemId:'',pity:'15',
           raw:{uid,gacha_type:'301',time:'2026-12-16 10:02:00',name:'Danica',
