@@ -121,7 +121,11 @@
       const record=registeredCharacterAssets[owner]||{};
       const type=String(asset.asset_type).toLowerCase();
       record[type]=asset.public_url;
-      if(type==='splash-art')record.splashArt=asset.public_url;
+      if(asset.source_url)record[type.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())+'SourceUrl']=asset.source_url;
+      if(type==='splash-art'){
+        record.splashArt=asset.public_url;
+        if(asset.source_url)record.splashArtSourceUrl=asset.source_url;
+      }
       registeredCharacterAssets[owner]=record;
     });
     document.querySelectorAll('[data-character-asset]').forEach(image=>{
@@ -313,20 +317,49 @@
     const img=row.img||row.images||{};
     const registered=registeredCharacterAssets[slugKey(row.key)]||registeredCharacterAssets[row.key]||{};
     const paimonKey=paimonCharacterKey(row.key);
+    const resolveImage=value=>{
+      const raw=String(value||'').trim();
+      if(!raw||raw.includes('..'))return '';
+      try{
+        const url=new URL(raw,document.baseURI);
+        return ['https:','http:'].includes(url.protocol)?url.href:'';
+      }catch{return '';}
+    };
+    const splashUrls=new Set([
+      registered.splashArt,registered['splash-art'],registered.banner,registered.card,registered.image,
+      registered.splashArtSourceUrl,registered['splash-artSourceUrl'],
+      img.banner,img.card,img.full
+    ].map(resolveImage).filter(Boolean));
+    const splashSourceUrls=new Set([
+      registered.splashArtSourceUrl,registered['splash-artSourceUrl'],
+      registered.bannerSourceUrl,registered.cardSourceUrl,registered.imageSourceUrl
+    ].map(value=>String(value||'').trim()).filter(Boolean));
+    const portraitSource=String(registered.portraitSourceUrl||'').trim();
+    const isPortrait=value=>{
+      const url=resolveImage(value);
+      if(!url||splashUrls.has(url))return false;
+      if(portraitSource&&splashSourceUrls.has(portraitSource))return false;
+      try{
+        const path=new URL(url).pathname.toLowerCase();
+        if(path.includes('/full/')||path.includes('splash-art')||path.includes('/banner/')||path.includes('/namecard'))return false;
+      }catch{return false;}
+      return true;
+    };
+    const localAndCatalog=[
+      img.portrait,
+      registered.portrait,
+      img['icon-big'],
+      registered.icon,
+      img.icon
+    ];
     const fallbacks=paimonKey?[
-      'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/'+encodeURIComponent(paimonKey)+'.png',
-      'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/'+encodeURIComponent(paimonKey)+'.png'
+      'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/'+encodeURIComponent(paimonKey)+'.png'
     ]:[];
     fallbacks.push(
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon-big',
       'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon'
     );
-    const candidates=[
-      registered.portrait,img.portrait,img['icon-big'],registered.icon,img.icon,
-      registered.splashArt,registered['splash-art'],img.banner,img.card
-    ].concat(fallbacks);
-    const valid=value=>typeof value==='string'&&value.startsWith('https://')&&!value.includes('..');
-    return [...new Set(candidates.filter(valid))];
+    return [...new Set(localAndCatalog.concat(fallbacks).map(resolveImage).filter(isPortrait))];
   }
   function recentPortraitImage(row){
     const sources=recentPortraitSources(row);
