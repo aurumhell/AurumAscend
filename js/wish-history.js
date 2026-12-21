@@ -170,11 +170,17 @@
             region:String(value.region || previous?.region || ''),
             server:String(value.server || previous?.server || 'Europe'),
             updatedAt:new Date().toISOString(),
-            pulls:Core.mergeRows(
-              Array.isArray(previous?.pulls) ? previous.pulls : [],
-              Array.isArray(value.pulls) ? value.pulls : [],
-              uid
-            ),
+            pulls:(()=>{
+              const combined = Core.mergeRows(
+                Array.isArray(previous?.pulls) ? previous.pulls : [],
+                Array.isArray(value.pulls) ? value.pulls : [],
+                uid
+              );
+              // A repair pass can enrich one source row (for example with the
+              // Paimon item slug) after the first merge. Re-run the merge so that
+              // older copies in IndexedDB can now reconcile with that enriched row.
+              return Core.mergeRows([],combined,uid);
+            })(),
             profileId
           };
           store.put(persisted);
