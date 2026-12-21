@@ -363,8 +363,7 @@
     const incomingKey = sourceItemKey(incoming);
     const isPaimonLike = row =>
       Boolean(sourceItemKey(row) ||
-        (!text(row?.id || row?.wish_id) &&
-          text(row?.pity ?? row?.pityCounter ?? row?.pity_counter)));
+        text(row?.pity ?? row?.pityCounter ?? row?.pity_counter));
     if (previousItemId && incomingItemId && previousItemId !== incomingItemId) return false;
     return Boolean(
       previousKey && incomingKey && previousKey === incomingKey ||
