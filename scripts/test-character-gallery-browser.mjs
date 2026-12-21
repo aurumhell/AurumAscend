@@ -71,6 +71,12 @@ const assets = [
     mime_type:'image/webp'
   })),
   {
+    owner_type:'character',owner_id:'furina',asset_type:'portrait',
+    storage_path:'characters/furina/portrait.webp',public_url:assetUrl('furina','portrait'),
+    source_url:'https://gi.deve.sh/furina/portrait.png',
+    mime_type:'image/webp'
+  },
+  {
     owner_type:'character',owner_id:'amber',asset_type:'portrait',
     storage_path:'characters/amber/portrait.webp',public_url:assetUrl('amber','portrait'),
     source_url:'https://gi.deve.sh/amber/splash-art.webp',
@@ -116,11 +122,13 @@ try {
     ]));
     await page.route('https://wbovmojglwjwfabejpxg.supabase.co/rest/v1/aa_assets**',mockJsonEndpoint(assets));
     await page.route('https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/**',route=>{
-      const isSplash=route.request().url().includes('/splash-art.webp');
+      const imageUrl=route.request().url();
+      const isSplash=imageUrl.includes('/splash-art.webp');
+      const isPortrait=imageUrl.includes('/portrait.webp');
       route.fulfill({
         status:200,contentType:'image/svg+xml',
         headers:{'access-control-allow-origin':'*','cache-control':'public,max-age=3600'},
-        body:isSplash?visibleSplash:visibleArtwork
+        body:isSplash?visibleSplash:isPortrait?visiblePortrait:visibleArtwork
       });
     });
     await page.route('https://gi.deve.sh/**',route=>route.fulfill({
@@ -287,8 +295,8 @@ try {
           hasSplashCard:Boolean(card.querySelector('.directory-character-art'))
         };
       });
-      assert.ok(recentPortrait.src.includes('/furina/portrait.png'),
-        'Recently viewed must prefer the dedicated character portrait over the splash artwork.');
+      assert.ok(recentPortrait.src.includes('/characters/furina/portrait.webp'),
+        'Recently viewed must prefer the registered database portrait over fallback imagery and splash artwork.');
       assert.equal(recentPortrait.loaded,true,'The recent character portrait must load.');
       assert.equal(recentPortrait.dimensions,'400x520',
         'The recently viewed tile must render the dedicated portrait image rather than the portrait-card splash image.');
