@@ -58,6 +58,11 @@
   let uigfRussianNamesById = {};
   let selectedProfileUid = null;
 
+  let historyChannel = null;
+  try {
+    if ('BroadcastChannel' in window) historyChannel = new BroadcastChannel('aurumascend-wish-history');
+  } catch {}
+
   function profileStoreKey(uid) {
     return uid ? 'uid:' + String(uid) : 'active';
   }
@@ -65,6 +70,31 @@
   function profileStorageKey(uid) {
     return uid ? PROFILE_STORAGE_PREFIX + String(uid) : LEGACY_KEY;
   }
+
+  async function refreshHistoryFromAnotherTab(uid) {
+    const targetUid = String(uid || '');
+    if (String(saved.uid || '') !== targetUid) return;
+    try {
+      const latest = await loadSavedHistory(targetUid);
+      const pulls = Core.mergeRows(saved.pulls,latest.pulls,targetUid);
+      if (pulls.length === saved.pulls.length && latest.updatedAt === saved.updatedAt) return;
+      saved = {...latest,pulls};
+      updateResults();
+      void renderAccountSelector();
+      showMessage(ui.importMessage,'История обновлена из другой открытой вкладки.','success');
+    } catch (error) {
+      console.warn('Could not refresh wish history from another tab.',error);
+    }
+  }
+
+  historyChannel?.addEventListener('message',event=>{
+    if (event.data?.type === 'updated') void refreshHistoryFromAnotherTab(event.data.uid);
+  });
+  window.addEventListener('storage',event=>{
+    if (event.key === 'aurumascend.wish-history.updatedAt') {
+      void refreshHistoryFromAnotherTab(saved.uid);
+    }
+  });
 
   function setSelectedProfileUid(uid) {
     selectedProfileUid = String(uid || '');
@@ -125,10 +155,36 @@
     try {
       return await new Promise((resolve,reject) => {
         const tx = db.transaction('histories','readwrite');
-        tx.objectStore('histories').put({ ...value, profileId:profileStoreKey(value.uid) });
-        tx.oncomplete = () => resolve(true);
+        const store = tx.objectStore('histories');
+        const uid = String(value.uid || '');
+        const profileId = profileStoreKey(uid);
+        const request = store.get(profileId);
+        let persisted = null;
+        request.onsuccess = () => {
+          const previous = request.result || null;
+          persisted = {
+            ...(previous || {}),
+            ...value,
+            version:2,
+            uid,
+            region:String(value.region || previous?.region || ''),
+            server:String(value.server || previous?.server || 'Europe'),
+            updatedAt:new Date().toISOString(),
+            pulls:Core.mergeRows(
+              Array.isArray(previous?.pulls) ? previous.pulls : [],
+              Array.isArray(value.pulls) ? value.pulls : [],
+              uid
+            ),
+            profileId
+          };
+          store.put(persisted);
+        };
+        request.onerror = () => {
+          try { tx.abort(); } catch {}
+        };
+        tx.oncomplete = () => resolve(persisted);
         tx.onerror = () => reject(tx.error || new Error('Ошибка записи IndexedDB.'));
-        tx.onabort = () => reject(tx.error || new Error('Запись IndexedDB отменена.'));
+        tx.onabort = () => reject(tx.error || request.error || new Error('Запись IndexedDB отменена.'));
       });
     } finally { db.close(); }
   }
@@ -145,9 +201,9 @@
     } finally { db.close(); }
   }
 
-  function readLegacyHistory(uid = '',allowOtherProfiles = false) {
+  function readLegacyHistories(uid = '',allowOtherProfiles = false) {
     const keys = [profileStorageKey(uid)];
-    if (uid) keys.push(LEGACY_KEY);
+    if (uid || allowOtherProfiles) keys.push(LEGACY_KEY);
     if (allowOtherProfiles) {
       try {
         for (let index=0; index<localStorage.length; index++) {
@@ -162,11 +218,11 @@
         const value = JSON.parse(localStorage.getItem(key) || 'null');
         if (!value || !Array.isArray(value.pulls)) continue;
         if (uid && String(value.uid || '') !== uid) continue;
-        if (!uid && key === LEGACY_KEY && value.uid && !allowOtherProfiles) continue;
+        if (!uid && !allowOtherProfiles && String(value.uid || '')) continue;
         records.push(value);
       } catch {}
     }
-    return records.sort((a,b)=>String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0] || null;
+    return records.sort((a,b)=>String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
   }
 
   async function loadSavedHistory(uid) {
@@ -174,37 +230,23 @@
     const preference = explicit ? String(uid || '') : getSelectedProfileUid();
     let targetUid = preference == null ? '' : preference;
     let current = null;
+    let databaseRecords = [];
 
     try {
-      const records = await idbGetAll();
+      databaseRecords = await idbGetAll();
       if (preference === null) {
-        current = records.find(record => record.profileId === 'active') ||
-          records.filter(record => Array.isArray(record.pulls) && record.pulls.length)
+        current = databaseRecords.find(record => record.profileId === 'active') ||
+          databaseRecords.filter(record => Array.isArray(record.pulls) && record.pulls.length)
             .sort((a,b)=>String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0] || null;
         targetUid = String(current?.uid || '');
       } else {
-        current = records.find(record => record.profileId === profileStoreKey(targetUid)) || null;
+        current = databaseRecords.find(record => record.profileId === profileStoreKey(targetUid)) || null;
         if (!current && targetUid) {
-          current = records.find(record => record.profileId === 'active' && String(record.uid || '') === targetUid) || null;
+          current = databaseRecords.find(record => record.profileId === 'active' && String(record.uid || '') === targetUid) || null;
         }
         if (!current && !targetUid) {
-          current = records.find(record => record.profileId === 'active' && !record.uid) || null;
+          current = databaseRecords.find(record => record.profileId === 'active' && !record.uid) || null;
         }
-      }
-
-      if (current) {
-        indexedDbAvailable = true;
-        const restored = normalizeStoredHistory(current,targetUid);
-        if (current.profileId !== profileStoreKey(restored.uid)) {
-          try {
-            await idbPut(restored);
-            if (current.profileId === 'active') await idbDelete('');
-          } catch (error) {
-            console.warn('Could not migrate wish history to its UID profile.',error);
-          }
-        }
-        if (!explicit) setSelectedProfileUid(restored.uid);
-        return restored;
       }
       indexedDbAvailable = true;
     } catch (error) {
@@ -212,42 +254,92 @@
       console.warn('IndexedDB unavailable; using localStorage fallback.',error);
     }
 
-    const legacy = readLegacyHistory(targetUid,!explicit && preference === null);
-    if (legacy) {
-      targetUid = String(legacy.uid || targetUid || '');
-      const migrated = normalizeStoredHistory(legacy,targetUid);
-      try {
-        await idbPut(migrated);
-        indexedDbAvailable = true;
-        try { localStorage.removeItem(profileStorageKey(targetUid)); } catch {}
-        if (targetUid) { try { localStorage.removeItem(LEGACY_KEY); } catch {} }
-      } catch { indexedDbAvailable = false; }
+    // Consolidate every local copy for the same UID. Choosing only the newest
+    // timestamp can silently discard pulls imported from another browser/source.
+    let legacyRecords = readLegacyHistories(
+      targetUid,
+      !explicit && preference === null && !current
+    );
+    if (!current && preference === null && legacyRecords.length) {
+      const newest = legacyRecords[0];
+      targetUid = String(newest.uid || '');
+      legacyRecords = legacyRecords.filter(record => String(record.uid || '') === targetUid);
+    }
+
+    const candidates = [
+      ...(current ? [current] : []),
+      ...legacyRecords.filter(record => String(record.uid || '') === targetUid)
+    ];
+    if (!candidates.length) {
       if (!explicit) setSelectedProfileUid(targetUid);
-      return migrated;
+      return emptyHistory(targetUid);
+    }
+
+    const newest = [...candidates].sort((a,b)=>
+      String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))
+    )[0];
+    const restored = normalizeStoredHistory({
+      ...newest,
+      uid:targetUid,
+      region:current?.region || newest.region || '',
+      server:current?.server || newest.server || inferServerFromUid(targetUid) || 'Europe',
+      pulls:candidates.reduce((merged,record)=>
+        Core.mergeRows(merged,Array.isArray(record.pulls) ? record.pulls : [],targetUid),[])
+    },targetUid);
+
+    const shouldConsolidate = !current || candidates.length > 1 ||
+      current.profileId !== profileStoreKey(targetUid);
+    if (shouldConsolidate && indexedDbAvailable) {
+      try {
+        const persisted = await idbPut(restored);
+        if (persisted) Object.assign(restored,persisted);
+        if (current?.profileId === 'active' && targetUid) await idbDelete('');
+        for (let index=0; index<localStorage.length; index++) {
+          const key = localStorage.key(index);
+          if (!key || !(key === LEGACY_KEY || key.startsWith(PROFILE_STORAGE_PREFIX))) continue;
+          try {
+            const record = JSON.parse(localStorage.getItem(key) || 'null');
+            if (record && String(record.uid || '') === targetUid) localStorage.removeItem(key);
+          } catch {}
+        }
+      } catch (error) {
+        indexedDbAvailable = false;
+        console.warn('Could not consolidate local wish history copies.',error);
+        try { localStorage.setItem(profileStorageKey(targetUid),JSON.stringify(restored)); } catch {}
+      }
+    } else if (!indexedDbAvailable) {
+      try { localStorage.setItem(profileStorageKey(targetUid),JSON.stringify(restored)); } catch {}
     }
 
     if (!explicit) setSelectedProfileUid(targetUid);
-    return emptyHistory(targetUid);
+    return restored;
   }
 
   async function persistHistory(value) {
-    const next = {
+    let next = {
       version:2, uid:String(value.uid || ''), region:String(value.region || ''),
       server:String(value.server || 'Europe'), updatedAt:new Date().toISOString(),
       pulls:Core.mergeRows([],Array.isArray(value.pulls) ? value.pulls : [],value.uid)
     };
     try {
-      await idbPut(next);
+      const persisted = await idbPut(next);
+      if (persisted) next = persisted;
       indexedDbAvailable = true;
       try { localStorage.removeItem(profileStorageKey(next.uid)); } catch {}
     } catch (error) {
       indexedDbAvailable = false;
+      const fallbackCopies = readLegacyHistories(next.uid,false);
+      fallbackCopies.forEach(record=>{
+        next.pulls = Core.mergeRows(record.pulls,next.pulls,next.uid);
+        if (String(record.updatedAt || '') > String(next.updatedAt || '')) next.updatedAt = record.updatedAt;
+      });
       try { localStorage.setItem(profileStorageKey(next.uid),JSON.stringify(next)); }
       catch { throw new Error('Браузер не смог сохранить историю. Скачай резервную копию и освободи место.'); }
     }
     saved = next;
     setSelectedProfileUid(next.uid);
     try { localStorage.setItem('aurumascend.wish-history.updatedAt',next.updatedAt); } catch {}
+    try { historyChannel?.postMessage({type:'updated',uid:next.uid,updatedAt:next.updatedAt}); } catch {}
     try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch {}
     void renderAccountSelector();
     return next;
@@ -261,18 +353,27 @@
       const uid = String(record?.uid || '');
       if (!uid || !Array.isArray(record?.pulls) || !record.pulls.length) return;
       const previous = byUid.get(uid);
-      if (!previous || String(record.updatedAt || '') > String(previous.updatedAt || '')) {
+      if (!previous) {
         byUid.set(uid,normalizeStoredHistory(record,uid));
+        return;
       }
+      const newest = String(record.updatedAt || '') > String(previous.updatedAt || '') ? record : previous;
+      byUid.set(uid,normalizeStoredHistory({
+        ...newest,
+        uid,
+        region:record.region || previous.region || '',
+        server:record.server || previous.server || 'Europe',
+        updatedAt:newest.updatedAt || '',
+        pulls:Core.mergeRows(previous.pulls,record.pulls,uid)
+      },uid));
     };
     records.forEach(remember);
     try {
       for (let index=0; index<localStorage.length; index++) {
         const key = localStorage.key(index);
-        if (!key || !key.startsWith(PROFILE_STORAGE_PREFIX)) continue;
+        if (!key || !(key.startsWith(PROFILE_STORAGE_PREFIX) || key === LEGACY_KEY)) continue;
         try { remember(JSON.parse(localStorage.getItem(key) || 'null')); } catch {}
       }
-      remember(JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null'));
     } catch {}
     return Array.from(byUid.values()).sort((a,b)=>
       String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))
