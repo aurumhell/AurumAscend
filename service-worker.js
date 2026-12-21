@@ -1,8 +1,8 @@
 /* AurumAscend offline application shell. */
 'use strict';
 
-const CACHE_VERSION = 'aurumascend-shell-v60';
-const IMAGE_CACHE = 'aurumascend-images-v5';
+const CACHE_VERSION = 'aurumascend-shell-v61';
+const IMAGE_CACHE = 'aurumascend-images-v6';
 const CORS_IMAGE_CACHE = 'aurumascend-images-cors-v1';
 const BASE = new URL('./', self.location.href);
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1';
