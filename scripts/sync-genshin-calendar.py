@@ -643,7 +643,7 @@ def build_paimon_schedule(
     timeline_source: str,
     official_posts: dict[str, dict[str, Any]],
     now: datetime,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     group_kinds = [
         "event", "event", "event", "event",
         "banner", "banner", "banner", "banner",
@@ -652,6 +652,7 @@ def build_paimon_schedule(
     events: list[dict[str, Any]] = []
     banners: list[dict[str, Any]] = []
     challenges: list[dict[str, Any]] = []
+    history: list[dict[str, Any]] = []
     for group_index, group in enumerate(extract_js_groups(timeline_source)):
         kind = group_kinds[group_index] if group_index < len(group_kinds) else "event"
         for object_source in extract_js_objects(group):
@@ -659,8 +660,6 @@ def build_paimon_schedule(
             start = paimon_date_to_utc(js_string_property(object_source, "start"))
             end = paimon_date_to_utc(js_string_property(object_source, "end"))
             if not name or not start or not end:
-                continue
-            if datetime.fromisoformat(end.replace("Z", "+00:00")) < now - timedelta(hours=12):
                 continue
             official_url = safe_url(js_string_property(object_source, "url"))
             post_match = re.search(r"/article/(\d+)", official_url or "")
@@ -703,14 +702,16 @@ def build_paimon_schedule(
             version_match = re.search(r"\b\d+\.\d+\b", name)
             if version_match:
                 item["version"] = version_match.group(0)
-            if kind == "banner":
+            if datetime.fromisoformat(end.replace("Z", "+00:00")) < now:
+                history.append(item)
+            elif kind == "banner":
                 item["bannerType"] = "weapon" if "weapon" in name.casefold() or "epitome" in name.casefold() else "character"
                 banners.append(item)
             elif kind == "challenge":
                 challenges.append(item)
             else:
                 events.append(item)
-    return merge_items(events), merge_items(banners), merge_items(challenges)
+    return merge_items(events), merge_items(banners), merge_items(challenges), merge_history_items(history)
 
 
 def hide_news_already_represented(news: list[dict[str, Any]], schedule: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -745,6 +746,7 @@ def main() -> int:
     banner_items: list[dict[str, Any]] = []
     challenge_items: list[dict[str, Any]] = []
     news_items: list[dict[str, Any]] = []
+    timeline_history: list[dict[str, Any]] = []
     official_posts: dict[str, dict[str, Any]] = {}
 
     for category_type, category_name in [(1, "notices"), (2, "events"), (3, "info")]:
@@ -781,7 +783,7 @@ def main() -> int:
     paimon_ok = False
     try:
         timeline_source = fetch_text(PAIMON_TIMELINE, attempts=3)
-        event_items, banner_items, challenge_items = build_paimon_schedule(timeline_source, official_posts, now)
+        event_items, banner_items, challenge_items, timeline_history = build_paimon_schedule(timeline_source, official_posts, now)
         paimon_count = len(event_items) + len(banner_items) + len(challenge_items)
         if paimon_count == 0:
             raise RuntimeError("Paimon timeline returned no current or upcoming schedule rows.")
@@ -841,7 +843,7 @@ def main() -> int:
     ]
     history = merge_history_items(
         (previous.get("history", []) if isinstance(previous.get("history"), list) else [])
-        + previous_schedule + expired_schedule + old_news
+        + timeline_history + previous_schedule + expired_schedule + old_news
     )
     current_schedule = [item for item in schedule_all if not schedule_item_ended(item, now)]
     events = [item for item in current_schedule if item.get("kind") == "event"]
