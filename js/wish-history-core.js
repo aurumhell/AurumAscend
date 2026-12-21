@@ -404,11 +404,21 @@
 
     const previousId = text(previous.id || previous.wish_id);
     const incomingId = text(incoming.id || incoming.wish_id);
+    const previousOfficialId = text(previous.id);
+    const incomingOfficialId = text(incoming.id);
     if (previousId && incomingId && previousId === incomingId) return true;
+    // Never collapse two different official HoYoverse records, even if an
+    // earlier Paimon merge copied pity metadata onto one of them.
+    if (previousOfficialId && incomingOfficialId && previousOfficialId !== incomingOfficialId) return false;
 
     const previousPity = text(previous.pity ?? previous.pityCounter ?? '');
     const incomingPity = text(incoming.pity ?? incoming.pityCounter ?? '');
     if (previousPity && incomingPity && previousPity !== incomingPity) return false;
+    const previousPaimonOnly = !previousOfficialId &&
+      Boolean(sourceItemKey(previous) || previousPity);
+    const incomingPaimonOnly = !incomingOfficialId &&
+      Boolean(sourceItemKey(incoming) || incomingPity);
+    const hasPaimonOnlySide = previousPaimonOnly || incomingPaimonOnly;
 
     const previousItemId = normalizeItemId(previous);
     const incomingItemId = normalizeItemId(incoming);
@@ -417,12 +427,9 @@
       // Distinct pulls of the same item can share a second; differing pity
       // positions are never merged. If either row carries Paimon pity/identity,
       // an otherwise exact same-time item match can reconcile a Hoyo row without pity.
-      const hasPaimonMetadata = Boolean(
-        sourceItemKey(previous) || sourceItemKey(incoming)
-      );
       if (previousId && incomingId && previousId !== incomingId &&
           !(previousPity && incomingPity && previousPity === incomingPity) &&
-          !hasPaimonMetadata) return false;
+          !hasPaimonOnlySide) return false;
       return true;
     }
     const previousSourceKey = sourceItemKey(previous);
@@ -438,7 +445,7 @@
     if (previousId && incomingId && previousId !== incomingId) {
       return Boolean(
         previousPity && incomingPity && previousPity === incomingPity ||
-        sourceItemKey(previous) || sourceItemKey(incoming)
+        hasPaimonOnlySide
       );
     }
     return true;
