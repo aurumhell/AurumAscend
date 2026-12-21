@@ -61,8 +61,15 @@ const assets = [
   ...['nahida','furina','amber'].map(key => ({
     owner_type:'character',owner_id:key,asset_type:'splash-art',
     storage_path:`characters/${key}/splash-art.webp`,public_url:assetUrl(key,'splash-art'),
+    source_url:`https://gi.deve.sh/${key}/splash-art.webp`,
     mime_type:'image/webp'
   })),
+  {
+    owner_type:'character',owner_id:'amber',asset_type:'portrait',
+    storage_path:'characters/amber/portrait.webp',public_url:assetUrl('amber','portrait'),
+    source_url:'https://gi.deve.sh/amber/splash-art.webp',
+    mime_type:'image/webp'
+  },
   ...['nahida','furina'].map(key => ({
     owner_type:'character',owner_id:key,asset_type:'namecard-background',
     storage_path:`characters/${key}/namecard-background.webp`,public_url:assetUrl(key,'namecard-background'),
@@ -278,6 +285,32 @@ try {
       assert.equal(recentPortrait.loaded,true,'The recent character portrait must load.');
       assert.equal(recentPortrait.frame,true,'The recent portrait must use the framed portrait card treatment.');
       assert.equal(recentPortrait.hasSplashCard,false,'Recently viewed must not render the full splash-art gallery card.');
+
+      // A database "portrait" row that reuses the splash source is not a portrait.
+      await page.evaluate(()=>{
+        localStorage.setItem('aurumascend-character-recent',JSON.stringify([{key:'amber'}]));
+      });
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>document.querySelector('#recent-characters .directory-recent-portrait')?.classList.contains('is-empty'),null,{timeout:15000});
+      const splashRejected=await page.locator('#recent-characters .directory-recent-card').evaluate(card=>({
+        source:card.querySelector('.directory-recent-image')?.getAttribute('src')||'',
+        empty:card.querySelector('.directory-recent-portrait')?.classList.contains('is-empty')||false
+      }));
+      assert.equal(splashRejected.empty,true,
+        'Recently viewed must show an empty portrait placeholder rather than substitute a database splash-art asset.');
+      assert.equal(/splash-art|\\/full\\//i.test(splashRejected.source),false);
+
+      // Local custom-character portraits must also resolve correctly on GitHub Pages subpaths.
+      await page.evaluate(()=>{
+        localStorage.setItem('aurumascend-character-recent',JSON.stringify([{key:'anastasya'}]));
+      });
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>{
+        const image=document.querySelector('#recent-characters .directory-recent-image');
+        return Boolean(image?.complete&&image.naturalWidth>0&&image.src.includes('tsaritsa-icon.png'));
+      },null,{timeout:15000});
+      assert.ok((await page.locator('#recent-characters .directory-recent-image').getAttribute('src')).includes('tsaritsa-icon.png'),
+        'The custom character portrait must use the local icon asset, not the full splash artwork.');
     }
     assert.equal(pageErrors.length,0,`Unexpected browser errors: ${pageErrors.join('; ')}`);
     results.push({width,characters:composition.map(row=>({key:row.key,namecard:row.hasNamecard,splashLoaded:row.splashLoaded,backgroundLoaded:row.atmosphereLoaded})),recentPortrait:width===360?'verified':undefined,pageErrors});
