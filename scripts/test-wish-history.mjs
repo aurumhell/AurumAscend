@@ -455,6 +455,27 @@ assert.equal(Core.officialRecordId(formerlyPromotedHelper),'',
 assert.equal(Core.officialRecordId({...formerlyPromotedHelper,id:'555300',raw:{...formerlyPromotedHelper.raw,id:'555300'}}),'555300',
   'A real numeric HoYoverse record ID must remain official even when Paimon metadata is present.');
 
+const stalePaimonWithoutItemId = {
+  id:'legacy-paimon-row',wish_id:'legacy-paimon-row',uid:'700000001',
+  gachaType:'301',time:'2026-12-16 10:02:00',name:'Danica',
+  itemType:'character',pity:'15'
+};
+const officialHoyoWithHelperAlias = {
+  id:'100003',wish_id:'legacy-paimon-row',uid:'700000001',
+  gacha_type:'400',time:'2026-12-16 10:02:00',name:'Danica',
+  item_type:'Character',rank_type:'5',item_id:'10000147'
+};
+const mergedThroughHelperId = Core.mergeRows(
+  [stalePaimonWithoutItemId],[officialHoyoWithHelperAlias],'700000001'
+);
+assert.equal(mergedThroughHelperId.length,1,
+  'A stale Paimon snapshot without item_id must merge with its official Hoyo row through the shared wish_id.');
+assert.equal(mergedThroughHelperId[0].id,'100003',
+  'The shared helper ID must never replace the official HoYoverse ID.');
+assert.equal(mergedThroughHelperId[0].itemId || mergedThroughHelperId[0].item_id,'10000147');
+assert.equal(mergedThroughHelperId[0].gachaType || mergedThroughHelperId[0].gacha_type,'400');
+assert.equal(mergedThroughHelperId[0].pity,'15');
+
 
 const legacyWithoutPaimonMarker = Core.normalizeRows([{
   uid:'700000001',gacha_type:'301',time:'2026-12-16 10:12:00',
