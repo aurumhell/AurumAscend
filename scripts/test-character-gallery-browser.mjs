@@ -218,7 +218,7 @@ try {
       assert.equal(row.splashFit,'fill',`${key} foreground must use the exact source ratio after transparent margins are measured.`);
       assert.equal(row.splashPixels,'800x1100',`${key} must expose its natural image pixel dimensions.`);
       assert.ok(row.splashBounds, `${key} must have measured alpha bounds.`);
-      const expectedZoom={danica:1.58,pingmo:1.58,anastasya:1.82,qingping:1.32};
+      const expectedZoom={danica:1.58,pingmo:1.58,anastasya:1.82,qingping:1.05};
       const expectedVerticalShift={anastasya:-.045,qingping:.03};
       if(Object.hasOwn(expectedZoom,key)){
         assert.equal(Number(row.splashZoom),expectedZoom[key],`${key} must use its dedicated artwork scale.`);
