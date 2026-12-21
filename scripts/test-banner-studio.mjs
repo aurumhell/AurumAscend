@@ -142,7 +142,7 @@ assert.ok(ru.ui.bannerStudioBackgroundLoaded && en.ui.bannerStudioBackgroundLoad
 assert.match(serviceWorker, /'banner-studio\.html'/);
 assert.match(serviceWorker, /'css\/banner-studio\.css'/);
 assert.match(serviceWorker, /'js\/banner-studio\.js'/);
-assert.match(serviceWorker, /aurumascend-shell-v\\d+/);
+assert.match(serviceWorker, /aurumascend-shell-v\d+/);
 assert.match(serviceWorker, /aurumascend-images-v5/);
 assert.match(serviceWorker, /aurumascend-images-cors-v1/);
 assert.match(serviceWorker, /request\.mode === 'cors'/);
