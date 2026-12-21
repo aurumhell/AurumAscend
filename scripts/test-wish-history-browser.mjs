@@ -383,6 +383,61 @@ try {
   assert.ok(storedPullIds.includes('100009'),'The new local import must be saved alongside the imported snapshot.');
   assert.equal(await page.evaluate(uid=>localStorage.getItem('aurumascend.wish-history.profile.'+uid),uid),null,
     'Consolidated fallback copies should be removed after they have been safely merged into IndexedDB.');
+
+  // Repair a legacy Paimon banner-II record that was previously mislabeled as
+  // 301, even though its matching HoYoverse record is 400.
+  await page.evaluate(async uid=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('aurumascend-wish-history',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('histories','readwrite');
+      const store=tx.objectStore('histories');
+      const request=store.get('uid:'+uid);
+      request.onsuccess=()=>{
+        const record=request.result;
+        record.pulls.push({
+          id:'',uid,gachaType:'301',poolType:'character',banner:'Молитва события персонажа',
+          time:'2026-12-16 10:02:00',name:'Danica',itemType:'character',rarity:5,
+          itemId:'10000147',sourceItemKey:'danica',pity:'15',
+          raw:{uid,gacha_type:'301',time:'2026-12-16 10:02:00',name:'Danica',
+            item_type:'Character',rank_type:'5',item_id:'10000147',source_item_key:'danica',pity:'15'}
+        });
+        store.put(record);
+      };
+      request.onerror=()=>reject(request.error);
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error);
+      tx.onabort=()=>reject(tx.error);
+    });
+    db.close();
+  },uid);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '9',null,{timeout:10000});
+  const repairedHistory=await page.evaluate(async uid=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('aurumascend-wish-history',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const data=await new Promise((resolve,reject)=>{
+      const request=db.transaction('histories','readonly').objectStore('histories').get('uid:'+uid);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    return {
+      total:data?.pulls?.length||0,
+      danica:data?.pulls?.filter(row=>String(row.itemId||row.item_id)==='10000147')
+        .map(row=>({id:row.id,gachaType:row.gachaType,pity:row.pity}))
+    };
+  },uid);
+  assert.equal(repairedHistory.total,9,
+    'The history restore must automatically remove an old Paimon/HoYoverse duplicate.');
+  assert.deepEqual(repairedHistory.danica,[{id:'100003',gachaType:'400',pity:'15'}],
+    'The repaired banner-II wish must keep its HoYoverse ID, correct gacha_type 400, and Paimon pity metadata.');
   await page.locator('#wish-tab-pulls').click();
 
   // Filters act on the history table rather than deleting records.
