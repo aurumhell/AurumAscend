@@ -270,10 +270,13 @@
     );
     const current = all.filter(item => {
       if (item.kind === 'news') {
+        const title = [item.name,item.nameRu,item.nameEn].filter(Boolean).join(' ');
+        if (/(?:\\bwallpapers?\\b|обои|обоев|обоями)/i.test(title)) return false;
         const published = parseDate(item.publishedAt);
         return published == null || published >= now - ACTIVE_NOTICE_DAYS * 24 * 60 * 60 * 1000;
       }
-      return getStatus(item,now) !== 'ended';
+      const start = parseDate(item.startTime), end = parseDate(item.endTime);
+      return start != null && end != null && getStatus(item,now) !== 'ended';
     });
     const viewItems = state.view === 'history' ? history : current;
     const visible = viewItems.filter(item => state.filter === 'all' || item.kind === state.filter);
