@@ -294,14 +294,16 @@
         const persisted = await idbPut(restored);
         if (persisted) Object.assign(restored,persisted);
         if (current?.profileId === 'active' && targetUid) await idbDelete('');
-        for (let index=0; index<localStorage.length; index++) {
-          const key = localStorage.key(index);
-          if (!key || !(key === LEGACY_KEY || key.startsWith(PROFILE_STORAGE_PREFIX))) continue;
-          try {
-            const record = JSON.parse(localStorage.getItem(key) || 'null');
-            if (record && String(record.uid || '') === targetUid) localStorage.removeItem(key);
-          } catch {}
-        }
+        try {
+          const keys = Array.from({length:localStorage.length},(_,index)=>localStorage.key(index));
+          keys.forEach(key=>{
+            if (!key || !(key === LEGACY_KEY || key.startsWith(PROFILE_STORAGE_PREFIX))) return;
+            try {
+              const record = JSON.parse(localStorage.getItem(key) || 'null');
+              if (record && String(record.uid || '') === targetUid) localStorage.removeItem(key);
+            } catch {}
+          });
+        } catch {}
       } catch (error) {
         indexedDbAvailable = false;
         console.warn('Could not consolidate local wish history copies.',error);
