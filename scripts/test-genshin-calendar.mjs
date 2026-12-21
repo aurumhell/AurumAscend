@@ -40,15 +40,23 @@ const historyCutoff = now - 14 * 24 * 60 * 60 * 1000;
 assert.ok(Array.isArray(calendar.history), 'Historical events must be persisted in a separate history array.');
 assert.ok(calendar.history.length > 0, 'The historical archive should retain completed records.');
 for (const item of schedule) {
-  assert.ok(!item.endTime || Date.parse(item.endTime) >= now,
+  assert.ok(item.startTime && item.endTime,
+    'Undated or date-unconfirmed schedule items must be moved to history: ' + item.name);
+  assert.ok(Date.parse(item.endTime) >= now,
     'Completed schedule items must be moved out of the active calendar: ' + item.name);
   assert.ok((item.sources || []).some(source => source.kind === 'official' && /hoyolab\.com/.test(source.url)),
     'Each current schedule item must link to an official HoYoLAB source: ' + item.name);
 }
+const isWallpaper = item => /(?:\\bwallpapers?\\b|обои|обоев|обоями)/i.test(
+  [item.name,item.nameRu,item.nameEn,item.officialTitle].filter(Boolean).join(' ')
+);
 for (const item of calendar.news) {
   assert.ok(!item.publishedAt || Date.parse(item.publishedAt) >= historyCutoff,
     'Older notices must be moved to the history tab: ' + item.name);
+  assert.ok(!isWallpaper(item), 'Event wallpaper announcements must be moved to history: ' + item.name);
 }
+assert.ok(calendar.history.some(isWallpaper),
+  'Event wallpaper announcements must be preserved in the history archive.');
 assert.ok(calendar.sources.some(source => /hoyolab\.com/.test(source.url)),
   'The source registry must include official HoYoLAB.');
 assert.ok(calendar.sources.every(source => !/paimon\.moe/i.test(source.url + source.name)),
