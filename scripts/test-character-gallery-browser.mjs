@@ -156,7 +156,8 @@ try {
         return Boolean(atmosphere && splash?.complete && splash.naturalWidth>0 &&
           splash.dataset.artworkPixels==='800x1100' && splash.dataset.visibleArtworkBounds &&
           getComputedStyle(atmosphere).backgroundImage.includes(
-            key==='anastasya'?'/full/anastasya.png':'/splash-art.webp') &&
+            ['anastasya','danica'].includes(key)?`/full/${key}.png`:
+            ['pingmo','qingping'].includes(key)?'i.gachabase.net':'/splash-art.webp') &&
           (!background || getComputedStyle(background).backgroundImage.includes('/namecard-background.webp')));
       },key,{timeout:12000});
     }
