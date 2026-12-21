@@ -386,6 +386,32 @@ def strip_post_content(value: Any) -> str:
     return re.sub(r"\s+", " ", text).strip()[:900]
 
 
+def find_hoyolab_post_record(value: Any, depth: int = 0) -> dict[str, Any] | None:
+    if depth > 5:
+        return None
+    if isinstance(value, dict):
+        if pick(value, "post_id", "postId", "postid") and pick(value, "subject", "title", "name", "post_title"):
+            return value
+        preferred = ("post", "post_info", "post_data", "article", "item", "info", "data")
+        for key in preferred:
+            child = value.get(key)
+            if isinstance(child, (dict, list)):
+                found = find_hoyolab_post_record(child, depth + 1)
+                if found:
+                    return found
+        for child in value.values():
+            if isinstance(child, (dict, list)):
+                found = find_hoyolab_post_record(child, depth + 1)
+                if found:
+                    return found
+    elif isinstance(value, list):
+        for child in value:
+            found = find_hoyolab_post_record(child, depth + 1)
+            if found:
+                return found
+    return None
+
+
 def official_news_posts(category_type: int, category_name: str) -> list[dict[str, Any]]:
     query = urlencode({
         "gids": 2,
@@ -406,9 +432,9 @@ def official_news_posts(category_type: int, category_name: str) -> list[dict[str
         )
     result: list[dict[str, Any]] = []
     for row in rows:
-        post = row.get("post") if isinstance(row.get("post"), dict) else row
-        post_id = pick(post, "post_id", "id")
-        subject = pick(post, "subject", "title", "name")
+        post = find_hoyolab_post_record(row) or (row.get("post") if isinstance(row.get("post"), dict) else row)
+        post_id = pick(post, "post_id", "postId", "postid", "id")
+        subject = pick(post, "subject", "title", "name", "post_title")
         if not post_id or not subject:
             continue
         status = post.get("post_status") if isinstance(post.get("post_status"), dict) else {}
@@ -440,7 +466,14 @@ def official_news_posts(category_type: int, category_name: str) -> list[dict[str
             normalised["nameEn"] = str(subject)
             result.append(normalised)
     if not result:
-        raise RuntimeError("HoYoLAB feed contained rows but no usable official post records.")
+        sample = rows[0] if rows else {}
+        sample_post = find_hoyolab_post_record(sample) or {}
+        raise RuntimeError(
+            "HoYoLAB feed contained rows but no usable official post records; "
+            + "row keys=" + str(list(sample.keys())[:20] if isinstance(sample, dict) else type(sample).__name__)
+            + ", nested post keys=" + str(list(sample_post.keys())[:25])
+            + ", sample=" + json.dumps(sample, ensure_ascii=False)[:700]
+        )
     return result
 
 

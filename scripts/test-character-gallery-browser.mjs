@@ -168,7 +168,11 @@ try {
             splashRect:(()=>{const r=splash.getBoundingClientRect(),a=art.getBoundingClientRect();const b=(splash.dataset.visibleArtworkBounds||'').split(',').map(Number);return {imageWidth:r.width,imageHeight:r.height,artWidth:a.width,artHeight:a.height,visibleWidth:b.length===4?r.width*(b[2]-b[0]):0,visibleHeight:b.length===4?r.height*(b[3]-b[1]):0};})(),
             splashZ:getComputedStyle(splash).zIndex,
             atmosphereSrc:getComputedStyle(atmosphere).backgroundImage,
-            atmosphereLoaded:getComputedStyle(atmosphere).backgroundImage.includes('/splash-art.webp'),
+            atmosphereLoaded:getComputedStyle(atmosphere).backgroundImage.includes(
+              key === 'kaeya'
+                ? '/MadeBaruna/paimon-moe/main/static/images/characters/full/kaeya.png'
+                : '/splash-art.webp'
+            ),
             atmosphereFilter:getComputedStyle(atmosphere).filter,
             namecardSrc:namecard?getComputedStyle(namecard).backgroundImage:'',
             namecardLoaded:namecard?getComputedStyle(namecard).backgroundImage.includes('/namecard-background.webp'):false,
