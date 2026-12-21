@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T10:45:16Z",
+  "generatedAt": "2026-12-21T10:47:35Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -910,7 +910,7 @@
     {
       "name": "HoYoLAB official feed (notices)",
       "ok": false,
-      "error": "HoYoLAB feed contained rows but no usable official post records."
+      "error": "HoYoLAB feed contained rows but no usable official post records; row keys=['post', 'forum', 'topics', 'user', 'self_operation', 'stat', 'help_sys', 'cover', 'image_list', 'is_official_master', 'is_user_master', 'hot_reply_exist', 'vote_coun"
     },
     {
       "name": "HoYoLAB news mirror (notices)",
@@ -920,7 +920,7 @@
     {
       "name": "HoYoLAB official feed (events)",
       "ok": false,
-      "error": "HoYoLAB feed contained rows but no usable official post records."
+      "error": "HoYoLAB feed contained rows but no usable official post records; row keys=['post', 'forum', 'topics', 'user', 'self_operation', 'stat', 'help_sys', 'cover', 'image_list', 'is_official_master', 'is_user_master', 'hot_reply_exist', 'vote_coun"
     },
     {
       "name": "HoYoLAB news mirror (events)",
@@ -930,7 +930,7 @@
     {
       "name": "HoYoLAB official feed (info)",
       "ok": false,
-      "error": "HoYoLAB feed contained rows but no usable official post records."
+      "error": "HoYoLAB feed contained rows but no usable official post records; row keys=['post', 'forum', 'topics', 'user', 'self_operation', 'stat', 'help_sys', 'cover', 'image_list', 'is_official_master', 'is_user_master', 'hot_reply_exist', 'vote_coun"
     },
     {
       "name": "HoYoLAB news mirror (info)",
