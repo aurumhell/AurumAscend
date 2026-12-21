@@ -188,7 +188,7 @@ async function loadRegisteredAssetCatalog() {
   const rows = [];
   const pageSize = 1000;
   for (let offset = 0; offset < 10_000; offset += pageSize) {
-    const url = `${SUPABASE_URL}/rest/v1/aa_assets?select=owner_type,owner_id,asset_type,storage_path,public_url,source_url,mime_type,file_size,checksum&order=id.asc`;
+    const url = `${SUPABASE_URL}/rest/v1/aa_assets?select=id,owner_type,owner_id,asset_type,storage_path,public_url,source_url,mime_type,file_size,checksum&order=id.asc`;
     const response = await fetch(url, {
       headers: {
         ...supabaseHeaders(),
