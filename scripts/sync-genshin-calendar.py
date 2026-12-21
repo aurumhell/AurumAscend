@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Build a static Genshin Impact calendar JSON file for AurumAscend.
 
-Primary structured data: GenshinDrop Open Data.
-Secondary calendar/news source: the community-maintained HoYoverse API mirror,
-which reads HoYoLAB/HoYoverse data. Official article URLs are retained in the
-published JSON whenever the upstream response provides them.
+Structured schedule and news data: the community-maintained HoYoverse API mirror,
+which exposes the game's calendar and localized HoYoLAB notices. Official article
+URLs are retained in the published JSON whenever the upstream response provides them.
 Only GitHub Actions writes the generated file; GitHub Pages serves it statically.
 """
 
@@ -24,8 +23,6 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "genshin-calendar.json"
 USER_AGENT = "AurumAscend-GenshinCalendar/1.0 (+https://github.com/aurumhell/AurumAscend)"
-GENDROP_EVENTS = "https://tools.genshindrop.io/data/events/genshin"
-GENDROP_BANNERS = "https://tools.genshindrop.io/data/banners/genshin"
 ENNEAD_CALENDAR = "https://api.ennead.cc/mihoyo/genshin/calendar?lang=ru-ru"
 ENNEAD_NEWS = "https://api.ennead.cc/mihoyo/genshin/news/{category}?lang=ru-ru"
 
@@ -34,11 +31,6 @@ GLOBAL_SOURCES = [
         "name": "HoYoLAB — официальные объявления",
         "url": "https://www.hoyolab.com/official/2/notices",
         "kind": "official",
-    },
-    {
-        "name": "GenshinDrop — открытые данные",
-        "url": "https://tools.genshindrop.io/data",
-        "kind": "community",
     },
     {
         "name": "HoYoverse API — описание календарного агрегатора",
@@ -104,6 +96,8 @@ def to_iso(value: Any) -> str | None:
         return None
     if isinstance(value, (int, float)):
         number = float(value)
+        if number <= 0:
+            return None
         if number > 10_000_000_000:
             number /= 1000
         try:
@@ -116,6 +110,8 @@ def to_iso(value: Any) -> str | None:
     if re.fullmatch(r"\d{10,13}", text):
         try:
             number = int(text)
+            if number <= 0:
+                return None
             if len(text) == 13:
                 number /= 1000
             return datetime.fromtimestamp(number, timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
@@ -253,7 +249,10 @@ def merge_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if source not in existing_sources:
                 existing_sources.append(source)
     result = list(merged.values())
-    result.sort(key=lambda item: item.get("startTime") or item.get("publishedAt") or "9999")
+    if result and result[0].get("kind") == "news":
+        result.sort(key=lambda item: item.get("publishedAt") or "", reverse=True)
+    else:
+        result.sort(key=lambda item: item.get("startTime") or item.get("publishedAt") or "9999")
     return result
 
 
@@ -271,26 +270,6 @@ def main() -> int:
     news_items: list[dict[str, Any]] = []
     source_checks: list[dict[str, Any]] = []
     calendar_sources_ok = 0
-
-    try:
-        payload = fetch_json(GENDROP_EVENTS)
-        calendar_sources_ok += 1
-        raw_events = as_list(payload, "events")
-        raw_challenges = as_list(payload, "challenges")
-        event_items.extend(filter(None, (normalise_item(item, "event", "GenshinDrop", GENDROP_EVENTS) for item in raw_events)))
-        challenge_items.extend(filter(None, (normalise_item(item, "challenge", "GenshinDrop", GENDROP_EVENTS) for item in raw_challenges)))
-        source_checks.append({"name": "GenshinDrop events", "ok": True, "count": len(raw_events) + len(raw_challenges)})
-    except Exception as error:
-        source_checks.append({"name": "GenshinDrop events", "ok": False, "error": str(error)[:240]})
-
-    try:
-        payload = fetch_json(GENDROP_BANNERS)
-        calendar_sources_ok += 1
-        raw_banners = as_list(payload, "banners")
-        banner_items.extend(filter(None, (normalise_item(item, "banner", "GenshinDrop", GENDROP_BANNERS) for item in raw_banners)))
-        source_checks.append({"name": "GenshinDrop banners", "ok": True, "count": len(raw_banners)})
-    except Exception as error:
-        source_checks.append({"name": "GenshinDrop banners", "ok": False, "error": str(error)[:240]})
 
     try:
         payload = fetch_json(ENNEAD_CALENDAR)

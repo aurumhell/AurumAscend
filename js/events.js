@@ -273,8 +273,13 @@
       grid.append(empty);
     } else {
       visible.sort((a,b) => {
-        const aTime = parseDate(a.startTime || a.publishedAt) || Number.MAX_SAFE_INTEGER;
-        const bTime = parseDate(b.startTime || b.publishedAt) || Number.MAX_SAFE_INTEGER;
+        if (a.kind === 'news' && b.kind === 'news') {
+          return (parseDate(b.publishedAt) || 0) - (parseDate(a.publishedAt) || 0);
+        }
+        if (a.kind === 'news') return 1;
+        if (b.kind === 'news') return -1;
+        const aTime = parseDate(a.startTime) ?? Number.MAX_SAFE_INTEGER;
+        const bTime = parseDate(b.startTime) ?? Number.MAX_SAFE_INTEGER;
         return aTime - bTime;
       });
       visible.forEach(item => grid.append(createCard(item,now)));
