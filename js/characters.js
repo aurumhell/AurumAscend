@@ -309,6 +309,52 @@
         : '<span class="directory-art-glyph">'+glyph+'</span>')+
       '<span class="directory-art-shade"></span><span class="directory-rarity">'+('★'.repeat(Number(row.rarity)||4))+'</span></div>';
   }
+  function recentPortraitSources(row){
+    const img=row.img||row.images||{};
+    const registered=registeredCharacterAssets[slugKey(row.key)]||registeredCharacterAssets[row.key]||{};
+    const paimonKey=paimonCharacterKey(row.key);
+    const fallbacks=paimonKey?[
+      'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/'+encodeURIComponent(paimonKey)+'.png',
+      'https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/characters/full/'+encodeURIComponent(paimonKey)+'.png'
+    ]:[];
+    fallbacks.push(
+      'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon-big',
+      'https://genshin.jmp.blue/characters/'+encodeURIComponent(row.key)+'/icon'
+    );
+    const candidates=[
+      registered.portrait,img.portrait,img['icon-big'],registered.icon,img.icon,
+      registered.splashArt,registered['splash-art'],img.banner,img.card
+    ].concat(fallbacks);
+    const valid=value=>typeof value==='string'&&value.startsWith('https://')&&!value.includes('..');
+    return [...new Set(candidates.filter(valid))];
+  }
+  function recentPortraitImage(row){
+    const sources=recentPortraitSources(row);
+    const primary=sources[0]||'';
+    const fallback=sources.slice(1).join('|');
+    const alt=language==='ru'?'Портрет: '+label(row):'Portrait: '+label(row);
+    return '<span class="directory-recent-portrait" data-fallback="'+esc(fallback)+'">'+
+      (primary?'<img class="directory-recent-image" src="'+esc(primary)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async">':'<span class="directory-recent-placeholder" aria-hidden="true">✦</span>')+
+      '<span class="directory-recent-portrait-frame" aria-hidden="true"></span></span>';
+  }
+  function bindRecentPortraitFallbacks(root){
+    root.querySelectorAll('.directory-recent-image').forEach(image=>{
+      if(image.dataset.fallbackBound)return;
+      image.dataset.fallbackBound='true';
+      image.addEventListener('error',()=>{
+        const frame=image.closest('.directory-recent-portrait');
+        if(!frame)return;
+        const next=(frame.dataset.fallback||'').split('|').filter(Boolean);
+        if(next.length){
+          image.src=next.shift();
+          frame.dataset.fallback=next.join('|');
+        }else{
+          image.remove();
+          frame.classList.add('is-empty');
+        }
+      });
+    });
+  }
   function renderRecent(){
     const section=$('#recently-viewed-characters'),host=$('#recent-characters');
     if(!section||!host)return;
@@ -320,9 +366,9 @@
       const key=slugKey(row.key);
       const element=elementNames[row.vision]?.[language]||row.vision||'—';
       return '<a class="directory-recent-card" href="character.html?name='+encodeURIComponent(key)+'">'+
-        cardImage(row)+'<span class="directory-recent-copy"><b>'+esc(label(row))+'</b><small>'+esc(element)+' · '+esc(weaponNames[row.weapon]?.[language]||row.weapon||'—')+'</small></span><span class="directory-recent-arrow" aria-hidden="true">↗</span></a>';
+        recentPortraitImage(row)+'<span class="directory-recent-copy"><b>'+esc(label(row))+'</b><small>'+esc(element)+' · '+esc(weaponNames[row.weapon]?.[language]||row.weapon||'—')+'</small></span><span class="directory-recent-arrow" aria-hidden="true">↗</span></a>';
     }).join('');
-    bindImageFallbacks(host);
+    bindRecentPortraitFallbacks(host);
   }
   function bindImageFallbacks(root=grid){
     root.querySelectorAll('.directory-character-splash').forEach(img=>{
