@@ -245,8 +245,8 @@ def extract_hoyolab_event_periods(value: Any) -> dict[str, Any] | None:
         # The label belongs to the text since the previous date range, so a
         # preceding HH:MM timestamp cannot be mistaken for part of its name.
         prefix = text[max(previous_range_end, match.start() - 180):match.start()]
-        label_match = re.search(r"([^〓:：]{1,90})[:：]\\s*$", prefix)
-        label = re.sub(r"\\s+", " ", label_match.group(1)).strip(" -—") if label_match else ""
+        label_match = re.search(r"([^〓:：]{1,90})[:：]\s*$", prefix)
+        label = re.sub(r"\s+", " ", label_match.group(1)).strip(" -—") if label_match else ""
         if not label:
             label = "Общий период события" if index == 1 else f"Этап {index - 1}"
         phases.append({"name": label, "startTime": start, "endTime": end})
