@@ -1469,6 +1469,15 @@
       const resolvedName = String(metadata.name || pull.name || '').trim();
       const lookupName = Core.normalizeName(pull.name || resolvedName || '');
       const catalogName = Core.normalizeName(resolvedName);
+      const pullTime = Core.normalizeTime(pull.time || pull.date);
+      const peer = saved.pulls.find(candidate=>{
+        if (candidate === pull || !String(candidate?.id || candidate?.wish_id || '').trim()) return false;
+        if (Core.normalizeTime(candidate.time || candidate.date) !== pullTime) return false;
+        return Core.normalizeName(candidate.name || candidate.item_name) === nameKey ||
+          Boolean(sourceKey(pull) && sourceKey(pull) === sourceKey(candidate));
+      });
+      const peerItemIdRaw = String(peer?.itemId || peer?.item_id || peer?.raw?.item_id || '').trim();
+      const peerItemId = /^\d+$/.test(peerItemIdRaw) && !/^0+$/.test(peerItemIdRaw) ? peerItemIdRaw : '';
       const mappedItemId = String(
         lookups.itemIds?.[lookupName] ||
         lookups.itemIds?.[resolvedName] ||
@@ -1476,16 +1485,20 @@
         itemIdByAssetName.get(lookupName) ||
         itemIdByAssetName.get(catalogName) ||
         gameItemIdByPaimonKey.get(Core.normalizeName(metadata.key || storedKey || '')) ||
+        peerItemId ||
         ''
       ).trim();
       const itemId = currentItemId || mappedItemId;
       const asset = lookups.itemAssets?.[itemId] || wishItemAssets[itemId] || {};
-      const rarityRaw = metadata.rarity ?? asset.rarity ?? pull.rarity;
+      const peerAsset = peerItemId ? (lookups.itemAssets?.[peerItemId] || wishItemAssets[peerItemId] || {}) : {};
+      const rarityRaw = metadata.rarity ?? asset.rarity ?? peerAsset.rarity ?? peer?.rarity ?? pull.rarity;
       const rarity = rarityRaw == null || rarityRaw === '' ? null : Number(rarityRaw);
-      const resolvedKind = metadata.kind || (asset.kind === 'character' || asset.kind === 'weapon' ? asset.kind : '');
+      const resolvedKind = metadata.kind ||
+        (asset.kind === 'character' || asset.kind === 'weapon' ? asset.kind : '') ||
+        (peer?.itemType === 'character' || peer?.itemType === 'weapon' ? peer.itemType : '');
       const next = {
         ...pull,
-        ...(storedKey || metadata.key ? {sourceItemKey:storedKey || metadata.key} : {}),
+        ...(storedKey || metadata.key || sourceKey(peer) ? {sourceItemKey:storedKey || metadata.key || sourceKey(peer)} : {}),
         name:resolvedName || pull.name,
         itemType:resolvedKind || pull.itemType,
         itemId:itemId || pull.itemId || '',
