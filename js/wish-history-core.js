@@ -714,20 +714,26 @@
       // Paimon.moe stores the calculated pity on each exported wish. Keep that
       // value for 5-star drops when a local/API merge has incomplete rows; a
       // counter rebuilt from a partial history can otherwise exceed hard pity.
-      pull.pity5 = pull.rarity === 5 && hasAuthoritativePaimonPity
+      let calculatedPity5 = pull.rarity === 5 && hasAuthoritativePaimonPity
         ? suppliedPaimonPity : counter.since5;
+      const beyondHardPity = pull.rarity === 5 &&
+        calculatedPity5 > aggregate.hardPity;
+      if (beyondHardPity) calculatedPity5 = null;
+      pull.pity5 = calculatedPity5;
       pull.pity4 = counter.since4;
-      pull.pity5Partial = !counter.hasFiveAnchor && !hasAuthoritativePaimonPity;
+      pull.pity5Partial = (!counter.hasFiveAnchor && !hasAuthoritativePaimonPity) || beyondHardPity;
       pull.pity4Partial = !counter.hasFourAnchor;
       aggregate.pulls++;
 
       if (pull.rarity === 5) {
         aggregate.five++;
-        if (!pull.pity5Partial) aggregate.fivePitySamples.push(pull.pity5);
-        aggregate.bestFivePity = aggregate.bestFivePity == null
-          ? pull.pity5 : Math.min(aggregate.bestFivePity,pull.pity5);
-        aggregate.worstFivePity = aggregate.worstFivePity == null
-          ? pull.pity5 : Math.max(aggregate.worstFivePity,pull.pity5);
+        if (!pull.pity5Partial && Number.isFinite(pull.pity5)) {
+          aggregate.fivePitySamples.push(pull.pity5);
+          aggregate.bestFivePity = aggregate.bestFivePity == null
+            ? pull.pity5 : Math.min(aggregate.bestFivePity,pull.pity5);
+          aggregate.worstFivePity = aggregate.worstFivePity == null
+            ? pull.pity5 : Math.max(aggregate.worstFivePity,pull.pity5);
+        }
         pull.featuredStatus = featuredStatus(pull,archive);
         if (pull.featuredStatus === 'featured') { aggregate.featured++; featured++; }
         if (pull.featuredStatus === 'off-banner') { aggregate.offBanner++; offBanner++; }
