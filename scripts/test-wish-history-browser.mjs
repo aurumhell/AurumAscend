@@ -327,13 +327,15 @@ try {
   await page.locator('#file-input').setInputFiles({
     name:'uigf-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(uigf))
   });
-  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7');
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7' &&
+    document.querySelector('#import-message')?.textContent.includes('uigf-backup.json'));
   assert.equal(await page.locator('#stat-total').textContent(),'7');
   await page.locator('#wish-tab-import').click();
   await page.locator('#file-input').setInputFiles({
     name:'uigf-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(uigf))
   });
-  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7');
+  await page.waitForFunction(()=>document.querySelector('#stat-total')?.textContent === '7' &&
+    document.querySelector('#import-message')?.textContent.includes('Добавлено 0 новых записей'));
   await page.locator('#wish-tab-pulls').click();
 
   // A second local save snapshot (for example imported from another browser) must
