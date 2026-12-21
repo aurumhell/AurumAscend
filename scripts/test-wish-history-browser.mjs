@@ -125,6 +125,12 @@ try {
     rarity: 5,
     weapon: weapons.claymore,
   },
+  danica: {
+    id: 'danica',
+    name: 'Danica',
+    rarity: 5,
+    weapon: weapons.sword,
+  },
 };`
       });
     }
@@ -144,13 +150,17 @@ try {
     if (url.hostname === 'api.uigf.org' && url.pathname.endsWith('/en.json')) {
       return route.fulfill({
         status:200,contentType:'application/json',
-        body:JSON.stringify({items:{anastasya:{id:'10000149'}}})
+        body:JSON.stringify({items:{
+          anastasya:{id:'10000149'},danica:{id:'10000147'},mavuika:{id:'10000106'}
+        }})
       });
     }
     if (url.hostname === 'api.uigf.org' && url.pathname.endsWith('/ru.json')) {
       return route.fulfill({
         status:200,contentType:'application/json',
-        body:JSON.stringify({items:{'Анастасия':{id:'10000149'}}})
+        body:JSON.stringify({items:{
+          'Анастасия':{id:'10000149'},'Даника':{id:'10000147'},'Мавуика':{id:'10000106'}
+        }})
       });
     }
     if (url.hostname === 'enka.network' && url.pathname.startsWith('/ui/')) {
@@ -423,10 +433,10 @@ try {
         const record=request.result;
         record.pulls.push({
           id:'',uid,gachaType:'301',poolType:'character',banner:'Молитва события персонажа',
-          time:'2026-12-16 10:02:00',name:'Danica',itemType:'character',rarity:5,
-          itemId:'10000147',sourceItemKey:'danica',pity:'15',
+          time:'2026-12-16 10:02:00',name:'Danica',itemType:'character',rarity:null,
+          itemId:'',sourceItemKey:'danica',pity:'15',
           raw:{uid,gacha_type:'301',time:'2026-12-16 10:02:00',name:'Danica',
-            item_type:'Character',rank_type:'5',item_id:'10000147',source_item_key:'danica',pity:'15'}
+            item_type:'Character',rank_type:'',item_id:'',source_item_key:'danica',pity:'15'}
         });
         store.put(record);
       };
