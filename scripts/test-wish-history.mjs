@@ -443,6 +443,17 @@ assert.equal(mergedSnapshots[0].id,'',
   'A helper wish_id must not be promoted into the official HoYoverse id field.');
 assert.equal(mergedSnapshots[0].wish_id,'legacy-paimon-row',
   'The Paimon helper ID must remain available for idempotent imports.');
+const formerlyPromotedHelper = {
+  id:'legacy-paimon-row',wish_id:'legacy-paimon-row',uid:'700000001',
+  gachaType:'301',time:'2026-12-16 10:12:00',name:'Mavuika',
+  sourceItemKey:'mavuika',itemId:'10000106',rarity:5,pity:'67',
+  raw:{uid:'700000001',gacha_type:'301',time:'2026-12-16 10:12:00',
+    name:'Mavuika',rank_type:'5',item_id:'10000106',pity:'67',source_item_key:'mavuika'}
+};
+assert.equal(Core.officialRecordId(formerlyPromotedHelper),'',
+  'A non-numeric Paimon helper key already copied into id must still be recognized as non-official.');
+assert.equal(Core.officialRecordId({...formerlyPromotedHelper,id:'555300',raw:{...formerlyPromotedHelper.raw,id:'555300'}}),'555300',
+  'A real numeric HoYoverse record ID must remain official even when Paimon metadata is present.');
 
 
 const legacyWithoutPaimonMarker = Core.normalizeRows([{
