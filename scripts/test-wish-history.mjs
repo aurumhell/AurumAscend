@@ -388,6 +388,31 @@ assert.equal(repairedLegacyBannerTwo[0].gachaType,'400',
 assert.equal(repairedLegacyBannerTwo[0].id,'555000',
   'The repaired merged wish must retain its HoYoverse record ID.');
 
+// IndexedDB performs a merge against the old stored snapshot as well. If the
+// old Paimon row has no item ID, a second merge pass must now reconcile it via
+// the shared Paimon source key copied onto the enriched HoYoverse row.
+const oldPaimonWithoutItemId = Core.normalizeRows([{
+  uid:'700000001',gacha_type:'301',time:'2026-12-16 10:09:00',
+  name:'Neuvillette',item_type:'Character',rank_type:'',item_id:'',
+  source_item_key:'neuvillette',pity:'12'
+}],'700000001').pulls;
+const enrichedHoyoRecord = {
+  ...hoyoBannerTwo[0],
+  sourceItemKey:'neuvillette'
+};
+const firstIndexedDbMerge = Core.mergeRows(
+  hoyoBannerTwo.concat(oldPaimonWithoutItemId),
+  [enrichedHoyoRecord],
+  '700000001'
+);
+assert.equal(firstIndexedDbMerge.length,2,
+  'The first atomic database merge keeps the old ID-less Paimon row until its metadata has been enriched.');
+const secondIndexedDbMerge = Core.mergeRows([],firstIndexedDbMerge,'700000001');
+assert.equal(secondIndexedDbMerge.length,1,
+  'The second merge pass must reconcile the old row once its shared Paimon source key is available.');
+assert.equal(secondIndexedDbMerge[0].id,'555000');
+assert.equal(secondIndexedDbMerge[0].pity,'12');
+
 const legacySameSecondPaimon = Core.normalizeRows([
   {uid:'700000001',gacha_type:'301',time:'2026-12-16 10:11:00',
    name:'Mavuika',item_type:'Character',rank_type:'5',item_id:'10000106',
