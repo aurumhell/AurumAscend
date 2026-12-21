@@ -266,6 +266,35 @@ const existingPaimonMatch = [{
   time:'2026-12-16 10:00:00', name:'Furina',
   item_type:'Character', rank_type:'5', item_id:'10000089'
 }];
+
+const normalizedPaimonRows = Core.normalizeRows(paimonAccount.rows,'700000001');
+assert.equal(normalizedPaimonRows.pulls.length,4);
+assert.equal(normalizedPaimonRows.pulls[0].pity,'75',
+  'The normalizer must retain Paimon pity metadata because it distinguishes two same-second pulls.');
+const mergedAfterRealImportPath = Core.mergeRows(existingPaimonMatch,normalizedPaimonRows.pulls,'700000001');
+assert.equal(mergedAfterRealImportPath.length,4,
+  'The actual import pipeline (Paimon conversion followed by row normalization) must retain distinct same-second pulls.');
+assert.deepEqual(
+  mergedAfterRealImportPath.filter(row=>row.name==='Furina').map(row=>row.pity).sort(),
+  ['74','75'],
+  'Both same-second Furina pulls must preserve their distinct pity positions.'
+);
+const enrichedThenApiRefresh = Core.mergeRows(mergedAfterRealImportPath,[
+  {id:'900001',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:00:00',
+   name:'Furina',item_type:'Character',rank_type:'5',item_id:'10000089',pity:''}
+],'700000001');
+assert.deepEqual(
+  enrichedThenApiRefresh.filter(row=>row.name==='Furina').map(row=>row.pity).sort(),
+  ['74','75'],
+  'A later source without pity metadata must not erase the existing pity positions.'
+);
+const noUidImport = Core.mergeRows([],[
+  {gacha_type:'301',time:'2026-12-16 10:00:00',name:'Furina',rank_type:'5'},
+  {gacha_type:'301',time:'2026-12-16 10:00:00',name:'Furina',rank_type:'5'}
+],'');
+assert.equal(noUidImport.length,1,
+  'Re-importing the same UID-less CSV/Excel row must be idempotent inside the unscoped profile.');
+
 const mergedPaimon = Core.mergeRows(existingPaimonMatch,paimonAccount.rows,'700000001');
 assert.equal(mergedPaimon.length,4,'Paimon entries without record IDs should deduplicate against an existing API wish with the same UID, type, time and name.');
 assert.equal(mergedPaimon.find(row=>row.name==='Furina').id,'900001','The existing API record ID should be retained when merging a Paimon record.');
