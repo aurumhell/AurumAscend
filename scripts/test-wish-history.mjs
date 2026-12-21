@@ -43,6 +43,16 @@ assert.equal(Core.gachaType({gachaType:'400',gacha_type:'301'}),'400',
   'The canonical normalized camelCase banner code must override a stale imported snake_case alias.');
 assert.equal(Core.poolType('302'),'weapon');
 
+const legacyDanicaSlot = Core.normalizeRows([{
+  id:'777001',uid:'700000001',gacha_type:'301',time:'2026-12-16 10:02:00',
+  name:'Danica',item_type:'Character',rank_type:'5',item_id:'10000147'
+}],'700000001').pulls;
+Core.reclassifyFeaturedEventCharacters(legacyDanicaSlot,archive);
+assert.equal(legacyDanicaSlot[0].gachaType,'400',
+  'The dated banner archive must restore Danica to the second simultaneous character banner.');
+assert.equal(legacyDanicaSlot[0].gacha_type,'400',
+  'Archive-based slot repair must synchronize canonical and snake_case banner fields.');
+
 const summary = Core.summarize(rows,archive);
 assert.equal(summary.total,6);
 assert.equal(summary.five,3);
