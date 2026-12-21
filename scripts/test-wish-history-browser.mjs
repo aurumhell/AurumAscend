@@ -473,7 +473,8 @@ try {
         String(row.itemId||row.item_id||'')==='10000147'
       ).map(row=>({
         id:row.id,gachaType:row.gachaType||row.gacha_type,itemId:row.itemId||row.item_id,
-        name:row.name,sourceItemKey:row.sourceItemKey,pity:row.pity,rarity:row.rarity,
+        uid:row.uid,time:row.time,date:row.date,name:row.name,
+        sourceItemKey:row.sourceItemKey,pity:row.pity,rarity:row.rarity,
         itemType:row.itemType,raw:row.raw
       }))
     };
