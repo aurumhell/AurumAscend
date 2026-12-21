@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T12:05:48Z",
+  "generatedAt": "2026-12-21T12:06:22Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -65,13 +65,13 @@
       "timezoneDependent": true,
       "sources": [
         {
-          "name": "HoYoLAB — официальное объявление",
-          "url": "https://www.hoyolab.com/article/47788213",
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47811355",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47811355",
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47788213",
           "kind": "official"
         }
       ],
@@ -169,13 +169,13 @@
       "timezoneDependent": false,
       "sources": [
         {
-          "name": "HoYoLAB — официальные объявления",
-          "url": "https://www.hoyolab.com/official/2/notices",
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47893012",
           "kind": "official"
         },
         {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47893012",
+          "name": "HoYoLAB — официальные объявления",
+          "url": "https://www.hoyolab.com/official/2/notices",
           "kind": "official"
         }
       ],
