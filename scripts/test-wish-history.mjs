@@ -374,8 +374,8 @@ const hardPityRegression = Core.summarize([
 ]);
 assert.equal(hardPityRegression.five,2,
   'Paimon catalog rarity must ensure both 5-star pulls reset the character pity counter.');
-assert.equal(hardPityRegression.pulls.at(-1).pity5,90,
-  'Correct Paimon rarity metadata must prevent a false 91+ pity interval.');
+assert.equal(hardPityRegression.pulls.at(-1).pity5,1,
+  'The second 5-star must reset pity to one after the first 5-star anchor.');
 assert.ok(hardPityRegression.pulls.every(pull=>pull.pity5 == null || pull.pity5 <= 90),
   'No correctly imported limited character-pool pity value may exceed the 90-pull hard pity.');
 assert.equal(paimonAccount.rows[3].gacha_type,'302');
