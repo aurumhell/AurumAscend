@@ -186,6 +186,14 @@
     const characters = dictionaries.characters || {};
     const weapons = dictionaries.weapons || {};
     const itemIds = dictionaries.itemIds || {};
+    const assetIdsByName = new Map();
+    const assetIdsByKey = new Map();
+    for (const [assetId,asset] of Object.entries(dictionaries.itemAssets || {})) {
+      if (asset?.name) assetIdsByName.set(normalizeName(asset.name),assetId);
+      const image = String(asset?.image || '');
+      const iconMatch = image.match(/UI_AvatarIcon_([^/?#]+?)(?:\.[a-z0-9]+)?(?:[?#]|$)/i);
+      if (iconMatch?.[1]) assetIdsByKey.set(normalizeName(iconMatch[1]),assetId);
+    }
     const rows = [];
     let skipped = 0;
 
@@ -204,6 +212,9 @@
           pull.item_id || pull.itemId ||
           itemIds[normalizedItemName] ||
           itemIds[rawName] ||
+          assetIdsByName.get(normalizedItemName) ||
+          assetIdsByName.get(normalizeName(rawName)) ||
+          assetIdsByKey.get(normalizeName(itemKey)) ||
           ''
         );
         const asset = dictionaries.itemAssets?.[itemId] || {};
