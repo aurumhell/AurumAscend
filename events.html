@@ -22,7 +22,6 @@
 
   <main class="events-shell" id="main-content">
     <section class="events-hero">
-      <p class="eyebrow" data-copy="eyebrow">AURUMASCEND · КАЛЕНДАРЬ ТЕЙВАТА</p>
       <div class="events-hero-row">
         <div>
           <h1 data-copy="title">Календарь событий</h1>
@@ -39,7 +38,6 @@
     <section class="events-report" aria-labelledby="daily-report-title">
       <div class="events-section-heading">
         <div>
-          <p class="eyebrow" data-copy="dailyEyebrow">СВОДКА НА СЕГОДНЯ</p>
           <h2 id="daily-report-title" data-copy="dailyTitle">Что происходит в Тейвате</h2>
         </div>
         <span class="events-local-time" id="local-timezone"></span>
@@ -52,7 +50,6 @@
     <section class="events-calendar-section" aria-labelledby="calendar-section-title">
       <div class="events-section-heading">
         <div>
-          <p class="eyebrow" data-copy="calendarEyebrow">РАСПИСАНИЕ</p>
           <h2 id="calendar-section-title" data-copy="calendarTitle">Все активности</h2>
         </div>
         <span class="events-total" id="calendar-total"></span>
@@ -68,6 +65,7 @@
         <button type="button" data-filter="challenge" aria-pressed="false" data-copy="filterChallenges">Испытания</button>
         <button type="button" data-filter="news" aria-pressed="false" data-copy="filterNews">Объявления</button>
       </div>
+      <p class="events-local-time" data-copy="asiaServer">Для региональных событий указано расписание сервера Азия, переведённое в местное время.</p>
       <div class="events-grid" id="calendar-grid" aria-live="polite">
         <article class="events-empty"><span class="events-empty-mark">✦</span><h3 data-copy="loadingTitle">Получаем данные Тейвата</h3><p data-copy="loadingBody">Календарь загружается. Это может занять несколько секунд.</p></article>
       </div>

@@ -4,7 +4,7 @@ const API='https://genshin-api.deve.sh';
 const ALT='https://genshin.jmp.blue';
 const GAME_DATA='https://raw.githubusercontent.com/theBowja/genshin-db/main/src/data/';
 const RAW='https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/';
-const TREE='https://api.github.com/repos/Genshin-Impact-Helper-Team/genshin-builds/git/trees/main?recursive=1';
+const GUIDE_REPOSITORY='https://github.com/Genshin-Impact-Helper-Team/genshin-builds';
 const params=new URLSearchParams(location.search);
 const key=(params.get('name')||'').toLowerCase();
 const TRAVELER_ELEMENTS=['Anemo','Cryo','Dendro','Electro','Geo','Hydro','Pyro'];
@@ -80,7 +80,9 @@ const ui={
 };
 let lang='ru';
 try{lang=localStorage.getItem('aurumascend-language')==='en'?'en':'ru';}catch{}
-let character=null,activeTab='overview',buildRoot='',buildRoles=[],dict={},treePaths=[],editorialRole='';
+let character=null,activeTab='overview',buildRoles=[],dict={},editorialRole='',communityRole='',buildLibrary='community';
+let catalogPromise=null,buildLoadToken=0,travelerRequestToken=0;
+const loadCatalog=()=>catalogPromise??=(window.GenshinSupabase?.getCharacterCatalog()||Promise.resolve(null)).catch(()=>null);
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const t=k=>ui[lang][k]||ui.ru[k]||k;
@@ -123,7 +125,7 @@ const elementMap={Pyro:'elementPyro',Hydro:'elementHydro',Electro:'elementElectr
 const weaponMap={Sword:'weaponSword',Claymore:'weaponClaymore',Polearm:'weaponPolearm',Bow:'weaponBow',Catalyst:'weaponCatalyst'};
 function imageTag(urls,alt='',className=''){
  const list=[...new Set((Array.isArray(urls)?urls:[urls]).filter(x=>typeof x==='string'&&x.trim()))];
- if(!list.length)return '<span class="detail-icon-fallback">✦</span>';
+ if(!list.length)return '<span class="detail-icon-fallback" aria-hidden="true">✦</span>';
  const first=list.shift();
  return '<img class="'+esc(className)+'" src="'+esc(first)+'" data-fallback="'+esc(list.join('|'))+'" alt="'+esc(alt)+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){const next=this.dataset.fallback.split(\'|\');this.src=next.shift();this.dataset.fallback=next.join(\'|\')}else{this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'detail-icon-fallback\',textContent:\'✦\'}))}">';
 }
@@ -305,7 +307,7 @@ function renderHero(){
   '<div class="character-detail-art">'+imageTag(img,character.name,'character-detail-main-image')+'</div>'+
   '<div class="character-detail-copy"><p class="eyebrow">'+t('profile')+' · '+esc(nation)+'</p>'+
   '<div class="detail-stars">'+rarity+'</div><h1>'+esc(character.name)+'</h1>'+
-  '<p class="character-detail-subtitle">'+esc(character.title||'')+'</p>'+travelerControl+
+  (character.title?'<p class="character-detail-subtitle">'+esc(character.title)+'</p>':'')+travelerControl+
   '<div class="character-detail-tags"><span>'+esc(element)+'</span><span>'+esc(weapon)+'</span><span>'+esc(nation)+'</span><span>'+esc(character.rarity||4)+'★</span></div>'+
   '<p>'+esc(character.description||'')+'</p>'+
   '<div class="character-detail-hero-actions"><a class="directory-primary-link" href="#character-detail-content">'+t('openBuild')+'</a></div></div>';
@@ -383,13 +385,15 @@ function itemAssetUrl(kind,id){
 }
 async function itemImage(kind,id){
  const key=normalizeAssetKey(id);
- const artifactFallback=kind==='artifacts'&&!PSEUDO_ARTIFACTS.has(key)?ALT+'/artifacts/'+encodeURIComponent(id)+'/flower':'';
+ if(kind==='artifacts'&&PSEUDO_ARTIFACTS.has(key))return {images:[],rarity:0};
+ const assetKey=(kind==='weapons'?WEAPON_ASSET_ALIASES[key]:ARTIFACT_ASSET_ALIASES[key])||key;
+ const artifactFallback=kind==='artifacts'?ALT+'/artifacts/'+encodeURIComponent(assetKey)+'/flower':'';
  const weaponKey=key;
  const registeredWeapon=kind==='weapons'?(detailAssetCatalog.weapons?.[id]?.icon||detailAssetCatalog.weapons?.[id]?.['ascended-icon']||detailAssetCatalog.weapons?.[id]?.artwork||detailAssetCatalog.weapons?.[weaponKey]?.icon||detailAssetCatalog.weapons?.[weaponKey]?.['ascended-icon']||detailAssetCatalog.weapons?.[weaponKey]?.artwork||''):'';
  const guideImage=itemAssetUrl(kind,id);
  try{
   const path=kind==='artifacts'?'artifacts':kind;
-  const data=await get(API+'/'+path+'/'+encodeURIComponent(id));
+  const data=await get(API+'/'+path+'/'+encodeURIComponent(assetKey));
   const image=typeof data.img==='string'?data.img:(data.img?.icon||data.img?.icon_big||data.img?.['icon-big']||data.img?.icon_url||data.img?.image||data.img?.card||data.img?.portrait||data.flower||data.images?.flower||data.pieces?.flower?.img||data.pieces?.flower?.image||'');
   return {images:[registeredWeapon,guideImage,image,artifactFallback].filter(Boolean),rarity:Number(data.rarity||data.stars||data.rarity_stars||data.max_rarity)||0};
  }catch{return {images:[registeredWeapon,guideImage,artifactFallback].filter(Boolean),rarity:0};}
@@ -402,20 +406,6 @@ function weaponRarity(item,id){
 function weaponStars(rarity){
  const value=Math.max(0,Math.min(5,Number(rarity)||0));
  return value?'<small class="detail-weapon-stars" aria-label="'+value+'★">'+('★'.repeat(value))+'</small>':'';
-}
-function topWeaponGroups(groups,limit=5){
- let remaining=limit;const result=[];
- for(const group of groups||[]){
-  const subGroups=Array.isArray(group.groups)?group.groups:[group],kept=[];
-  for(const sub of subGroups){
-   if(remaining<=0)break;
-   const items=(sub.items||[]).slice(0,remaining);
-   if(items.length){kept.push({...sub,items});remaining-=items.length;}
-  }
-  if(kept.length)result.push(Array.isArray(group.groups)?{...group,groups:kept}:{...group,items:kept[0].items});
-  if(remaining<=0)break;
- }
- return result;
 }
 // relativeDamagePercent is the signed damage delta versus relativeDamageReference.
 // Both the recommended weapon refinement and referenceRefinement must be explicit (R1-R5).
@@ -450,7 +440,6 @@ function weaponComparisonNote(items){
 function renderRankedItems(groups,kind){
  if(!groups?.length)return '<p class="detail-muted">'+t('noList')+'</p>';
  const weaponItems=kind==='weapons'?groups.flatMap(group=>(Array.isArray(group.groups)?group.groups:[group]).flatMap(sub=>sub.items||[])):[];
- if(kind==='weapons')groups=topWeaponGroups(groups,5);
  const comparisonNote=kind==='weapons'?weaponComparisonNote(weaponItems):'';
  return comparisonNote+'<div class="detail-ranked-list">'+groups.map((group,i)=>{
   const subGroups=Array.isArray(group.groups)?group.groups:[group];
@@ -474,8 +463,9 @@ async function hydrateItemImages(root=content){
  await Promise.all(nodes.map(async node=>{
   const localImage=node.dataset.localImage||'';
   const details=await itemImage(node.dataset.itemKind,node.dataset.itemId);
+  if(!node.isConnected)return;
   const candidates=[localImage,...(details.images||[details.image||''])].filter(Boolean);
-  if(candidates.length)node.innerHTML=imageTag(candidates,node.dataset.itemId);
+  if(candidates.length)node.innerHTML=imageTag(candidates,'');
   if(node.dataset.itemKind==='weapons'){
    const rarity=details.rarity||Number(node.dataset.rarity)||0;
    if(rarity){
@@ -507,7 +497,8 @@ function editorialAssetKey(item,kind){
  return item.key||extra?.key||dictionaryAssetKey(category,raw)||normalizeAssetKey(raw);
 }
 function rankNames(items,kind='weapons'){
- const list=kind==='weapons'?(items||[]).slice(0,5):(items||[]);
+ const list=items||[];
+ if(!list.length)return '<p class="detail-muted">'+t('noList')+'</p>';
  const comparisonNote=kind==='weapons'?weaponComparisonNote(list):'';
  return comparisonNote+'<div class="detail-ranked-list">'+list.map(item=>{
   const name=locale(item,'name')||item.name||item.nameEn||'';
@@ -536,24 +527,64 @@ function translatedEditorialRole(slug,role){
  }
  return result;
 }
-function renderGuideReferencePanel(){
+function renderGuideReferencePanel(role=null){
  const modes=character?.buildGuideReferences?.buildModes||[];
  const labels=modes.map(mode=>lang==='en'?(mode.en||mode.id):(mode.ru||mode.id)).filter(Boolean);
+ const isEn=lang==='en';
  const checkedAt=character?.buildSourceCheckedAt||'';
- const checkedLabel=checkedAt?new Intl.DateTimeFormat(lang==='en'?'en-GB':'ru-RU').format(new Date(checkedAt+'T12:00:00Z')):'';
  const details=[];
- if(labels.length)details.push('<p class="detail-build-note"><b>'+(lang==='en'?'Separate build paths: ':'Отдельные варианты экипировки: ')+'</b>'+labels.map(esc).join(' · ')+'</p>');
- if(checkedLabel)details.push('<p class="detail-build-note">'+(lang==='en'?'Build data review date: ':'Актуальность билд-базы проверена: ')+esc(checkedLabel)+'</p>');
- if(!details.length)return '';
- return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel">'+details.join('')+'</section>';
+ if(labels.length)details.push('<p class="detail-build-note"><b>'+(isEn?'Separate build paths: ':'Отдельные варианты экипировки: ')+'</b>'+labels.map(esc).join(' · ')+'</p>');
+ if(role && checkedAt){
+  const checkedLabel=new Intl.DateTimeFormat(isEn?'en-GB':'ru-RU').format(new Date(checkedAt+'T12:00:00Z'));
+  details.push('<p class="detail-build-note">'+(isEn?'Source catalogue checked: ':'Каталог источника проверен: ')+esc(checkedLabel)+'</p>');
+ }
+ const external=character?.buildGuideReferences?.sources||[];
+ const selectedSource=role
+  ? [{name:'Genshin Impact Helper Team',url:GUIDE_REPOSITORY+'/tree/'+role.revision+'/'+role.path,noteRu:'Файлы выбранной сборки',noteEn:'Files for this build'}]
+  : (window.AURUM_EDITORIAL_BUILDS?.[key]?.sources||[]);
+ const seen=new Set();
+ const sources=[...selectedSource,...external].filter(source=>{
+  if(!/^https:\/\//i.test(source.url||''))return false;
+  const page=source.url.split('#')[0];
+  if(seen.has(page))return false;
+  seen.add(page);
+  return true;
+ });
+ const links=sources.map(source=>{
+  const label=(isEn?source.nameEn:source.nameRu)||source.name;
+  const note=(isEn?source.noteEn:source.noteRu)||
+   (source.versionPolicy?(isEn?'Check the version in the guide':'Сверьте версию на странице гайда'):'');
+  return '<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(label)+'</b>'+
+   (note?'<small>'+esc(note)+'</small>':'')+'</a>';
+ }).join('');
+ if(!links&&!details.length)return '';
+ return '<section class="detail-build-sources detail-build-panel-wide detail-guide-reference-panel"><h3>'+
+  (isEn?'Build sources':'Источники сборок')+'</h3>'+details.join('')+(links?'<div>'+links+'</div>':'')+'</section>';
+}
+function renderBuildLibrarySwitch(){
+ if(!buildRoles.length||!editorialRoles().length)return '';
+ const options=lang==='en'?{community:'Community guides',editorial:'AurumAscend guides'}:{community:'Гайды сообщества',editorial:'Гайды AurumAscend'};
+ return '<div class="detail-role-tabs detail-build-libraries" role="group" aria-label="'+
+  (lang==='en'?'Build source':'Источник сборки')+'">'+
+  Object.entries(options).map(([id,label])=>'<button type="button" class="detail-role-tab '+(buildLibrary===id?'is-active':'')+
+   '" data-build-library="'+id+'" aria-pressed="'+(buildLibrary===id)+'">'+label+'</button>').join('')+'</div>';
+}
+function versionText(version){
+ return version ? 'v'+version : (lang==='en'?'Version unconfirmed':'Версия не подтверждена');
+}
+function versionNotice(version){
+ if(version==='7.3')return '';
+ return '<p class="detail-build-note">'+(lang==='en'
+  ? 'Applicability to Version 7.3 is unconfirmed.'
+  : 'Актуальность для версии 7.3 не подтверждена.')+'</p>';
 }
 function renderEditorialBuild(){
- const person=window.AURUM_EDITORIAL_BUILDS[key];
  const roles=editorialRoles();
  if(!roles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>'+renderGuideReferencePanel();return;}
  if(!roles.some(x=>x.slug===editorialRole))editorialRole=roles[0].slug;
  const selected=roles.find(x=>x.slug===editorialRole);
  const role=translatedEditorialRole(selected.slug,selected.role);
+ const editorialVersion=['anastasya','danica'].includes(key)?'7.3':null;
  const roleButtons=roles.map(x=>{const translated=lang==='en'?window.AURUM_EDITORIAL_BUILDS_EN?.[key]?.roles?.[x.slug]:null;return '<button class="detail-role-tab '+(x.slug===editorialRole?'is-active':'')+'" data-editorial-role="'+esc(x.slug)+'">'+esc(translated?.label||locale(x.role,'label')||x.role.label||titleCase(x.slug))+'</button>';}).join('');
  const statRows=(locale(role,'mainStats')||role.mainStats||[]).map(s=>'<div class="detail-stat-row"><b>'+esc(String(s).split(':')[0])+'</b><span>'+esc(String(s).includes(':')?String(s).slice(String(s).indexOf(':')+1).trim():s)+'</span></div>').join('');
  const subs=(locale(role,'substats')||role.substats||[]).map((s,i)=>'<li><b>'+(i+1)+'.</b> '+esc(s)+'</li>').join('');
@@ -561,11 +592,10 @@ function renderEditorialBuild(){
  const rotation=(locale(role,'rotation')||role.rotation||[]).map((s,i)=>'<li><b>'+(i+1)+'.</b> '+esc(s)+'</li>').join('');
  const teams=role.teams||[];
  const teamHtml=teams.length?'<section class="detail-build-panel detail-build-panel-wide detail-build-team-panel"><h3>'+t('teamsTitle')+'</h3>'+renderTeamCards(teams)+'</section>':'';
- const sourcesHtml='';
  content.innerHTML=
   '<div class="detail-section-heading"><div><p class="eyebrow">'+t('buildEyebrow')+'</p><h2>'+t('buildTitle')+'</h2><p>'+t('buildCopy')+'</p></div></div>'+
-  '<div class="detail-role-tabs">'+roleButtons+'</div>'+
-  '<div class="detail-build-summary"><span class="detail-version-tag">'+t('buildData')+'</span><h3>'+esc(locale(role,'subtitle')||role.subtitle||'')+'</h3><p class="detail-build-note">'+esc(locale(role,'intro')||role.intro||'')+'</p></div>'+
+  renderBuildLibrarySwitch()+'<div class="detail-role-tabs">'+roleButtons+'</div>'+
+  '<div class="detail-build-summary"><span class="detail-version-tag">'+esc(versionText(editorialVersion))+'</span><h3>'+esc(locale(role,'subtitle')||role.subtitle||'')+'</h3><p class="detail-build-note">'+esc(locale(role,'intro')||role.intro||'')+'</p>'+versionNotice(editorialVersion)+'</div>'+
   '<div class="detail-build-columns">'+
    '<section class="detail-build-panel"><h3>'+t('weapon')+'</h3>'+rankNames(weapons,'weapons')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('artifacts')+'</h3>'+rankNames(artifacts,'artifacts')+'</section>'+
@@ -573,7 +603,7 @@ function renderEditorialBuild(){
    '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subs||'<li>'+t('noStat')+'</li>')+'</ol><p class="detail-build-note detail-build-targets">'+esc(locale(role,'targets')||role.targets||'')+'</p></section>'+
    '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><p class="detail-build-note">'+esc(locale(role,'talent')||role.talent||'')+'</p></section>'+
    '<section class="detail-build-panel"><h3>'+t('rotation')+'</h3><p class="detail-build-note">'+esc(locale(role,'usage')||role.usage||'')+'</p><ol class="detail-substat-list">'+rotation+'</ol></section>'+
-  '</div>'+teamHtml+sourcesHtml+renderGuideReferencePanel();
+  '</div>'+teamHtml+renderGuideReferencePanel();
  content.querySelectorAll('[data-editorial-role]').forEach(button=>button.addEventListener('click',()=>{
   editorialRole=button.dataset.editorialRole;renderEditorialBuild();
  }));
@@ -582,13 +612,26 @@ function renderEditorialBuild(){
 }
 function renderRemoteBuild(){
  if(!buildRoles.length){content.innerHTML='<div class="detail-empty-build"><h2>'+t('noBuild')+'</h2><p>'+t('noBuildCopy')+'</p></div>'+renderGuideReferencePanel();return;}
+ const first=Math.max(0,buildRoles.findIndex(role=>role.path===communityRole));
  content.innerHTML='<div class="detail-section-heading"><div><p class="eyebrow">'+t('buildEyebrow')+'</p><h2>'+t('buildTitle')+'</h2><p>'+t('buildCopy')+'</p></div></div>'+
-  '<div class="detail-role-tabs">'+buildRoles.map((r,i)=>'<button class="detail-role-tab '+(i===0?'is-active':'')+'" data-role-index="'+i+'"><span>'+esc(roleTitle(r))+'</span><small>v'+esc(r.updated||'—')+'</small></button>').join('')+'</div><div id="detail-build-role"></div>';
+  renderBuildLibrarySwitch()+
+  '<div class="detail-role-tabs">'+buildRoles.map((r,i)=>'<button type="button" class="detail-role-tab '+(i===first?'is-active':'')+'" aria-pressed="'+(i===first)+'" data-role-index="'+i+'"><span>'+esc(roleTitle(r))+'</span><small>'+esc(versionText(r.updated))+'</small></button>').join('')+'</div><div id="detail-build-role"></div>';
  const renderRole=async idx=>{
   const role=buildRoles[idx],host=$('#detail-build-role');
-  host.innerHTML='<p class="detail-muted">'+t('loading')+'</p>';
-  const [weapons,sets,main,subs,talents,notes]=await Promise.all(['weapons','artifacts-sets','artifacts-mainstats','artifacts-substats','talents','build-notes'].map(async file=>{try{return await get(RAW+role.path+file+'.json');}catch{return {};}}));
-  if(!host.isConnected)return;
+  communityRole=role.path;
+  host.innerHTML='<p class="detail-muted">'+t('loading')+'</p>'+renderGuideReferencePanel(role);
+  const responses=await Promise.allSettled(['weapons','artifacts-sets','artifacts-mainstats','artifacts-substats','talents'].map(file=>{
+   const directory=role.sharedSections.includes(file)?role.variantPath:role.path;
+   return get(role.base+directory+file+'.json');
+  }));
+  if(!host.isConnected||communityRole!==role.path)return;
+  const [weapons,sets,main,subs,talents]=responses.map(result=>result.status==='fulfilled'?result.value:{});
+  const notes=role.notes;
+  const allUnavailable=responses.every(result=>result.status==='rejected');
+  if(allUnavailable&&!notes.notes?.length&&!notes.tips?.length){
+   host.innerHTML='<p class="detail-muted">'+(lang==='en'?'Could not load this build. The source guide is available below.':'Не удалось загрузить сборку. Гайд доступен по ссылке ниже.')+'</p>'+renderGuideReferencePanel(role);
+   return;
+  }
   const weaponGroups=weapons.weapons||[],artifactGroups=sets.artifact_sets||[];
   const stat=main.main_stats||{};
   const statHtml=Object.entries(stat).map(([slot,items])=>{
@@ -611,30 +654,35 @@ function renderRemoteBuild(){
    const title=cleanNote(tip.title),body=cleanNote(tip.content);
    return '<article class="detail-tip-card"><h4>'+title+'</h4><p>'+body+'</p></article>';
   }).join('');
-  const remoteSourceHtml='';
   const buildExtras=(rankingNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('buildNotes')+'</h3>'+rankingNotes+'</section>':'')+
-   (tipsHtml?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('gameplayTips')+'</h3><div class="detail-tip-grid">'+tipsHtml+'</div></section>':'')+
-   (talentNotes?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('talents')+' · '+t('buildNotes')+'</h3>'+talentNotes+'</section>':'')+remoteSourceHtml;
-  host.innerHTML='<div class="detail-build-summary"><span class="detail-version-tag">'+t('updated')+': '+esc(role.updated||character.buildUpdated||'—')+'</span><h3>'+esc(roleTitle(role))+'</h3>'+(noteHtml?'<div class="detail-build-notes">'+noteHtml+'</div>':'')+'</div>'+
+   (tipsHtml?'<section class="detail-build-panel detail-build-panel-wide"><h3>'+t('gameplayTips')+'</h3><div class="detail-tip-grid">'+tipsHtml+'</div></section>':'');
+  host.innerHTML='<div class="detail-build-summary"><span class="detail-version-tag">'+esc(versionText(role.updated))+'</span><h3>'+esc(roleTitle(role))+'</h3>'+versionNotice(role.updated)+(noteHtml?'<div class="detail-build-notes">'+noteHtml+'</div>':'')+'</div>'+
    '<div class="detail-build-columns"><section class="detail-build-panel"><h3>'+t('weapon')+'</h3>'+renderRankedItems(weaponGroups,'weapons')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('artifacts')+'</h3>'+renderRankedItems(artifactGroups,'artifacts')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('mainStats')+'</h3>'+(statHtml||'<p class="detail-muted">'+t('noStat')+'</p>')+'</section>'+
    '<section class="detail-build-panel"><h3>'+t('substats')+'</h3><ol class="detail-substat-list">'+(subHtml||'<li>'+t('noStat')+'</li>')+'</ol></section>'+
    '<section class="detail-build-panel"><h3>'+t('talents')+'</h3><div class="detail-talent-list">'+(talentHtml||'<span class="detail-muted">'+t('noStat')+'</span>')+'</div>'+talentNotes+'</section>'+
-   buildExtras+'</div>'+renderGuideReferencePanel();
+   buildExtras+'</div>'+renderGuideReferencePanel(role);
   hydrateItemImages(host);
  };
  content.querySelectorAll('[data-role-index]').forEach(button=>button.addEventListener('click',()=>{
-  content.querySelectorAll('[data-role-index]').forEach(item=>item.classList.toggle('is-active',item===button));
+  content.querySelectorAll('[data-role-index]').forEach(item=>{
+   item.classList.toggle('is-active',item===button);
+   item.setAttribute('aria-pressed',String(item===button));
+  });
   renderRole(Number(button.dataset.roleIndex));
  }));
- renderRole(0);
+ renderRole(first);
 }
 function renderBuild(){
- if(buildRoles.length){renderRemoteBuild();return;}
- const editorial=window.AURUM_EDITORIAL_BUILDS?.[key];
- if(editorial){renderEditorialBuild();return;}
- renderRemoteBuild();
+ const hasEditorial=editorialRoles().length>0;
+ if(hasEditorial&&(buildLibrary==='editorial'||!buildRoles.length))renderEditorialBuild();
+ else renderRemoteBuild();
+ content.querySelectorAll('[data-build-library]').forEach(button=>button.addEventListener('click',()=>{
+  buildLibrary=button.dataset.buildLibrary;
+  renderBuild();
+  content.querySelector('[data-build-library][aria-pressed="true"]')?.focus();
+ }));
 }
 function titleForMember(member){
  if(typeof member==='object')return locale(member,'name')||member.name||member.nameEn||member.key||'';
@@ -680,13 +728,11 @@ function renderTeamCards(teams){
 const curatedTeams={
  fischl:[
   {name:'Аггравация',nameEn:'Aggravate',members:['fischl','nahida','kazuha','zhongli'],note:'Нахида поддерживает Дендро-ауру, Фишль стабильно вызывает Обострение, Кадзуха усиливает Электро-урон, Чжун Ли даёт защиту и снижает сопротивление.',noteEn:'Nahida maintains Dendro, Fischl triggers Aggravate, Kazuha buffs Electro damage and groups enemies, while Zhongli adds protection and resistance shred.'},
-  {name:'Тизер',nameEn:'Taser',members:['fischl','beidou','xingqiu','sucrose'],note:'Двойной Электро снижает требования к энергии; Сахароза выступает драйвером, Син Цю и Бэй Доу наносят урон вне поля.',noteEn:'Double Electro lowers Energy needs. Sucrose drives on-field while Xingqiu and Beidou deal off-field damage.'},
-  {name:'Бюджетный электро-отряд',nameEn:'Budget Electro team',budget:true,members:['fischl','beidou','xingqiu','sucrose'],note:'Все участники — 4★. Хороший вариант без обязательных лимитированных героев.',noteEn:'All four teammates are 4-star characters, making this a low-cost team without limited 5-stars.'}
+  {name:'Тизер',nameEn:'Taser',budget:true,members:['fischl','beidou','xingqiu','sucrose'],note:'Двойной Электро снижает требования к энергии; Сахароза выступает драйвером, Син Цю и Бэй Доу наносят урон вне поля.',noteEn:'Double Electro lowers Energy needs. Sucrose drives on-field while Xingqiu and Beidou deal off-field damage.'},
  ],
  xingqiu:[
-  {name:'Национальная команда',nameEn:'National team',members:['xingqiu','xiangling','bennett','sucrose'],note:'Син Цю обеспечивает Гидро для Паров, Сян Лин наносит урон из кармана, Беннет усиливает атаку и лечит, Сахароза помогает с реакциями.',noteEn:'Xingqiu enables Vaporize for Xiangling, Bennett buffs and heals, and Sucrose supports elemental reactions.'},
+  {name:'Национальная команда',nameEn:'National team',budget:true,members:['xingqiu','xiangling','bennett','sucrose'],note:'Син Цю обеспечивает Гидро для Паров, Сян Лин наносит урон из кармана, Беннет усиливает атаку и лечит, Сахароза помогает с реакциями.',noteEn:'Xingqiu enables Vaporize for Xiangling, Bennett buffs and heals, and Sucrose supports elemental reactions.'},
   {name:'Гиперцветение',nameEn:'Hyperbloom',members:['xingqiu','nahida','kuki-shinobu','dendro-traveler'],note:'Син Цю создаёт Дендро-ядра, Куки активирует Гиперцветение и лечит, Дендро-персонажи поддерживают реакцию.',noteEn:'Xingqiu creates Dendro Cores, Kuki triggers Hyperbloom and heals, while Dendro teammates maintain the reaction.'},
-  {name:'Доступная националка',nameEn:'Budget National team',budget:true,members:['xingqiu','xiangling','bennett','sucrose'],note:'Команда собрана из четырёхзвёздочных персонажей. Важно набрать достаточно восстановления энергии Син Цю и Сян Лин.',noteEn:'A four-star composition. Make sure Xingqiu and Xiangling have enough Energy Recharge.'}
  ],
  'kuki-shinobu':[
   {name:'Гиперцветение',nameEn:'Hyperbloom',members:['kuki-shinobu','nahida','xingqiu','alhaitham'],note:'Куки — Электро-триггер: собирай ей мастерство стихий и прокачивай уровень до 90. Нахида и Аль-Хайтам поддерживают Дендро, Син Цю создаёт ядра.',noteEn:'Kuki is the Electro trigger: build Elemental Mastery and level her to 90. Nahida and Alhaitham provide Dendro; Xingqiu creates cores.'},
@@ -695,8 +741,7 @@ const curatedTeams={
  ],
  sucrose:[
   {name:'Национальная команда',nameEn:'National team',members:['sucrose','xingqiu','xiangling','bennett'],note:'Сахароза играет на поле, рассеивает Гидро и Пиро, передаёт мастерство стихий и помогает Сян Лин активировать Пар.',noteEn:'Sucrose drives on-field, Swirls Hydro and Pyro, shares Elemental Mastery and helps Xiangling trigger Vaporize.'},
-  {name:'Тизер',nameEn:'Taser',members:['sucrose','xingqiu','fischl','beidou'],note:'Сахароза — драйвер атак Син Цю и Электро-урона; двойной Электро делает ротацию Бэй Доу комфортнее.',noteEn:'Sucrose drives Xingqiu’s coordinated attacks and Electro damage; double Electro improves Beidou’s Energy.'},
-  {name:'Бюджетный тизер',nameEn:'Budget Taser',budget:true,members:['sucrose','xingqiu','fischl','beidou'],note:'Все ключевые герои — 4★. Сахароза собирает противников и активирует Рассеивание.',noteEn:'All key units are 4-star characters. Sucrose groups enemies and triggers Swirl.'}
+  {name:'Тизер',nameEn:'Taser',budget:true,members:['sucrose','xingqiu','fischl','beidou'],note:'Сахароза — драйвер атак Син Цю и Электро-урона; двойной Электро делает ротацию Бэй Доу комфортнее.',noteEn:'Sucrose drives Xingqiu’s coordinated attacks and Electro damage; double Electro improves Beidou’s Energy.'},
  ]
 };
 function renderTeams(){
@@ -759,7 +804,8 @@ async function loadSupabaseAssetCatalog(){
  if(detailAssetPromise)return detailAssetPromise;
  detailAssetPromise=(async()=>{
   if(!window.GenshinSupabase?.isConfigured?.())return detailAssetCatalog;
-  const row=await window.GenshinSupabase.getCharacterCatalog();
+  const row=await loadCatalog();
+  if(!row)return detailAssetCatalog;
   detailAssetCatalog={characters:{},materials:{},weapons:{},characterPlans:{},...(row.asset_catalog||{})};
   const assets=await window.GenshinSupabase.getRegisteredAssets().catch(()=>[]);
   assets.forEach(asset=>{
@@ -924,82 +970,67 @@ async function changeTravelerElement(value){
  const next=String(value||'').toLowerCase();
  if(!TRAVELER_ELEMENTS.some(element=>element.toLowerCase()===next)||next===selectedTravelerElement)return;
  selectedTravelerElement=next;
+ const token=++travelerRequestToken;
  params.set('element',next);
  history.replaceState(null,'',location.pathname+'?'+params.toString());
  const requestKey=travelerDataKey();
- character=await loadLocalizedGameData(baseCharacter,requestKey);
+ const localized=await loadLocalizedGameData(baseCharacter,requestKey);
+ if(token!==travelerRequestToken)return;
+ character=localized;
  character.apiName=requestKey;
  applyTravelerIdentity();
  await loadBuildIndex();
+ if(token!==travelerRequestToken)return;
  renderHero();
  renderTab();
 }
 async function loadBuildIndex(){
- buildRoot='';buildRoles=[];
+ const token=++buildLoadToken;
+ const profile=character;
+ const traveler=isTravelerProfile();
+ const element=selectedTravelerElement;
+ buildRoles=[];
  try{
   const [manifest,guideRegistry]=await Promise.all([
    get('data/character-build-index.json'),
    get('data/build-guide-sources-7.3.json').catch(()=>null)
   ]);
-  character.buildSourceCheckedAt=manifest.sourceCheckedAt||'';
-  character.buildSourceLatestChangelogDate=manifest.sourceLatestChangelogDate||'';
-  character.buildBuildBaselineVersion=manifest.version||'';
-  const buildKey=isTravelerProfile()?'traveler':key;
-  const guideAliases={
-   'raiden-shogun':'shogun-raiden',raiden:'shogun-raiden',
-   ayaka:'kamisato-ayaka',ayato:'kamisato-ayato',kokomi:'sangonomiya-kokomi',
-   itto:'arataki-itto',heizou:'shikanoin-heizou',kuki:'kuki-shinobu','yae-miko':'yae-miko'
-  };
-  const guideKey=isTravelerProfile()?'traveler-'+selectedTravelerElement:(guideAliases[key]||key);
-  character.buildGuideReferences=guideRegistry?.characters?.[guideKey]||null;
-  character.buildGuideVersionPolicy=guideRegistry?.versionPolicy||null;
-  const entry=manifest.characters?.[buildKey];
+  if(token!==buildLoadToken||profile!==character)return;
+  const registry=guideRegistry?.characters||{};
+  const guideKey=traveler?'traveler-'+element
+   : (registry[key]?key:Object.keys(registry).find(id=>registry[id].aliases?.includes(key))||key);
+  profile.buildSourceCheckedAt=manifest.sourceCheckedAt||'';
+  profile.buildGuideReferences=registry[guideKey]||null;
+  const entry=manifest.characters?.[traveler?'traveler':guideKey]||manifest.characters?.[key];
   if(!entry)return;
-  buildRoot=entry.path||'';
-  character.buildUpdated=manifest.version||'';
-  let variants=entry.variants||[{element:'',path:entry.path,roles:entry.roles||[]}];
-  if(isTravelerProfile()&&entry.variants?.length){
-   const selected=variants.filter(variant=>String(variant.element||'').toLowerCase()===selectedTravelerElement);
-   variants=selected.length?selected:[variants[0]];
-  }
-  const jobs=[];
-  for(const variant of variants){
-   for(const slug of variant.roles||[]){
-    jobs.push((async()=>{
-     const role={slug,path:variant.path+slug+'/'};
-     let name=null,notes={},meta={};
-     const [notesResult,metaResult]=await Promise.allSettled([
-      get(RAW+role.path+'build-notes.json'),
-      get(RAW+variant.path+'metadata.json')
-     ]);
-     if(notesResult.status==='fulfilled'){notes=notesResult.value||{};name=notes.name||null;}
-     if(metaResult.status==='fulfilled')meta=metaResult.value||{};
-     role.updated=String(notes.last_updated||meta.last_updated||manifest.version||'').trim();
-     if(variant.element){
-      const elementKey=variant.element[0].toUpperCase()+variant.element.slice(1);
-      const elementLabel=ui[lang][elementMap[elementKey]]||titleCase(variant.element);
-      const label=value=>typeof value==='object'?(value?.[lang]||value?.en||value?.ru||''):String(value||'');
-      role.name={ru:elementLabel+' · '+label(name),en:elementLabel+' · '+label(name)};
-     }else role.name=name;
-     return role;
-    })());
-   }
-  }
-  const loadedRoles=await Promise.all(jobs);
-  buildRoles=loadedRoles.filter(role=>String(role.updated||'').trim().toUpperCase()!=='WIP');
-  if(entry.path){
-   try{const meta=await get(RAW+entry.path+'metadata.json');character.buildUpdated=meta.last_updated||character.buildUpdated;}catch{}
-  }else if(entry.variants?.[0]?.path){
-   try{const meta=await get(RAW+entry.variants[0].path+'metadata.json');character.buildUpdated=meta.last_updated||character.buildUpdated;}catch{}
-  }
- }catch{buildRoles=[];}
+  const revision=/^[a-f0-9]{40}$/.test(manifest.sourceRevision||'')?manifest.sourceRevision:'main';
+  const base=RAW.replace(/main\/$/,revision+'/');
+  const variants=entry.variants
+   ? entry.variants.filter(variant=>String(variant.element||'').toLowerCase()===element)
+   : [entry];
+  const variantRoles=await Promise.all(variants.map(async variant=>{
+   const meta=await get(base+variant.path+'metadata.json').catch(()=>null);
+   return await Promise.all((variant.roles||[]).map(async slug=>{
+    const path=variant.path+slug+'/';
+    const notes=await get(base+path+'build-notes.json').catch(()=>({}));
+    const updated=String(notes.last_updated||meta?.last_updated||'').trim();
+    const sharedSections=manifest.sharedSections?.[path]||[];
+    return {slug,path,notes,updated,base,revision,variantPath:variant.path,sharedSections,name:notes.name||null};
+   }));
+  }));
+  if(token===buildLoadToken&&profile===character)buildRoles=variantRoles.flat()
+   .filter(role=>role.updated.toUpperCase()!=='WIP');
+ }catch{
+  if(token===buildLoadToken)buildRoles=[];
+ }
 }
 async function loadDictionaries(){
- const files=['characters','elements','weapons','materials','artifact-sets','stats','abilities','notes'];
+ const files=['characters','elements','weapons','artifact-sets','stats','abilities','notes'];
  const tasks=files.map(async file=>{
   try{dict[file]=await get(RAW+'src/i18n/'+lang+'/'+file+'.json');}
   catch{try{dict[file]=await get(RAW+'src/i18n/en/'+file+'.json');}catch{dict[file]={};}}
  });
+ tasks.push(get('i18n/'+lang+'.json').then(data=>{dict.materials=data.materials||{};}));
  await Promise.allSettled(tasks);
 }
 async function load(){
@@ -1019,7 +1050,24 @@ async function load(){
    else if(isTravelerProfile()){
     try{character=await get(API+'/characters/traveler');}
     catch{character={name:'Traveler',vision:selectedTravelerElement,weapon:'Sword',rarity:5,nation:'Teyvat',apiName:requestKey};}
-   }else throw error;
+   }else{
+    const snapshot=await loadCatalog();
+    const records=snapshot?.characters||[];
+    const alias=CHARACTER_IMAGE_ALIASES[key];
+    character=records.find(row=>row.key===requestKey||row.key===alias||
+     normalizeAssetKey(row.name)===requestKey||normalizeAssetKey(row.nameEn)===requestKey||
+     normalizeAssetKey(row.apiName)===requestKey);
+    if(!character){
+     for(const slug of gameDataCandidates(requestKey)){
+      try{
+       const row=await get(GAME_DATA+'English/characters/'+slug+'.json');
+       character={name:row.name,vision:row.elementText,weapon:row.weaponText,rarity:row.rarity,nation:row.region,description:row.description};
+       break;
+      }catch{}
+     }
+    }
+    if(!character)throw error;
+   }
   }
   if(custom[key])character={...custom[key],...character,img:{...(character.img||{}),...custom[key].img}};
   character.apiName=isTravelerProfile()?requestKey:(character.apiName||character.name||requestKey);

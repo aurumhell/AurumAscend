@@ -334,3 +334,11 @@
 @media(prefers-reduced-motion:reduce){
   .events-filters button{transition:none}
 }
+
+.calendar-phases { margin-top: 12px; color: #d8c8a9; font-size: 12px; }
+.calendar-phases summary { padding-block: 5px; cursor: pointer; }
+.calendar-phases dl { display: grid; gap: 5px; margin: 6px 0 0; }
+.calendar-phases dt { font-weight: 700; }
+.calendar-phases dd { margin: 0 0 7px; color: #acbbd4; }
+.calendar-timing, .calendar-card-footer { overflow-wrap: anywhere; }
+.calendar-card-footer { flex-wrap: wrap; }

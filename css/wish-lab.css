@@ -578,6 +578,7 @@
 .wish-lab-account-switcher .wish-lab-button{white-space:nowrap;min-height:44px}
 .wish-lab-table-item{display:flex;align-items:center;gap:10px;min-width:170px}
 .wish-lab-table-item-icon{width:34px;height:34px;flex:0 0 34px;object-fit:contain;border-radius:8px;background:rgba(122,145,185,.12)}
+.wish-lab-table-item-placeholder{display:grid;place-items:center;color:#e6d09b}
 .wish-lab-table-item span{min-width:0}
 @media(max-width:600px){.wish-lab-account-switcher{align-items:stretch;flex-direction:column}.wish-lab-account-switcher .wish-lab-field{max-width:none}.wish-lab-account-switcher .wish-lab-button{width:100%}.wish-lab-table-item{gap:7px}.wish-lab-table-item-icon{width:28px;height:28px;flex-basis:28px}}
 

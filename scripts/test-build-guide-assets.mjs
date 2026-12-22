@@ -55,8 +55,8 @@ try{
     }
     await route.fulfill({status:200,contentType:'application/json',body:'[]'});
   });
-  await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/main/**',async route=>{
-    const path=new URL(route.request().url()).pathname.split('/main/')[1]||'';
+  await page.route('https://raw.githubusercontent.com/Genshin-Impact-Helper-Team/genshin-builds/**',async route=>{
+    const path=new URL(route.request().url()).pathname.split('/').slice(4).join('/');
     const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
     if(path.startsWith('src/i18n/')){await json({});return;}
     if(path==='src/content/hydro/5/furina/metadata.json'){
@@ -68,16 +68,16 @@ try{
     if(path==='src/content/hydro/5/furina/high-energy-requirement/weapons.json'){
       await json({weapons:[{items:['favonius-sword']}]});return;
     }
-    if(path==='src/content/hydro/5/furina/high-energy-requirement/artifacts-sets.json'){
+    if(path==='src/content/hydro/5/furina/artifacts-sets.json'){
       await json({artifact_sets:[{groups:[{items:[{name:'golden-troupe',pieces:4}]}]}]});return;
     }
-    if(path==='src/content/hydro/5/furina/high-energy-requirement/artifacts-mainstats.json'){
+    if(path==='src/content/hydro/5/furina/artifacts-mainstats.json'){
       await json({main_stats:{sands:['hp%'],goblet:['hp%'],circlet:['cr']}});return;
     }
-    if(path==='src/content/hydro/5/furina/high-energy-requirement/artifacts-substats.json'){
+    if(path==='src/content/hydro/5/furina/artifacts-substats.json'){
       await json({substats_priority:['hp%','cr','cd']});return;
     }
-    if(path==='src/content/hydro/5/furina/high-energy-requirement/talents.json'){
+    if(path==='src/content/hydro/5/furina/talents.json'){
       await json({talents:[{items:[{name:'skill'}]}]});return;
     }
     if(path==='src/assets/item-assets/weapons/sword/favonius-sword.webp'||
@@ -95,6 +95,8 @@ try{
   await page.waitForFunction(()=>document.querySelector('[data-item-kind="weapons"] img')?.src.includes('/src/assets/item-assets/weapons/sword/favonius-sword.webp'),null,{timeout:15000});
   await page.waitForFunction(()=>document.querySelector('[data-item-kind="artifacts"] img')?.src.includes('/src/assets/item-assets/artifacts/golden-troupe.webp'),null,{timeout:15000});
 
+  await page.waitForSelector('.detail-build-sources a[href*="/tree/"]');
+  await page.waitForFunction(()=>document.querySelector('.detail-talent-pill')?.textContent.includes('Skill'));
   const result=await page.evaluate(()=>({
     buildVersion:document.querySelector('.detail-build-summary .detail-version-tag')?.textContent.trim()||'',
     roleVersion:document.querySelector('.detail-role-tab small')?.textContent.trim()||'',
@@ -105,7 +107,7 @@ try{
   if(!result.weaponSrc.includes('/src/assets/item-assets/weapons/sword/favonius-sword.webp'))failures.push('Weapon icon did not resolve from the canonical weapon asset path.');
   if(!result.artifactSrc.includes('/src/assets/item-assets/artifacts/golden-troupe.webp'))failures.push('Artifact icon did not resolve from the canonical artifact asset path.');
   if(!result.buildVersion.includes('7.2')||result.roleVersion!=='v7.2')failures.push('The selected build must display its own 7.2 version.');
-  if(!result.sourceAudit.includes('17 December 2026')&&!result.sourceAudit.includes('17.12.2026'))failures.push('The build source audit date must remain visible and distinct from the build version.');
+  if(!result.sourceAudit.includes('22 December 2026')&&!result.sourceAudit.includes('22.12.2026'))failures.push('The build source audit date must remain visible and distinct from the build version.');
 
   console.log(JSON.stringify({result,failures},null,2));
 }finally{

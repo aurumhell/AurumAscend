@@ -1146,11 +1146,15 @@
     const weapon = character.weapon ? localizedWeapon(character.weapon).toUpperCase() : t('weaponUnknown');
     const elementIconUrl = getElementImageUrl(character);
     const elementIconMarkup = elementIconUrl
-      ? `<img class="element-chip-icon" src="${escapeHtml(elementIconUrl)}" alt="" aria-hidden="true">`
+      ? `<img class="element-chip-icon" src="${escapeHtml(elementIconUrl)}" alt="">`
       : '';
-    el.characterMeta.innerHTML = `<span class="element-chip">${elementIconMarkup}<b>${escapeHtml(element)}</b></span><span class="weapon-chip">${escapeHtml(weapon)}</span>`;
+    const symbol = ELEMENT_THEME[character.vision]?.icon || '✦';
+    el.characterMeta.innerHTML = `<span class="element-chip">${elementIconMarkup}<span class="element-chip-fallback" aria-hidden="true" ${elementIconUrl?'hidden':''}>${escapeHtml(symbol)}</span><b>${escapeHtml(element)}</b></span><span class="weapon-chip">${escapeHtml(weapon)}</span>`;
     const elementIcon = el.characterMeta.querySelector('.element-chip-icon');
-    if (elementIcon) elementIcon.addEventListener('error', () => elementIcon.remove(), { once: true });
+    if (elementIcon) elementIcon.addEventListener('error', () => {
+      el.characterMeta.querySelector('.element-chip-fallback').hidden = false;
+      elementIcon.remove();
+    }, { once: true });
     el.posterWatermark.textContent = APP_CONFIG.defaultWatermark;
     applyTheme(character);
     updateCharacterArtwork(character);

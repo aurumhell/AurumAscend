@@ -1,0 +1,778 @@
+[
+  {
+    "id": "efa609b126c40166",
+    "kind": "event",
+    "name": "The World She Loves",
+    "nameEn": "The World She Loves",
+    "nameRu": "Мир, который она так любит",
+    "version": "7.3",
+    "startTime": null,
+    "endTime": "2027-01-26T06:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47788142",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "startDate": "2026-12-16",
+    "startAfterUpdate": true,
+    "timezoneDependent": true,
+    "dateNoteEn": "The announcement gives no exact start time.",
+    "dateNoteRu": "Точное время старта в объявлении не указано.",
+    "descriptionEn": "Limited-time bonus rewards for completing acts VII and VIII of Chapter VII. The quests remain available after the reward deadline.",
+    "descriptionRu": "Дополнительные награды за прохождение глав VII и VIII тома VII задания Архонтов. Задания доступны и после окончания срока получения наград.",
+    "officialPostId": "47788142"
+  },
+  {
+    "id": "6e309764cd49e485",
+    "kind": "event",
+    "name": "Battle Pass – Bequeathed Bounty",
+    "nameEn": "Battle Pass – Bequeathed Bounty",
+    "nameRu": "Боевой пропуск — Унаследованная награда",
+    "version": "7.3",
+    "startTime": null,
+    "endTime": "2027-01-24T19:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47788213",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB official event overview",
+    "dateVerification": "official",
+    "startDate": "2026-12-16",
+    "startAfterUpdate": true,
+    "timezoneDependent": true,
+    "dateNoteEn": "The announcement gives no exact start time.",
+    "dateNoteRu": "Точное время старта в объявлении не указано.",
+    "phases": [
+      {
+        "name": "Покупка платных уровней пропуска",
+        "nameEn": "Paid Battle Pass purchase window",
+        "endTime": "2027-01-24T18:59:59Z"
+      }
+    ],
+    "officialPostId": "47788213"
+  },
+  {
+    "id": "7cf6cc359bd05ad4",
+    "kind": "event",
+    "name": "A Study in Divergence",
+    "nameEn": "A Study in Divergence",
+    "nameRu": "Исследование расхождений",
+    "version": "7.3",
+    "startTime": "2026-12-18T02:00:00Z",
+    "endTime": "2026-12-27T19:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47811355",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "descriptionEn": "Find seven differences in each scenario. One scenario opens each day for the first five days.",
+    "descriptionRu": "Найдите семь отличий в каждой сцене. В первые пять дней ежедневно открывается по одной сцене.",
+    "officialPostId": "47811355"
+  },
+  {
+    "id": "24c35b2335b75836",
+    "kind": "event",
+    "name": "The Wind's Refrain, the Flower's Name",
+    "nameEn": "The Wind's Refrain, the Flower's Name",
+    "nameRu": "Песнь ветра и имя цветка",
+    "version": "7.3",
+    "startTime": "2026-12-31T02:00:00Z",
+    "endTime": "2027-01-17T19:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47788213",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB official event overview",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "officialPostId": "47788213"
+  },
+  {
+    "id": "f1362bb57099e314",
+    "kind": "challenge",
+    "name": "Imaginarium Theater",
+    "nameEn": "Imaginarium Theater",
+    "nameRu": "Театр «Воображариум»",
+    "version": "7.3",
+    "startTime": "2026-11-30T20:00:00Z",
+    "endTime": "2026-12-31T20:00:00Z",
+    "sources": [
+      {
+        "name": "HoYoWiki",
+        "url": "https://wiki.hoyolab.com/pc/genshin/entry/5832",
+        "kind": "reference"
+      }
+    ],
+    "dateSource": "HoYoWiki monthly reset",
+    "dateVerification": "estimated",
+    "timezoneDependent": true,
+    "dateNoteEn": "Monthly reset on the 1st is documented. The 04:00 server time is a community estimate.",
+    "dateNoteRu": "Дата сброса подтверждена: первое число месяца. 04:00 по серверу — ориентир по данным сообщества."
+  },
+  {
+    "id": "632ea7a16e7ce58e",
+    "kind": "challenge",
+    "name": "Spiral Abyss",
+    "nameEn": "Spiral Abyss",
+    "nameRu": "Витая Бездна",
+    "version": "7.3",
+    "startTime": "2026-12-15T20:00:00Z",
+    "endTime": "2027-01-15T20:00:00Z",
+    "sources": [
+      {
+        "name": "HoYoWiki",
+        "url": "https://wiki.hoyolab.com/pc/genshin/entry/5669?lang=zh-cn",
+        "kind": "reference"
+      }
+    ],
+    "dateSource": "HoYoWiki monthly reset",
+    "dateVerification": "estimated",
+    "timezoneDependent": true,
+    "dateNoteEn": "Monthly reset on the 16th is documented. The 04:00 server time is a community estimate.",
+    "dateNoteRu": "Дата сброса подтверждена: 16-е число месяца. 04:00 по серверу — ориентир по данным сообщества."
+  },
+  {
+    "id": "408ce7c251bf67dd",
+    "kind": "challenge",
+    "name": "Stygian Onslaught",
+    "nameEn": "Stygian Onslaught",
+    "nameRu": "Мрачный натиск",
+    "version": "7.3",
+    "startTime": "2026-12-23T02:00:00Z",
+    "endTime": "2027-01-25T19:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47893012",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "phases": [
+      {
+        "name": "Общее время события",
+        "nameEn": "Event duration",
+        "startTime": "2026-12-23T02:00:00Z",
+        "endTime": "2027-01-25T19:59:59Z"
+      },
+      {
+        "name": "Всплеск флуктуаций",
+        "nameEn": "Disturbance Outbreak",
+        "startTime": "2026-12-23T02:00:00Z",
+        "endTime": "2027-01-01T19:59:59Z"
+      }
+    ],
+    "officialPostId": "47893012"
+  },
+  {
+    "id": "b081bf3638c712ad",
+    "kind": "banner",
+    "name": "Darkest Night Turns to Dawn - Anastasya Banner",
+    "nameEn": "Darkest Night Turns to Dawn - Anastasya Banner",
+    "nameRu": "Самая тёмная ночь сменяется рассветом",
+    "version": "7.3",
+    "startTime": null,
+    "endTime": "2027-01-05T09:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47788145",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "startDate": "2026-12-16",
+    "startAfterUpdate": true,
+    "timezoneDependent": true,
+    "dateNoteEn": "The announcement gives no exact start time.",
+    "dateNoteRu": "Точное время старта в объявлении не указано.",
+    "characters": [
+      {
+        "name": "Anastasya",
+        "nameRu": "Анастасия",
+        "rarity": 5
+      },
+      {
+        "name": "Alyosha",
+        "nameRu": "Алёша",
+        "rarity": 4
+      },
+      {
+        "name": "Layla",
+        "nameRu": "Лайла",
+        "rarity": 4
+      },
+      {
+        "name": "Sucrose",
+        "nameRu": "Сахароза",
+        "rarity": 4
+      }
+    ],
+    "bannerType": "character",
+    "officialPostId": "47788145"
+  },
+  {
+    "id": "8134660ab3ee4ec9",
+    "kind": "banner",
+    "name": "In the Pale Star's Service - Danica Banner",
+    "nameEn": "In the Pale Star's Service - Danica Banner",
+    "nameRu": "На службе бледной звезды",
+    "version": "7.3",
+    "startTime": null,
+    "endTime": "2027-01-05T09:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47788145",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "startDate": "2026-12-16",
+    "startAfterUpdate": true,
+    "timezoneDependent": true,
+    "dateNoteEn": "The announcement gives no exact start time.",
+    "dateNoteRu": "Точное время старта в объявлении не указано.",
+    "characters": [
+      {
+        "name": "Danica",
+        "nameRu": "Даника",
+        "rarity": 5
+      },
+      {
+        "name": "Alyosha",
+        "nameRu": "Алёша",
+        "rarity": 4
+      },
+      {
+        "name": "Layla",
+        "nameRu": "Лайла",
+        "rarity": 4
+      },
+      {
+        "name": "Sucrose",
+        "nameRu": "Сахароза",
+        "rarity": 4
+      }
+    ],
+    "bannerType": "character",
+    "officialPostId": "47788145"
+  },
+  {
+    "id": "a0b9b5a186beecc3",
+    "kind": "banner",
+    "name": "Epitome Invocation - Weapon Banner",
+    "nameEn": "Epitome Invocation - Weapon Banner",
+    "nameRu": "Молитва воплощения божества — оружие",
+    "version": "7.3",
+    "startTime": null,
+    "endTime": "2027-01-05T09:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47788145",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "startDate": "2026-12-16",
+    "startAfterUpdate": true,
+    "timezoneDependent": true,
+    "dateNoteEn": "The announcement gives no exact start time.",
+    "dateNoteRu": "Точное время старта в объявлении не указано.",
+    "weapons": [
+      {
+        "name": "Silverdawn",
+        "nameRu": "Серебряный рассвет",
+        "rarity": 5
+      },
+      {
+        "name": "Torrents of Spring",
+        "nameRu": "Вешнее половодье",
+        "rarity": 5
+      },
+      {
+        "name": "Breezeborne Refrain",
+        "nameRu": "Напевы нежного ветра",
+        "rarity": 4
+      },
+      {
+        "name": "Lion’s Roar",
+        "nameRu": "Драконий рык",
+        "rarity": 4
+      },
+      {
+        "name": "Rainslasher",
+        "nameRu": "Дождерез",
+        "rarity": 4
+      },
+      {
+        "name": "Favonius Lance",
+        "nameRu": "Копьё Фавония",
+        "rarity": 4
+      },
+      {
+        "name": "Sacrificial Fragments",
+        "nameRu": "Церемониальные мемуары",
+        "rarity": 4
+      }
+    ],
+    "bannerType": "weapon",
+    "officialPostId": "47788145"
+  },
+  {
+    "id": "hoyolab-47811352",
+    "kind": "event",
+    "name": "Winter Nears Its End",
+    "nameEn": "Winter Nears Its End",
+    "nameRu": "Зима подходит к концу",
+    "version": "7.3",
+    "startTime": "2026-12-16T04:00:00Z",
+    "endTime": "2026-12-29T15:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47811352",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "timezoneDependent": false,
+    "descriptionEn": "Web event. Claim rewards before the event closes.",
+    "descriptionRu": "Браузерное событие. Награды доступны до его окончания.",
+    "dateNoteEn": "The start time comes from the official post’s event metadata. The end time is stated in the announcement.",
+    "dateNoteRu": "Время старта указано в метаданных официальной публикации. Время окончания приведено в объявлении.",
+    "officialPostId": "47811352"
+  },
+  {
+    "id": "hoyolab-47832778",
+    "kind": "event",
+    "name": "Version 7.3 Discord Quest",
+    "nameEn": "Version 7.3 Discord Quest",
+    "nameRu": "Задание Discord версии 7.3",
+    "version": "7.3",
+    "startTime": "2026-12-16T04:00:00Z",
+    "endTime": "2026-12-30T15:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47832778",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "timezoneDependent": false,
+    "phases": [
+      {
+        "name": "Получение наград",
+        "nameEn": "Reward claim window",
+        "startTime": "2026-12-16T04:00:00Z",
+        "endTime": "2027-01-26T15:59:59Z"
+      }
+    ],
+    "officialPostId": "47832778"
+  },
+  {
+    "id": "hoyolab-47800870",
+    "kind": "event",
+    "name": "Contest Season: Play Phase",
+    "nameEn": "Contest Season: Play Phase",
+    "nameRu": "Сезон состязаний — игровой этап",
+    "version": "7.3",
+    "startTime": "2026-12-17T02:00:00Z",
+    "endTime": "2027-01-25T19:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47800870",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "descriptionEn": "Ranked matches award points during the Play Phase. The showcase begins at server time 04:00 on 26 January and runs until Version 7.3 ends.",
+    "descriptionRu": "Очки рейтинга начисляются в игровой период. Этап показа начинается 26 января в 04:00 по времени сервера и длится до конца версии 7.3.",
+    "phases": [
+      {
+        "name": "Подготовка",
+        "nameEn": "Preparation",
+        "endTime": "2026-12-17T01:59:59Z"
+      },
+      {
+        "name": "Показ результатов",
+        "nameEn": "Showcase",
+        "startTime": "2027-01-25T20:00:00Z"
+      }
+    ],
+    "officialPostId": "47800870"
+  },
+  {
+    "id": "hoyolab-47857299",
+    "kind": "event",
+    "name": "Version 7.3 Genius Column Submission Event",
+    "nameEn": "Version 7.3 Genius Column Submission Event",
+    "nameRu": "Конкурс колонки талантов версии 7.3",
+    "version": "7.3",
+    "startTime": null,
+    "endTime": "2027-01-26T15:59:59Z",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47857299",
+        "kind": "official"
+      }
+    ],
+    "dateSource": "HoYoLAB announcement body",
+    "dateVerification": "official",
+    "startDate": "2026-12-18",
+    "timezoneDependent": false,
+    "dateNoteEn": "HoYoverse gives the starting date without a time.",
+    "dateNoteRu": "HoYoverse публикует дату старта без точного времени.",
+    "officialPostId": "47857299"
+  },
+  {
+    "id": "815447217db1d1f1",
+    "name": "The Grand Defense: Defy the Unjust Judgment",
+    "kind": "event",
+    "startTime": null,
+    "endTime": null,
+    "nameRu": "Великая защита: вызов несправедливому суду",
+    "nameEn": "The Grand Defense: Defy the Unjust Judgment",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47284166",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47284166",
+        "kind": "official"
+      }
+    ],
+    "startDate": "2026-11-04",
+    "startAfterUpdate": true,
+    "endOfVersion": true
+  },
+  {
+    "id": "3d78df7b2cc16b87",
+    "name": "Hour of Ruin",
+    "kind": "event",
+    "startTime": null,
+    "endTime": "2026-12-15T06:59:59Z",
+    "nameRu": "Час погибели",
+    "nameEn": "Hour of Ruin",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47284167",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47284167",
+        "kind": "official"
+      }
+    ],
+    "startDate": "2026-11-04",
+    "startAfterUpdate": true
+  },
+  {
+    "id": "aa3fa920a92811f3",
+    "name": "Myriad Patterns Unfold - Mitya Banner",
+    "kind": "banner",
+    "startTime": null,
+    "endTime": "2026-11-24T09:59:59Z",
+    "nameRu": "Myriad Patterns Unfold - Mitya Banner",
+    "nameEn": "Myriad Patterns Unfold - Mitya Banner",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47284168",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47284168",
+        "kind": "official"
+      }
+    ],
+    "startDate": "2026-11-04",
+    "startAfterUpdate": true
+  },
+  {
+    "id": "4c8bb4f1594bc18e",
+    "name": "Chanson of Many Waters - Furina Banner",
+    "kind": "banner",
+    "startTime": null,
+    "endTime": "2026-11-24T09:59:59Z",
+    "nameRu": "Chanson of Many Waters - Furina Banner",
+    "nameEn": "Chanson of Many Waters - Furina Banner",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47284168",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47284168",
+        "kind": "official"
+      }
+    ],
+    "startDate": "2026-11-04",
+    "startAfterUpdate": true
+  },
+  {
+    "id": "b1c632c80bf8b242",
+    "name": "Epitome Invocation - Weapon Banner",
+    "kind": "banner",
+    "startTime": null,
+    "endTime": "2026-11-24T09:59:59Z",
+    "nameRu": "Молитва воплощения божества — оружие",
+    "nameEn": "Epitome Invocation - Weapon Banner",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47284168",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47284168",
+        "kind": "official"
+      }
+    ],
+    "startDate": "2026-11-04",
+    "startAfterUpdate": true
+  },
+  {
+    "id": "0bf7e584dcc79b56",
+    "name": "Harmonious Abundance - Zibai Banner",
+    "kind": "banner",
+    "startTime": "2026-11-24T10:00:00Z",
+    "endTime": "2026-12-15T06:59:59Z",
+    "nameRu": "Harmonious Abundance - Zibai Banner",
+    "nameEn": "Harmonious Abundance - Zibai Banner",
+    "publishedAt": "2026-11-19T08:00:07Z",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47494924",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47494924",
+        "kind": "official"
+      }
+    ]
+  },
+  {
+    "id": "09c20abd66dbefc2",
+    "name": "Ya-hoho! Compendium - Linnea Banner",
+    "kind": "banner",
+    "startTime": "2026-11-24T10:00:00Z",
+    "endTime": "2026-12-15T06:59:59Z",
+    "nameRu": "Ya-hoho! Compendium - Linnea Banner",
+    "nameEn": "Ya-hoho! Compendium - Linnea Banner",
+    "publishedAt": "2026-11-19T08:00:07Z",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47494924",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47494924",
+        "kind": "official"
+      }
+    ]
+  },
+  {
+    "id": "0ccf6b921f9f0bc7",
+    "name": "Epitome Invocation - Weapon Banner",
+    "kind": "banner",
+    "startTime": "2026-11-24T10:00:00Z",
+    "endTime": "2026-12-15T06:59:59Z",
+    "nameRu": "Молитва воплощения божества — оружие",
+    "nameEn": "Epitome Invocation - Weapon Banner",
+    "publishedAt": "2026-11-19T08:00:07Z",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47494924",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47494924",
+        "kind": "official"
+      }
+    ]
+  },
+  {
+    "id": "1f8cf7c8eae7b823",
+    "name": "Names Forged Beneath Blazing Skies - Chronicled Wish Banner",
+    "kind": "banner",
+    "startTime": "2026-11-24T10:00:00Z",
+    "endTime": "2026-12-15T06:59:59Z",
+    "nameRu": "Names Forged Beneath Blazing Skies - Chronicled Wish Banner",
+    "nameEn": "Names Forged Beneath Blazing Skies - Chronicled Wish Banner",
+    "publishedAt": "2026-11-19T08:00:07Z",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47494924",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47494924",
+        "kind": "official"
+      }
+    ]
+  },
+  {
+    "id": "acbba43f210ace5f",
+    "name": "Stygian Onslaught",
+    "kind": "challenge",
+    "startTime": "2026-11-11T02:00:00Z",
+    "endTime": "2026-12-14T19:59:59Z",
+    "nameRu": "Мрачный натиск",
+    "nameEn": "Stygian Onslaught",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47375132",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47375132",
+        "kind": "official"
+      }
+    ]
+  },
+  {
+    "id": "918b81a999183f59",
+    "name": "Ley Line Overflow",
+    "kind": "event",
+    "startTime": "2026-12-06T20:00:00Z",
+    "endTime": "2026-12-13T19:59:59Z",
+    "nameRu": "Ley Line Overflow",
+    "nameEn": "Ley Line Overflow",
+    "publishedAt": "2026-11-19T08:10:07Z",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47654970",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47654970",
+        "kind": "official"
+      }
+    ],
+    "supersedes": [
+      "47654970"
+    ]
+  },
+  {
+    "id": "fab5364e200090d7",
+    "name": "Frames of Fierce Splendor",
+    "kind": "event",
+    "startTime": "2026-11-27T02:00:00Z",
+    "endTime": "2026-12-06T19:59:59Z",
+    "nameRu": "Хроника застывших теней",
+    "nameEn": "Frames of Fierce Splendor",
+    "publishedAt": "2026-11-19T08:10:07Z",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47558481",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47558481",
+        "kind": "official"
+      }
+    ],
+    "supersedes": [
+      "47558481"
+    ]
+  },
+  {
+    "id": "be9bf7e60422f014",
+    "name": "Stress Block Smashing Project",
+    "kind": "event",
+    "startTime": "2026-11-20T02:00:00Z",
+    "endTime": "2026-11-29T19:59:59Z",
+    "nameRu": "План разрушения блоков давления",
+    "nameEn": "Stress Block Smashing Project",
+    "publishedAt": "2026-11-18T04:00:05Z",
+    "version": "7.2",
+    "dateVerification": "official",
+    "timezoneDependent": true,
+    "dateSource": "HoYoLAB announcement body",
+    "officialPostId": "47482557",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/47482557",
+        "kind": "official"
+      }
+    ],
+    "supersedes": [
+      "47482557"
+    ]
+  },
+  {
+    "id": "40980472",
+    "name": "Подробности обновления «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще»",
+    "kind": "news",
+    "startTime": null,
+    "endTime": null,
+    "nameRu": "Подробности обновления «Луна I. Песня полой луны: Вступление - Танец вьюги в сизой чаще»",
+    "nameEn": "\"Song of the Welkin Moon: Segue - 'A Dance of Snowy Tides and Hoarfrost Groves'\": Version Luna I Update Details",
+    "publishedAt": "2025-09-09T23:00:07Z",
+    "version": "Луна I",
+    "dateVerification": null,
+    "timezoneDependent": false,
+    "dateSource": null,
+    "officialPostId": "40980472",
+    "sources": [
+      {
+        "name": "HoYoLAB",
+        "url": "https://www.hoyolab.com/article/40980472",
+        "kind": "official"
+      }
+    ]
+  }
+]
