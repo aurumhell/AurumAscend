@@ -199,25 +199,25 @@
     if(activeView==='constellations')return group.roles?.[column]||[];
     return group.characters||[];
   }
-  function tierDefinition(tier){
-    if(activeView==='constellations')return constellationData?.tierDefinitions?.[tier]?.[language]||tier;
-    if(activeView==='roles')return language==='en'?'Role tier '+tier:'Роль · тир '+tier;
-    return language==='en'?'Overall tier '+tier:'Общий тир '+tier;
+  const DISPLAY_TIERS = ['S', 'A', 'B', 'C', 'D'];
+  // Preserve the publisher's original rank on each card when grouping its scale.
+  const DISPLAY_RANK = {SS:'S', 'S+':'S', T0:'S', 'T0.5':'S', T1:'A', 'T1.5':'A', T2:'B', T3:'B', T4:'C', T5:'D'};
+  function sourceLabel(){
+    const meta=sourceForView();
+    return meta.source?.name||meta.source;
   }
   function syncCopy(){
     const en=language==='en';
     const strings={
-      eyebrow:en?'META · VERSION 7.3':'МЕТА · ВЕРСИЯ 7.3',
       title:en?'Character tier list':'Тир-лист персонажей',
-      intro:en?'A snapshot of how effectively characters help clear current challenging content. It is a guide, not an absolute measure of power.':'Оценка того, насколько эффективно персонажи помогают закрывать актуальный сложный контент. Это ориентир, а не абсолютная мера силы.',
       back:en?'← Character directory':'← К каталогу персонажей',
       methodTitle:en?'How to read this tier list':'Как читать этот тир-лист',
-      methodIntro:en?'This is neither an official nor a mathematically exact ranking. It is a snapshot of how comfortably and effectively characters clear current challenging content in a specific role.':'Это не официальный и не математически точный рейтинг. Он показывает, насколько удобно и эффективно персонаж закрывает актуальный сложный контент в своей роли.',
-      methodFactors:en?'Results depend on team composition, enemies and resistances, rotations, weapons, artifacts and constellations. One character may appear in several role columns. A lower tier does not mean a character cannot clear content.':'Оценка зависит от состава команды, врагов и их сопротивлений, ротации, оружия, артефактов и созвездий. Один персонаж может занимать разные места в разных ролях. Низкий тир не означает, что персонаж не способен пройти контент.',
+      methodFactors:en?'Compare characters within the same source and role. Cards show the publisher’s original tier. For the S–D board, Icy Veins S+ and GenshinLab SS are grouped with S. Prydwen T0–T0.5 → S, T1–T1.5 → A, T2–T3 → B, T4 → C, T5 → D.':'Сравнивайте персонажей внутри одного источника и одной роли. На карточках указан исходный тир. В сетке S–D уровни S+ от Icy Veins и SS от GenshinLab входят в S. Шкала Prydwen: T0–T0.5 → S, T1–T1.5 → A, T2–T3 → B, T4 → C, T5 → D.',
       rolesMode:en?'By combat role':'По позициям',
       constellationMode:en?'Constellation-aware':'С учётом созвездий',
       overallMode:en?'Overall ranking':'Общий рейтинг',
       sourcesTitle:en?'Sources and scope':'Источники и рамки оценки',
+      patchNotes:en?'Official Version 7.3 patch notes':'Официальные изменения версии 7.3',
       roleSourceNote:en?'Role-specific assessment. A character can have different placements in different roles.':'Рейтинг внутри отдельных позиций. Один персонаж может иметь разные тиры в разных ролях.',
       constellationSourceNote:en?'The source still lists Stygian Onslaught as Version 7.2, so only its Version 7.3 Overall snapshot is used here.':'Режим Stygian Onslaught у источника всё ещё относится к 7.2, поэтому здесь используется только срез Overall 7.3.',
       overallSourceNote:en?'A global character ranking, not a separate assessment of each Main DPS / Sub-DPS / Support role.':'Это общий рейтинг персонажа, а не отдельная оценка его Main DPS / Sub DPS / Support роли.',
@@ -229,6 +229,7 @@
       if(strings[key])node.textContent=strings[key];
     });
     search.placeholder=en?'Search characters…':'Поиск персонажа…';
+    search.setAttribute('aria-label',en?'Search characters':'Поиск персонажа');
     document.documentElement.lang=language;
     document.title=en?'AurumAscend — Character Tier List':'AurumAscend — Тир-лист персонажей';
     const roleSource=$('#tier-role-source');
@@ -249,9 +250,9 @@
   function syncModeCopy(){
     const en=language==='en';
     const meta=sourceForView();
-    const updated=meta?.updatedAt||data?.updatedAt;
+    const updated=meta?.checkedAt||meta?.updatedAt||data?.updatedAt;
     $('#tier-version').textContent='Genshin Impact '+(meta?.gameVersion||data?.version||'7.3');
-    $('#tier-updated').textContent=(en?'Updated: ':'Обновлено: ')+new Intl.DateTimeFormat(en?'en-US':'ru-RU').format(new Date(updated+'T12:00:00Z'));
+    $('#tier-updated').textContent=(en?'Checked: ':'Сверено: ')+new Intl.DateTimeFormat(en?'en-US':'ru-RU').format(new Date(updated+'T12:00:00Z'));
     const note=$('#tier-view-note'),method=$('#tier-methodology');
     if(activeView==='roles'){
       note.textContent=en
@@ -280,28 +281,33 @@
     if(String(tag).startsWith('partner:'))return (language==='en'?'Partner: ':'Партнёр: ')+String(tag).slice(8).trim();
     return labels[tag]||tag;
   }
-  function renderCharacterCard(value){
+  function renderCharacterCard(value, originalTier){
     const record=typeof value==='string'?{name:value}:value;
     const name=canonicalName(record.name);
     const c=Number.isInteger(record.constellation)?record.constellation:null;
     const tags=Array.isArray(record.tags)?record.tags:[];
-    const visibleTags=tags.slice(0,2);
-    return '<a class="tier-character-card" href="'+esc(linkFor(name))+'" data-character-key="'+esc(assetKeyFor(name))+'"'+(c!==null?' data-constellation="'+c+'"':'')+'>'+
-      '<div class="tier-character-art">'+imageTag(name)+'</div>'+
+    const element=travelerElement(name);
+    const publisher=sourceLabel();
+    const sourceUrl=sourceForView().source?.url||data.sourceUrl;
+    const sourceText=publisher+' · '+originalTier;
+    const sourceTitle=(language==='en'?'Original rating for ':'Исходная оценка для ')+localizedName(name)+': '+sourceText;
+    return '<article class="tier-character-card" data-character-key="'+esc(assetKeyFor(name))+'" data-character-name="'+esc(name)+'"'+(c!==null?' data-constellation="'+c+'"':'')+'>'+
+      '<a class="tier-character-profile" href="'+esc(linkFor(name))+'">'+
+      '<span class="tier-character-art">'+imageTag(name)+'</span>'+
       '<span class="tier-character-copy"><b class="tier-character-name">'+esc(localizedName(name))+'</b>'+
-      '<small class="tier-character-element">'+esc(travelerElement(name)||'')+'</small>'+
-      (visibleTags.length?'<small class="tier-character-tags">'+visibleTags.map(tag=>esc(tagLabel(tag))).join(' · ')+'</small>':'')+
+      (element?'<small class="tier-character-element">'+esc(element)+'</small>':'')+
+      (tags.length?'<small class="tier-character-tags">'+tags.map(tag=>esc(tagLabel(tag))).join(' · ')+'</small>':'')+
       '</span>'+
       (c!==null?'<span class="tier-constellation-badge" title="'+esc(language==='en'?'Source constellation baseline':'Созвездие в оценке источника')+'">C'+c+'</span>':'')+
-      '<span class="tier-card-arrow" aria-hidden="true">↗</span></a>';
+      '</a><a class="tier-character-source" href="'+esc(sourceUrl)+'" aria-label="'+esc(sourceTitle)+'" target="_blank" rel="noopener noreferrer">'+esc(sourceText)+'</a></article>';
   }
-  function activeTierValues(){return tierGroupsForView().map(group=>group.tier);}
   function syncTierFilters(){
     const en=language==='en';
-    const values=activeTierValues();
-    if(activeTier!=='all'&&!values.includes(activeTier))activeTier='all';
-    filters.innerHTML='<button type="button" class="directory-chip '+(activeTier==='all'?'is-active':'')+'" data-tier="all">'+(en?'All tiers':'Все тиры')+'</button>'+
-      values.map(tier=>'<button type="button" class="directory-chip '+(activeTier===tier?'is-active':'')+'" data-tier="'+esc(tier)+'">'+esc(tier)+'</button>').join('');
+    const options=[['all',en?'All tiers':'Все тиры'],...DISPLAY_TIERS.map(tier=>[tier,tier])];
+    filters.innerHTML=options.map(([tier,label])=>{
+      const active=activeTier===tier;
+      return '<button type="button" class="directory-chip '+(active?'is-active':'')+'" data-tier="'+tier+'" aria-pressed="'+active+'">'+label+'</button>';
+    }).join('');
   }
   function matchesSearch(name,needle,tags=[]){
     if(!needle)return true;
@@ -311,28 +317,34 @@
   }
   function render(){
     if(!data||!roleTierData||!constellationData)return;
-    const columns=columnsForView(),groups=tierGroupsForView();
+    const columns=columnsForView();
     const needle=query.trim().toLowerCase();
-    const visibleGroups=groups.filter(group=>activeTier==='all'||group.tier===activeTier);
-    const header='<div class="tier-board-header"><div class="tier-board-corner">'+(language==='en'?'TIER':'ТИР')+'</div>'+
+    const groups=tierGroupsForView();
+    const header='<div class="tier-board-header"><div class="tier-board-corner">'+(language==='en'?'Tier':'Тир')+'</div>'+
       columns.map(column=>'<div class="tier-board-column-head"><b>'+esc(column.label[language])+'</b><small>'+esc(column.note[language])+'</small></div>').join('')+'</div>';
-    const rows=visibleGroups.map(group=>{
+    let hasResults=false;
+    const rows=DISPLAY_TIERS.filter(tier=>activeTier==='all'||tier===activeTier).map(tier=>{
+      const matchingGroups=groups.filter(group=>(DISPLAY_RANK[group.tier]||group.tier)===tier);
+      let hasEntries=false;
       const cells=columns.map(column=>{
-        let entries=tierListForGroup(group,column.key);
-        if(activeView==='constellations'&&activeConstellation!=='all')entries=entries.filter(item=>item.constellation===Number(activeConstellation));
-        entries=entries.filter(item=>matchesSearch(typeof item==='string'?item:item.name,needle,item.tags||[]));
-        return '<div class="tier-board-cell" data-role="'+esc(column.key)+'">'+
-          '<div class="tier-board-cell-mobile-head">'+esc(column.label[language])+'</div>'+
-          (entries.length?'<div class="tier-board-cards">'+entries.map(renderCharacterCard).join('')+'</div>':'<p class="tier-board-empty">'+(language==='en'?'— no placement —':'— нет позиции —')+'</p>')+
-        '</div>';
+        const cards=matchingGroups.flatMap(group=>tierListForGroup(group,column.key)
+          .filter(item=>activeView!=='constellations'||activeConstellation==='all'||item.constellation===Number(activeConstellation))
+          .filter(item=>matchesSearch(typeof item==='string'?item:item.name,needle,item.tags||[]))
+          .map(item=>renderCharacterCard(item,group.tier)));
+        if(cards.length)hasEntries=true;
+        return '<div class="tier-board-cell" data-role="'+esc(column.key)+'"'+(cards.length?'':' data-empty="true"')+'>'+
+          (columns.length>1?'<h3 class="tier-board-cell-mobile-head">'+esc(column.label[language])+'</h3>':'')+
+          (cards.length?'<div class="tier-board-cards">'+cards.join('')+'</div>':'')+
+          '</div>';
       }).join('');
-      return '<div class="tier-board-row" data-tier="'+esc(group.tier)+'">'+
-        '<div class="tier-board-rank tier-rank-'+esc(group.tier.toLowerCase().replace('.','-'))+'"><b>'+esc(group.tier)+'</b><small>'+esc(tierDefinition(group.tier))+'</small></div>'+cells+
-      '</div>';
+      if(!hasEntries)return '';
+      hasResults=true;
+      return '<section class="tier-board-row" data-tier="'+tier+'" aria-label="'+esc((language==='en'?'Tier ':'Тир ')+tier)+'">'+
+        '<h2 class="tier-board-rank tier-rank-'+tier.toLowerCase()+'"><b>'+tier+'</b></h2>'+cells+'</section>';
     }).join('');
-    content.innerHTML='<div class="tier-board-viewport"><div class="tier-board" style="--tier-board-columns:'+columns.length+'">'+header+(rows||'')+'</div></div>'+
-      '<div class="tier-board-hint">'+(language==='en'?'Scroll horizontally to compare roles on smaller screens.':'На узком экране прокручивай таблицу по горизонтали, чтобы сравнить роли.')+'</div>';
-    if(!rows)content.innerHTML='<div class="directory-empty-state"><b>'+(language==='en'?'No characters found':'Персонажи не найдены')+'</b><p>'+(language==='en'?'Try a different search, tier or constellation.':'Измени поиск, тир или созвездие.')+'</p></div>';
+    content.innerHTML=hasResults
+      ? '<div class="tier-board-viewport"><div class="tier-board" style="--tier-board-columns:'+columns.length+'">'+header+rows+'</div></div>'
+      : '<div class="directory-empty-state"><b>'+(language==='en'?'No characters found':'Персонажи не найдены')+'</b><p>'+(language==='en'?'Try a different search, tier or constellation.':'Измени поиск, тир или созвездие.')+'</p></div>';
   }
   function setView(view){
     if(!['roles','constellations','overall'].includes(view))return;
@@ -363,12 +375,23 @@
       $('#tier-source').href=data.sourceUrl;
       $('#tier-role-source').href=roleTierData.source.url;
       $('#tier-constellation-source').href=constellationData.source.url;
-      await Promise.allSettled([
-        loadCharacterAssets(),
-        loadApiCharacterIcons(),
-        (async()=>{try{const names=await fetch(NAMES_URL+'/'+language+'/characters.json');if(names.ok)dictionary=await names.json();}catch{}})()
-      ]);
       syncCopy();setView('roles');
+      const refreshPortraits=()=>content.querySelectorAll('.tier-character-card').forEach(card=>{
+        const art=card.querySelector('.tier-character-art');
+        art.innerHTML=imageTag(card.dataset.characterName);
+      });
+      const namesLanguage=language;
+      await Promise.allSettled([
+        loadCharacterAssets().then(refreshPortraits),
+        loadApiCharacterIcons().then(refreshPortraits),
+        (async()=>{try{
+          const names=await fetch(NAMES_URL+'/'+namesLanguage+'/characters.json');
+          if(!names.ok)return;
+          const translated=await names.json();
+          if(language===namesLanguage){dictionary=translated;render();}
+        }catch{}})()
+      ]);
+
     }catch(error){
       content.innerHTML='<div class="directory-loading-card"><b>'+(language==='en'?'Tier list unavailable':'Не удалось загрузить тир-лист')+'</b><small>'+esc(error.message)+'</small></div>';
     }
@@ -381,7 +404,9 @@
   filters.addEventListener('click',event=>{
     const button=event.target.closest('[data-tier]');
     if(!button)return;
-    activeTier=button.dataset.tier;syncTierFilters();render();
+    activeTier=button.dataset.tier;syncTierFilters();
+    filters.querySelector('[aria-pressed="true"]')?.focus();
+    render();
   });
   constellationFilters.addEventListener('click',event=>{
     const button=event.target.closest('[data-constellation]');

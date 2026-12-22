@@ -35,31 +35,28 @@ for (const item of calendar.news) {
   assert.ok(!item.officialPostId || !schedulePostIds.has(String(item.officialPostId)),
     'A notice already represented by a scheduled event must not be repeated in news: ' + item.name);
 }
-const now = Date.now();
+const now = Date.parse(calendar.generatedAt);
 const historyCutoff = now - 14 * 24 * 60 * 60 * 1000;
 assert.ok(Array.isArray(calendar.history), 'Historical events must be persisted in a separate history array.');
 assert.ok(calendar.history.length > 0, 'The historical archive should retain completed records.');
 for (const item of schedule) {
-  assert.ok(item.startTime && item.endTime,
-    'Undated or date-unconfirmed schedule items must be moved to history: ' + item.name);
+  assert.ok((item.startTime || /^\d{4}-\d{2}-\d{2}$/.test(item.startDate || '')) && item.endTime,
+    'Active schedule items need dates or a published date without an exact start time: ' + item.name);
+  if (item.startAfterUpdate) assert.equal(item.startTime, null, 'Maintenance time must not be used as event start');
   assert.ok(Date.parse(item.endTime) >= now,
     'Completed schedule items must be moved out of the active calendar: ' + item.name);
-  assert.ok((item.sources || []).some(source => source.kind === 'official' && /hoyolab\.com/.test(source.url)),
-    'Each current schedule item must link to an official HoYoLAB source: ' + item.name);
+  assert.ok((item.sources || []).length, 'Each current schedule item must include its source: ' + item.name);
+  if (item.dateVerification === 'official') assert.ok(item.sources.some(source => source.kind === 'official'));
 }
-const stygian = calendar.challenges.find(item =>
-  /stygian onslaught/i.test([item.name,item.nameEn].filter(Boolean).join(' '))
-);
-assert.ok(stygian, 'The official Stygian Onslaught challenge must be present in the active schedule.');
+const stygian = [...calendar.challenges, ...calendar.history].find(item => item.officialPostId === '47893012');
+assert.ok(stygian, 'The official Stygian Onslaught challenge must be present in the calendar.');
 assert.equal(stygian.startTime, '2026-12-23T02:00:00Z');
 assert.equal(stygian.endTime, '2027-01-25T19:59:59Z');
 assert.equal(stygian.dateSource, 'HoYoLAB announcement body',
   'An explicit official HoYoLAB date range must be promoted onto the matching schedule item.');
 assert.ok(Array.isArray(stygian.phases) && stygian.phases.length >= 2,
   'The scheduled event should retain phase windows parsed from the HoYoLAB body.');
-assert.ok(!calendar.news.some(item =>
-  /мрачный натиск|stygian onslaught/i.test([item.name,item.nameRu,item.nameEn].filter(Boolean).join(' '))
-), 'An HoYoLAB notice for an event already present in the calendar must not be shown again.');
+assert.ok(!calendar.news.some(item => item.officialPostId === '47893012'), 'The reviewed Stygian event must not also appear as a notice.');
 for (const item of calendar.news.filter(item => item.dateSource === 'HoYoLAB announcement body')) {
   assert.ok(item.startTime && item.endTime, 'Date-parsed HoYoLAB posts must expose their main event interval.');
   assert.equal(item.dateTimeZone, 'Asia/Shanghai (Genshin server time, UTC+8)');

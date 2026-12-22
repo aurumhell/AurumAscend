@@ -144,8 +144,8 @@ try {
   );
   assert.equal(await page.locator('.banner-studio-slot').count(),4,'The editor must keep exactly four slots.');
   assert.equal(await page.locator('.banner-studio-frame').count(),4,'The editor must render exactly four frames.');
-  const columns = await page.locator('.banner-studio-slot-grid').evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length);
-  assert.equal(columns,4,'The four banner frames must be laid out in one horizontal row.');
+  const slots = await page.locator('.banner-studio-slot').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
+  assert.equal(new Set(slots).size,1,'All four desktop frames must share a row.');
   assert.equal(await page.locator('#banner-half-one-title').innerText(),'Первая половина');
   assert.equal(await page.locator('#banner-half-two-title').innerText(),'Вторая половина');
   assert.equal(await page.locator('[data-slot-elemental-art]').count(),4,'Each preview must render the shared ornamental SVG layer.');
@@ -314,9 +314,12 @@ try {
   await page.setViewportSize({width:360,height:850});
   const overflow = await page.evaluate(() => ({
     page:document.documentElement.scrollWidth,
-    viewport:document.documentElement.clientWidth
+    viewport:document.documentElement.clientWidth,
+    preview:document.querySelector('.banner-studio-preview').scrollWidth,
+    previewWidth:document.querySelector('.banner-studio-preview').clientWidth
   }));
-  assert.ok(overflow.page <= overflow.viewport,'Banner Studio has horizontal overflow on mobile: ' + JSON.stringify(overflow));
+  assert.ok(overflow.page <= overflow.viewport && overflow.preview <= overflow.previewWidth,
+    'Banner Studio or its preview has horizontal overflow on mobile: ' + JSON.stringify(overflow));
   assert.deepEqual(failures,[],'Unexpected browser errors: ' + failures.join('; '));
   console.log('Banner Studio browser test passed: Supabase catalog, thumbnail picker, four frames, adjustments, themes, localization, PNG export, manual material selection, clean item art, vertical/horizontal positioning, 240% zoom, custom background upload/reset, and mobile layout.');
 } finally {

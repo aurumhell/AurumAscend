@@ -109,262 +109,264 @@
 
     <div class="banner-studio-preview" id="banner-studio-preview" data-frame-style="elemental" data-background-style="midnight">
       <div class="banner-studio-layout">
-        <div class="banner-studio-halves">
+        <section class="banner-studio-half" aria-labelledby="banner-half-one-title">
           <div class="banner-studio-half-heading">
-          <span class="banner-studio-half-index">01</span>
-          <div>
-            <p class="eyebrow" data-i18n="ui.bannerStudioHalfEyebrow">БАННЕРНАЯ КОМПОЗИЦИЯ</p>
-            <h2 id="banner-half-one-title" data-i18n="ui.bannerStudioFirstHalf">Первая половина</h2>
+            <span class="banner-studio-half-index">01</span>
+            <div>
+              <h2 id="banner-half-one-title" data-i18n="ui.bannerStudioFirstHalf">Первая половина</h2>
+            </div>
+            <span class="banner-studio-half-rule" aria-hidden="true"></span>
           </div>
-          <span class="banner-studio-half-rule" aria-hidden="true"></span>
-        </div>
+          <div class="banner-studio-slot-grid">
+            <article class="banner-studio-slot" data-slot="0">
+              <div class="banner-studio-slot-topline">
+                <span class="banner-studio-slot-number">01</span>
+                <span data-i18n="ui.bannerStudioFrameFirst">Первый баннер</span>
+              </div>
+              <div class="banner-studio-frame" data-frame="0">
+                <div class="banner-studio-frame-glow" aria-hidden="true"></div>
+                <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+                <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
+                <div class="banner-studio-elemental-frame-art" data-slot-elemental-art aria-hidden="true"></div>
+                <div class="banner-studio-frame-empty" data-slot-empty>
+                  <span aria-hidden="true">✧</span>
+                  <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+                </div>
+                <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
+                <div class="banner-studio-frame-copy">
+                  <small data-slot-kind>EVENT WISH · 01</small>
+                  <div class="banner-studio-character-name-row">
+                    <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                    <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
+                      <img data-slot-element-icon alt="" decoding="async">
+                    </span>
+                  </div>
+                  <span data-slot-element></span>
+                  <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
+                </div>
+                <div class="banner-studio-elemental-mark" data-slot-elemental-mark aria-hidden="true" hidden>
+                  <span class="banner-studio-elemental-stars" data-slot-elemental-stars></span>
+                  <span class="banner-studio-elemental-symbol">
+                    <img data-slot-elemental-icon alt="" decoding="async" hidden>
+                    <span data-slot-elemental-glyph>✦</span>
+                  </span>
+                </div>
+              </div>
+              <div class="banner-studio-slot-actions">
+                <button type="button" class="banner-studio-choose" data-choose-slot="0">
+                  <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+                </button>
+                <button type="button" class="banner-studio-clear" data-clear-slot="0" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
+              </div>
+              <div class="banner-studio-adjustments">
+                <label>
+                  <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
+                  <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="0">
+                </label>
+                <label>
+                  <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
+                  <input type="range" min="10" max="90" step="2" value="50" data-position-slot="0">
+                </label>
+                <label>
+                  <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
+                  <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="0">
+                </label>
+              </div>
+              <button type="button" class="banner-studio-items-button" data-choose-materials="0">
+                <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
+                <b data-decoration-count>2/2</b>
+              </button>
+            </article>
+            <article class="banner-studio-slot" data-slot="1">
+              <div class="banner-studio-slot-topline">
+                <span class="banner-studio-slot-number">02</span>
+                <span data-i18n="ui.bannerStudioFrameSecond">Второй баннер</span>
+              </div>
+              <div class="banner-studio-frame" data-frame="1">
+                <div class="banner-studio-frame-glow" aria-hidden="true"></div>
+                <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+                <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
+                <div class="banner-studio-elemental-frame-art" data-slot-elemental-art aria-hidden="true"></div>
+                <div class="banner-studio-frame-empty" data-slot-empty>
+                  <span aria-hidden="true">✧</span>
+                  <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+                </div>
+                <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
+                <div class="banner-studio-frame-copy">
+                  <small data-slot-kind>EVENT WISH · 02</small>
+                  <div class="banner-studio-character-name-row">
+                    <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                    <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
+                      <img data-slot-element-icon alt="" decoding="async">
+                    </span>
+                  </div>
+                  <span data-slot-element></span>
+                  <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
+                </div>
+                <div class="banner-studio-elemental-mark" data-slot-elemental-mark aria-hidden="true" hidden>
+                  <span class="banner-studio-elemental-stars" data-slot-elemental-stars></span>
+                  <span class="banner-studio-elemental-symbol">
+                    <img data-slot-elemental-icon alt="" decoding="async" hidden>
+                    <span data-slot-elemental-glyph>✦</span>
+                  </span>
+                </div>
+              </div>
+              <div class="banner-studio-slot-actions">
+                <button type="button" class="banner-studio-choose" data-choose-slot="1">
+                  <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+                </button>
+                <button type="button" class="banner-studio-clear" data-clear-slot="1" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
+              </div>
+              <div class="banner-studio-adjustments">
+                <label>
+                  <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
+                  <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="1">
+                </label>
+                <label>
+                  <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
+                  <input type="range" min="10" max="90" step="2" value="50" data-position-slot="1">
+                </label>
+                <label>
+                  <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
+                  <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="1">
+                </label>
+              </div>
+              <button type="button" class="banner-studio-items-button" data-choose-materials="1">
+                <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
+                <b data-decoration-count>2/2</b>
+              </button>
+            </article>
+          </div>
+        </section>
+        <section class="banner-studio-half" aria-labelledby="banner-half-two-title">
           <div class="banner-studio-half-heading">
-          <span class="banner-studio-half-index">02</span>
-          <div>
-            <p class="eyebrow" data-i18n="ui.bannerStudioHalfEyebrow">БАННЕРНАЯ КОМПОЗИЦИЯ</p>
-            <h2 id="banner-half-two-title" data-i18n="ui.bannerStudioSecondHalf">Вторая половина</h2>
+            <span class="banner-studio-half-index">02</span>
+            <div>
+              <h2 id="banner-half-two-title" data-i18n="ui.bannerStudioSecondHalf">Вторая половина</h2>
+            </div>
+            <span class="banner-studio-half-rule" aria-hidden="true"></span>
           </div>
-          <span class="banner-studio-half-rule" aria-hidden="true"></span>
-        </div>
-        </div>
-        <div class="banner-studio-slot-grid">
-          <article class="banner-studio-slot" data-slot="0">
-            <div class="banner-studio-slot-topline">
-              <span class="banner-studio-slot-number">01</span>
-              <span data-i18n="ui.bannerStudioFrameFirst">Первый баннер</span>
-            </div>
-            <div class="banner-studio-frame" data-frame="0">
-              <div class="banner-studio-frame-glow" aria-hidden="true"></div>
-              <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
-              <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
-              <div class="banner-studio-elemental-frame-art" data-slot-elemental-art aria-hidden="true"></div>
-              <div class="banner-studio-frame-empty" data-slot-empty>
-                <span aria-hidden="true">✧</span>
-                <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+          <div class="banner-studio-slot-grid">
+            <article class="banner-studio-slot" data-slot="2">
+              <div class="banner-studio-slot-topline">
+                <span class="banner-studio-slot-number">03</span>
+                <span data-i18n="ui.bannerStudioFrameThird">Третий баннер</span>
               </div>
-              <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
-              <div class="banner-studio-frame-copy">
-                <small data-slot-kind>EVENT WISH · 01</small>
-                <div class="banner-studio-character-name-row">
-                  <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
-                  <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
-                    <img data-slot-element-icon alt="" decoding="async">
+              <div class="banner-studio-frame" data-frame="2">
+                <div class="banner-studio-frame-glow" aria-hidden="true"></div>
+                <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+                <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
+                <div class="banner-studio-elemental-frame-art" data-slot-elemental-art aria-hidden="true"></div>
+                <div class="banner-studio-frame-empty" data-slot-empty>
+                  <span aria-hidden="true">✧</span>
+                  <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+                </div>
+                <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
+                <div class="banner-studio-frame-copy">
+                  <small data-slot-kind>EVENT WISH · 03</small>
+                  <div class="banner-studio-character-name-row">
+                    <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                    <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
+                      <img data-slot-element-icon alt="" decoding="async">
+                    </span>
+                  </div>
+                  <span data-slot-element></span>
+                  <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
+                </div>
+                <div class="banner-studio-elemental-mark" data-slot-elemental-mark aria-hidden="true" hidden>
+                  <span class="banner-studio-elemental-stars" data-slot-elemental-stars></span>
+                  <span class="banner-studio-elemental-symbol">
+                    <img data-slot-elemental-icon alt="" decoding="async" hidden>
+                    <span data-slot-elemental-glyph>✦</span>
                   </span>
                 </div>
-                <span data-slot-element></span>
-                <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
               </div>
-              <div class="banner-studio-elemental-mark" data-slot-elemental-mark aria-hidden="true" hidden>
-                <span class="banner-studio-elemental-stars" data-slot-elemental-stars></span>
-                <span class="banner-studio-elemental-symbol">
-                  <img data-slot-elemental-icon alt="" decoding="async" hidden>
-                  <span data-slot-elemental-glyph>✦</span>
-                </span>
+              <div class="banner-studio-slot-actions">
+                <button type="button" class="banner-studio-choose" data-choose-slot="2">
+                  <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+                </button>
+                <button type="button" class="banner-studio-clear" data-clear-slot="2" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
               </div>
-            </div>
-            <div class="banner-studio-slot-actions">
-              <button type="button" class="banner-studio-choose" data-choose-slot="0">
-                <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+              <div class="banner-studio-adjustments">
+                <label>
+                  <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
+                  <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="2">
+                </label>
+                <label>
+                  <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
+                  <input type="range" min="10" max="90" step="2" value="50" data-position-slot="2">
+                </label>
+                <label>
+                  <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
+                  <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="2">
+                </label>
+              </div>
+              <button type="button" class="banner-studio-items-button" data-choose-materials="2">
+                <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
+                <b data-decoration-count>2/2</b>
               </button>
-              <button type="button" class="banner-studio-clear" data-clear-slot="0" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
-            </div>
-            <div class="banner-studio-adjustments">
-              <label>
-                <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
-                <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="0">
-              </label>
-              <label>
-                <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
-                <input type="range" min="10" max="90" step="2" value="50" data-position-slot="0">
-              </label>
-              <label>
-                <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
-                <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="0">
-              </label>
-            </div>
-            <button type="button" class="banner-studio-items-button" data-choose-materials="0">
-              <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
-              <b data-decoration-count>2/2</b>
-            </button>
-          </article>
-          <article class="banner-studio-slot" data-slot="1">
-            <div class="banner-studio-slot-topline">
-              <span class="banner-studio-slot-number">02</span>
-              <span data-i18n="ui.bannerStudioFrameSecond">Второй баннер</span>
-            </div>
-            <div class="banner-studio-frame" data-frame="1">
-              <div class="banner-studio-frame-glow" aria-hidden="true"></div>
-              <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
-              <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
-              <div class="banner-studio-elemental-frame-art" data-slot-elemental-art aria-hidden="true"></div>
-              <div class="banner-studio-frame-empty" data-slot-empty>
-                <span aria-hidden="true">✧</span>
-                <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+            </article>
+            <article class="banner-studio-slot" data-slot="3">
+              <div class="banner-studio-slot-topline">
+                <span class="banner-studio-slot-number">04</span>
+                <span data-i18n="ui.bannerStudioFrameFourth">Четвёртый баннер</span>
               </div>
-              <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
-              <div class="banner-studio-frame-copy">
-                <small data-slot-kind>EVENT WISH · 02</small>
-                <div class="banner-studio-character-name-row">
-                  <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
-                  <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
-                    <img data-slot-element-icon alt="" decoding="async">
+              <div class="banner-studio-frame" data-frame="3">
+                <div class="banner-studio-frame-glow" aria-hidden="true"></div>
+                <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
+                <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
+                <div class="banner-studio-elemental-frame-art" data-slot-elemental-art aria-hidden="true"></div>
+                <div class="banner-studio-frame-empty" data-slot-empty>
+                  <span aria-hidden="true">✧</span>
+                  <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
+                </div>
+                <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
+                <div class="banner-studio-frame-copy">
+                  <small data-slot-kind>EVENT WISH · 04</small>
+                  <div class="banner-studio-character-name-row">
+                    <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
+                    <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
+                      <img data-slot-element-icon alt="" decoding="async">
+                    </span>
+                  </div>
+                  <span data-slot-element></span>
+                  <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
+                </div>
+                <div class="banner-studio-elemental-mark" data-slot-elemental-mark aria-hidden="true" hidden>
+                  <span class="banner-studio-elemental-stars" data-slot-elemental-stars></span>
+                  <span class="banner-studio-elemental-symbol">
+                    <img data-slot-elemental-icon alt="" decoding="async" hidden>
+                    <span data-slot-elemental-glyph>✦</span>
                   </span>
                 </div>
-                <span data-slot-element></span>
-                <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
               </div>
-              <div class="banner-studio-elemental-mark" data-slot-elemental-mark aria-hidden="true" hidden>
-                <span class="banner-studio-elemental-stars" data-slot-elemental-stars></span>
-                <span class="banner-studio-elemental-symbol">
-                  <img data-slot-elemental-icon alt="" decoding="async" hidden>
-                  <span data-slot-elemental-glyph>✦</span>
-                </span>
+              <div class="banner-studio-slot-actions">
+                <button type="button" class="banner-studio-choose" data-choose-slot="3">
+                  <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+                </button>
+                <button type="button" class="banner-studio-clear" data-clear-slot="3" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
               </div>
-            </div>
-            <div class="banner-studio-slot-actions">
-              <button type="button" class="banner-studio-choose" data-choose-slot="1">
-                <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
+              <div class="banner-studio-adjustments">
+                <label>
+                  <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
+                  <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="3">
+                </label>
+                <label>
+                  <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
+                  <input type="range" min="10" max="90" step="2" value="50" data-position-slot="3">
+                </label>
+                <label>
+                  <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
+                  <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="3">
+                </label>
+              </div>
+              <button type="button" class="banner-studio-items-button" data-choose-materials="3">
+                <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
+                <b data-decoration-count>2/2</b>
               </button>
-              <button type="button" class="banner-studio-clear" data-clear-slot="1" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
-            </div>
-            <div class="banner-studio-adjustments">
-              <label>
-                <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
-                <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="1">
-              </label>
-              <label>
-                <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
-                <input type="range" min="10" max="90" step="2" value="50" data-position-slot="1">
-              </label>
-              <label>
-                <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
-                <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="1">
-              </label>
-            </div>
-            <button type="button" class="banner-studio-items-button" data-choose-materials="1">
-              <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
-              <b data-decoration-count>2/2</b>
-            </button>
-          </article>
-          <article class="banner-studio-slot" data-slot="2">
-            <div class="banner-studio-slot-topline">
-              <span class="banner-studio-slot-number">03</span>
-              <span data-i18n="ui.bannerStudioFrameThird">Третий баннер</span>
-            </div>
-            <div class="banner-studio-frame" data-frame="2">
-              <div class="banner-studio-frame-glow" aria-hidden="true"></div>
-              <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
-              <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
-              <div class="banner-studio-elemental-frame-art" data-slot-elemental-art aria-hidden="true"></div>
-              <div class="banner-studio-frame-empty" data-slot-empty>
-                <span aria-hidden="true">✧</span>
-                <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
-              </div>
-              <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
-              <div class="banner-studio-frame-copy">
-                <small data-slot-kind>EVENT WISH · 03</small>
-                <div class="banner-studio-character-name-row">
-                  <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
-                  <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
-                    <img data-slot-element-icon alt="" decoding="async">
-                  </span>
-                </div>
-                <span data-slot-element></span>
-                <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
-              </div>
-              <div class="banner-studio-elemental-mark" data-slot-elemental-mark aria-hidden="true" hidden>
-                <span class="banner-studio-elemental-stars" data-slot-elemental-stars></span>
-                <span class="banner-studio-elemental-symbol">
-                  <img data-slot-elemental-icon alt="" decoding="async" hidden>
-                  <span data-slot-elemental-glyph>✦</span>
-                </span>
-              </div>
-            </div>
-            <div class="banner-studio-slot-actions">
-              <button type="button" class="banner-studio-choose" data-choose-slot="2">
-                <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
-              </button>
-              <button type="button" class="banner-studio-clear" data-clear-slot="2" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
-            </div>
-            <div class="banner-studio-adjustments">
-              <label>
-                <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
-                <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="2">
-              </label>
-              <label>
-                <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
-                <input type="range" min="10" max="90" step="2" value="50" data-position-slot="2">
-              </label>
-              <label>
-                <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
-                <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="2">
-              </label>
-            </div>
-            <button type="button" class="banner-studio-items-button" data-choose-materials="2">
-              <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
-              <b data-decoration-count>2/2</b>
-            </button>
-          </article>
-          <article class="banner-studio-slot" data-slot="3">
-            <div class="banner-studio-slot-topline">
-              <span class="banner-studio-slot-number">04</span>
-              <span data-i18n="ui.bannerStudioFrameFourth">Четвёртый баннер</span>
-            </div>
-            <div class="banner-studio-frame" data-frame="3">
-              <div class="banner-studio-frame-glow" aria-hidden="true"></div>
-              <div class="banner-studio-frame-ornament" aria-hidden="true"></div>
-              <div class="banner-studio-frame-materials" data-frame-materials aria-hidden="true"></div>
-              <div class="banner-studio-elemental-frame-art" data-slot-elemental-art aria-hidden="true"></div>
-              <div class="banner-studio-frame-empty" data-slot-empty>
-                <span aria-hidden="true">✧</span>
-                <b data-i18n="ui.bannerStudioEmptySlot">Выбери персонажа</b>
-              </div>
-              <img class="banner-studio-frame-character" data-slot-image alt="" hidden>
-              <div class="banner-studio-frame-copy">
-                <small data-slot-kind>EVENT WISH · 04</small>
-                <div class="banner-studio-character-name-row">
-                  <h3 data-slot-name data-i18n="ui.bannerStudioCharacterPlaceholder">Персонаж</h3>
-                  <span class="banner-studio-element-icon-wrap" data-slot-element-icon-wrap hidden>
-                    <img data-slot-element-icon alt="" decoding="async">
-                  </span>
-                </div>
-                <span data-slot-element></span>
-                <span class="banner-studio-stars" data-slot-stars aria-label="Редкость"></span>
-              </div>
-              <div class="banner-studio-elemental-mark" data-slot-elemental-mark aria-hidden="true" hidden>
-                <span class="banner-studio-elemental-stars" data-slot-elemental-stars></span>
-                <span class="banner-studio-elemental-symbol">
-                  <img data-slot-elemental-icon alt="" decoding="async" hidden>
-                  <span data-slot-elemental-glyph>✦</span>
-                </span>
-              </div>
-            </div>
-            <div class="banner-studio-slot-actions">
-              <button type="button" class="banner-studio-choose" data-choose-slot="3">
-                <span aria-hidden="true">＋</span><span data-i18n="ui.bannerStudioChooseCharacter">Выбрать персонажа</span>
-              </button>
-              <button type="button" class="banner-studio-clear" data-clear-slot="3" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
-            </div>
-            <div class="banner-studio-adjustments">
-              <label>
-                <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
-                <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="3">
-              </label>
-              <label>
-                <span data-i18n="ui.bannerStudioPosition">Положение по горизонтали</span><b data-position-value>50%</b>
-                <input type="range" min="10" max="90" step="2" value="50" data-position-slot="3">
-              </label>
-              <label>
-                <span data-i18n="ui.bannerStudioPositionVertical">Положение по вертикали</span><b data-position-y-value>100%</b>
-                <input type="range" min="0" max="100" step="2" value="52" data-position-y-slot="3">
-              </label>
-            </div>
-            <button type="button" class="banner-studio-items-button" data-choose-materials="3">
-              <span data-i18n="ui.bannerStudioChooseMaterials">Выбрать предметы</span>
-              <b data-decoration-count>2/2</b>
-            </button>
-          </article>
-        </div>
+            </article>
+          </div>
+        </section>
       </div>
     </div>
 

@@ -46,7 +46,7 @@ try {
   });
 
   for (const width of [360, 390, 414]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1, serviceWorkers:'block' });
     page.on('pageerror', error => failures.push(`[${width}px] ${error.message}`));
     // The local fixtures include deterministic character artwork; real repository
     // assets are not required for this browser regression test.
@@ -67,7 +67,7 @@ try {
         document.querySelector('.home-tool-card[href="wish-history.html"]') &&
         document.querySelector('.site-nav-link[href="wish-history.html"]') &&
         document.querySelector('.home-drive-info') &&
-        document.querySelector('.home-footer a[href="privacy-policy.html"]') &&
+        document.querySelector('.site-footer-project a[href="privacy-policy.html"]') &&
         !document.querySelector('.settings-panel'))
     );
     const registryFixtures = [
@@ -693,8 +693,8 @@ try {
         key:(node.closest('a')?.getAttribute('href')||'').split('name=')[1]||'',
         element:node.dataset.element,
         hasNamecard:node.classList.contains('has-namecard-background'),
-        background:node.querySelector('.directory-character-background')?.getAttribute('src') || '',
-        atmosphere:node.querySelector('.directory-character-atmosphere')?.getAttribute('src') || '',
+        background:node.style.getPropertyValue('--directory-card-backdrop'),
+        atmosphere:node.style.getPropertyValue('--directory-splash-image'),
         splash:node.querySelector('.directory-character-splash')?.getAttribute('src') || '',
         foregroundFit:getComputedStyle(node.querySelector('.directory-character-splash')).objectFit
       }))

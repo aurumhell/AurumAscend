@@ -153,15 +153,20 @@ try{
   if(!baseline.manekinTag.includes('Не участвует'))failures.push('Manekin must display the endgame restriction note.');
   if(!baseline.sourceHref?.includes('icy-veins.com'))failures.push('Role-board source link must point to Icy Veins.');
   if(baseline.pageWidth>baseline.viewportWidth+1)failures.push('Role board must not cause page-level horizontal overflow.');
-  if(baseline.boardScrollWidth<=baseline.viewportWidth)failures.push('Role board should keep horizontal scrolling inside its own viewport on mobile.');
+  if(baseline.boardScrollWidth>baseline.viewportWidth)failures.push('Role board must fit within the mobile viewport.');
 
-  await page.locator('#tier-filters [data-tier="S+"]').click();
-  const sPlusOnly=await page.locator('.tier-board-row').count()>0&&await page.locator('.tier-board-row:not([data-tier="S+"])').count()===0;
-  if(!sPlusOnly)failures.push('S+ filter must hide all other role tiers.');
+  await page.locator('#tier-filters [data-tier="S"]').click();
+  const sOnly=await page.locator('.tier-board-row').count()>0&&await page.locator('.tier-board-row:not([data-tier="S"])').count()===0;
+  if(!sOnly)failures.push('S filter must hide all other role tiers.');
+  if(!(await page.locator('.tier-character-source').allTextContents()).some(text=>text.endsWith('S+'))) {
+    failures.push('The original S+ rating must be visible on a card in the S row.');
+  }
   await page.locator('#tier-filters [data-tier="all"]').click();
   await page.locator('#tier-search').fill('Anastasya');
   const searchPlacements=await page.locator('.tier-character-card[data-character-key="anastasya"]').count();
   if(searchPlacements!==2)failures.push('Search must preserve Anastasya placements across both role columns.');
+  await page.locator('#tier-search').fill('nonexistent character');
+  if(await page.locator('.directory-empty-state').count()!==1)failures.push('Search must report an empty result.');
   await page.locator('#tier-search').fill('');
 
   await page.locator('#tier-view-modes [data-view="constellations"]').click();
@@ -191,12 +196,12 @@ try{
   await page.waitForFunction(()=>document.querySelector('#tier-constellation-controls')?.hidden===true);
   const overall=await page.evaluate(()=>({
     columns:[...document.querySelectorAll('.tier-board-column-head b')].map(node=>node.textContent.trim()),
-    ssCount:document.querySelectorAll('.tier-board-row[data-tier="SS"] .tier-character-card').length,
-    hasDanica:document.querySelector('.tier-board-row[data-tier="SS"] .tier-character-card[data-character-key="danica"]')!==null,
+    originalRanks:[...document.querySelectorAll('.tier-board-row[data-tier="S"] .tier-character-source')].map(a=>a.textContent),
+    danicaRank:document.querySelector('.tier-board-row[data-tier="S"] .tier-character-card[data-character-key="danica"] .tier-character-source')?.textContent,
     source:document.querySelector('#tier-source')?.href
   }));
   if(overall.columns.length!==1||overall.columns[0]!=='Общая оценка')failures.push('Overall mode must show a single overall-rating column.');
-  if(!overall.ssCount||!overall.hasDanica||!overall.source?.includes('genshinlab.com'))failures.push('Overall mode must preserve the GenshinLab SS snapshot and source.');
+  if(!overall.danicaRank?.endsWith('SS')||!overall.originalRanks.some(text=>text.endsWith(' · S'))||!overall.source?.includes('genshinlab.com'))failures.push('The S row must preserve the original GenshinLab S and SS placements.');
 
   await page.locator('#language-select').selectOption('en');
   await page.waitForFunction(()=>document.querySelector('.tier-board-column-head')?.innerText.includes('Overall'),null,{timeout:10000});
@@ -211,7 +216,7 @@ try{
   const canonicalPortraitRequests=imageRequests.filter(url=>url.includes('/src/assets/character-assets/'));
   if(!canonicalPortraitRequests.some(url=>url.includes('/hydro/5/furina/portrait.webp')))failures.push('Canonical portrait fallback was not requested.');
 
-  console.log(JSON.stringify({roster:roster.length,missingRolePlacements,missingConstellationPlacements,baseline,sPlusOnly,searchPlacements,conBaseline,c6Only,c0Only,overall,englishLabels,forbiddenSplashUsed,noSplashRequests,iconRequests:iconRequests.length,failures},null,2));
+  console.log(JSON.stringify({roster:roster.length,missingRolePlacements,missingConstellationPlacements,baseline,sOnly,searchPlacements,conBaseline,c6Only,c0Only,overall,englishLabels,forbiddenSplashUsed,noSplashRequests,iconRequests:iconRequests.length,failures},null,2));
   await page.screenshot({path:'artifacts/tier-list-role-constellation-views.png',fullPage:true}).catch(()=>{});
 }finally{
   await browser.close();

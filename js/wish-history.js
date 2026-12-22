@@ -904,6 +904,22 @@
     return matches.find(asset=>asset.kind === expectedKind) || matches[0] || null;
   }
 
+  function wishIcon(url, className, placeholderClass) {
+    const placeholder = document.createElement('span');
+    placeholder.className = placeholderClass;
+    placeholder.setAttribute('aria-hidden','true');
+    placeholder.textContent = '✦';
+    if (!url) return placeholder;
+    const image = document.createElement('img');
+    image.className = className;
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('error', () => image.replaceWith(placeholder), {once:true});
+    image.src = url;
+    return image;
+  }
+
   function pullDisplayName(pull) {
     const asset = pullItemAsset(pull);
     if (asset?.name) return asset.name;
@@ -1192,21 +1208,7 @@
             (fateLabel ? ', ' + fateLabel : ''));
 
           const asset = pullItemAsset(pull);
-          if (asset?.image) {
-            const image = document.createElement('img');
-            image.className = 'wish-lab-five-star-icon';
-            image.src = asset.image;
-            image.alt = '';
-            image.loading = 'lazy';
-            image.decoding = 'async';
-            entry.append(image);
-          } else {
-            const placeholder = document.createElement('span');
-            placeholder.className = 'wish-lab-five-star-icon-placeholder';
-            placeholder.setAttribute('aria-hidden','true');
-            placeholder.textContent = '✦';
-            entry.append(placeholder);
-          }
+          entry.append(wishIcon(asset?.image,'wish-lab-five-star-icon','wish-lab-five-star-icon-placeholder'));
 
           const name = document.createElement('strong');
           name.className = 'wish-lab-five-star-name';
@@ -1358,10 +1360,13 @@
           const rarity = pull.rarity === 5 ? 'is-five' : pull.rarity === 4 ? 'is-four' : 'is-other';
           const asset = pullItemAsset(pull);
           td.className = 'wish-lab-item-name is-' + kind + ' ' + rarity;
-          td.innerHTML = '<div class="wish-lab-table-item">' +
-            (asset?.image ? '<img class="wish-lab-table-item-icon" src="' + escapeHtml(asset.image) +
-              '" alt="" loading="lazy" decoding="async">' : '') +
-            '<span>' + escapeHtml(pullDisplayName(pull)) + '</span></div>';
+          const item = document.createElement('div');
+          item.className = 'wish-lab-table-item';
+          const name = document.createElement('span');
+          name.textContent = value;
+          item.append(wishIcon(asset?.image,'wish-lab-table-item-icon',
+            'wish-lab-table-item-icon wish-lab-table-item-placeholder'),name);
+          td.replaceChildren(item);
         }
         if (i === 3) td.className = rarityClass;
         if (i === 5 && up === 'UP') td.className = 'wish-lab-rarity-5';

@@ -125,8 +125,8 @@ assert.ok(!/weapon|weapon-banner|weapon-item/i.test(page),
   'The builder page must not include weapon selection or weapon items.');
 assert.match(styles, /@media\(max-width:520px\)/);
 assert.match(styles, /banner-studio-slot-grid/);
-assert.match(styles, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-assert.match(page, /class="banner-studio-halves"/);
+assert.match(styles, /\.banner-studio-layout\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+assert.equal((page.match(/class="banner-studio-half"/g)||[]).length,2);
 assert.match(page, /id="banner-background-upload" type="file" accept="image\/png,image\/jpeg,image\/webp"/);
 assert.match(page, /id="banner-background-reset"/);
 assert.ok(script.includes('applyCustomBackground'));

@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "genshin-calendar.json"
+REVIEWED = Path(__file__).with_name("genshin-calendar-reviewed.json")
 USER_AGENT = "AurumAscend-GenshinCalendar/1.0 (+https://github.com/aurumhell/AurumAscend)"
 PAIMON_TIMELINE = "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/src/data/timeline.js"
 PAIMON_RAW = "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images"
@@ -299,7 +300,11 @@ def normalise_item(record: dict[str, Any], kind: str, source_name: str, source_u
     description = pick(record, "description", "desc", "summary", "content")
     if description:
         description_text = re.sub(r"\s+", " ", str(description)).strip()
-        if kind == "news":
+        is_patch_notice = re.search(
+            r"(?:подробности обновления|технические работы|update details|maintenance preview)",
+            name, re.I,
+        )
+        if kind == "news" and not is_patch_notice:
             parsed_period = extract_hoyolab_event_periods(description_text)
             if parsed_period:
                 result.update(parsed_period)
@@ -512,7 +517,7 @@ def is_wallpaper_notice(item: dict[str, Any]) -> bool:
 def schedule_item_needs_history(item: dict[str, Any], now: datetime) -> bool:
     start = parse_utc(item.get("startTime"))
     end = parse_utc(item.get("endTime"))
-    return start is None or end is None or end < now
+    return (start is None and not item.get("startDate")) or end is None or end < now
 
 
 def schedule_item_ended(item: dict[str, Any], now: datetime) -> bool:
@@ -521,6 +526,15 @@ def schedule_item_ended(item: dict[str, Any], now: datetime) -> bool:
 
 def strip_post_content(value: Any) -> str:
     text = html_lib.unescape(str(value or ""))
+    if text.startswith("["):
+        try:
+            parts = json.loads(text)
+            text = " ".join(
+                row["insert"] for row in parts
+                if isinstance(row, dict) and isinstance(row.get("insert"), str)
+            )
+        except (json.JSONDecodeError, TypeError):
+            pass
     # Keep the complete notice for date-range extraction; the visible description is shortened later.
     text = re.sub(r"<br\s*/?>", " ", text, flags=re.I)
     text = re.sub(r"</p\s*>", " ", text, flags=re.I)
@@ -598,7 +612,11 @@ def official_news_posts(category_type: int, category_name: str) -> list[dict[str
             "post_id": str(post_id),
             "name": str(subject),
             "title": str(subject),
-            "content": strip_post_content(pick(post, "content", "structured_content")),
+            "content": strip_post_content(
+                post.get("structured_content")
+                if re.fullmatch(r"[a-z]{2}-[a-z]{2}", str(post.get("content", "")), re.I)
+                else pick(post, "content", "structured_content")
+            ),
             "created_at": pick(post, "created_at", "publish_time"),
             "image_url": image,
             "url": f"https://www.hoyolab.com/article/{post_id}",
@@ -773,12 +791,12 @@ def build_paimon_schedule(
                 "originalName": name,
                 **({"startTime": start} if start else {}),
                 **({"endTime": end} if end else {}),
-                "sourceName": "HoYoLAB — официальные объявления",
+                "sourceName": "Paimon.moe timeline",
                 "timezoneDependent": js_bool_property(object_source, "timezoneDependent"),
                 "sources": [{
-                    "name": "HoYoLAB — официальные объявления",
-                    "url": "https://www.hoyolab.com/official/2/notices",
-                    "kind": "official",
+                    "name": "Paimon.moe",
+                    "url": "https://paimon.moe/timeline",
+                    "kind": "community",
                 }],
             }
             if image_name:
@@ -860,6 +878,34 @@ def apply_hoyolab_notice_dates(
             if source not in sources:
                 sources.insert(0, source)
     return schedule
+
+
+def apply_reviewed_schedule(
+    schedule: list[dict[str, Any]],
+    history: list[dict[str, Any]],
+    now: datetime,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Keep reviewed windows through later syncs, including when a feed omits an event."""
+    for reviewed in json.loads(REVIEWED.read_text(encoding="utf-8")):
+        original = next(
+            (row for row in schedule + history if row.get("id") == reviewed["id"]),
+            {},
+        )
+        replaced = {reviewed["id"], *reviewed.get("supersedes", [])}
+        schedule = [row for row in schedule if row.get("id") not in replaced]
+        history = [row for row in history if row.get("id") not in replaced]
+        item = {**original, **reviewed}
+        item.pop("supersedes", None)
+        item["sourceName"] = item["sources"][0]["name"]
+        if item["kind"] != "news":
+            item.pop("description", None)
+        if "phases" not in reviewed:
+            item.pop("phases", None)
+        if schedule_item_needs_history(item, now):
+            history.append(item)
+        else:
+            schedule.append(item)
+    return schedule, history
 
 
 def hide_news_already_represented(news: list[dict[str, Any]], schedule: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -987,17 +1033,14 @@ def main() -> int:
         if official_sources:
             item["sources"] = official_sources
             item["sourceName"] = official_sources[0].get("name") or "HoYoLAB — официальные объявления"
-        else:
-            item["sourceName"] = "HoYoLAB — официальные объявления"
-            item["sources"] = [{
-                "name": "HoYoLAB — официальные объявления",
-                "url": "https://www.hoyolab.com/official/2/notices",
-                "kind": "official",
-            }]
 
     official_news = merge_news_items(news_items)
     schedule_all = merge_items(event_items + challenge_items + banner_items)
     schedule_all = apply_hoyolab_notice_dates(schedule_all, official_news)
+    old_history = previous.get("history", [])
+    schedule_all, reviewed_history = apply_reviewed_schedule(
+        schedule_all, timeline_history + (old_history if isinstance(old_history, list) else []), now
+    )
     expired_schedule = [item for item in schedule_all if schedule_item_needs_history(item, now)]
     previous_schedule = [
         item
@@ -1006,7 +1049,7 @@ def main() -> int:
         if isinstance(item, dict) and schedule_item_needs_history(item, now)
     ]
     history_cutoff = now - timedelta(days=HISTORY_NOTICE_DAYS)
-    all_news = hide_news_already_represented(official_news, schedule_all)
+    all_news = hide_news_already_represented(official_news, schedule_all + reviewed_history)
     previous_news = previous.get("news", []) if isinstance(previous.get("news"), list) else []
     old_news = [
         item for item in all_news + previous_news
@@ -1028,8 +1071,7 @@ def main() -> int:
         )
     ]
     history = merge_history_items(
-        (previous.get("history", []) if isinstance(previous.get("history"), list) else [])
-        + timeline_history + previous_schedule + expired_schedule + old_news
+        reviewed_history + previous_schedule + expired_schedule + old_news
     )
     current_schedule = [item for item in schedule_all if not schedule_item_needs_history(item, now)]
     events = [item for item in current_schedule if item.get("kind") == "event"]

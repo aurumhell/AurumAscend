@@ -1,6 +1,6 @@
 {
   "source": "Genshin-Impact-Helper-Team/genshin-builds",
-  "version": "7.2",
+  "version": "7.3",
   "profiles": 123,
   "characters": {
     "faruzan": {
@@ -844,7 +844,203 @@
       ]
     }
   },
-  "buildProfiles": 129,
-  "sourceCheckedAt": "2026-12-17",
-  "sourceLatestChangelogDate": "2026-12-13"
+  "buildProfiles": 184,
+  "sourceCheckedAt": "2026-12-22",
+  "sourceLatestChangelogDate": "2026-12-21",
+  "sourceRevision": "9051e19435bf3d4389c914d7603c6cb55a2a8e76",
+  "sharedSections": {
+    "src/content/anemo/4/ifa/anemo-dps/": [
+      "talents"
+    ],
+    "src/content/anemo/4/ifa/reaction-dps/": [
+      "talents"
+    ],
+    "src/content/anemo/4/lan-yan/shield-buff-support/": [
+      "artifacts-sets",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/anemo/4/shikanoin-heizou/anemo-dps/": [
+      "talents"
+    ],
+    "src/content/anemo/5/venti/off-field-dps/": [
+      "artifacts-substats"
+    ],
+    "src/content/anemo/5/venti/on-field-dps/": [
+      "artifacts-substats"
+    ],
+    "src/content/anemo/5/xianyun/high-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/anemo/5/xianyun/low-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/cryo/4/chongyun/burst-nuke/": [
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/cryo/4/chongyun/infusion-support/": [
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/cryo/5/escoffier/high-energy-requirement-off-field-dps/": [
+      "artifacts-sets",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/cryo/5/escoffier/low-energy-requirement-off-field-dps/": [
+      "artifacts-sets",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/cryo/5/wriothesley/melt-dps/": [
+      "talents"
+    ],
+    "src/content/cryo/5/wriothesley/mono-cryo-freeze-dps/": [
+      "talents"
+    ],
+    "src/content/cryo/5/wriothesley/stellar-conduct-dps/": [
+      "talents"
+    ],
+    "src/content/dendro/5/lauma/high-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/dendro/5/lauma/low-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/electro/4/beidou/high-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/electro/4/beidou/low-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/electro/4/ororon/off-field-dps/": [
+      "weapons",
+      "artifacts-sets",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/electro/4/ororon/reaction-dps/": [
+      "weapons",
+      "artifacts-sets",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/electro/4/sethos/charged-attack-dps/": [
+      "weapons",
+      "artifacts-mainstats",
+      "artifacts-substats"
+    ],
+    "src/content/electro/4/sethos/normal-attack-dps/": [
+      "weapons",
+      "artifacts-mainstats",
+      "artifacts-substats"
+    ],
+    "src/content/electro/5/clorinde/electro-dendro-dps/": [
+      "talents"
+    ],
+    "src/content/electro/5/clorinde/electro-dps/": [
+      "talents"
+    ],
+    "src/content/electro/5/cyno/electro-dps/": [
+      "talents"
+    ],
+    "src/content/electro/5/cyno/stellar-conduct-dps/": [
+      "talents"
+    ],
+    "src/content/electro/5/yae-miko/electro-off-field-dps/": [
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/electro/5/yae-miko/stellar-conduct-off-field-dps/": [
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/hydro/4/xingqiu/high-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/hydro/4/xingqiu/low-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/hydro/5/columbina/low-energy-requirement/": [
+      "artifacts-mainstats",
+      "artifacts-substats"
+    ],
+    "src/content/hydro/5/columbina/on-field-dps/": [
+      "artifacts-mainstats",
+      "artifacts-substats"
+    ],
+    "src/content/hydro/5/furina/high-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/hydro/5/furina/low-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/hydro/5/yelan/high-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/hydro/5/yelan/low-energy-requirement/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/pyro/4/xiangling/off-field-dps/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/pyro/4/xiangling/off-field-vaporize-dps/": [
+      "artifacts-sets",
+      "artifacts-mainstats",
+      "artifacts-substats",
+      "talents"
+    ],
+    "src/content/pyro/4/xinyan/physical-dps/": [
+      "talents"
+    ],
+    "src/content/pyro/4/xinyan/pyro-dps/": [
+      "talents"
+    ],
+    "src/content/pyro/5/durin/support-dps/": [
+      "artifacts-mainstats",
+      "talents"
+    ],
+    "src/content/pyro/5/durin/vape-melt-dps/": [
+      "artifacts-mainstats",
+      "talents"
+    ]
+  }
 }

@@ -492,6 +492,86 @@
   builds.anastasya.roles.support.teams.push({name:'Доступный состав · поддержка',budget:true,members:[{key:'anastasya',name:'Анастасия'},{key:'layla',name:'Лайла'},{key:'fischl',name:'Фишль'},{key:'sucrose',name:'Сахароза'}],note:'Состав из 4★ партнёров: Лайла защищает, Фишль даёт Электро из кармана, Сахароза помогает с контролем.'});
   builds.danica.roles.support.teams.push({name:'Доступный состав · Электро-поддержка',budget:true,members:[{key:'danica',name:'Даника'},{key:'xiangling',name:'Сян Лин'},{key:'xingqiu',name:'Син Цю'},{key:'sucrose',name:'Сахароза'}],note:'Даника занимает слот Электро-поддержки, остальные участники — доступные 4★ персонажи.'});
 
+  builds.nahida.sources.push({name:'HoyoBuild · Nahida',url:'https://hoyobuild.com/en/genshin/characters/nahida#build'});
+  builds.nahida.roles['lunar-bloom'] = {
+    label:'Лунная бутонизация',labelEn:'Lunar-Bloom support',
+    subtitle:'Дендро-поддержка вне поля',subtitleEn:'Off-field Dendro support',
+    intro:'Используй этот вариант с двумя персонажами с Лунным знамением. Нахида отмечает врагов, а основной боец отряда запускает реакции.',
+    introEn:'Use this setup with two Moonsign teammates. Nahida marks enemies while your carry triggers the reactions.',
+    weapons:[
+      {key:'favonius-codex',name:'Кодекс Фавония',nameEn:'Favonius Codex',note:'Подходит, если отряду нужны частицы.',noteEn:'Use it when the team needs particles.'},
+      {key:'a-thousand-floating-dreams',name:'Сновидения тысячи ночей',nameEn:'A Thousand Floating Dreams'},
+      {key:'sacrificial-fragments',name:'Церемониальные мемуары',nameEn:'Sacrificial Fragments'},
+      {key:'etherlight-spindlelute',name:'Лютня ткача света',nameEn:'Etherlight Spindlelute'}
+    ],
+    artifacts:[
+      {key:'silken-moons-serenade',name:'Серенада шёлковой луны',nameEn:"Silken Moon's Serenade",rank:'4 предмета',rankEn:'4-piece'},
+      {key:'instructor',name:'Инструктор',nameEn:'Instructor',rank:'4 предмета',rankEn:'4-piece',note:'Подходит, если Серенаду уже носит союзник.',noteEn:'Use it if a teammate already wears Serenade.'},
+      {key:'deepwood-memories',name:'Воспоминания дремучего леса',nameEn:'Deepwood Memories',rank:'4 предмета',rankEn:'4-piece',note:'Возьми этот набор, если он ещё не занят в отряде.',noteEn:'Equip this if no one else in the team is using it.'}
+    ],
+    mainStats:['Часы: МС / ВЭ','Кубок: МС','Корона: МС / крит. шанс для Фавония'],
+    mainStatsEn:['Sands: EM / ER','Goblet: EM','Circlet: EM / CRIT Rate for Favonius'],
+    substats:['ВЭ под ротацию','Мастерство стихий','Крит. шанс для Фавония'],
+    substatsEn:['ER for the rotation','Elemental Mastery','CRIT Rate for Favonius'],
+    talent:'Навык → взрыв стихии → обычные атаки.',talentEn:'Skill → Burst → Normal Attack.',
+    rotation:['Пометь противников навыком Нахиды.','Используй взрыв стихии, если он готов.','Вернись к основному бойцу. Обновляй метки на новых волнах.'],
+    rotationEn:['Mark enemies with Nahida’s Skill.','Cast Burst when available.','Switch to the carry and reapply marks when a new wave spawns.']
+  };
+  builds.beidou = {
+    roles:{'stellar-conduct-support':{
+      label:'Поддержка Звёздного проводника (C6)',labelEn:'Stellar-Conduct support (C6)',
+      subtitle:'Энергия и усиление отряда',subtitleEn:'Energy and team support',
+      intro:'Вариант для Бэй Доу с C6 и союзником, который превращает Сверхпроводник в Звёздный проводник.',
+      introEn:'This setup uses Beidou’s C6 alongside a teammate who converts Superconduct into Stellar-Conduct.',
+      weapons:[
+        {key:'favonius-greatsword',name:'Двуручный меч Фавония',nameEn:'Favonius Greatsword'},
+        {key:'katsuragikiri-nagamasa',name:'Кацурагикири Нагамаса',nameEn:'Katsuragikiri Nagamasa'},
+        {key:'skyward-pride',name:'Небесное величие',nameEn:'Skyward Pride'},
+        {key:'makhaira-aquamarine',name:'Аквамарин Махайры',nameEn:'Makhaira Aquamarine',note:'Вариант, если взрыв стихии готов к каждой ротации.',noteEn:'An option when her Burst is ready every rotation.'}
+      ],
+      artifacts:[
+        {key:'noblesse-oblige',name:'Церемония древней знати',nameEn:'Noblesse Oblige',rank:'4 предмета',rankEn:'4-piece'},
+        {key:'heart-of-the-furnace',name:'Сердце горна',nameEn:'Heart of the Furnace',rank:'4 предмета',rankEn:'4-piece',note:'Выбирай, если набор свободен и Бэй Доу может поддерживать его эффект.',noteEn:'Use it if the set is unclaimed and Beidou can maintain its effect.'}
+      ],
+      mainStats:['Часы: ВЭ / АТК%','Кубок: HP% / бонус Электро-урона','Корона: крит. шанс / крит. урон'],
+      mainStatsEn:['Sands: ER / ATK%','Goblet: HP% / Electro DMG','Circlet: CRIT Rate / CRIT DMG'],
+      substats:['ВЭ под ротацию','Крит. шанс','Крит. урон','Сила атаки %'],
+      substatsEn:['ER for the rotation','CRIT Rate','CRIT DMG','ATK%'],
+      talent:'Взрыв стихии → навык → обычные атаки.',talentEn:'Burst → Skill → Normal Attack.',
+      rotation:['Создай Поле Полярной звезды с помощью реакции.','Используй взрыв стихии Бэй Доу в поле.','Переключись на бойца, который активирует разряды обычными или заряженными атаками.'],
+      rotationEn:['Trigger the reaction to set up a Polestar Field.','Cast Beidou’s Burst inside the field.','Swap to an attacker who triggers discharges with Normal or Charged Attacks.']
+    }},
+    sources:[{name:'HoyoBuild · Beidou',url:'https://hoyobuild.com/en/genshin/characters/beidou#build'}]
+  };
+  builds.mitya = {
+    roles:{'stellar-conduct-support':{
+      label:'Поддержка Звёздного проводника',labelEn:'Stellar-Conduct support',
+      subtitle:'Урон и мастерство стихий вне поля',subtitleEn:'Off-field damage and Elemental Mastery',
+      intro:'Короткое нажатие навыка оставляет ядро на поле. Оно использует маяки, которые создаёт основной боец.',
+      introEn:'Tap the Skill to leave the core on the field. It uses beacons created by your carry.',
+      weapons:[
+        {key:'a-thousand-floating-dreams',name:'Сновидения тысячи ночей',nameEn:'A Thousand Floating Dreams'},
+        {key:'starsealed-edict',name:'Звёздный указ',nameEn:'Starsealed Edict'},
+        {key:'wandering-evenstar',name:'Скитающаяся звезда',nameEn:'Wandering Evenstar'},
+        {key:'sacrificial-fragments',name:'Церемониальные мемуары',nameEn:'Sacrificial Fragments'},
+        {key:'etherlight-spindlelute',name:'Лютня ткача света',nameEn:'Etherlight Spindlelute'}
+      ],
+      artifacts:[
+        {key:'tenacity-of-the-millelith',name:'Стойкость Миллелита',nameEn:'Tenacity of the Millelith',rank:'4 предмета',rankEn:'4-piece'},
+        {key:'heart-of-the-furnace',name:'Сердце горна',nameEn:'Heart of the Furnace',rank:'4 предмета',rankEn:'4-piece',note:'Командный набор, если его не носит союзник.',noteEn:'A team set if no other teammate is wearing it.'},
+        {key:'gilded-dreams',name:'Позолоченные сны',nameEn:'Gilded Dreams',rank:'4 предмета',rankEn:'4-piece',note:'Вариант для личного урона Мити.',noteEn:'An option for Mitya’s own damage.'}
+      ],
+      mainStats:['Часы: МС / ВЭ','Кубок: МС','Корона: крит. шанс / крит. урон / МС'],
+      mainStatsEn:['Sands: EM / ER','Goblet: EM','Circlet: CRIT Rate / CRIT DMG / EM'],
+      substats:['Крит. шанс','Крит. урон','Мастерство стихий','ВЭ под ротацию'],
+      substatsEn:['CRIT Rate','CRIT DMG','Elemental Mastery','ER for the rotation'],
+      talent:'Навык → взрыв стихии → обычные атаки.',talentEn:'Skill → Burst → Normal Attack.',
+      rotation:['Поставь ядро коротким нажатием навыка.','Используй взрыв стихии, когда он готов.','Вернись к бойцу, который создаёт маяки.'],
+      rotationEn:['Tap Skill to deploy the core.','Cast Burst when available.','Return to the teammate creating the beacons.']
+    }},
+    sources:[{name:'HoyoBuild · Mitya',url:'https://hoyobuild.com/en/genshin/characters/mitya#build'}]
+  };
+
   // Reuse the same reviewed build dataset inside each character profile.
   window.AURUM_EDITORIAL_BUILDS = builds;
   if (!document.getElementById('build-detail')) return;

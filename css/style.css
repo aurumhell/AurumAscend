@@ -1425,6 +1425,7 @@ body {
   object-fit: contain;
   filter: drop-shadow(0 1px 5px rgba(var(--poster-accent-rgb), .35));
 }
+.element-chip-fallback { color: currentColor; text-align: center; flex: 0 0 18px; }
 .element-chip b { line-height: 1.2; }
 
 /* Portrait window: fill the art frame and keep the upper body in view. */

@@ -8,10 +8,10 @@
   "characterCount": 131,
   "upstreamBuildBaseline": {
     "repository": "Genshin-Impact-Helper-Team/genshin-builds",
-    "version": "7.2",
-    "latestChangelogDate": "2026-12-13",
-    "noteRu": "Локальный автоматический справочник сборок пока основан на 7.2. Не считать его автоматически проверенным для 7.3.",
-    "noteEn": "The locally imported community build baseline is still 7.2. Do not treat it as automatically verified for 7.3."
+    "version": "7.3",
+    "latestChangelogDate": "2026-12-21",
+    "noteRu": "В исходном каталоге есть обновления 7.3. Точную версию смотрите в выбранной сборке. Более ранние сборки требуют сверки с текущим патчем.",
+    "noteEn": "The source catalogue includes 7.3 updates. See the selected build for its exact version. Older builds need to be cross-checked against the current patch."
   },
   "versionPolicy": {
     "titleRu": "Как проверять актуальность",
@@ -21,9 +21,9 @@
   },
   "patchReferences": [
     {
-      "id": "hoyobuild-7.3",
-      "name": "HoyoBuild · Version 7.3 update notes",
-      "url": "https://hoyobuild.com/en/genshin/news/version-7-3-update-details",
+      "id": "hoyoverse-7.3",
+      "name": "HoYoverse · Version 7.3 update details",
+      "url": "https://www.hoyolab.com/article/47807626?lang=en-us",
       "date": "2026-12-16"
     },
     {
@@ -37,6 +37,12 @@
       "name": "GenshinGuide · 128 character guides",
       "url": "https://www.genshinguide.com/characters",
       "date": "2026-12-17"
+    },
+    {
+      "id": "helper-team-changelog",
+      "name": "Genshin Impact Helper Team · Changelog",
+      "url": "https://github.com/Genshin-Impact-Helper-Team/genshin-builds/blob/9051e19435bf3d4389c914d7603c6cb55a2a8e76/src/content/site/changelog.json",
+      "date": "2026-12-21"
     }
   ],
   "characters": {
@@ -81,6 +87,16 @@
         "Sub DPS",
         "Support",
         "Enabler"
+      ],
+      "buildModes": [
+        {
+          "en": "On-field Stellar Glimmer DPS",
+          "ru": "Звёздное сияние · урон на поле"
+        },
+        {
+          "en": "Off-field Stellar Glimmer support",
+          "ru": "Звёздное сияние · поддержка вне поля"
+        }
       ]
     },
     "danica": {
@@ -223,6 +239,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "On-field Stellar-Conduct DPS",
+          "ru": "Звёздный проводник · урон на поле"
+        },
+        {
+          "en": "Off-field Stellar-Conduct support",
+          "ru": "Звёздный проводник · поддержка вне поля"
         }
       ]
     },
@@ -723,6 +749,16 @@
           "noteRu": "Сверяй версию и дату обновления в самой статье: у старых персонажей страница может относиться к предыдущему патчу.",
           "noteEn": "Check the page's own version and update date: older characters may still have a previous-patch guide."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Stellar-Conduct DPS",
+          "ru": "Урон через Звёздный проводник"
+        },
+        {
+          "en": "Stellar Swirl sub-DPS",
+          "ru": "Урон вне поля через Звёздное рассеивание"
+        }
       ]
     },
     "yumemizuki-mizuki": {
@@ -893,6 +929,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Hexerei on-field DPS",
+          "ru": "Хексерай · урон на поле"
+        },
+        {
+          "en": "Grouping & Swirl support",
+          "ru": "Стяжка и Рассеивание"
+        }
       ]
     },
     "durin": {
@@ -926,6 +972,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "White Flame support",
+          "ru": "Белое пламя · поддержка"
+        },
+        {
+          "en": "Dark Decay off-field DPS",
+          "ru": "Тёмный распад · урон вне поля"
         }
       ]
     },
@@ -1063,6 +1119,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Off-field sub-DPS",
+          "ru": "Урон вне поля"
+        },
+        {
+          "en": "Lunar-Charged support (Hexerei)",
+          "ru": "Лунный заряд · поддержка Хексерай"
+        }
       ]
     },
     "mona": {
@@ -1130,6 +1196,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "Off-field Dendro sub-DPS",
+          "ru": "Дендро-урон вне поля"
+        },
+        {
+          "en": "Lunar-Bloom support",
+          "ru": "Поддержка Лунной бутонизации"
         }
       ]
     },
@@ -2083,6 +2159,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Burst DPS",
+          "ru": "Урон взрыва стихии"
+        },
+        {
+          "en": "Lunar-Charged battery",
+          "ru": "Энергия для отряда Лунного заряда"
+        }
       ]
     },
     "clorinde": {
@@ -2491,6 +2577,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Hyperbloom trigger (EM)",
+          "ru": "Вегетация через мастерство стихий"
+        },
+        {
+          "en": "Healer support",
+          "ru": "Лечение"
+        }
       ]
     },
     "qiqi": {
@@ -2593,6 +2689,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Stellar-Conduct support (C6)",
+          "ru": "Поддержка Звёздного проводника (C6)"
+        },
+        {
+          "en": "Off-field Burst DPS",
+          "ru": "Урон взрывом стихии вне поля"
+        }
       ]
     },
     "yoimiya": {
@@ -2661,6 +2767,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Healer & Hydro enabler",
+          "ru": "Лечение и наложение Гидро"
+        },
+        {
+          "en": "Bloom driver",
+          "ru": "Бутонизация · драйвер"
+        }
       ]
     },
     "jahoda": {
@@ -2728,6 +2844,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "Freeze DPS",
+          "ru": "Урон через Заморозку"
+        },
+        {
+          "en": "Melt DPS",
+          "ru": "Урон через Таяние"
         }
       ]
     },
@@ -2898,6 +3024,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "Stellar-Conduct DPS",
+          "ru": "Урон через Звёздный проводник"
+        },
+        {
+          "en": "Aggravate DPS",
+          "ru": "Урон через Обострение"
         }
       ]
     },
@@ -3137,6 +3273,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Off-field Cryo sub-DPS",
+          "ru": "Крио-урон вне поля"
+        },
+        {
+          "en": "CRIT Rate support",
+          "ru": "Поддержка с бонусом крит. шанса"
+        }
       ]
     },
     "faruzan": {
@@ -3273,6 +3419,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Lunar-Crystallize support",
+          "ru": "Поддержка Лунной кристаллизации"
+        },
+        {
+          "en": "Geo DPS support",
+          "ru": "Поддержка Гео-бойца"
+        }
       ]
     },
     "diluc": {
@@ -3341,6 +3497,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Off-field Pyro support",
+          "ru": "Пиро-поддержка вне поля"
+        },
+        {
+          "en": "On-field Burst DPS",
+          "ru": "Урон взрыва стихии на поле"
+        }
       ]
     },
     "collei": {
@@ -3374,6 +3540,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "Dendro support (Deepwood)",
+          "ru": "Дендро-поддержка с Воспоминаниями дремучего леса"
+        },
+        {
+          "en": "Bloom trigger (EM)",
+          "ru": "Бутонизация через мастерство стихий"
         }
       ]
     },
@@ -3442,6 +3618,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "Burgeon trigger",
+          "ru": "Цветение"
+        },
+        {
+          "en": "Shield support",
+          "ru": "Поддержка щитом"
         }
       ]
     },
@@ -3817,6 +4003,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Off-field Electro support",
+          "ru": "Электро-поддержка вне поля"
+        },
+        {
+          "en": "On-field Aggravate DPS",
+          "ru": "Обострение на поле"
+        }
       ]
     },
     "traveler-pyro": {
@@ -3897,6 +4093,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Physical DPS",
+          "ru": "Физический урон"
+        },
+        {
+          "en": "Shield support",
+          "ru": "Поддержка щитом"
+        }
       ]
     },
     "aloy": {
@@ -3930,6 +4136,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "Burst quickswap",
+          "ru": "Быстрая смена для взрыва стихии"
+        },
+        {
+          "en": "Rushing Ice DPS",
+          "ru": "Урон в режиме Стремительного льда"
         }
       ]
     },
@@ -3965,6 +4181,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Burst support",
+          "ru": "Поддержка взрывом стихии"
+        },
+        {
+          "en": "Melt Charged Shot DPS",
+          "ru": "Таяние заряженными выстрелами"
+        }
       ]
     },
     "shikanoin-heizou": {
@@ -3998,6 +4224,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "Swirl driver (EM)",
+          "ru": "Рассеивание через мастерство стихий"
+        },
+        {
+          "en": "Anemo DPS (CRIT)",
+          "ru": "Анемо-урон через криты"
         }
       ]
     },
@@ -4203,6 +4439,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Cryo Skill DPS (Freeze)",
+          "ru": "Крио-урон навыком в Заморозке"
+        },
+        {
+          "en": "Physical DPS",
+          "ru": "Физический урон"
+        }
       ]
     },
     "kaveh": {
@@ -4270,6 +4516,16 @@
           "versionPolicy": "site-marked-7.3-game-data-caveat",
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
+        }
+      ],
+      "buildModes": [
+        {
+          "en": "Healer",
+          "ru": "Лечение"
+        },
+        {
+          "en": "Bloom Hydro applicator",
+          "ru": "Наложение Гидро для Бутонизации"
         }
       ]
     },
@@ -4442,6 +4698,16 @@
           "noteRu": "Сайт помечает гайды как Verified for Version 7.3; в карточке источника также указан genshin-db 5.2.15, поэтому новые механики, оружие и артефакты сверяй с другими актуальными источниками.",
           "noteEn": "The site marks guides Verified for Version 7.3; its source card also lists genshin-db 5.2.15, so cross-check new mechanics, weapons and artifacts against other current sources."
         }
+      ],
+      "buildModes": [
+        {
+          "en": "Off-field healer",
+          "ru": "Лечение вне поля"
+        },
+        {
+          "en": "On-field Swirl driver",
+          "ru": "Рассеивание на поле"
+        }
       ]
     },
     "traveler-hydro": {
@@ -4467,5 +4733,6 @@
         }
       ]
     }
-  }
+  },
+  "linkCheckedAt": "2026-12-22"
 }

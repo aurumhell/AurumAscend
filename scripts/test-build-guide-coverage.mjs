@@ -77,16 +77,16 @@ const roleCount = Object.values(index.characters || {}).reduce((total, entry) =>
 
 if (missing.length) failures.push('Characters without a community guide or editorial fallback: ' + missing.map(x => x.name).join(', '));
 if (index.profiles !== profileKeys.size) failures.push('Build index profile count does not match the character map.');
-if (index.buildProfiles < index.profiles || index.buildProfiles > roleCount) failures.push('Build index buildProfiles count is outside the profile-to-role-path range.');
-if (index.version !== '7.2') failures.push('The external guide repository version changed; review guide metadata before updating this expected value.');
-if (index.sourceCheckedAt !== '2026-12-17' || index.sourceLatestChangelogDate !== '2026-12-13') failures.push('Build-source audit dates must be refreshed from the upstream changelog.');
+if (index.buildProfiles !== roleCount) failures.push('Build index buildProfiles count must match the role-path count.');
+if (index.version !== '7.3') failures.push('The external guide repository version changed; review guide metadata before updating this expected value.');
+if (index.sourceCheckedAt !== '2026-12-22' || index.sourceLatestChangelogDate !== '2026-12-21' || !/^[a-f0-9]{40}$/.test(index.sourceRevision||'')) failures.push('Build-source audit dates must be refreshed from the upstream changelog.');
 if (tier.version !== '7.3' || tier.updatedAt !== '2026-12-14') failures.push('Tier-list source version/date changed; review the data and source before updating the snapshot.');
 if (roles.version !== '7.3' || roles.verifiedAt !== '2026-12-17') failures.push('Role guide version/verification date changed; review the role data.');
 if (sourceRegistry.gameVersion !== '7.3' || sourceRegistry.verifiedAt !== '2026-12-19') failures.push('The external 7.3 guide-source registry needs a fresh review.');
 if (sourceRegistry.characterCount !== Object.keys(sourceRegistry.characters || {}).length || sourceRegistry.characterCount !== roster.length) failures.push('The guide-source registry does not match the full 7.3 character roster.');
 if (missingSourceEntries.length) failures.push('Characters without a curated 7.3 source route: ' + missingSourceEntries.join(', '));
 if (malformedSourceEntries.length) failures.push('Malformed or missing HoyoBuild guide entries: ' + malformedSourceEntries.map(([key])=>key).join(', '));
-if (sourceRegistry.upstreamBuildBaseline?.version !== '7.2') failures.push('The local build baseline must remain explicitly versioned until a newer import is verified.');
+if (sourceRegistry.upstreamBuildBaseline?.version !== '7.3') failures.push('The local build baseline must remain explicitly versioned until a newer import is verified.');
 if (!sourceRegistry.versionPolicy?.noteRu?.includes('не означает, что каждая внешняя статья обновлена под 7.3')) failures.push('The guide registry must explain per-page version checks.');
 if (incompleteDanicaRoles.length) failures.push('Danica must keep complete support and on-field DPS/Cleaner role guides: ' + incompleteDanicaRoles.join(', '));
 if (!danicaSupport.includes('3 000–4 000') || !danicaSupport.includes('140–200%')) failures.push('Danica support targets must reflect the current 7.3 guide (combat ATK and ER).');
@@ -97,7 +97,7 @@ if (!danicaDps.includes('50–60%') || !danicaDps.includes('180%+')) failures.pu
 if (!danicaSupport.includes('beacon-of-the-reed-sea') || !danicaSupport.includes('forged-by-the-golden-melody')) failures.push('Danica support guide is missing current weapon alternatives from the 7.3 reference.');
 if (!danicaSource.includes('hoyobuild.com/en/genshin/characters/danica') || !danicaSource.includes('icy-veins.com/genshin-impact/danica-guide-best-builds')) failures.push('Danica guide sources are missing.');
 if (!detailSource.includes("get('data/build-guide-sources-7.3.json')") || !detailSource.includes('renderGuideReferencePanel()')) failures.push('Character profiles do not load and show the curated guide-source registry.');
-if (!detailSource.includes("teamHtml+sourcesHtml+renderGuideReferencePanel()") || !detailSource.includes("buildExtras+'</div>'+renderGuideReferencePanel()")) failures.push('Curated guide references must appear on both editorial and community build profiles.');
+if (!detailSource.includes("teamHtml+renderGuideReferencePanel()") || !detailSource.includes("buildExtras+'</div>'+renderGuideReferencePanel(role)")) failures.push('Curated guide references must appear on both editorial and community build profiles.');
 
 for (const key of editorialFallbacks) {
   if (!buildsSource.includes(key + ': {')) failures.push('Missing editorial fallback for ' + key + '.');
@@ -122,7 +122,7 @@ if (!buildsSource.includes('Митя') || !buildsSource.includes('Весна') |
   failures.push('Anastasya support teams must include the current Mitya and Vesna 7.3 team archetypes.');
 }
 if (!buildsSource.includes('проверено 19.12.2026') || !buildsSource.includes('предрелизный справочник')) failures.push('The Anastasya/Danica fallback sources must show their checked dates and pre-release status.');
-if (!detailSource.includes('notes.last_updated||meta.last_updated') || !detailSource.includes("toUpperCase()!=='WIP'")) failures.push('Build pages must use per-role update versions and hide unfinished WIP roles.');
+if (!detailSource.includes('notes.last_updated||meta?.last_updated') || !detailSource.includes("toUpperCase()!=='WIP'")) failures.push('Build pages must use per-role update versions and hide unfinished WIP roles.');
 if (!detailSource.includes('src/assets/item-assets/weapons/') || !detailSource.includes('src/assets/item-assets/artifacts/')) failures.push('Character builds must use canonical weapon and artifact artwork.');
 if (!tierSource.includes('src/assets/character-assets/') || !tierSource.includes('portrait.webp')) failures.push('Tier cards must have a canonical character portrait fallback.');
 
