@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T12:41:42Z",
+  "generatedAt": "2026-12-23T12:18:09Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -804,26 +804,6 @@
       "category": "info",
       "nameRu": "«Ночной покой» Анастасия - Истории персонажей | Genshin Impact",
       "nameEn": "Character Teaser - \"Anastasya: A Night of Peaceful Slumber\" | Genshin Impact"
-    },
-    {
-      "id": "47733884",
-      "kind": "news",
-      "name": "«Море ледяных пиков» Даника - Истории персонажей | Genshin Impact",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47733884",
-          "kind": "official"
-        }
-      ],
-      "description": "Преодолев страх, чувство собственной незначительности и растерянность, люди за свою недолгую жизнь обретают прочную опору. Устремив взгляд к далёкой мечте, они вновь выходят навстречу бурям.",
-      "publishedAt": "2026-12-09T04:00:06Z",
-      "typeName": "info",
-      "officialPostId": "47733884",
-      "category": "info",
-      "nameRu": "«Море ледяных пиков» Даника - Истории персонажей | Genshin Impact",
-      "nameEn": "Character Teaser - \"Danica: Sea of Ice and Steel\" | Genshin Impact"
     }
   ],
   "history": [
@@ -1139,6 +1119,26 @@
       ],
       "dateSource": "HoYoLAB announcement body",
       "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
+    },
+    {
+      "id": "47733884",
+      "kind": "news",
+      "name": "«Море ледяных пиков» Даника - Истории персонажей | Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47733884",
+          "kind": "official"
+        }
+      ],
+      "description": "Преодолев страх, чувство собственной незначительности и растерянность, люди за свою недолгую жизнь обретают прочную опору. Устремив взгляд к далёкой мечте, они вновь выходят навстречу бурям.",
+      "publishedAt": "2026-12-09T04:00:06Z",
+      "typeName": "info",
+      "officialPostId": "47733884",
+      "category": "info",
+      "nameRu": "«Море ледяных пиков» Даника - Истории персонажей | Genshin Impact",
+      "nameEn": "Character Teaser - \"Danica: Sea of Ice and Steel\" | Genshin Impact"
     },
     {
       "id": "47723023",
