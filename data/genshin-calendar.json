@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T12:26:54Z",
+  "generatedAt": "2026-12-25T12:12:26Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -765,45 +765,6 @@
       "category": "notices",
       "nameRu": "Технические работы в связи с выходом версии 7.3",
       "nameEn": "Version 7.3 Update Maintenance Preview"
-    },
-    {
-      "id": "47757008",
-      "kind": "news",
-      "name": "Провидение доступно познанию, а судьбоносный час близок",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47757008",
-          "kind": "official"
-        }
-      ],
-      "publishedAt": "2026-12-11T10:00:04Z",
-      "typeName": "info",
-      "officialPostId": "47757008",
-      "category": "info",
-      "nameRu": "Провидение доступно познанию, а судьбоносный час близок",
-      "nameEn": "Fate can be divined, and fortune draws near."
-    },
-    {
-      "id": "47754103",
-      "kind": "news",
-      "name": "Неужели нашлось нечто, способное вывести из равновесия даже невозмутимую старшую горничную Данику? Что же это могло быть?..",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47754103",
-          "kind": "official"
-        }
-      ],
-      "description": "Для Даники, старшей горничной Заполярного дворца, главное правило - всё должно быть идеально! Кого бы ей ни довелось принимать и какие бы трудности ни возникали, она всегда сохраняет невозмутимость и с блеском справляется с любыми задачами.",
-      "publishedAt": "2026-12-11T04:10:05Z",
-      "typeName": "info",
-      "officialPostId": "47754103",
-      "category": "info",
-      "nameRu": "Неужели нашлось нечто, способное вывести из равновесия даже невозмутимую старшую горничную Данику? Что же это могло быть?..",
-      "nameEn": "What Could Possibly Fluster the Ever-Composed Head Maid Danica...?"
     }
   ],
   "history": [
@@ -1119,6 +1080,45 @@
       ],
       "dateSource": "HoYoLAB announcement body",
       "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
+    },
+    {
+      "id": "47757008",
+      "kind": "news",
+      "name": "Провидение доступно познанию, а судьбоносный час близок",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47757008",
+          "kind": "official"
+        }
+      ],
+      "publishedAt": "2026-12-11T10:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47757008",
+      "category": "info",
+      "nameRu": "Провидение доступно познанию, а судьбоносный час близок",
+      "nameEn": "Fate can be divined, and fortune draws near."
+    },
+    {
+      "id": "47754103",
+      "kind": "news",
+      "name": "Неужели нашлось нечто, способное вывести из равновесия даже невозмутимую старшую горничную Данику? Что же это могло быть?..",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47754103",
+          "kind": "official"
+        }
+      ],
+      "description": "Для Даники, старшей горничной Заполярного дворца, главное правило - всё должно быть идеально! Кого бы ей ни довелось принимать и какие бы трудности ни возникали, она всегда сохраняет невозмутимость и с блеском справляется с любыми задачами.",
+      "publishedAt": "2026-12-11T04:10:05Z",
+      "typeName": "info",
+      "officialPostId": "47754103",
+      "category": "info",
+      "nameRu": "Неужели нашлось нечто, способное вывести из равновесия даже невозмутимую старшую горничную Данику? Что же это могло быть?..",
+      "nameEn": "What Could Possibly Fluster the Ever-Composed Head Maid Danica...?"
     },
     {
       "id": "47743976",
