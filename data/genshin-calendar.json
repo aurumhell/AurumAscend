@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T12:12:26Z",
+  "generatedAt": "2026-12-26T11:40:42Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -275,6 +275,26 @@
     }
   ],
   "news": [
+    {
+      "id": "47950053",
+      "kind": "news",
+      "name": "Перспективы: Путешествие продолжается",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47950053",
+          "kind": "official"
+        }
+      ],
+      "description": "Противостояние с Небесным порядком позади. Брат и сестра готовятся отправиться в путь... Но прежде чем отправиться в путь, в Тейвате вас ждут неизведанные дали и ещё нерассказанные истории...",
+      "publishedAt": "2026-12-26T04:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47950053",
+      "category": "info",
+      "nameRu": "Перспективы: Путешествие продолжается",
+      "nameEn": "Looking Ahead: The Journey Continues"
+    },
     {
       "id": "47927318",
       "kind": "news",
