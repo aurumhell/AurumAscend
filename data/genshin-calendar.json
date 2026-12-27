@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T11:40:42Z",
+  "generatedAt": "2026-12-27T11:47:31Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -275,6 +275,42 @@
     }
   ],
   "news": [
+    {
+      "id": "47959592",
+      "kind": "news",
+      "name": "Зимние забавы: Выполняйте задания, чтобы активировать эксклюзивные зимние подарки",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47959592",
+          "kind": "official"
+        }
+      ],
+      "startTime": "2026-12-28T04:00:00Z",
+      "endTime": "2027-01-14T19:59:59Z",
+      "phases": [
+        {
+          "name": "Общее время события",
+          "startTime": "2026-12-28T04:00:00Z",
+          "endTime": "2027-01-14T19:59:59Z"
+        },
+        {
+          "name": "Время выполнения заданий",
+          "startTime": "2026-12-28T04:00:00Z",
+          "endTime": "2027-01-10T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)",
+      "description": "〓 Время события 〓 Общее время события: 2026/12/28 12:00 - 2027/01/15 03:59 Время выполнения заданий: 2026/12/28 12:00 - 2027/01/11 03:59 〓 Награды события 〓 Жеоды воссоздания, Призматические кристаллы, действия и эмодзи 〓 Условия участия 〓",
+      "publishedAt": "2026-12-27T04:00:03Z",
+      "typeName": "info",
+      "officialPostId": "47959592",
+      "category": "info",
+      "nameRu": "Зимние забавы: Выполняйте задания, чтобы активировать эксклюзивные зимние подарки",
+      "nameEn": "Winter Funfair Frolic: Complete Missions to Unlock Exclusive Winter Rewards"
+    },
     {
       "id": "47950053",
       "kind": "news",
