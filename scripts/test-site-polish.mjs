@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const [
   drive, wishPage, extractor, workflow, ruText, manifestText, characters,
-  characterDetail, builds, weapon, weaponsPage, characterPage, card, banners, tierList, css, experienceCss
+  characterDetail, builds, weapon, weaponsPage, characterPage, card, banners, tierList, css, experienceCss, dataConfig
 ] = await Promise.all([
   read('js/wish-history-drive.js'),
   read('wish-history.html'),
@@ -23,7 +23,8 @@ const [
   read('banners.html'),
   read('tier-list.html'),
   read('css/style.css'),
-  read('css/aurum-experience.css')
+  read('css/aurum-experience.css'),
+  read('js/data.js')
 ]);
 
 const ru = JSON.parse(ruText);
@@ -40,6 +41,11 @@ const missingNames = Object.keys(manifest.characters || {}).filter(key =>
   !ru.characters?.[key] && !fallbackKeys.has(key) && !customKeys.has(key)
 );
 assert.deepEqual(missingNames, [], 'Every build-profile character needs a Russian display name.');
+
+assert(dataConfig.includes("apiBase: 'https://api.traveler.moe'"),
+  'Card calculations must call the current Genshin API host directly instead of the redirecting genshin-api.deve.sh domain.');
+assert(!dataConfig.includes("apiBase: 'https://genshin-api.deve.sh'"),
+  'The old Genshin API host redirects cross-origin and can fail browser POST requests due to CORS.');
 
 assert.equal(ru.characters.odette, 'Одетта');
 assert.equal(ru.characters.lohen, 'Лоэн');
