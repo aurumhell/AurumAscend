@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T10:42:27.510Z",
+  "generatedAt": "2026-12-28T14:15:24Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -469,6 +469,37 @@
       "nameEn": "For a New World Never Forsaken by Gods"
     },
     {
+      "id": "47811355",
+      "kind": "news",
+      "name": "Событие «Исследование расхождений»: Испытание по проверке различий",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47811355",
+          "kind": "official"
+        }
+      ],
+      "startTime": "2026-12-18T02:00:00Z",
+      "endTime": "2026-12-27T19:59:59Z",
+      "phases": [
+        {
+          "name": "Общий период события",
+          "startTime": "2026-12-18T02:00:00Z",
+          "endTime": "2026-12-27T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)",
+      "description": "〓 Награды события 〓 〓 Время события 〓 2026/12/18 10:00 - 2026/12/28 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Том VII. Глава VIII: Мир, который она так любит» и задание мира «Давно провалившаяся Технология распознавания преступников».",
+      "publishedAt": "2026-12-16T04:00:07Z",
+      "typeName": "info",
+      "officialPostId": "47811355",
+      "category": "info",
+      "nameRu": "Событие «Исследование расхождений»: Испытание по проверке различий",
+      "nameEn": "\"A Study in Divergence\" Event: Difference Check Challenge"
+    },
+    {
       "id": "47811352",
       "kind": "news",
       "name": "Временное браузерное событие «Зима подходит к концу» началось!",
@@ -692,6 +723,44 @@
   ],
   "history": [
     {
+      "id": "7cf6cc359bd05ad4",
+      "kind": "event",
+      "name": "A Study in Divergence",
+      "nameEn": "A Study in Divergence",
+      "nameRu": "Исследование расхождений",
+      "originalName": "A Study in Divergence",
+      "startTime": "2026-12-18T02:00:00Z",
+      "endTime": "2026-12-27T19:59:59Z",
+      "sourceName": "HoYoLAB — официальное объявление",
+      "timezoneDependent": true,
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47811355",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47788213",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/A%20Study%20in%20Divergence%20tmp.webp",
+      "officialPostId": "47811355",
+      "officialTitle": "Обзор событий версии 7.3 «Мир, который она так любит» - Выпуск I",
+      "description": "Привет, Путешественники! Версия 7.3 «Мир, который она так любит» выйдет уже совсем скоро. Давайте узнаем больше о событиях и наградах новой версии! * Подробности в объявлении версии 7.3",
+      "publishedAt": "2026-12-14T04:10:07Z",
+      "phases": [
+        {
+          "name": "Общий период события",
+          "startTime": "2026-12-18T02:00:00Z",
+          "endTime": "2026-12-27T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
+    },
+    {
       "id": "47882741",
       "kind": "news",
       "name": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
@@ -892,6 +961,101 @@
         }
       ],
       "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Stygian%20Onslaught.png"
+    },
+    {
+      "id": "47788140",
+      "kind": "news",
+      "name": "«Рассвет» Анастасия - Трейлер персонажа | Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47788140",
+          "kind": "official"
+        }
+      ],
+      "description": "О ночь! Привычная к бескрайней горькой тишине, помнишь ли ты свет Полярной звезды?",
+      "publishedAt": "2026-12-14T04:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47788140",
+      "category": "info",
+      "nameRu": "«Рассвет» Анастасия - Трейлер персонажа | Genshin Impact",
+      "nameEn": "Character Trailer - \"Anastasya: Dawnbreak\" | Genshin Impact"
+    },
+    {
+      "id": "47788141",
+      "kind": "news",
+      "name": "Описание задания мира «Самосовершенствование придворной горничной»",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47788141",
+          "kind": "official"
+        }
+      ],
+      "description": "Достигнув необходимого Ранга приключений и выполнив предварительные условия, вы автоматически получите задание мира «Самосовершенствование придворной горничной». Выполнение задания «Самосовершенствование придворной горничной» принесёт особенные награды: «Маленький подарок для Даники» и рецепт «хрустящий ягодный рулет» ※ С помощью «Маленького подарка для Даники» можно сменить украшение для волос Даники на другое.",
+      "publishedAt": "2026-12-14T04:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47788141",
+      "category": "info",
+      "nameRu": "Описание задания мира «Самосовершенствование придворной горничной»",
+      "nameEn": "\"Palace Maid's Discipline\" World Quest Overview"
+    },
+    {
+      "id": "47788143",
+      "kind": "news",
+      "name": "Священный призыв семерых: В пламени горна - Битва умов",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47788143",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Награды события 〓 〓 Время события 〓 Доступно в течение всей версии 7.3 〓 Условия участия 〓 Ранг приключений 32 и выше Выполнить задание Архонтов «Пролог: Акт III. Песнь о драконьей свободе» Выполнить задание мира «Поле битвы дайсов, карт и котов»",
+      "publishedAt": "2026-12-14T04:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47788143",
+      "category": "info",
+      "nameRu": "Священный призыв семерых: В пламени горна - Битва умов",
+      "nameEn": "\"Genius Invokation TCG\" The Forge Realm's Temper: Game of Wits"
+    },
+    {
+      "id": "47787792",
+      "kind": "news",
+      "name": "Технические работы в связи с выходом версии 7.3",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/47787792",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/47283828",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/46771203",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/46208157",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогой Путешественник! Команда разработчиков планирует 2026/12/16 06:00 (UTC+8) начать технические работы по обновлению. После завершения работ игра будет обновлена до новой версии 7.3 «Мир, который она так любит». Предзагрузка версии 7.3 уже доступна. Вы можете заранее скачать часть ресурсов, чтобы быстрее войти в игру после завершения технических работ по обновлению версии. Согласно официальным требованиям Apple App Store, после обновления до версии 7.3 минимальная поддерживаемая версия системы на устройствах iOS будет изменена с iOS 14 на iOS 15. Остальные системные требования остаются без изменений.",
+      "publishedAt": "2026-12-14T03:10:06Z",
+      "typeName": "notices",
+      "officialPostId": "47787792",
+      "category": "notices",
+      "nameRu": "Технические работы в связи с выходом версии 7.3",
+      "nameEn": "Version 7.3 Update Maintenance Preview"
     },
     {
       "id": "918b81a999183f59",
@@ -3020,139 +3184,6 @@
       "category": "notices",
       "nameRu": "Инструменты версии «Луна I» Genshin Impact уже здесь!",
       "nameEn": "The Genshin Impact Version Luna I Tools Update Is Here!"
-    },
-    {
-      "id": "7cf6cc359bd05ad4",
-      "kind": "event",
-      "name": "A Study in Divergence",
-      "nameEn": "A Study in Divergence",
-      "nameRu": "Исследование расхождений",
-      "originalName": "A Study in Divergence",
-      "startTime": "2026-12-18T02:00:00Z",
-      "endTime": "2026-12-27T19:59:59Z",
-      "sourceName": "HoYoLAB — официальное объявление",
-      "timezoneDependent": true,
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47811355",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — официальное объявление",
-          "url": "https://www.hoyolab.com/article/47788213",
-          "kind": "official"
-        }
-      ],
-      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/A%20Study%20in%20Divergence%20tmp.webp",
-      "officialPostId": "47811355",
-      "officialTitle": "Обзор событий версии 7.3 «Мир, который она так любит» - Выпуск I",
-      "description": "Привет, Путешественники! Версия 7.3 «Мир, который она так любит» выйдет уже совсем скоро. Давайте узнаем больше о событиях и наградах новой версии! * Подробности в объявлении версии 7.3",
-      "publishedAt": "2026-12-14T04:10:07Z",
-      "phases": [
-        {
-          "name": "Общий период события",
-          "startTime": "2026-12-18T02:00:00Z",
-          "endTime": "2026-12-27T19:59:59Z"
-        }
-      ],
-      "dateSource": "HoYoLAB announcement body",
-      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
-    },
-    {
-      "id": "47788140",
-      "kind": "news",
-      "name": "«Рассвет» Анастасия - Трейлер персонажа | Genshin Impact",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47788140",
-          "kind": "official"
-        }
-      ],
-      "description": "О ночь! Привычная к бескрайней горькой тишине, помнишь ли ты свет Полярной звезды?",
-      "publishedAt": "2026-12-14T04:00:05Z",
-      "typeName": "info",
-      "officialPostId": "47788140",
-      "category": "info",
-      "nameRu": "«Рассвет» Анастасия - Трейлер персонажа | Genshin Impact",
-      "nameEn": "Character Trailer - \"Anastasya: Dawnbreak\" | Genshin Impact"
-    },
-    {
-      "id": "47788141",
-      "kind": "news",
-      "name": "Описание задания мира «Самосовершенствование придворной горничной»",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47788141",
-          "kind": "official"
-        }
-      ],
-      "description": "Достигнув необходимого Ранга приключений и выполнив предварительные условия, вы автоматически получите задание мира «Самосовершенствование придворной горничной». Выполнение задания «Самосовершенствование придворной горничной» принесёт особенные награды: «Маленький подарок для Даники» и рецепт «хрустящий ягодный рулет» ※ С помощью «Маленького подарка для Даники» можно сменить украшение для волос Даники на другое.",
-      "publishedAt": "2026-12-14T04:00:05Z",
-      "typeName": "info",
-      "officialPostId": "47788141",
-      "category": "info",
-      "nameRu": "Описание задания мира «Самосовершенствование придворной горничной»",
-      "nameEn": "\"Palace Maid's Discipline\" World Quest Overview"
-    },
-    {
-      "id": "47788143",
-      "kind": "news",
-      "name": "Священный призыв семерых: В пламени горна - Битва умов",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47788143",
-          "kind": "official"
-        }
-      ],
-      "description": "〓 Награды события 〓 〓 Время события 〓 Доступно в течение всей версии 7.3 〓 Условия участия 〓 Ранг приключений 32 и выше Выполнить задание Архонтов «Пролог: Акт III. Песнь о драконьей свободе» Выполнить задание мира «Поле битвы дайсов, карт и котов»",
-      "publishedAt": "2026-12-14T04:00:05Z",
-      "typeName": "info",
-      "officialPostId": "47788143",
-      "category": "info",
-      "nameRu": "Священный призыв семерых: В пламени горна - Битва умов",
-      "nameEn": "\"Genius Invokation TCG\" The Forge Realm's Temper: Game of Wits"
-    },
-    {
-      "id": "47787792",
-      "kind": "news",
-      "name": "Технические работы в связи с выходом версии 7.3",
-      "sourceName": "HoYoLAB — notices",
-      "sources": [
-        {
-          "name": "HoYoLAB — notices",
-          "url": "https://www.hoyolab.com/article/47787792",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — notices",
-          "url": "https://www.hoyolab.com/article/47283828",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — notices",
-          "url": "https://www.hoyolab.com/article/46771203",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — notices",
-          "url": "https://www.hoyolab.com/article/46208157",
-          "kind": "official"
-        }
-      ],
-      "description": "Дорогой Путешественник! Команда разработчиков планирует 2026/12/16 06:00 (UTC+8) начать технические работы по обновлению. После завершения работ игра будет обновлена до новой версии 7.3 «Мир, который она так любит». Предзагрузка версии 7.3 уже доступна. Вы можете заранее скачать часть ресурсов, чтобы быстрее войти в игру после завершения технических работ по обновлению версии. Согласно официальным требованиям Apple App Store, после обновления до версии 7.3 минимальная поддерживаемая версия системы на устройствах iOS будет изменена с iOS 14 на iOS 15. Остальные системные требования остаются без изменений.",
-      "publishedAt": "2026-12-14T03:10:06Z",
-      "typeName": "notices",
-      "officialPostId": "47787792",
-      "category": "notices",
-      "nameRu": "Технические работы в связи с выходом версии 7.3",
-      "nameEn": "Version 7.3 Update Maintenance Preview"
     }
   ],
   "sources": [
@@ -3181,7 +3212,7 @@
     {
       "name": "Paimon.moe timeline",
       "ok": true,
-      "count": 10,
+      "count": 9,
       "timeZone": "Asia Server (UTC+8), normalised to UTC"
     }
   ]
