@@ -4,7 +4,7 @@
  * Материалы и иконки дополняются синхронизацией из GachaBase в Supabase.
  */
 const APP_CONFIG = {
-  apiBase: 'https://genshin-api.deve.sh',
+  apiBase: 'https://api.traveler.moe',
   gachaBaseBase: 'https://gi.gachabase.net',
   defaultWatermark: '@aurumhell',
   telegramUrl: 'https://t.me/aurumhell',
