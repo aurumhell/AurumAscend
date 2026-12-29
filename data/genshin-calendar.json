@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T14:15:24Z",
+  "generatedAt": "2026-12-29T13:30:36Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -237,6 +237,65 @@
     }
   ],
   "news": [
+    {
+      "id": "47982213",
+      "kind": "news",
+      "name": "Ложный единорог | Анимация Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47982213",
+          "kind": "official"
+        }
+      ],
+      "description": "Когда единорог был окончательно побеждён, Звериные разрывы на поле боя один за другим закрылись. Это одновременно кара Небесного порядка и дар «Золота».",
+      "publishedAt": "2026-12-29T10:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47982213",
+      "category": "info",
+      "nameRu": "Ложный единорог | Анимация Genshin Impact",
+      "nameEn": "Cutscene Animation: \"The False Horned Steed\" | Genshin Impact"
+    },
+    {
+      "id": "47979429",
+      "kind": "news",
+      "name": "Скоро вновь пойдёт снег...",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47979429",
+          "kind": "official"
+        }
+      ],
+      "publishedAt": "2026-12-29T04:05:08Z",
+      "typeName": "info",
+      "officialPostId": "47979429",
+      "category": "info",
+      "nameRu": "Скоро вновь пойдёт снег...",
+      "nameEn": "Soon, snow will fall once more..."
+    },
+    {
+      "id": "47979384",
+      "kind": "news",
+      "name": "«Падает снег» Анастасия - Клип | Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47979384",
+          "kind": "official"
+        }
+      ],
+      "description": "Специальный мини-альбом «Падает снег» создан музыкальной командой HOYO-MiX, а вокальную партию исполнила певица polnalyubvi.",
+      "publishedAt": "2026-12-29T04:00:06Z",
+      "typeName": "info",
+      "officialPostId": "47979384",
+      "category": "info",
+      "nameRu": "«Падает снег» Анастасия - Клип | Genshin Impact",
+      "nameEn": "Anastasya Animated Music Video - \"And the Snow Falls\" | Genshin Impact"
+    },
     {
       "id": "47959592",
       "kind": "news",
@@ -608,7 +667,9 @@
       "category": "info",
       "nameRu": "Обновление и исправления редактора и «Милиастра Сэндбокс» (Miliastra Sandbox) версии 7.3",
       "nameEn": "Version 7.3 - Editor and Miliastra Sandbox Update and Fix Notes"
-    },
+    }
+  ],
+  "history": [
     {
       "id": "47800870",
       "kind": "news",
@@ -640,88 +701,6 @@
       "nameRu": "Сезон состязаний: Объявление начала сезона",
       "nameEn": "\"Contest Season\" Season Opening Announcement"
     },
-    {
-      "id": "47800507",
-      "kind": "news",
-      "name": "Изысканные наряды: Безграничная отвага - Участвуйте и получите комплект образа Манекена «Ледяной клинок» на выбор",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47800507",
-          "kind": "official"
-        }
-      ],
-      "description": "〓 Время события 〓 После обновления до версии 7.3 - 2027/01/27 05:59 〓 Награды события 〓 Комплект образа Манекена «Ледяной клинок» на выбор, Жеоды воссоздания 〓 Условия участия 〓 Пробудить Манекена Астрального предела",
-      "publishedAt": "2026-12-15T08:00:07Z",
-      "typeName": "info",
-      "officialPostId": "47800507",
-      "category": "info",
-      "nameRu": "Изысканные наряды: Безграничная отвага - Участвуйте и получите комплект образа Манекена «Ледяной клинок» на выбор",
-      "nameEn": "Participate in \"Raiment Collection: Valor Unbound\" to Obtain the \"Frostline Carver\" Manekin Cosmetics Set of Your Choice"
-    },
-    {
-      "id": "47800254",
-      "kind": "news",
-      "name": "Сокровище пределов: Сияние облаков в тумане - Доступны новые образы Манекенов!",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47800254",
-          "kind": "official"
-        }
-      ],
-      "description": "〓Время Оды〓 После выхода обновления 7.3 - 2027/01/26 14:59 〓 Описание Оды 〓 ● Во время события в Оде события образов - 2 будут представлены эксклюзивный легендарный (5★) образ «Заоблачное великолепие», а также элитные (4★) образы «Божественный расчёт», «Накал эмоций» и «Кап-кап, ква-ква»! ● Во время события при получении легендарного (5★) образа «Заоблачное великолепие» для Манекена одного и того же пола во 2-й раз (неважно, каким способом: выиграли в Оде, приобрели в магазине или получили в подарок) откроется соответствующий эффект возвышения «Заоблачное великолепие: Пылающее сияние». ※ Правила текущей Оды события - 2 остаются такими же, как и в прошедших. Хотите узнать об Одах больше? Нажм",
-      "publishedAt": "2026-12-15T07:30:06Z",
-      "typeName": "info",
-      "officialPostId": "47800254",
-      "category": "info",
-      "nameRu": "Сокровище пределов: Сияние облаков в тумане - Доступны новые образы Манекенов!",
-      "nameEn": "\"Wonderland Treasures: Cloudglow in the Drifting Mist\" – Manekin Cosmetics Now Available"
-    },
-    {
-      "id": "47800063",
-      "kind": "news",
-      "name": "Сокровище пределов: Тактическое состязание - Доступны новые образы Манекенов!",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47800063",
-          "kind": "official"
-        }
-      ],
-      "description": "Во время этого события вы сможете получить желаемые образы Манекенов в Оде «Тактическое состязание», Летописи состязаний или Астральном магазине. Проходите популярные пределы, экипировав новые комплекты или пробные плащи, и вы сможете получить 60 Камней Истока!",
-      "publishedAt": "2026-12-15T07:00:05Z",
-      "typeName": "info",
-      "officialPostId": "47800063",
-      "category": "info",
-      "nameRu": "Сокровище пределов: Тактическое состязание - Доступны новые образы Манекенов!",
-      "nameEn": "\"Wonderland Treasures: A Game of Formation and Finesse\" – New Manekin Cosmetics Now Available"
-    },
-    {
-      "id": "47798916",
-      "kind": "news",
-      "name": "«Кружение якорного клинка» Даника - Трейлер персонажа | Genshin Impact",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47798916",
-          "kind": "official"
-        }
-      ],
-      "description": "Помехи могут прийти откуда угодно: от противников, от окружения и даже... от союзников. Подними клинок и смети их все разом.",
-      "publishedAt": "2026-12-15T04:00:05Z",
-      "typeName": "info",
-      "officialPostId": "47798916",
-      "category": "info",
-      "nameRu": "«Кружение якорного клинка» Даника - Трейлер персонажа | Genshin Impact",
-      "nameEn": "Character Trailer - \"Danica: Whirling Anchorblade\" | Genshin Impact"
-    }
-  ],
-  "history": [
     {
       "id": "7cf6cc359bd05ad4",
       "kind": "event",
@@ -820,6 +799,66 @@
         }
       ],
       "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/spiral_abyss.jpg"
+    },
+    {
+      "id": "47800507",
+      "kind": "news",
+      "name": "Изысканные наряды: Безграничная отвага - Участвуйте и получите комплект образа Манекена «Ледяной клинок» на выбор",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47800507",
+          "kind": "official"
+        }
+      ],
+      "description": "〓 Время события 〓 После обновления до версии 7.3 - 2027/01/27 05:59 〓 Награды события 〓 Комплект образа Манекена «Ледяной клинок» на выбор, Жеоды воссоздания 〓 Условия участия 〓 Пробудить Манекена Астрального предела",
+      "publishedAt": "2026-12-15T08:00:07Z",
+      "typeName": "info",
+      "officialPostId": "47800507",
+      "category": "info",
+      "nameRu": "Изысканные наряды: Безграничная отвага - Участвуйте и получите комплект образа Манекена «Ледяной клинок» на выбор",
+      "nameEn": "Participate in \"Raiment Collection: Valor Unbound\" to Obtain the \"Frostline Carver\" Manekin Cosmetics Set of Your Choice"
+    },
+    {
+      "id": "47800254",
+      "kind": "news",
+      "name": "Сокровище пределов: Сияние облаков в тумане - Доступны новые образы Манекенов!",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47800254",
+          "kind": "official"
+        }
+      ],
+      "description": "〓Время Оды〓 После выхода обновления 7.3 - 2027/01/26 14:59 〓 Описание Оды 〓 ● Во время события в Оде события образов - 2 будут представлены эксклюзивный легендарный (5★) образ «Заоблачное великолепие», а также элитные (4★) образы «Божественный расчёт», «Накал эмоций» и «Кап-кап, ква-ква»! ● Во время события при получении легендарного (5★) образа «Заоблачное великолепие» для Манекена одного и того же пола во 2-й раз (неважно, каким способом: выиграли в Оде, приобрели в магазине или получили в подарок) откроется соответствующий эффект возвышения «Заоблачное великолепие: Пылающее сияние». ※ Правила текущей Оды события - 2 остаются такими же, как и в прошедших. Хотите узнать об Одах больше? Нажм",
+      "publishedAt": "2026-12-15T07:30:06Z",
+      "typeName": "info",
+      "officialPostId": "47800254",
+      "category": "info",
+      "nameRu": "Сокровище пределов: Сияние облаков в тумане - Доступны новые образы Манекенов!",
+      "nameEn": "\"Wonderland Treasures: Cloudglow in the Drifting Mist\" – Manekin Cosmetics Now Available"
+    },
+    {
+      "id": "47800063",
+      "kind": "news",
+      "name": "Сокровище пределов: Тактическое состязание - Доступны новые образы Манекенов!",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47800063",
+          "kind": "official"
+        }
+      ],
+      "description": "Во время этого события вы сможете получить желаемые образы Манекенов в Оде «Тактическое состязание», Летописи состязаний или Астральном магазине. Проходите популярные пределы, экипировав новые комплекты или пробные плащи, и вы сможете получить 60 Камней Истока!",
+      "publishedAt": "2026-12-15T07:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47800063",
+      "category": "info",
+      "nameRu": "Сокровище пределов: Тактическое состязание - Доступны новые образы Манекенов!",
+      "nameEn": "\"Wonderland Treasures: A Game of Formation and Finesse\" – New Manekin Cosmetics Now Available"
     },
     {
       "id": "3d78df7b2cc16b87",
@@ -941,6 +980,26 @@
       "description": "Молитва «Гармония изобилия»: повышен шанс получить персонажа «Быстротечные воды сокрытого ручья» Цзы Бай (Гео)! Эта Молитва поможет Путешественникам получить ещё больше персонажей и оружия для усиления своего отряда!",
       "publishedAt": "2026-11-19T08:00:07Z",
       "bannerType": "character"
+    },
+    {
+      "id": "47798916",
+      "kind": "news",
+      "name": "«Кружение якорного клинка» Даника - Трейлер персонажа | Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47798916",
+          "kind": "official"
+        }
+      ],
+      "description": "Помехи могут прийти откуда угодно: от противников, от окружения и даже... от союзников. Подними клинок и смети их все разом.",
+      "publishedAt": "2026-12-15T04:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47798916",
+      "category": "info",
+      "nameRu": "«Кружение якорного клинка» Даника - Трейлер персонажа | Genshin Impact",
+      "nameEn": "Character Trailer - \"Danica: Whirling Anchorblade\" | Genshin Impact"
     },
     {
       "id": "acbba43f210ace5f",
