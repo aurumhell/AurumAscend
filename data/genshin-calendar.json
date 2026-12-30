@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T13:30:36Z",
+  "generatedAt": "2026-12-30T12:49:57Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -238,6 +238,66 @@
   ],
   "news": [
     {
+      "id": "47991534",
+      "kind": "news",
+      "name": "Навстречу чистому рассвету | Анимация Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47991534",
+          "kind": "official"
+        }
+      ],
+      "description": "Отдав всё без остатка, Царица временно заморозила феномен святой земли. Вместе со снежинками разлетается и скорбь, имя которой любовь.",
+      "publishedAt": "2026-12-30T10:00:07Z",
+      "typeName": "info",
+      "officialPostId": "47991534",
+      "category": "info",
+      "nameRu": "Навстречу чистому рассвету | Анимация Genshin Impact",
+      "nameEn": "Cutscene Animation: \"To a Dawn Unstained\" | Genshin Impact"
+    },
+    {
+      "id": "47989464",
+      "kind": "news",
+      "name": "Мини-альбом Genshin Impact And the Snow Falls уже доступен",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47989464",
+          "kind": "official"
+        }
+      ],
+      "description": "Мини-альбом Genshin Impact And the Snow Falls уже доступен! Он написан командой HOYO-MiX и исполнен polnalyubvi. Spotify Apple Music",
+      "publishedAt": "2026-12-30T05:00:05Z",
+      "typeName": "info",
+      "officialPostId": "47989464",
+      "category": "info",
+      "nameRu": "Мини-альбом Genshin Impact And the Snow Falls уже доступен",
+      "nameEn": "Genshin Impact's \"And the Snow Falls\" EP Album is now available"
+    },
+    {
+      "id": "47989075",
+      "kind": "news",
+      "name": "«Падает снег» | Специальный мини-альбом Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47989075",
+          "kind": "official"
+        }
+      ],
+      "description": "Специальный мини-альбом Genshin Impact «Падает снег» создан музыкальной командой HOYO-MiX. В записи приняла участие актриса Марина Александрова, а вокальную партию исполнила polnalyubvi.",
+      "publishedAt": "2026-12-30T04:00:03Z",
+      "typeName": "info",
+      "officialPostId": "47989075",
+      "category": "info",
+      "nameRu": "«Падает снег» | Специальный мини-альбом Genshin Impact",
+      "nameEn": "Genshin Impact Special EP - \"And the Snow Falls\" MV"
+    },
+    {
       "id": "47982213",
       "kind": "news",
       "name": "Ложный единорог | Анимация Genshin Impact",
@@ -471,6 +531,128 @@
       "category": "events",
       "nameRu": "Открыт конкурс колонки талантов версии 7.3. Делитесь идеями по уровням и выигрывайте награды!",
       "nameEn": "The Version 7.3 Genius Column Submission Event Begins! Share Your Stage Insights to Win Handsome Rewards!"
+    }
+  ],
+  "history": [
+    {
+      "id": "47800870",
+      "kind": "news",
+      "name": "Сезон состязаний: Объявление начала сезона",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47800870",
+          "kind": "official"
+        }
+      ],
+      "startTime": "2026-12-17T02:00:00Z",
+      "endTime": "2027-01-25T19:59:59Z",
+      "phases": [
+        {
+          "name": "Период игры",
+          "startTime": "2026-12-17T02:00:00Z",
+          "endTime": "2027-01-25T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)",
+      "description": "〓 Время сезона 〓 Период подготовки: после обновления до версии 7.3 - 2026/12/17 09:59 Период игры: 2026/12/17 10:00 - 2027/01/26 03:59 Период демонстрации: 2027/01/26 04:00 - завершение версии 7.3 〓 Условия участия 〓",
+      "publishedAt": "2026-12-15T09:00:04Z",
+      "typeName": "info",
+      "officialPostId": "47800870",
+      "category": "info",
+      "nameRu": "Сезон состязаний: Объявление начала сезона",
+      "nameEn": "\"Contest Season\" Season Opening Announcement"
+    },
+    {
+      "id": "7cf6cc359bd05ad4",
+      "kind": "event",
+      "name": "A Study in Divergence",
+      "nameEn": "A Study in Divergence",
+      "nameRu": "Исследование расхождений",
+      "originalName": "A Study in Divergence",
+      "startTime": "2026-12-18T02:00:00Z",
+      "endTime": "2026-12-27T19:59:59Z",
+      "sourceName": "HoYoLAB — официальное объявление",
+      "timezoneDependent": true,
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47811355",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — официальное объявление",
+          "url": "https://www.hoyolab.com/article/47788213",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/A%20Study%20in%20Divergence%20tmp.webp",
+      "officialPostId": "47811355",
+      "officialTitle": "Обзор событий версии 7.3 «Мир, который она так любит» - Выпуск I",
+      "description": "Привет, Путешественники! Версия 7.3 «Мир, который она так любит» выйдет уже совсем скоро. Давайте узнаем больше о событиях и наградах новой версии! * Подробности в объявлении версии 7.3",
+      "publishedAt": "2026-12-14T04:10:07Z",
+      "phases": [
+        {
+          "name": "Общий период события",
+          "startTime": "2026-12-18T02:00:00Z",
+          "endTime": "2026-12-27T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
+    },
+    {
+      "id": "47811355",
+      "kind": "news",
+      "name": "Событие «Исследование расхождений»: Испытание по проверке различий",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47811355",
+          "kind": "official"
+        }
+      ],
+      "startTime": "2026-12-18T02:00:00Z",
+      "endTime": "2026-12-27T19:59:59Z",
+      "phases": [
+        {
+          "name": "Общий период события",
+          "startTime": "2026-12-18T02:00:00Z",
+          "endTime": "2026-12-27T19:59:59Z"
+        }
+      ],
+      "dateSource": "HoYoLAB announcement body",
+      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)",
+      "description": "〓 Награды события 〓 〓 Время события 〓 2026/12/18 10:00 - 2026/12/28 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Том VII. Глава VIII: Мир, который она так любит» и задание мира «Давно провалившаяся Технология распознавания преступников».",
+      "publishedAt": "2026-12-16T04:00:07Z",
+      "typeName": "info",
+      "officialPostId": "47811355",
+      "category": "info",
+      "nameRu": "Событие «Исследование расхождений»: Испытание по проверке различий",
+      "nameEn": "\"A Study in Divergence\" Event: Difference Check Challenge"
+    },
+    {
+      "id": "47882741",
+      "kind": "news",
+      "name": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/47882741",
+          "kind": "official"
+        }
+      ],
+      "description": "Нажмите, чтобы сохранить обои! Участвуйте в событии и выигрывайте Камни Истока >>",
+      "publishedAt": "2026-12-20T07:00:03Z",
+      "typeName": "info",
+      "officialPostId": "47882741",
+      "category": "info",
+      "nameRu": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
+      "nameEn": "\"Winter Nears Its End\" Web Event-Exclusive Wallpapers Now Available"
     },
     {
       "id": "47820217",
@@ -526,37 +708,6 @@
       "category": "info",
       "nameRu": "Ради нового мира, который никогда не будет предан богами",
       "nameEn": "For a New World Never Forsaken by Gods"
-    },
-    {
-      "id": "47811355",
-      "kind": "news",
-      "name": "Событие «Исследование расхождений»: Испытание по проверке различий",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47811355",
-          "kind": "official"
-        }
-      ],
-      "startTime": "2026-12-18T02:00:00Z",
-      "endTime": "2026-12-27T19:59:59Z",
-      "phases": [
-        {
-          "name": "Общий период события",
-          "startTime": "2026-12-18T02:00:00Z",
-          "endTime": "2026-12-27T19:59:59Z"
-        }
-      ],
-      "dateSource": "HoYoLAB announcement body",
-      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)",
-      "description": "〓 Награды события 〓 〓 Время события 〓 2026/12/18 10:00 - 2026/12/28 03:59 〓 Условия участия 〓 Ранг приключений 20 и выше Выполнить задание Архонтов «Пролог. Глава III: Песнь о драконьей свободе» ※ Чтобы играть было ещё интереснее, рекомендуем сначала выполнить задание Архонтов «Том VII. Глава VIII: Мир, который она так любит» и задание мира «Давно провалившаяся Технология распознавания преступников».",
-      "publishedAt": "2026-12-16T04:00:07Z",
-      "typeName": "info",
-      "officialPostId": "47811355",
-      "category": "info",
-      "nameRu": "Событие «Исследование расхождений»: Испытание по проверке различий",
-      "nameEn": "\"A Study in Divergence\" Event: Difference Check Challenge"
     },
     {
       "id": "47811352",
@@ -667,97 +818,6 @@
       "category": "info",
       "nameRu": "Обновление и исправления редактора и «Милиастра Сэндбокс» (Miliastra Sandbox) версии 7.3",
       "nameEn": "Version 7.3 - Editor and Miliastra Sandbox Update and Fix Notes"
-    }
-  ],
-  "history": [
-    {
-      "id": "47800870",
-      "kind": "news",
-      "name": "Сезон состязаний: Объявление начала сезона",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47800870",
-          "kind": "official"
-        }
-      ],
-      "startTime": "2026-12-17T02:00:00Z",
-      "endTime": "2027-01-25T19:59:59Z",
-      "phases": [
-        {
-          "name": "Период игры",
-          "startTime": "2026-12-17T02:00:00Z",
-          "endTime": "2027-01-25T19:59:59Z"
-        }
-      ],
-      "dateSource": "HoYoLAB announcement body",
-      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)",
-      "description": "〓 Время сезона 〓 Период подготовки: после обновления до версии 7.3 - 2026/12/17 09:59 Период игры: 2026/12/17 10:00 - 2027/01/26 03:59 Период демонстрации: 2027/01/26 04:00 - завершение версии 7.3 〓 Условия участия 〓",
-      "publishedAt": "2026-12-15T09:00:04Z",
-      "typeName": "info",
-      "officialPostId": "47800870",
-      "category": "info",
-      "nameRu": "Сезон состязаний: Объявление начала сезона",
-      "nameEn": "\"Contest Season\" Season Opening Announcement"
-    },
-    {
-      "id": "7cf6cc359bd05ad4",
-      "kind": "event",
-      "name": "A Study in Divergence",
-      "nameEn": "A Study in Divergence",
-      "nameRu": "Исследование расхождений",
-      "originalName": "A Study in Divergence",
-      "startTime": "2026-12-18T02:00:00Z",
-      "endTime": "2026-12-27T19:59:59Z",
-      "sourceName": "HoYoLAB — официальное объявление",
-      "timezoneDependent": true,
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47811355",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — официальное объявление",
-          "url": "https://www.hoyolab.com/article/47788213",
-          "kind": "official"
-        }
-      ],
-      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/A%20Study%20in%20Divergence%20tmp.webp",
-      "officialPostId": "47811355",
-      "officialTitle": "Обзор событий версии 7.3 «Мир, который она так любит» - Выпуск I",
-      "description": "Привет, Путешественники! Версия 7.3 «Мир, который она так любит» выйдет уже совсем скоро. Давайте узнаем больше о событиях и наградах новой версии! * Подробности в объявлении версии 7.3",
-      "publishedAt": "2026-12-14T04:10:07Z",
-      "phases": [
-        {
-          "name": "Общий период события",
-          "startTime": "2026-12-18T02:00:00Z",
-          "endTime": "2026-12-27T19:59:59Z"
-        }
-      ],
-      "dateSource": "HoYoLAB announcement body",
-      "dateTimeZone": "Asia/Shanghai (Genshin server time, UTC+8)"
-    },
-    {
-      "id": "47882741",
-      "kind": "news",
-      "name": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
-      "sourceName": "HoYoLAB — info",
-      "sources": [
-        {
-          "name": "HoYoLAB — info",
-          "url": "https://www.hoyolab.com/article/47882741",
-          "kind": "official"
-        }
-      ],
-      "description": "Нажмите, чтобы сохранить обои! Участвуйте в событии и выигрывайте Камни Истока >>",
-      "publishedAt": "2026-12-20T07:00:03Z",
-      "typeName": "info",
-      "officialPostId": "47882741",
-      "category": "info",
-      "nameRu": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
-      "nameEn": "\"Winter Nears Its End\" Web Event-Exclusive Wallpapers Now Available"
     },
     {
       "id": "815447217db1d1f1",
@@ -2106,6 +2166,26 @@
       "category": "events",
       "nameRu": "Выиграйте Камни Истока в обсуждении Мити и Фурины!",
       "nameEn": "Primogem Rewards: Participate in Mitya and Furina's Topic Discussions and Earn Primogems"
+    },
+    {
+      "id": "47306125",
+      "kind": "news",
+      "name": "Подробности обновления версии 7.2 «Час погибели»",
+      "sourceName": "HoYoLAB — notices",
+      "sources": [
+        {
+          "name": "HoYoLAB — notices",
+          "url": "https://www.hoyolab.com/article/47306125",
+          "kind": "official"
+        }
+      ],
+      "description": "Дорогие Путешественники! Ниже представлена информация об обновлении до версии 7.2 «Час погибели» и о компенсации. 〓 Компенсация 〓 Компенсация за техработы: Камни Истока ×300 (за каждый час технического обслуживания компенсация составляет 60 Камней Истока). Компенсация за исправление ошибок: Камни Истока ×300 (для получения дополнительной информации смотрите соответствующее письмо о компенсации). 〓 Кто получит компенсацию 〓 Компенсация за техработы: Путешественники, достигшие Ранга приключений 5 и выше до 2026/11/04 06:00 (UTC+8). Компенсацию необходимо получить до окончания версии 7.2. Компенсация за исправление ошибок: Путешественники, достигшие Ранга приключений 5 и выше до 2026/11/04 06:0",
+      "publishedAt": "2026-11-03T23:00:05Z",
+      "typeName": "notices",
+      "officialPostId": "47306125",
+      "category": "notices",
+      "nameRu": "Подробности обновления версии 7.2 «Час погибели»",
+      "nameEn": "\"Hour of Ruin\" Version 7.2 Update Details"
     },
     {
       "id": "47247786",
