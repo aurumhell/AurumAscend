@@ -838,7 +838,7 @@
     fitSlotArtwork(index);
   }
   function renderCompositionLabels() {
-    const title = el.title.value.trim() || t('bannerStudioDefaultTitle');
+    const title = el.title.value.trim() || 'Баннеры версии 7.3';
     const first = String(el.halfOne?.value || state.halfLabels[0] || '1 половина').trim();
     const second = String(el.halfTwo?.value || state.halfLabels[1] || '2 половина').trim();
     if (el.previewTitle) el.previewTitle.textContent = title;
@@ -1835,7 +1835,7 @@
     else drawBackground(ctx,width,height,palette);
 
     const margin = telegram ? 100 : 84;
-    const compositionTitle = el.title.value.trim() || t('bannerStudioDefaultTitle');
+    const compositionTitle = el.title.value.trim() || 'Баннеры версии 7.3';
     if (reference) {
       drawReferenceTitle(ctx,compositionTitle,width);
     } else {
