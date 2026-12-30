@@ -475,7 +475,7 @@
     try {
       const payload = {
         decorationsVersion:2,
-        frameStyleVersion:2,
+        frameStyleVersion:3,
         frameStyle:state.frameStyle,
         backgroundStyle:state.backgroundStyle,
         title:el.title.value,
@@ -499,10 +499,10 @@
   function loadSettings() {
     try {
       const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      if (Number(payload.frameStyleVersion || 0) >= 2 && ['ornate','minimal','crystal','elemental','reference'].includes(payload.frameStyle)) {
+      if (Number(payload.frameStyleVersion || 0) >= 3 && ['ornate','minimal','crystal','elemental','reference'].includes(payload.frameStyle)) {
         state.frameStyle = payload.frameStyle;
-      } else if (['minimal','crystal'].includes(payload.frameStyle)) {
-        state.frameStyle = payload.frameStyle;
+      } else {
+        state.frameStyle = 'reference';
       }
       if (['midnight','dawn','aurora'].includes(payload.backgroundStyle)) state.backgroundStyle = payload.backgroundStyle;
       if (['gems','books','flowers','relics','mixed'].includes(payload.decorationStyle)) state.decorationStyle = payload.decorationStyle;
