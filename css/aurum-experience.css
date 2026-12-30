@@ -733,3 +733,36 @@ body.mobile-menu-open{overflow:hidden}
   .directory-character-art .directory-character-atmosphere{filter:blur(12px) saturate(1.2) brightness(.6)}
   .directory-character-art .directory-character-splash{padding:2px 1px 0}
 }
+
+/* Visible shortcut to the fan-made banner composition studio. */
+.banner-studio-entry {
+  display:flex;
+  justify-content:center;
+  margin:12px auto 28px;
+  padding:0 12px;
+}
+.banner-studio-entry a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:10px 19px;
+  border:1px solid rgba(208,190,135,.62);
+  border-radius:999px;
+  background:linear-gradient(115deg,rgba(32,61,103,.94),rgba(17,34,71,.94));
+  color:#f2e7ca;
+  font:800 12px Manrope,sans-serif;
+  letter-spacing:.035em;
+  text-decoration:none;
+  text-align:center;
+  box-shadow:0 8px 22px rgba(6,16,42,.22),inset 0 0 0 1px rgba(255,255,255,.04);
+  transition:transform .16s ease,border-color .16s ease,filter .16s ease;
+}
+.banner-studio-entry a:hover {
+  transform:translateY(-2px);
+  border-color:#f0d99e;
+  filter:brightness(1.12);
+}
+@media(max-width:520px) {
+  .banner-studio-entry a {width:100%;font-size:11px}
+}
