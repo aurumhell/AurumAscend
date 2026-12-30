@@ -10,10 +10,11 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/aurum-experience.css">
   <link rel="stylesheet" href="css/banner-studio.css">
+  <link rel="stylesheet" href="css/banner-studio-reference.css">
 </head>
 <body data-page="banner-studio">
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -57,7 +58,8 @@
       <div class="banner-studio-select-field">
         <label for="banner-frame-style" data-i18n="ui.bannerStudioFrameStyle">Стиль рамки</label>
         <select id="banner-frame-style">
-          <option value="elemental" data-i18n="ui.bannerStudioFrameElemental" selected>Стихийная арка</option>
+          <option value="reference" selected>Как на примере · 4 карточки</option>
+          <option value="elemental" data-i18n="ui.bannerStudioFrameElemental">Стихийная арка</option>
           <option value="ornate" data-i18n="ui.bannerStudioFrameOrnate">Золотой орнамент</option>
           <option value="minimal" data-i18n="ui.bannerStudioFrameMinimal">Минимализм</option>
           <option value="crystal" data-i18n="ui.bannerStudioFrameCrystal">Кристалл</option>
@@ -84,7 +86,7 @@
       <div class="banner-studio-select-field banner-studio-format-field">
         <label for="banner-composition-format" data-i18n="ui.bannerStudioFormat">Формат экспорта</label>
         <select id="banner-composition-format">
-          <option value="wide" data-i18n="ui.bannerStudioFormatWide">Широкий · 3200 × 1600</option>
+          <option value="wide">Широкий · 3200 × 1800 · 16:9</option>
           <option value="telegram" data-i18n="ui.bannerStudioFormatTelegram">Telegram · 2400 × 3000 · 4:5</option>
         </select>
       </div>
@@ -102,12 +104,18 @@
       </div>
     </section>
 
+    <section class="banner-studio-phase-fields" aria-label="Подписи половин">
+      <label>Подпись первой половины<input id="banner-half-one-label" type="text" maxlength="32" value="1 половина"></label>
+      <label>Подпись второй половины<input id="banner-half-two-label" type="text" maxlength="32" value="2 половина"></label>
+    </section>
+
     <div class="banner-studio-catalog-status" id="banner-studio-catalog-status" role="status" aria-live="polite">
       <span class="banner-studio-status-orbit" aria-hidden="true"></span>
       <span data-i18n="ui.bannerStudioLoading">Загружаем каталог персонажей и изображения…</span>
     </div>
 
-    <div class="banner-studio-preview" id="banner-studio-preview" data-frame-style="elemental" data-background-style="midnight">
+    <div class="banner-studio-preview" id="banner-studio-preview" data-frame-style="reference" data-background-style="midnight">
+      <h2 class="banner-studio-live-title" id="banner-preview-title">Баннеры версии 7.3</h2>
       <div class="banner-studio-layout">
         <div class="banner-studio-halves">
           <div class="banner-studio-half-heading">
@@ -168,7 +176,11 @@
               </button>
               <button type="button" class="banner-studio-clear" data-clear-slot="0" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
             </div>
-            <div class="banner-studio-adjustments">
+            <div class="banner-studio-caption-controls">
+            <label><span>Подпись на карточке</span><input type="text" maxlength="32" data-caption-slot="0" placeholder="Имя персонажа"></label>
+            <label class="banner-studio-color-label"><span>Цвет</span><input type="color" data-color-slot="0" value="#347fe9" aria-label="Цвет карточки 1"></label>
+          </div>
+          <div class="banner-studio-adjustments">
               <label>
                 <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
                 <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="0">
@@ -227,7 +239,11 @@
               </button>
               <button type="button" class="banner-studio-clear" data-clear-slot="1" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
             </div>
-            <div class="banner-studio-adjustments">
+            <div class="banner-studio-caption-controls">
+            <label><span>Подпись на карточке</span><input type="text" maxlength="32" data-caption-slot="1" placeholder="Имя персонажа"></label>
+            <label class="banner-studio-color-label"><span>Цвет</span><input type="color" data-color-slot="1" value="#a33bc5" aria-label="Цвет карточки 2"></label>
+          </div>
+          <div class="banner-studio-adjustments">
               <label>
                 <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
                 <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="1">
@@ -286,7 +302,11 @@
               </button>
               <button type="button" class="banner-studio-clear" data-clear-slot="2" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
             </div>
-            <div class="banner-studio-adjustments">
+            <div class="banner-studio-caption-controls">
+            <label><span>Подпись на карточке</span><input type="text" maxlength="32" data-caption-slot="2" placeholder="Имя персонажа"></label>
+            <label class="banner-studio-color-label"><span>Цвет</span><input type="color" data-color-slot="2" value="#04bd62" aria-label="Цвет карточки 3"></label>
+          </div>
+          <div class="banner-studio-adjustments">
               <label>
                 <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
                 <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="2">
@@ -345,7 +365,11 @@
               </button>
               <button type="button" class="banner-studio-clear" data-clear-slot="3" data-i18n="ui.bannerStudioClear" hidden>Очистить</button>
             </div>
-            <div class="banner-studio-adjustments">
+            <div class="banner-studio-caption-controls">
+            <label><span>Подпись на карточке</span><input type="text" maxlength="32" data-caption-slot="3" placeholder="Имя персонажа"></label>
+            <label class="banner-studio-color-label"><span>Цвет</span><input type="color" data-color-slot="3" value="#ed5125" aria-label="Цвет карточки 4"></label>
+          </div>
+          <div class="banner-studio-adjustments">
               <label>
                 <span data-i18n="ui.bannerStudioScale">Масштаб</span><b data-scale-value>100%</b>
                 <input type="range" min="80" max="240" step="5" value="100" data-scale-slot="3">
@@ -365,6 +389,7 @@
             </button>
           </article>
         </div>
+        <div class="banner-studio-reference-halves"><span id="banner-live-half-one">1 половина</span><span id="banner-live-half-two">2 половина</span></div>
       </div>
     </div>
 
