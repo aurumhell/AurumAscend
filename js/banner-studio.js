@@ -6,7 +6,8 @@
   const I = window.AurumI18n;
   const SLOT_COUNT = 4;
   const STORAGE_KEY = 'aurumascend-banner-studio-v1';
-  const fallbackSlots = () => Array.from({ length:SLOT_COUNT }, () => ({ characterKey:'', zoom:1, position:50, positionY:52, decorationIds:null }));
+  const SLOT_ACCENTS = ['#347fe9','#a33bc5','#04bd62','#ed5125'];
+  const fallbackSlots = () => Array.from({ length:SLOT_COUNT }, (_,index) => ({ characterKey:'', zoom:1, position:50, positionY:52, decorationIds:null, caption:'', color:SLOT_ACCENTS[index] }));
   const state = {
     characters:[],
     assets:{ characters:{}, elements:{} },
@@ -14,7 +15,8 @@
     slots:fallbackSlots(),
     activeSlot:0,
     activeDecorationSlot:0,
-    frameStyle:'elemental',
+    frameStyle:'reference',
+    halfLabels:['1 половина','2 половина'],
     backgroundStyle:'midnight',
     decorationStyle:'gems',
     exportFormat:'wide',
@@ -32,6 +34,11 @@
     result:$('#banner-studio-result'),
     exportButton:$('#banner-studio-export'),
     title:$('#banner-composition-title'),
+    previewTitle:$('#banner-preview-title'),
+    halfOne:$('#banner-half-one-label'),
+    halfTwo:$('#banner-half-two-label'),
+    liveHalfOne:$('#banner-live-half-one'),
+    liveHalfTwo:$('#banner-live-half-two'),
     exportFormat:$('#banner-composition-format'),
     exportSize:$('#banner-studio-export-size'),
     frameStyle:$('#banner-frame-style'),
@@ -65,7 +72,8 @@
     ornate:{ border:'#e7d09a', inner:'#f4dfb2', accent:'#e5c987' },
     minimal:{ border:'#d7e4eb', inner:'#a8c9d5', accent:'#d3e2e8' },
     crystal:{ border:'#9be2e8', inner:'#caf9f1', accent:'#9be2e8' },
-    elemental:{ border:'#f0d99e', inner:'#fff0c8', accent:'#e5c987' }
+    elemental:{ border:'#f0d99e', inner:'#fff0c8', accent:'#e5c987' },
+    reference:{ border:'#e7edf9', inner:'#ffffff', accent:'#dbe7ff' }
   };
   const ELEMENT_COLORS = {
     Pyro:'#ef765f',Hydro:'#54bfe9',Electro:'#b58af4',Cryo:'#b5edf6',
@@ -471,6 +479,7 @@
         frameStyle:state.frameStyle,
         backgroundStyle:state.backgroundStyle,
         title:el.title.value,
+        halfLabels:[el.halfOne?.value || state.halfLabels[0],el.halfTwo?.value || state.halfLabels[1]],
         decorationStyle:state.decorationStyle,
         exportFormat:state.exportFormat,
         positionMode:'center',
@@ -479,6 +488,8 @@
           zoom:slot.zoom,
           position:slot.position,
           positionY:slot.positionY,
+          caption:String(slot.caption || '').slice(0,32),
+          color:/^#[0-9a-f]{6}$/i.test(slot.color || '') ? slot.color : SLOT_ACCENTS[state.slots.indexOf(slot)],
           decorationIds:Array.isArray(slot.decorationIds) ? slot.decorationIds : null
         }))
       };
@@ -488,7 +499,7 @@
   function loadSettings() {
     try {
       const payload = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      if (Number(payload.frameStyleVersion || 0) >= 2 && ['ornate','minimal','crystal','elemental'].includes(payload.frameStyle)) {
+      if (Number(payload.frameStyleVersion || 0) >= 2 && ['ornate','minimal','crystal','elemental','reference'].includes(payload.frameStyle)) {
         state.frameStyle = payload.frameStyle;
       } else if (['minimal','crystal'].includes(payload.frameStyle)) {
         state.frameStyle = payload.frameStyle;
@@ -497,14 +508,19 @@
       if (['gems','books','flowers','relics','mixed'].includes(payload.decorationStyle)) state.decorationStyle = payload.decorationStyle;
       if (['wide','telegram'].includes(payload.exportFormat)) state.exportFormat = payload.exportFormat;
       if (typeof payload.title === 'string') el.title.value = payload.title.slice(0,64);
+      if (Array.isArray(payload.halfLabels)) {
+        state.halfLabels = [String(payload.halfLabels[0] || '1 половина').slice(0,32),String(payload.halfLabels[1] || '2 половина').slice(0,32)];
+      }
       if (Array.isArray(payload.slots) && payload.slots.length === SLOT_COUNT) {
-        state.slots = payload.slots.map(slot => ({
+        state.slots = payload.slots.map((slot,index) => ({
           characterKey:String(slot?.characterKey || ''),
           zoom:Math.min(2.4,Math.max(.8,Number(slot?.zoom) || 1)),
           position:Math.min(90,Math.max(10,Number(slot?.position) || 50)),
           positionY:payload.positionMode === 'center'
             ? Math.min(100,Math.max(0,Number.isFinite(Number(slot?.positionY)) ? Number(slot.positionY) : 52))
             : 52,
+          caption:String(slot?.caption || '').slice(0,32),
+          color:/^#[0-9a-f]{6}$/i.test(slot?.color || '') ? slot.color : SLOT_ACCENTS[index],
           decorationIds:Array.isArray(slot?.decorationIds) ? slot.decorationIds.filter(id => typeof id === 'string').slice(0,2) : null
         }));
       }
@@ -520,7 +536,10 @@
     el.backgroundStyle.value = state.backgroundStyle;
     el.decorationStyle.value = state.decorationStyle;
     el.exportFormat.value = state.exportFormat;
+    if (el.halfOne) el.halfOne.value = state.halfLabels[0];
+    if (el.halfTwo) el.halfTwo.value = state.halfLabels[1];
     updateExportFormatNote();
+    renderCompositionLabels();
     saveSettings();
   }
   function slotNode(index) {
@@ -666,7 +685,9 @@
     if (!frameWidth || !frameHeight) return;
     const box = state.frameStyle === 'elemental'
       ? {x:frameWidth*.08,y:frameHeight*.035,width:frameWidth*.84,height:frameHeight*.76}
-      : {x:frameWidth*.04,y:frameHeight*.035,width:frameWidth*.92,height:frameHeight*.82};
+      : state.frameStyle === 'reference'
+        ? {x:frameWidth*.025,y:frameHeight*.015,width:frameWidth*.95,height:frameHeight*.97}
+        : {x:frameWidth*.04,y:frameHeight*.035,width:frameWidth*.92,height:frameHeight*.82};
     const fit = artworkFit(image,box,slot);
     image.style.width = (fit.width/frameWidth*100)+'%';
     image.style.height = (fit.height/frameHeight*100)+'%';
@@ -712,14 +733,17 @@
     const scale = $('[data-scale-slot]',card);
     const position = $('[data-position-slot]',card);
     const positionY = $('[data-position-y-slot]',card);
+    const captionInput = $('[data-caption-slot]',card);
+    const colorInput = $('[data-color-slot]',card);
     if (kind) kind.textContent = t('bannerStudioFrameKind') + ' · ' + String(index + 1).padStart(2,'0');
+    frame.style.setProperty('--slot-accent',/^#[0-9a-f]{6}$/i.test(slot.color || '') ? slot.color : SLOT_ACCENTS[index]);
     frame.style.setProperty('--element-color',elementColor(character?.vision));
     frame.dataset.element = slug(character?.vision || 'none');
     if (frameArt) frameArt.style.backgroundImage = elementalFrameDataUri(character?.vision);
     if (character) {
       card.classList.add('has-character');
       empty.hidden = true;
-      name.textContent = characterName(character);
+      name.textContent = String(slot.caption || '').trim() || characterName(character);
       element.textContent = elementLabel(character.vision);
       if (elementIconWrap && elementIcon) {
         const iconUrl = elementIconUrl(character.vision);
@@ -781,7 +805,7 @@
       image.hidden = true;
       empty.hidden = false;
       empty.querySelector('b').textContent = t('bannerStudioEmptySlot');
-      name.textContent = t('bannerStudioCharacterPlaceholder');
+      name.textContent = String(slot.caption || '').trim() || t('bannerStudioCharacterPlaceholder');
       element.textContent = '';
       if (elementIcon) { elementIcon.removeAttribute('src'); elementIcon.alt = ''; }
       if (elementIconWrap) elementIconWrap.hidden = true;
@@ -797,6 +821,8 @@
     frame.style.setProperty('--slot-scale',String(slot.zoom));
     frame.style.setProperty('--slot-position-x',(7 + slot.position * .86) + '%');
     frame.style.setProperty('--slot-position-y',(4 + slot.positionY * .94) + '%');
+    if (captionInput && document.activeElement !== captionInput) captionInput.value = slot.caption || '';
+    if (colorInput) colorInput.value = /^#[0-9a-f]{6}$/i.test(slot.color || '') ? slot.color : SLOT_ACCENTS[index];
     if (scale) scale.value = String(Math.round(slot.zoom * 100));
     if (position) position.value = String(slot.position);
     if (positionY) positionY.value = String(slot.positionY);
@@ -811,7 +837,16 @@
     renderFrameDecorations(index);
     fitSlotArtwork(index);
   }
+  function renderCompositionLabels() {
+    const title = el.title.value.trim() || t('bannerStudioDefaultTitle');
+    const first = String(el.halfOne?.value || state.halfLabels[0] || '1 половина').trim();
+    const second = String(el.halfTwo?.value || state.halfLabels[1] || '2 половина').trim();
+    if (el.previewTitle) el.previewTitle.textContent = title;
+    if (el.liveHalfOne) el.liveHalfOne.textContent = first;
+    if (el.liveHalfTwo) el.liveHalfTwo.textContent = second;
+  }
   function renderAllSlots() {
+    renderCompositionLabels();
     for (let index = 0; index < SLOT_COUNT; index += 1) renderSlot(index);
     el.preview.dataset.frameStyle = state.frameStyle;
     el.preview.dataset.backgroundStyle = state.backgroundStyle;
@@ -825,6 +860,7 @@
     if (!el.exportSize) return;
     el.exportSize.textContent = state.exportFormat === 'telegram'
       ? t('bannerStudioExportSizeTelegram')
+      : state.frameStyle === 'reference' ? '3200 × 1800 px · 16:9'
       : t('bannerStudioExportSizeWide');
   }
   function renderPicker() {
@@ -1610,11 +1646,182 @@
       delete image.__aurumObjectUrl;
     }
   }
+
+  function referenceAccent(slot,index) {
+    return /^#[0-9a-f]{6}$/i.test(slot?.color || '') ? slot.color : SLOT_ACCENTS[index] || '#347fe9';
+  }
+  function referenceRgba(hex,alpha) {
+    const value = String(hex || '#347fe9').replace('#','');
+    const safe = /^[0-9a-f]{6}$/i.test(value) ? value : '347fe9';
+    const red = parseInt(safe.slice(0,2),16);
+    const green = parseInt(safe.slice(2,4),16);
+    const blue = parseInt(safe.slice(4,6),16);
+    return 'rgba(' + red + ',' + green + ',' + blue + ',' + alpha + ')';
+  }
+  function drawReferenceCloudBackground(ctx,width,height) {
+    if (state.customBackgroundImage) {
+      drawImageCover(ctx,state.customBackgroundImage,0,0,width,height);
+      ctx.fillStyle = 'rgba(57,104,194,.08)';
+      ctx.fillRect(0,0,width,height);
+      return;
+    }
+    const sky = ctx.createLinearGradient(0,0,0,height);
+    sky.addColorStop(0,'#1c3698');
+    sky.addColorStop(.24,'#477bc5');
+    sky.addColorStop(.62,'#9cc0ee');
+    sky.addColorStop(1,'#eaf2ff');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,width,height);
+    const clouds = [
+      [-.03,.22,.22,.19,.68],[.15,.06,.18,.12,.43],[.38,.13,.20,.10,.26],
+      [.72,.09,.18,.12,.32],[1.02,.16,.22,.23,.7],[-.04,.68,.22,.17,.48],
+      [.12,1.02,.26,.15,.78],[.42,.98,.25,.13,.72],[.71,1.02,.24,.14,.82],
+      [1.01,.75,.22,.2,.6],[.51,.48,.18,.09,.12],[.92,.98,.2,.13,.7]
+    ];
+    ctx.save();
+    ctx.filter = 'blur(54px)';
+    for (const [cx,cy,rx,ry,alpha] of clouds) {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(cx*width,cy*height,rx*width,ry*height,0,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.filter = 'blur(24px)';
+    ctx.globalAlpha = .33;
+    ctx.fillStyle = '#ffffff';
+    const puffs = [
+      [.02,.18,.08,.08],[.09,.12,.09,.07],[.97,.2,.08,.1],[.89,.1,.11,.08],
+      [.08,.95,.12,.08],[.27,1.03,.14,.07],[.58,1.02,.14,.06],[.88,.96,.13,.09],
+      [.48,.04,.08,.04],[.7,.32,.07,.05]
+    ];
+    puffs.forEach(([cx,cy,rx,ry]) => {
+      ctx.beginPath();
+      ctx.ellipse(cx*width,cy*height,rx*width,ry*height,0,0,Math.PI*2);
+      ctx.fill();
+    });
+    ctx.restore();
+    const light = ctx.createRadialGradient(width*.52,height*.48,20,width*.52,height*.48,width*.65);
+    light.addColorStop(0,'rgba(226,240,255,.26)');
+    light.addColorStop(1,'rgba(18,43,119,.14)');
+    ctx.fillStyle = light;
+    ctx.fillRect(0,0,width,height);
+  }
+  function drawReferenceTitle(ctx,title,width) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 124px Oswald, "Arial Narrow", sans-serif';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = 'rgba(26,42,99,.9)';
+    ctx.shadowColor = '#d6e5ff';
+    ctx.shadowBlur = 20;
+    ctx.strokeText(title,width/2,137,width-300);
+    const fill = ctx.createLinearGradient(0,12,0,145);
+    fill.addColorStop(0,'#f5f7ff');
+    fill.addColorStop(.48,'#bdc9ed');
+    fill.addColorStop(1,'#7489c4');
+    ctx.fillStyle = fill;
+    ctx.shadowColor = '#14245b';
+    ctx.shadowBlur = 7;
+    ctx.fillText(title,width/2,137,width-300);
+    ctx.restore();
+  }
+  function drawReferenceCard(ctx,frame,placement,index) {
+    const {x,y,width,height} = placement;
+    const slot = frame.slot || {};
+    const character = frame.character;
+    const accent = referenceAccent(slot,index);
+    const centerX = x + width/2;
+    const radius = Math.max(28,width*.075);
+    ctx.save();
+    roundedRect(ctx,x,y,width,height,radius);
+    ctx.clip();
+    const backdrop = ctx.createLinearGradient(x,y,x+width,y+height);
+    backdrop.addColorStop(0,'#172a59');
+    backdrop.addColorStop(.56,referenceRgba(accent,.48));
+    backdrop.addColorStop(1,'#08172d');
+    ctx.fillStyle = backdrop;
+    ctx.fillRect(x,y,width,height);
+    const glow = ctx.createRadialGradient(centerX,y+height*.36,12,centerX,y+height*.36,height*.72);
+    glow.addColorStop(0,referenceRgba(accent,.34));
+    glow.addColorStop(1,'rgba(2,10,26,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x,y,width,height);
+    if (frame.image) {
+      const artBox = {x:x+width*.018,y:y+height*.012,width:width*.964,height:height*.975};
+      drawFittedArtwork(ctx,frame.image,artBox,slot);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#dce8ff';
+      ctx.font = '600 110px Cinzel, Georgia, serif';
+      ctx.fillText('✧',centerX,y+height*.43);
+    }
+    const bandY = y + height*.805;
+    const bandHeight = height*.095;
+    const band = ctx.createLinearGradient(0,bandY,0,bandY+bandHeight);
+    band.addColorStop(0,referenceRgba(accent,.82));
+    band.addColorStop(.55,referenceRgba(accent,.96));
+    band.addColorStop(1,referenceRgba(accent,.88));
+    ctx.fillStyle = band;
+    ctx.fillRect(x,bandY,width,bandHeight);
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    ctx.fillRect(x,bandY,width,4);
+    const caption = String(slot.caption || (character ? characterName(character) : t('bannerStudioCharacterPlaceholder'))).trim();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,.92)';
+    ctx.shadowBlur = 13;
+    ctx.shadowOffsetY = 3;
+    const fontSize = Math.round(height*.044);
+    drawTextFit(ctx,caption,centerX,bandY+bandHeight*.52,width*.9,'800 ' + fontSize + 'px Manrope, sans-serif',Math.round(height*.029));
+    ctx.restore();
+    ctx.save();
+    ctx.shadowColor = referenceRgba(accent,.75);
+    ctx.shadowBlur = 18;
+    roundedRect(ctx,x+3,y+3,width-6,height-6,radius-3);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 9;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    roundedRect(ctx,x+12,y+12,width-24,height-24,radius-9);
+    ctx.strokeStyle = 'rgba(238,246,255,.58)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawReferencePhase(ctx,label,centerX,y,maxWidth) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 82px Oswald, "Arial Narrow", sans-serif';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(30,48,98,.78)';
+    ctx.lineWidth = 6;
+    ctx.shadowColor = '#d7e7ff';
+    ctx.shadowBlur = 12;
+    ctx.strokeText(label,centerX,y,maxWidth);
+    const fill = ctx.createLinearGradient(0,y-48,0,y+48);
+    fill.addColorStop(0,'#f5f8ff');
+    fill.addColorStop(1,'#7185b8');
+    ctx.fillStyle = fill;
+    ctx.shadowColor = '#1b2b65';
+    ctx.shadowBlur = 6;
+    ctx.fillText(label,centerX,y,maxWidth);
+    ctx.restore();
+  }
+
   async function drawComposition() {
     await document.fonts?.ready;
     const telegram = el.exportFormat.value === 'telegram';
+    const reference = state.frameStyle === 'reference';
     const width = telegram ? 2400 : 3200;
-    const height = telegram ? 3000 : 1600;
+    const height = telegram ? 3000 : reference ? 1800 : 1600;
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -1624,17 +1831,23 @@
     ctx.imageSmoothingQuality = 'high';
     const palette = BACKGROUNDS[state.backgroundStyle] || BACKGROUNDS.midnight;
     const frameStyle = FRAME_STYLES[state.frameStyle] || FRAME_STYLES.ornate;
-    drawBackground(ctx,width,height,palette);
+    if (reference) drawReferenceCloudBackground(ctx,width,height);
+    else drawBackground(ctx,width,height,palette);
 
     const margin = telegram ? 100 : 84;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = frameStyle.accent;
-    ctx.font = '800 18px Manrope, sans-serif';
-    ctx.fillText('@aurumhell',width/2,telegram ? 76 : 54);
-    ctx.fillStyle = palette.text;
-    drawTextFit(ctx,el.title.value.trim() || t('bannerStudioDefaultTitle'),width/2,
-      telegram ? 172 : 116,width-margin*2,'600 58px Cinzel, Georgia, serif',34);
-    drawHeaderOrnament(ctx,margin,telegram ? 225 : 151,width-margin*2,frameStyle.accent);
+    const compositionTitle = el.title.value.trim() || t('bannerStudioDefaultTitle');
+    if (reference) {
+      drawReferenceTitle(ctx,compositionTitle,width);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = frameStyle.accent;
+      ctx.font = '800 18px Manrope, sans-serif';
+      ctx.fillText('@aurumhell',width/2,telegram ? 76 : 54);
+      ctx.fillStyle = palette.text;
+      drawTextFit(ctx,compositionTitle,width/2,
+        telegram ? 172 : 116,width-margin*2,'600 58px Cinzel, Georgia, serif',34);
+      drawHeaderOrnament(ctx,margin,telegram ? 225 : 151,width-margin*2,frameStyle.accent);
+    }
 
     let placements;
     if (telegram) {
@@ -1653,6 +1866,15 @@
         {x:firstX,y:secondY,width:cardWidth,height:cardHeight},
         {x:secondX,y:secondY,width:cardWidth,height:cardHeight}
       ];
+    } else if (reference) {
+      const cardWidth = 615;
+      const cardHeight = 1160;
+      const gap = 110;
+      const leftX = 205;
+      const rowY = 362;
+      placements = Array.from({length:SLOT_COUNT},(_,index)=>({
+        x:leftX+index*(cardWidth+gap),y:rowY,width:cardWidth,height:cardHeight
+      }));
     } else {
       const cardWidth = 730;
       const cardHeight = 1270;
@@ -1712,9 +1934,22 @@
       }
       frames.forEach((frame,index) => {
         const placement = placements[index];
-        drawFrame(ctx,frame.slot,frame.character,frame.image,frame.decorations,frame.elementImage,
+        if (reference) drawReferenceCard(ctx,frame,placement,index);
+        else drawFrame(ctx,frame.slot,frame.character,frame.image,frame.decorations,frame.elementImage,
           placement.x,placement.y,placement.width,placement.height,index,palette,frameStyle,frame.frameArtImage);
       });
+      if (reference) {
+        const phaseY = telegram ? 2870 : 1650;
+        if (telegram) {
+          drawReferencePhase(ctx,String(el.halfOne?.value || state.halfLabels[0]),width/2,phaseY-126,width-180);
+          drawReferencePhase(ctx,String(el.halfTwo?.value || state.halfLabels[1]),width/2,phaseY,width-180);
+        } else {
+          const firstCenter = 205 + (615*2+110)/2;
+          const secondCenter = 205 + 2*(615+110) + (615*2+110)/2;
+          drawReferencePhase(ctx,String(el.halfOne?.value || state.halfLabels[0]),firstCenter,phaseY,1320);
+          drawReferencePhase(ctx,String(el.halfTwo?.value || state.halfLabels[1]),secondCenter,phaseY,1320);
+        }
+      }
     } finally {
       frames.forEach(frame=>{
         releaseCanvasImage(frame.image);
@@ -1724,10 +1959,12 @@
       });
     }
 
-    ctx.textAlign='right';
-    ctx.fillStyle='#a4b8cb';
-    ctx.font='700 15px Manrope, sans-serif';
-    ctx.fillText('GENSHIN IMPACT',width-margin,telegram ? 2920 : 1557);
+    if (!reference) {
+      ctx.textAlign='right';
+      ctx.fillStyle='#a4b8cb';
+      ctx.font='700 15px Manrope, sans-serif';
+      ctx.fillText('GENSHIN IMPACT',width-margin,telegram ? 2920 : 1557);
+    }
     return canvas;
   }
   async function downloadComposition() {
@@ -1795,13 +2032,17 @@
     const scale = event.target.closest('[data-scale-slot]');
     const position = event.target.closest('[data-position-slot]');
     const positionY = event.target.closest('[data-position-y-slot]');
-    const control = scale || position || positionY;
+    const caption = event.target.closest('[data-caption-slot]');
+    const color = event.target.closest('[data-color-slot]');
+    const control = scale || position || positionY || caption || color;
     if (!control) return;
     const index = Number(control.dataset.scaleSlot ?? control.dataset.positionSlot ?? control.dataset.positionYSlot);
     if (!Number.isInteger(index) || index < 0 || index >= SLOT_COUNT) return;
     if (scale) state.slots[index].zoom = Math.min(2.4,Math.max(.8,Number(scale.value)/100));
     if (position) state.slots[index].position = Math.min(90,Math.max(10,Number(position.value)));
     if (positionY) state.slots[index].positionY = Math.min(100,Math.max(0,Number(positionY.value)));
+    if (caption) state.slots[index].caption = caption.value.slice(0,32);
+    if (color && /^#[0-9a-f]{6}$/i.test(color.value)) state.slots[index].color = color.value;
     renderSlot(index);
     saveSettings();
   }
@@ -1827,7 +2068,13 @@
       updateExportFormatNote();
       saveSettings();
     });
-    el.title.addEventListener('input',saveSettings);
+    el.title.addEventListener('input',() => { renderCompositionLabels(); saveSettings(); });
+    el.frameStyle.addEventListener('change',updateExportFormatNote);
+    [el.halfOne,el.halfTwo].filter(Boolean).forEach((input,index) => input.addEventListener('input',() => {
+      state.halfLabels[index] = input.value.slice(0,32);
+      renderCompositionLabels();
+      saveSettings();
+    }));
     el.backgroundUpload.addEventListener('change',() => {
       const file = el.backgroundUpload.files?.[0];
       if (file) void applyCustomBackground(file);
