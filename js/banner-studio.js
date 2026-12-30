@@ -2036,7 +2036,7 @@
     const color = event.target.closest('[data-color-slot]');
     const control = scale || position || positionY || caption || color;
     if (!control) return;
-    const index = Number(control.dataset.scaleSlot ?? control.dataset.positionSlot ?? control.dataset.positionYSlot);
+    const index = Number(control.dataset.scaleSlot ?? control.dataset.positionSlot ?? control.dataset.positionYSlot ?? control.dataset.captionSlot ?? control.dataset.colorSlot);
     if (!Number.isInteger(index) || index < 0 || index >= SLOT_COUNT) return;
     if (scale) state.slots[index].zoom = Math.min(2.4,Math.max(.8,Number(scale.value)/100));
     if (position) state.slots[index].position = Math.min(90,Math.max(10,Number(position.value)));
