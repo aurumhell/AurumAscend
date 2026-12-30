@@ -1913,15 +1913,19 @@
           if (character) {
             if (!character.artwork) throw new Error(t('bannerStudioImageLoadError'));
             image = await loadCanvasImage(character.artwork);
-            const iconUrl = elementIconUrl(character.vision);
-            if (iconUrl) {
-              try { elementImage = await loadCanvasImage(iconUrl); }
-              catch (error) { console.warn('Element icon could not be exported:',error); }
+            if (!reference) {
+              const iconUrl = elementIconUrl(character.vision);
+              if (iconUrl) {
+                try { elementImage = await loadCanvasImage(iconUrl); }
+                catch (error) { console.warn('Element icon could not be exported:',error); }
+              }
             }
           }
-          for (const material of getDecorationsForSlot(index)) {
-            if (!material.imageUrl) throw new Error(t('bannerStudioImageLoadError'));
-            decorations.push({...material,image:await loadCanvasImage(material.imageUrl)});
+          if (!reference) {
+            for (const material of getDecorationsForSlot(index)) {
+              if (!material.imageUrl) throw new Error(t('bannerStudioImageLoadError'));
+              decorations.push({...material,image:await loadCanvasImage(material.imageUrl)});
+            }
           }
           frames.push({character,image,elementImage,frameArtImage,decorations,slot:state.slots[index]});
         } catch (error) {
