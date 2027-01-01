@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T13:05:17Z",
+  "generatedAt": "2027-01-01T13:38:45Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -78,26 +78,6 @@
     }
   ],
   "challenges": [
-    {
-      "id": "f1362bb57099e314",
-      "kind": "challenge",
-      "name": "Imaginarium Theater",
-      "nameEn": "Imaginarium Theater",
-      "nameRu": "Театр «Воображариум»",
-      "originalName": "Imaginarium Theater",
-      "startTime": "2026-11-30T20:00:00Z",
-      "endTime": "2026-12-31T20:00:00Z",
-      "sourceName": "HoYoLAB — официальные объявления",
-      "timezoneDependent": false,
-      "sources": [
-        {
-          "name": "HoYoLAB — официальные объявления",
-          "url": "https://www.hoyolab.com/official/2/notices",
-          "kind": "official"
-        }
-      ],
-      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Imaginarium%20Theater%20tmp.png"
-    },
     {
       "id": "632ea7a16e7ce58e",
       "kind": "challenge",
@@ -237,6 +217,46 @@
     }
   ],
   "news": [
+    {
+      "id": "48016650",
+      "kind": "news",
+      "name": "Рождённая любовью | Анимация Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/48016650",
+          "kind": "official"
+        }
+      ],
+      "description": "Благодаря силе и статусу Сошедшего Ледяная Царица сняла проклятие с хиличурлов. «Дети, рождённые любовью, не должны страдать от боли этого мира».",
+      "publishedAt": "2027-01-01T10:00:04Z",
+      "typeName": "info",
+      "officialPostId": "48016650",
+      "category": "info",
+      "nameRu": "Рождённая любовью | Анимация Genshin Impact",
+      "nameEn": "Cutscene Animation: \"Born of Love\" | Genshin Impact"
+    },
+    {
+      "id": "48012679",
+      "kind": "news",
+      "name": "Продолжение судьбы | Анимация Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/48012679",
+          "kind": "official"
+        }
+      ],
+      "description": "Разрушив печать времени и пространства, вы стали свидетелями иной судьбы. Вновь звучит песнь сопротивления. Ледяная Царица возвращается.",
+      "publishedAt": "2027-01-01T04:00:06Z",
+      "typeName": "info",
+      "officialPostId": "48012679",
+      "category": "info",
+      "nameRu": "Продолжение судьбы | Анимация Genshin Impact",
+      "nameEn": "Cutscene Animation: \"The Continuation of Fate\" | Genshin Impact"
+    },
     {
       "id": "48002343",
       "kind": "news",
@@ -556,46 +576,6 @@
       "category": "info",
       "nameRu": "«Эта любовь... И правда, всё это время она была моей». - Воспоминания Ледяной Царицы",
       "nameEn": "\"This love... all along, it was mine.\" | The Tsaritsa's Recollection"
-    },
-    {
-      "id": "47857299",
-      "kind": "news",
-      "name": "Открыт конкурс колонки талантов версии 7.3. Делитесь идеями по уровням и выигрывайте награды!",
-      "sourceName": "HoYoLAB — events",
-      "sources": [
-        {
-          "name": "HoYoLAB — events",
-          "url": "https://www.hoyolab.com/article/47857299",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — events",
-          "url": "https://www.hoyolab.com/article/47313870",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — events",
-          "url": "https://www.hoyolab.com/article/46800042",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — events",
-          "url": "https://www.hoyolab.com/article/46243924",
-          "kind": "official"
-        },
-        {
-          "name": "HoYoLAB — events",
-          "url": "https://www.hoyolab.com/article/45677715",
-          "kind": "official"
-        }
-      ],
-      "description": "Привет, Путешественники! Версия 7.3 уже доступна. Делитесь идеями по уровням и выигрывайте Камни Истока и Ядра арканы! Время события 18.12.2026 - 26.01.2027 23:59 (UTC+8) Результаты: список победителей появится в посте с этим событием после 14.02.2027",
-      "publishedAt": "2026-12-18T09:00:07Z",
-      "typeName": "events",
-      "officialPostId": "47857299",
-      "category": "events",
-      "nameRu": "Открыт конкурс колонки талантов версии 7.3. Делитесь идеями по уровням и выигрывайте награды!",
-      "nameEn": "The Version 7.3 Genius Column Submission Event Begins! Share Your Stage Insights to Win Handsome Rewards!"
     }
   ],
   "history": [
@@ -629,6 +609,26 @@
       "category": "info",
       "nameRu": "Сезон состязаний: Объявление начала сезона",
       "nameEn": "\"Contest Season\" Season Opening Announcement"
+    },
+    {
+      "id": "f1362bb57099e314",
+      "kind": "challenge",
+      "name": "Imaginarium Theater",
+      "nameEn": "Imaginarium Theater",
+      "nameRu": "Театр «Воображариум»",
+      "originalName": "Imaginarium Theater",
+      "startTime": "2026-11-30T20:00:00Z",
+      "endTime": "2026-12-31T20:00:00Z",
+      "sourceName": "HoYoLAB — официальные объявления",
+      "timezoneDependent": false,
+      "sources": [
+        {
+          "name": "HoYoLAB — официальные объявления",
+          "url": "https://www.hoyolab.com/official/2/notices",
+          "kind": "official"
+        }
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MadeBaruna/paimon-moe/main/static/images/events/Imaginarium%20Theater%20tmp.png"
     },
     {
       "id": "7cf6cc359bd05ad4",
@@ -718,6 +718,46 @@
       "category": "info",
       "nameRu": "Эксклюзивные обои браузерного события «Зима подходит к концу» уже доступны!",
       "nameEn": "\"Winter Nears Its End\" Web Event-Exclusive Wallpapers Now Available"
+    },
+    {
+      "id": "47857299",
+      "kind": "news",
+      "name": "Открыт конкурс колонки талантов версии 7.3. Делитесь идеями по уровням и выигрывайте награды!",
+      "sourceName": "HoYoLAB — events",
+      "sources": [
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/47857299",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/47313870",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46800042",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/46243924",
+          "kind": "official"
+        },
+        {
+          "name": "HoYoLAB — events",
+          "url": "https://www.hoyolab.com/article/45677715",
+          "kind": "official"
+        }
+      ],
+      "description": "Привет, Путешественники! Версия 7.3 уже доступна. Делитесь идеями по уровням и выигрывайте Камни Истока и Ядра арканы! Время события 18.12.2026 - 26.01.2027 23:59 (UTC+8) Результаты: список победителей появится в посте с этим событием после 14.02.2027",
+      "publishedAt": "2026-12-18T09:00:07Z",
+      "typeName": "events",
+      "officialPostId": "47857299",
+      "category": "events",
+      "nameRu": "Открыт конкурс колонки талантов версии 7.3. Делитесь идеями по уровням и выигрывайте награды!",
+      "nameEn": "The Version 7.3 Genius Column Submission Event Begins! Share Your Stage Insights to Win Handsome Rewards!"
     },
     {
       "id": "47820217",
@@ -3416,7 +3456,7 @@
     {
       "name": "Paimon.moe timeline",
       "ok": true,
-      "count": 9,
+      "count": 8,
       "timeZone": "Asia Server (UTC+8), normalised to UTC"
     }
   ]
