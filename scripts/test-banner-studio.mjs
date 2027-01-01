@@ -72,7 +72,7 @@ assert.equal((page.match(/data-slot-elemental-icon/g)||[]).length,4);
 assert.ok(page.includes('data-i18n="ui.bannerStudioFormatTelegram"'));
 assert.match(styles, /aspect-ratio:\.95\/1/);
 assert.match(referenceStyles, /aspect-ratio:\.95\/1/);
-assert.match(referenceStyles, /background-size:100% 100%/);
+assert.match(styles, /background-size:100% 100%/);
 assert.match(styles, /banner-studio-material-token/);
 assert.ok(script.includes('drawMaterialArt'));
 assert.ok(!script.includes('drawMaterialToken'));
