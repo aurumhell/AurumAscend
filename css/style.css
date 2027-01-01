@@ -2492,3 +2492,46 @@ body[data-page="weapons"] .weapons-shell {
  .banner-weapon-featured-item strong{font-size:12px}
  .banner-weapon-chip{font-size:10px}
 }
+
+
+/* Card import/readability: larger preview, material icons and labels. */
+.poster { width: min(100%, 720px); }
+.poster-topline { font-size: 8px; line-height: 1.35; }
+.poster-heading { font-size: clamp(28px, 3.8vw, 36px); }
+.poster-kicker { font-size: 8px; }
+.poster-name-block h2 { font-size: clamp(26px, 3.7vw, 36px); line-height: 1.12; }
+.poster-name-block > p:not(.poster-kicker) { font-size: 9px; line-height: 1.35; }
+.poster-base-stats { font-size: 8px; gap: 5px 12px; }
+.poster-summary { flex-basis: 58px; min-height: 58px; padding: 8px 0; }
+.poster .summary-cell span { font-size: 7px; letter-spacing: .08em; }
+.poster .summary-cell b { font-size: clamp(15px, 1.5vw, 19px); }
+.poster .materials-section { padding-top: 7px; }
+.poster .materials-heading { flex-basis: 23px; min-height: 23px; margin-bottom: 7px; gap: 8px; }
+.poster .materials-heading h3 { font-size: clamp(10px, 1.05vw, 12px); letter-spacing: .07em; }
+.poster .section-costline { gap: 7px; margin-bottom: 7px; padding: 5px 8px; }
+.poster .section-costline small { font-size: clamp(6.5px, .7vw, 8px); line-height: 1.2; }
+.poster .section-costline b { font-size: clamp(8px, .85vw, 10px); line-height: 1.2; }
+.poster .material-grid { gap: 5px; }
+.poster .material-item { grid-template-columns: 35px minmax(0,1fr) auto; gap: 6px; padding: 4px 5px; }
+.poster .material-icon { width: 35px; height: 35px; min-width: 35px; flex-basis: 35px; }
+.poster .material-text b { font-size: clamp(7.5px, .8vw, 9.5px); line-height: 1.25; -webkit-line-clamp: 2; }
+.poster .material-quantity { font-size: clamp(9px, .95vw, 11px); }
+.poster .material-grid.ultra-dense-material-grid .material-item { grid-template-columns: 29px minmax(0,1fr) auto; gap: 4px; padding: 3px; }
+.poster .material-grid.ultra-dense-material-grid .material-icon { width: 29px; height: 29px; min-width: 29px; flex-basis: 29px; }
+.poster .material-grid.ultra-dense-material-grid .material-text b { font-size: 7px; }
+.poster .material-grid.ultra-dense-material-grid .material-quantity { font-size: 9px; }
+.poster-footer { font-size: 8px; }
+.poster-footer b { font-size: 11px; }
+@media (max-width: 480px) {
+  .poster { width: min(100%, 720px); }
+  .poster-name-block h2 { font-size: clamp(22px, 6vw, 29px); }
+  .poster .material-item { grid-template-columns: 30px minmax(0,1fr) auto; gap: 4px; }
+  .poster .material-icon { width: 30px; height: 30px; min-width: 30px; flex-basis: 30px; }
+  .poster .material-text b { font-size: 7.3px; line-height: 1.2; }
+  .poster .material-quantity { font-size: 9px; }
+  .poster .material-grid.ultra-dense-material-grid .material-item { grid-template-columns: 26px minmax(0,1fr) auto; gap: 3px; }
+  .poster .material-grid.ultra-dense-material-grid .material-icon { width: 26px; height: 26px; min-width: 26px; flex-basis: 26px; }
+  .poster .material-grid.ultra-dense-material-grid .material-text b { font-size: 6.8px; }
+  .poster .section-costline small { font-size: 6px; }
+  .poster .section-costline b { font-size: 8px; }
+}
