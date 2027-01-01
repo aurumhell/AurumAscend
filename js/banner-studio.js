@@ -146,7 +146,7 @@
     }
     return {};
   }
-  function resolveArtwork(character) {
+  function resolveArtworkCandidates(character) {
     const registered = getCharacterAssets(character);
     const images = character?.img || character?.images || {};
     const candidates = [
@@ -156,7 +156,10 @@
       images.banner,images.card,images.portrait,images['icon-big'],images.icon,
       character?.image,character?.portrait
     ].flatMap(imageCandidates);
-    return candidates.find(isSafeCanvasImageUrl) || '';
+    return [...new Set(candidates.filter(isSafeCanvasImageUrl))];
+  }
+  function resolveArtwork(character) {
+    return resolveArtworkCandidates(character)[0] || '';
   }
   function resolveThumbnail(character) {
     const registered = getCharacterAssets(character);
@@ -219,11 +222,15 @@
         img:{ ...(current.img || {}), ...(local.img || {}) }
       });
     });
-    return Array.from(map.values()).map(character => ({
-      ...character,
-      artwork:resolveArtwork(character),
-      thumbnail:resolveThumbnail(character)
-    })).sort((a,b) => characterName(a).localeCompare(characterName(b), I?.getLanguage?.() === 'en' ? 'en' : 'ru'));
+    return Array.from(map.values()).map(character => {
+      const artworkCandidates = resolveArtworkCandidates(character);
+      return {
+        ...character,
+        artworkCandidates,
+        artwork:artworkCandidates[0] || '',
+        thumbnail:resolveThumbnail(character)
+      };
+    }).sort((a,b) => characterName(a).localeCompare(characterName(b), I?.getLanguage?.() === 'en' ? 'en' : 'ru'));
   }
   function setCatalogStatus(message, kind = '') {
     el.catalogStatus.className = 'banner-studio-catalog-status' + (kind ? ' is-' + kind : '');
@@ -684,10 +691,10 @@
     const frameHeight = frameRect.height || frame.clientHeight;
     if (!frameWidth || !frameHeight) return;
     const box = state.frameStyle === 'elemental'
-      ? {x:frameWidth*.08,y:frameHeight*.035,width:frameWidth*.84,height:frameHeight*.76}
+      ? {x:frameWidth*.07,y:frameHeight*.035,width:frameWidth*.86,height:frameHeight*.84}
       : state.frameStyle === 'reference'
         ? {x:frameWidth*.025,y:frameHeight*.015,width:frameWidth*.95,height:frameHeight*.97}
-        : {x:frameWidth*.04,y:frameHeight*.035,width:frameWidth*.92,height:frameHeight*.82};
+        : {x:frameWidth*.04,y:frameHeight*.035,width:frameWidth*.92,height:frameHeight*.90};
     const fit = artworkFit(image,box,slot);
     image.style.width = (fit.width/frameWidth*100)+'%';
     image.style.height = (fit.height/frameHeight*100)+'%';
@@ -777,22 +784,39 @@
       const elementalMark = $('[data-slot-elemental-mark]',card);
       if (elementalMark) elementalMark.hidden = false;
       image.alt = characterName(character);
-      if (character.artwork) {
+      const artworkCandidates = Array.isArray(character.artworkCandidates) && character.artworkCandidates.length
+        ? character.artworkCandidates
+        : (character.artwork ? [character.artwork] : []);
+      if (artworkCandidates.length) {
+        let candidateIndex = artworkCandidates.indexOf(image.getAttribute('src'));
+        if (candidateIndex < 0) candidateIndex = 0;
+        image.dataset.artworkCandidateIndex = String(candidateIndex);
         image.onerror = () => {
+          const nextIndex = candidateIndex + 1;
+          if (nextIndex < artworkCandidates.length) {
+            candidateIndex = nextIndex;
+            image.dataset.artworkCandidateIndex = String(candidateIndex);
+            ARTWORK_BOUNDS_CACHE.delete(image);
+            image.src = artworkCandidates[candidateIndex];
+            return;
+          }
           image.hidden = true;
           empty.hidden = false;
           empty.querySelector('b').textContent = t('bannerStudioImageLoadError');
         };
         image.onload = () => fitSlotArtwork(index);
-        image.crossOrigin = 'anonymous';
-        if (image.getAttribute('src') !== character.artwork) {
+        // The preview only needs to display the image; do not require CORS here.
+        // PNG export separately fetches a readable CORS response in loadCanvasImage().
+        const candidateUrl = artworkCandidates[candidateIndex];
+        if (image.getAttribute('src') !== candidateUrl) {
           ARTWORK_BOUNDS_CACHE.delete(image);
-          image.src = character.artwork;
+          image.src = candidateUrl;
         }
         image.hidden = false;
         if (image.complete && image.naturalWidth) fitSlotArtwork(index);
       } else {
         image.removeAttribute('src');
+        delete image.dataset.artworkCandidateIndex;
         image.hidden = true;
         empty.hidden = false;
         empty.querySelector('b').textContent = t('bannerStudioImageMissing');
@@ -860,8 +884,7 @@
     if (!el.exportSize) return;
     el.exportSize.textContent = state.exportFormat === 'telegram'
       ? t('bannerStudioExportSizeTelegram')
-      : state.frameStyle === 'reference' ? '3200 × 1800 px · 16:9'
-      : t('bannerStudioExportSizeWide');
+      : '2400 × 1200 px · 2:1';
   }
   function renderPicker() {
     const query = el.pickerSearch.value.trim().toLocaleLowerCase();
@@ -1382,7 +1405,7 @@
     });
 
     if (frameArtImage) {
-      const frameWidth = height*.4;
+      const frameWidth = width*.94;
       const frameX = centerX-frameWidth/2;
       ctx.save();
       ctx.shadowColor = '#e8d39f';
@@ -1391,9 +1414,9 @@
       ctx.restore();
     }
 
-    const frameWidth = height*.4;
-    const namePlateX = centerX-frameWidth*.36;
-    const namePlateWidth = frameWidth*.72;
+    const frameWidth = width*.94;
+    const namePlateX = centerX-frameWidth*.43;
+    const namePlateWidth = frameWidth*.86;
     const namePlate = ctx.createLinearGradient(x,y+height*.72,x,y+height*.86);
     namePlate.addColorStop(0,'rgba(3,12,29,0)');
     namePlate.addColorStop(.35,'rgba(3,12,29,.48)');
@@ -1409,7 +1432,7 @@
     ctx.fillText(t('bannerStudioFrameKind')+' · '+String(index+1).padStart(2,'0'),centerX,y+height*.746);
     const name = character ? characterName(character) : t('bannerStudioEmptySlot');
     ctx.fillStyle = '#fff0d2';
-    drawTextFit(ctx,name,centerX,y+height*.814,frameWidth*.66,'600 54px Cinzel, Georgia, serif',31);
+    drawTextFit(ctx,name,centerX,y+height*.814,frameWidth*.82,'600 54px Cinzel, Georgia, serif',31);
     ctx.shadowBlur = 0;
 
     if (character) {
@@ -1638,6 +1661,21 @@
       window.clearTimeout(timer);
     }
   }
+  async function loadCharacterCanvasImage(character) {
+    const candidates = Array.isArray(character?.artworkCandidates) && character.artworkCandidates.length
+      ? character.artworkCandidates
+      : (character?.artwork ? [character.artwork] : []);
+    let lastError = null;
+    for (const url of candidates) {
+      try {
+        return await loadCanvasImage(url);
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error(t('bannerStudioImageLoadError'));
+  }
+
   function releaseCanvasImage(image) {
     if (!image) return;
     if (typeof image.close === 'function') image.close();
@@ -1820,8 +1858,8 @@
     await document.fonts?.ready;
     const telegram = el.exportFormat.value === 'telegram';
     const reference = state.frameStyle === 'reference';
-    const width = telegram ? 2400 : 3200;
-    const height = telegram ? 3000 : reference ? 1800 : 1600;
+    const width = 2400;
+    const height = telegram ? 3000 : 1200;
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -1834,7 +1872,7 @@
     if (reference) drawReferenceCloudBackground(ctx,width,height);
     else drawBackground(ctx,width,height,palette);
 
-    const margin = telegram ? 100 : 84;
+    const margin = telegram ? 100 : 70;
     const compositionTitle = el.title.value.trim() || 'Баннеры версии 7.3';
     if (reference) {
       drawReferenceTitle(ctx,compositionTitle,width);
@@ -1867,20 +1905,20 @@
         {x:secondX,y:secondY,width:cardWidth,height:cardHeight}
       ];
     } else if (reference) {
-      const cardWidth = 615;
-      const cardHeight = 1160;
-      const gap = 110;
-      const leftX = 205;
-      const rowY = 362;
+      const gap = 24;
+      const cardWidth = (width-margin*2-gap*3)/4;
+      const cardHeight = cardWidth*1.06;
+      const leftX = margin;
+      const rowY = 220;
       placements = Array.from({length:SLOT_COUNT},(_,index)=>({
         x:leftX+index*(cardWidth+gap),y:rowY,width:cardWidth,height:cardHeight
       }));
     } else {
-      const cardWidth = 730;
-      const cardHeight = 1270;
-      const gap = 24;
-      const leftX = 84;
-      const rowY = 238;
+      const cardWidth = 550;
+      const cardHeight = 580;
+      const gap = 20;
+      const leftX = 70;
+      const rowY = 210;
       const halfWidth = cardWidth*2+gap;
       drawHalfHeading(ctx,t('bannerStudioFirstHalf'),leftX,166,halfWidth,palette,'01 — 02');
       drawHalfHeading(ctx,t('bannerStudioSecondHalf'),leftX+(cardWidth+gap)*2,166,halfWidth,palette,'03 — 04');
@@ -1912,7 +1950,7 @@
           }
           if (character) {
             if (!character.artwork) throw new Error(t('bannerStudioImageLoadError'));
-            image = await loadCanvasImage(character.artwork);
+            image = await loadCharacterCanvasImage(character);
             if (!reference) {
               const iconUrl = elementIconUrl(character.vision);
               if (iconUrl) {
@@ -1943,7 +1981,7 @@
           placement.x,placement.y,placement.width,placement.height,index,palette,frameStyle,frame.frameArtImage);
       });
       if (reference) {
-        const phaseY = telegram ? 2870 : 1650;
+        const phaseY = telegram ? 2870 : 1050;
         if (telegram) {
           drawReferencePhase(ctx,String(el.halfOne?.value || state.halfLabels[0]),width/2,phaseY-126,width-180);
           drawReferencePhase(ctx,String(el.halfTwo?.value || state.halfLabels[1]),width/2,phaseY,width-180);
@@ -1967,7 +2005,7 @@
       ctx.textAlign='right';
       ctx.fillStyle='#a4b8cb';
       ctx.font='700 15px Manrope, sans-serif';
-      ctx.fillText('GENSHIN IMPACT',width-margin,telegram ? 2920 : 1557);
+      ctx.fillText('GENSHIN IMPACT',width-margin,telegram ? 2920 : 1160);
     }
     return canvas;
   }
