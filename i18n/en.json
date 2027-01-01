@@ -308,7 +308,7 @@
     "bannerStudioBackgroundInvalid": "Choose a valid PNG, JPG, or WebP image.",
     "bannerStudioBackgroundTooLarge": "The image must be 12 MB or smaller.",
     "bannerStudioExport": "Download composition PNG",
-    "bannerStudioExportSize": "4800 × 2400 px · high resolution",
+    "bannerStudioExportSize": "3840 × 2160 px · high resolution",
     "bannerStudioLoading": "Loading the character catalog and artwork…",
     "bannerStudioSourceSupabase": "Supabase catalog connected · characters: {count}",
     "bannerStudioFallbackApi": "Supabase is unavailable. Using the fallback API catalog.",
@@ -364,9 +364,9 @@
     "bannerStudioNoMaterials": "No items found.",
     "bannerStudioMaxMaterials": "You can choose up to two items per frame.",
     "bannerStudioFormat": "Export format",
-    "bannerStudioFormatWide": "Wide · 4800 × 2400 · 2:1",
+    "bannerStudioFormatWide": "Wide · 3840 × 2160 · 16:9",
     "bannerStudioFormatTelegram": "Telegram · 2400 × 3000 · 4:5",
-    "bannerStudioExportSizeWide": "4800 × 2400 px · wide PNG",
+    "bannerStudioExportSizeWide": "3840 × 2160 px · wide PNG · 16:9",
     "bannerStudioExportSizeTelegram": "2400 × 3000 px · Telegram · portrait 4:5"
   },
   "elements": {
