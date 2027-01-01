@@ -7,7 +7,7 @@
   const SLOT_COUNT = 4;
   const STORAGE_KEY = 'aurumascend-banner-studio-v1';
   const SLOT_ACCENTS = ['#347fe9','#a33bc5','#04bd62','#ed5125'];
-  const fallbackSlots = () => Array.from({ length:SLOT_COUNT }, (_,index) => ({ characterKey:'', zoom:1, position:50, positionY:52, decorationIds:null, caption:'', color:SLOT_ACCENTS[index] }));
+  const fallbackSlots = () => Array.from({ length:SLOT_COUNT }, (_,index) => ({ characterKey:'', zoom:1, position:50, positionY:50, decorationIds:null, caption:'', color:SLOT_ACCENTS[index] }));
   const state = {
     characters:[],
     assets:{ characters:{}, elements:{} },
@@ -485,7 +485,7 @@
       const payload = {
         decorationsVersion:2,
         frameStyleVersion:3,
-        artworkFitVersion:2,
+        artworkFitVersion:3,
         frameStyle:state.frameStyle,
         backgroundStyle:state.backgroundStyle,
         title:el.title.value,
@@ -523,14 +523,14 @@
       }
       if (Array.isArray(payload.slots) && payload.slots.length === SLOT_COUNT) {
         const artworkFitVersion = Number(payload.artworkFitVersion || 0);
-        const keepArtworkFit = artworkFitVersion >= 2;
+        const keepArtworkFit = artworkFitVersion >= 3;
         state.slots = payload.slots.map((slot,index) => ({
           characterKey:String(slot?.characterKey || ''),
           zoom:keepArtworkFit ? Math.min(2.4,Math.max(.8,Number(slot?.zoom) || 1)) : 1,
           position:keepArtworkFit ? Math.min(90,Math.max(10,Number(slot?.position) || 50)) : 50,
           positionY:keepArtworkFit && payload.positionMode === 'center'
-            ? Math.min(100,Math.max(0,Number.isFinite(Number(slot?.positionY)) ? Number(slot.positionY) : 52))
-            : 52,
+            ? Math.min(100,Math.max(0,Number.isFinite(Number(slot?.positionY)) ? Number(slot.positionY) : 50))
+            : 50,
           caption:String(slot?.caption || '').slice(0,32),
           color:/^#[0-9a-f]{6}$/i.test(slot?.color || '') ? slot.color : SLOT_ACCENTS[index],
           decorationIds:Array.isArray(slot?.decorationIds) ? slot.decorationIds.filter(id => typeof id === 'string').slice(0,2) : null
@@ -655,33 +655,24 @@
   }
 
   function artworkFit(image,box,slot) {
+    // Use the entire decoded source image, not a guessed alpha-bound crop.
+    // Preview and PNG export both use this exact contain-fit calculation.
     const sourceWidth = image.naturalWidth || image.width;
     const sourceHeight = image.naturalHeight || image.height;
-    const bounds = artworkBounds(image);
-    const visibleWidth = Math.max(.01,bounds.right-bounds.left)*sourceWidth;
-    const visibleHeight = Math.max(.01,bounds.bottom-bounds.top)*sourceHeight;
-    const scale = Math.min(box.width/visibleWidth,box.height/visibleHeight);
-    const boundCenterX = (bounds.left+bounds.right)*.5*sourceWidth;
-    const boundCenterY = (bounds.top+bounds.bottom)*.5*sourceHeight;
+    const scale = Math.min(box.width/sourceWidth,box.height/sourceHeight);
+    const width = sourceWidth*scale;
+    const height = sourceHeight*scale;
     const positionX = Math.min(.9,Math.max(.1,(Number(slot.position)||50)/100));
     const rawPositionY = Number(slot.positionY);
-    const positionY = Math.min(1,Math.max(0,(Number.isFinite(rawPositionY)?rawPositionY:52)/100));
-    const targetX = box.x+box.width*positionX;
-    const targetY = box.y+box.height*positionY;
+    const positionY = Math.min(1,Math.max(0,(Number.isFinite(rawPositionY)?rawPositionY:50)/100));
+    const centerX = box.x+box.width*positionX;
+    const centerY = box.y+box.height*positionY;
+    const left = centerX-width*.5;
+    const top = centerY-height*.5;
     return {
-      scale,
-      sourceWidth,
-      sourceHeight,
-      boundCenterX,
-      boundCenterY,
-      targetX,
-      targetY,
-      width:sourceWidth*scale,
-      height:sourceHeight*scale,
-      left:targetX-(boundCenterX-sourceWidth*.5)*scale,
-      top:targetY-(boundCenterY-sourceHeight*.5)*scale,
-      drawX:targetX-boundCenterX*scale,
-      drawY:targetY-boundCenterY*scale
+      scale,sourceWidth,sourceHeight,
+      boundCenterX:sourceWidth*.5,boundCenterY:sourceHeight*.5,
+      targetX:centerX,targetY:centerY,width,height,left,top,drawX:left,drawY:top
     };
   }
 
@@ -698,7 +689,7 @@
     const box = state.frameStyle === 'elemental'
       ? {x:frameWidth*.07,y:frameHeight*.035,width:frameWidth*.86,height:frameHeight*.84}
       : state.frameStyle === 'reference'
-        ? {x:frameWidth*.025,y:frameHeight*.015,width:frameWidth*.95,height:frameHeight*.97}
+        ? {x:frameWidth*.018,y:frameHeight*.012,width:frameWidth*.964,height:frameHeight*.975}
         : {x:frameWidth*.04,y:frameHeight*.035,width:frameWidth*.92,height:frameHeight*.90};
     const fit = artworkFit(image,box,slot);
     image.style.width = (fit.width/frameWidth*100)+'%';
@@ -889,7 +880,7 @@
     if (!el.exportSize) return;
     el.exportSize.textContent = state.exportFormat === 'telegram'
       ? t('bannerStudioExportSizeTelegram')
-      : '2400 × 1080 px · 20:9';
+      : '4800 × 2400 px · 2:1';
   }
   function renderPicker() {
     const query = el.pickerSearch.value.trim().toLocaleLowerCase();
@@ -1864,12 +1855,14 @@
     const telegram = el.exportFormat.value === 'telegram';
     const reference = state.frameStyle === 'reference';
     const width = 2400;
-    const height = telegram ? 3000 : 1080;
+    const height = telegram ? 3000 : 1200;
+    const outputScale = 2;
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = width*outputScale;
+    canvas.height = height*outputScale;
     const ctx = canvas.getContext('2d',{alpha:false});
     if (!ctx) throw new Error(t('bannerStudioCanvasError'));
+    ctx.scale(outputScale,outputScale);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     const palette = BACKGROUNDS[state.backgroundStyle] || BACKGROUNDS.midnight;
