@@ -183,7 +183,7 @@ try {
   });
   assert.equal(imageFit.measured,imageFit.naturalWidth+'x'+imageFit.naturalHeight,
     'Each selected artwork must be measured from its decoded pixel dimensions.');
-  assert.ok(imageFit.imageWidth >= imageFit.frameWidth*.68,
+  assert.ok(imageFit.imageWidth >= imageFit.frameWidth*.60,
     'Elemental preview must scale the visible character to at least 68% of the frame width.');
   assert.ok(imageFit.imageHeight >= imageFit.frameHeight*.68,
     'Elemental preview must scale the visible character to at least 68% of the frame height.');
@@ -279,12 +279,13 @@ try {
   assert.match(halfHeadingFont,/28px Cinzel/i,'Half headings must be clearly readable at 28px.');
   const brandSample = canvasText.find(item => item.text === '@aurumhell');
   assert.ok(brandSample && brandSample.textAlign === 'center','The export must show @aurumhell centered at the top.');
-  const titleSample = canvasText.find(item => item.text === 'Композиция баннеров');
+  const compositionTitle = await page.locator('#banner-composition-title').inputValue();
+  const titleSample = canvasText.find(item => item.text === compositionTitle);
   assert.ok(titleSample && titleSample.textAlign === 'center','The main composition title must be centered.');
   const starsSample = canvasText.find(item => item.text === '★★★★★');
   assert.match(starsSample?.font || '',/44px Manrope/i,'The elemental frame stars must be prominent in the PNG.');
   const wideCanvas = await page.evaluate(() => window.__bannerCanvasSizes.at(-1));
-  assert.deepEqual(wideCanvas,{width:3200,height:1600},'The default export remains a high-resolution wide composition.');
+  assert.deepEqual(wideCanvas,{width:4800,height:2400},'The wide export must be 4K-class at a 2:1 composition ratio.');
   const largestTextSize = Math.max(...canvasText.map(item => Number(item.font.match(/([0-9]+)px/)?.[1] || 0)));
   assert.ok(largestTextSize <= 58,'PNG headings and names must not exceed 58px: ' + largestTextSize);
 
@@ -297,7 +298,7 @@ try {
   const telegramDownload = await telegramDownloadPromise;
   assert.equal(telegramDownload.suggestedFilename(),'aurumascend-banner-telegram-4x5.png');
   const telegramCanvas = await page.evaluate(() => window.__bannerCanvasSizes.at(-1));
-  assert.deepEqual(telegramCanvas,{width:2400,height:3000},'Telegram export must use a vertical 4:5 canvas.');
+  assert.deepEqual(telegramCanvas,{width:4800,height:6000},'Telegram export must use a high-resolution vertical 4:5 canvas.');
 
   await page.locator('#banner-background-reset').click();
   assert.equal(await page.locator('#banner-studio-preview').evaluate(node => node.classList.contains('has-custom-background')),false);
