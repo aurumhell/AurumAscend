@@ -70,7 +70,15 @@ const APP_CONFIG = {
 
 /* Ручные переопределения имеют приоритет над автоматическими изображениями GachaBase. */
 const CHARACTER_OVERRIDES = {
-  // furina: { portrait: 'assets/characters/furina.webp', background: 'assets/backgrounds/fontaine.webp' }
+  // Резервные арты новых персонажей не зависят от загрузки общего реестра Supabase.
+  qingping: {
+    portrait: 'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/characters/qingping-splash.webp',
+    background: 'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/characters/qingping-namecard.webp'
+  },
+  pingmo: {
+    portrait: 'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/characters/pingmo-splash.webp',
+    background: 'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/characters/pingmo-namecard.webp'
+  }
 };
 
 /* Ключи — ID/slug или нормализованное английское название материала. */
