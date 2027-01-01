@@ -12,7 +12,7 @@
     lastPlan: null,
     isApiRoster: false,
     isSupabaseRoster: false,
-    assetCatalog: { characters: {}, materials: {}, elements: {} },
+    assetCatalog: { characters: {}, materials: {}, materialLookup: {}, elements: {} },
     artworkObserver: null,
     selectionToken: 0,
     travelerDraft: null,
@@ -614,6 +614,7 @@
       ...(baseCatalog || {}),
       characters: { ...(baseCatalog?.characters || {}) },
       materials: { ...(baseCatalog?.materials || {}) },
+      materialLookup: { ...(baseCatalog?.materialLookup || {}) },
       elements: { ...(baseCatalog?.elements || {}) }
     };
     (Array.isArray(rows) ? rows : []).forEach((row) => {
@@ -645,16 +646,69 @@
     return catalog;
   }
 
+  function materialAliasKeys(values) {
+    const keys = new Set();
+    (Array.isArray(values) ? values : [values]).forEach((value) => {
+      if (value === null || value === undefined) return;
+      const raw = String(value).normalize('NFKC').trim();
+      if (!raw) return;
+      keys.add(raw);
+      keys.add(raw.toLowerCase());
+      const slug = toSlug(raw);
+      if (slug) keys.add(slug);
+      const normalized = raw.toLowerCase()
+        .replace(/[’'‘]/g, '')
+        .replace(/[^a-z0-9а-яё]+/giu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (normalized) keys.add(normalized);
+    });
+    return [...keys];
+  }
+
+  function mergeMaterialCatalog(baseCatalog, rows) {
+    const catalog = {
+      ...(baseCatalog || {}),
+      materials: { ...(baseCatalog?.materials || {}) },
+      materialLookup: { ...(baseCatalog?.materialLookup || {}) }
+    };
+    (Array.isArray(rows) ? rows : []).forEach((row) => {
+      const id = String(row?.id || '').trim();
+      if (!id) return;
+      const base = catalog.materials[id] || catalog.materials[toSlug(id)] || {};
+      const record = {
+        ...base,
+        id,
+        key: id,
+        name: row.name_en || base.name || id,
+        nameEn: row.name_en || base.nameEn || '',
+        nameRu: row.name_ru || base.nameRu || '',
+        category: row.category || base.category || 'other',
+        rarity: Number(row.rarity) || Number(base.rarity) || null
+      };
+      materialAliasKeys([id, row.name_en, row.name_ru, row.slug]).forEach((alias) => {
+        catalog.materialLookup[alias] = record;
+      });
+    });
+    return catalog;
+  }
+
   async function loadRoster() {
     let supabaseError = '';
     el.connection.textContent = t('connectionChecking');
     if (window.GenshinSupabase && GenshinSupabase.isConfigured()) {
       try {
         const row = await GenshinSupabase.getCharacterCatalog();
-        const registeredAssets = await GenshinSupabase.getRegisteredAssets().catch(() => []);
-        state.assetCatalog = mergeRegisteredAssets(
-          row.asset_catalog || { characters: {}, materials: {}, characterPlans: {} },
-          registeredAssets
+        const [registeredAssets, materialRows] = await Promise.all([
+          GenshinSupabase.getRegisteredAssets().catch(() => []),
+          GenshinSupabase.getMaterialCatalog().catch(() => [])
+        ]);
+        state.assetCatalog = mergeMaterialCatalog(
+          mergeRegisteredAssets(
+            row.asset_catalog || { characters: {}, materials: {}, characterPlans: {} },
+            registeredAssets
+          ),
+          materialRows
         );
         const characterAssetCount = new Set(Object.keys(state.assetCatalog.characters || {}).map(toSlug)).size;
         const materialAssetCount = new Set(Object.keys(state.assetCatalog.materials || {}).map(toSlug)).size;
@@ -797,7 +851,9 @@
   function imageUrlFromAsset(asset) {
     if (typeof asset === 'string') return asset;
     if (!asset || typeof asset !== 'object') return '';
-    return asset.public_url || asset.publicUrl || asset.image || asset.portrait || asset.splash || asset.icon || asset.url || asset.src || '';
+    return asset.public_url || asset.publicUrl || asset.image_url || asset.imageUrl ||
+      asset.icon_url || asset.iconUrl || asset.asset_url || asset.assetUrl ||
+      asset.image || asset.portrait || asset.splash || asset.icon || asset.url || asset.src || '';
   }
 
   function chooseCharacterImage(images) {
@@ -1191,7 +1247,7 @@
         key, name: material.name, displayName: '', category: normalizeMaterialCategory(material.category), quantity: 0, steps: {},
         source: material.source || null, droppedBy: material.dropped_by || '', rarity: Number(material.rarity) || null,
         nameRu: material.nameRu || null,
-        image: material.image || material.icon || material.img || ''
+        image: imageUrlFromAsset(material)
       });
     }
     const item = map.get(key);
@@ -1201,7 +1257,7 @@
     if (!item.source && material.source) item.source = material.source;
     if (!item.droppedBy && material.dropped_by) item.droppedBy = material.dropped_by;
     if (!item.nameRu && material.nameRu) item.nameRu = material.nameRu;
-    if (!item.image) item.image = material.image || material.icon || material.img || '';
+    if (!item.image) item.image = imageUrlFromAsset(material);
     if (!item.rarity && Number(material.rarity)) item.rarity = Number(material.rarity);
     if (material.category && item.category === 'other') item.category = normalizeMaterialCategory(material.category);
     item.stepLabel = stepLabel;
@@ -1229,7 +1285,7 @@
         category: normalizeMaterialCategory(item.category),
         quantity: Number(item.quantity) || 0,
         rarity: Number(item.rarity) || null,
-        image: item.image || '',
+        image: imageUrlFromAsset(item) || '',
         steps: { 'gachabase-full': Number(item.quantity) || 0 }
       }));
     if (![15, 18].includes(materials.length) || materials.some((item) => !item.key || !item.name || !(item.quantity > 0))) return null;
@@ -1436,13 +1492,19 @@
 
   function materialAsset(item) {
     const catalog = state.assetCatalog?.materials || {};
-    const candidates = [item.key, toSlug(item.key), item.name, toSlug(item.name), item.displayName].filter(Boolean);
-    for (const candidate of candidates) {
-      const value = catalog[candidate] || catalog[toSlug(candidate)];
+    const lookup = state.assetCatalog?.materialLookup || {};
+    const aliases = materialAliasKeys([
+      item?.key,item?.id,item?.name,item?.nameEn,item?.name_en,
+      item?.nameRu,item?.name_ru,item?.displayName
+    ]);
+    for (const alias of aliases) {
+      const value = lookup[alias] || catalog[alias] || catalog[toSlug(alias)];
       if (value) return typeof value === 'string' ? { image: value } : value;
     }
-    const wanted = new Set(candidates.map((value) => String(value).toLowerCase().trim()).filter(Boolean));
-    return Object.values(catalog).find((value) => value && typeof value === 'object' && [value.name, value.nameEn, value.nameRu, value.slug].some((name) => wanted.has(String(name || '').toLowerCase().trim()))) || null;
+    const wanted = new Set(aliases);
+    return Object.values(catalog).find((value) => value && typeof value === 'object' &&
+      materialAliasKeys([value.id,value.key,value.name,value.nameEn,value.name_en,value.nameRu,value.name_ru,value.slug])
+        .some((alias) => wanted.has(alias))) || null;
   }
 
   function materialRarity(item) {
@@ -1460,21 +1522,21 @@
     return 0;
   }
 
-  function materialImage(item) {
+  function materialImageCandidates(item, forCanvas = false) {
     const asset = materialAsset(item);
-    const override = MATERIAL_IMAGE_OVERRIDES[item.key] || MATERIAL_IMAGE_OVERRIDES[item.name] || '';
-    // В PNG включаем только наши кешированные URL или локальные переопределения.
-    // Внешние gi.deve.sh URL могут отображаться в браузере, но блокироваться Canvas по CORS.
-    const candidate = imageUrlFromAsset(asset) || imageUrlFromAsset(item.image) || override;
-    return isCanvasSafeImageUrl(candidate) ? candidate : '';
+    const override = MATERIAL_IMAGE_OVERRIDES[item?.key] || MATERIAL_IMAGE_OVERRIDES[item?.name] || '';
+    const candidates = [
+      imageUrlFromAsset(asset),
+      imageUrlFromAsset(item),
+      override
+    ].filter(Boolean);
+    return [...new Set(candidates)].filter((url) =>
+      forCanvas ? isCanvasSafeImageUrl(url) : isSafeImageUrl(url)
+    );
   }
 
-  function materialFallbackSvg(item, rarity) {
-    const color = ({0:'#a7b2c2',1:'#a7b2c2',2:'#76c889',3:'#78b9ed',4:'#b38be9',5:'#e9bd64'})[rarity] || '#a7b2c2';
-    const category = String(item.category || '').toLowerCase();
-    const symbol = category.includes('talent') ? '✧' : category.includes('boss') ? '◇' : category.includes('ascension') ? '❖' : category.includes('experience') ? '✦' : category === 'mora' ? '◉' : '✣';
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${color}" stop-opacity=".72"/><stop offset="1" stop-color="#101a34"/></linearGradient><radialGradient id="r"><stop stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="M48 4 88 27 88 69 48 92 8 69 8 27Z" fill="url(#g)" stroke="${color}" stroke-width="3"/><path d="M48 13 79 31 79 65 48 83 17 65 17 31Z" fill="url(#r)" stroke="#fff" stroke-opacity=".45"/><text x="48" y="61" text-anchor="middle" font-size="42" fill="#fff" font-family="serif">${symbol}</text><circle cx="48" cy="48" r="44" fill="none" stroke="#fff" stroke-opacity=".25"/></svg>`;
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  function materialImage(item, forCanvas = false) {
+    return materialImageCandidates(item, forCanvas)[0] || '';
   }
 
   function materialSource(item) { return localizedCategory(item.category || 'other'); }
@@ -1560,26 +1622,38 @@
     if (!container) return;
     container.classList.toggle('dense-material-grid', materials.length > 12);
     container.classList.toggle('ultra-dense-material-grid', materials.length > 28);
-    container.innerHTML = materials.map((item) => {
+    const prepared = materials.map((item) => {
       const rarity = materialRarity(item);
-      const image = materialImage(item) || materialFallbackSvg(item, rarity);
+      const candidates = materialImageCandidates(item, false);
       const asset = materialAsset(item) || {};
       const displayName = item.displayName || (I.getLanguage() === 'ru' && asset.nameRu ? asset.nameRu : getMaterialDisplayName(item));
+      return { item, rarity, candidates, displayName };
+    });
+    container.innerHTML = prepared.map(({ item, rarity, candidates, displayName }) => {
+      const image = candidates[0] || materialFallbackSvg(item, rarity);
       return `<article class="material-item rarity-${rarity}" title="${escapeHtml(displayName)} · ${numberFormat(item.quantity)}">
-        <div class="material-icon"><img src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async"></div>
+        <div class="material-icon"><img src="${escapeHtml(image)}" alt="" loading="eager" decoding="async"></div>
         <div class="material-text"><b>${escapeHtml(displayName)}</b><small>${escapeHtml(materialSource(item))}</small></div>
         <strong class="material-quantity">×${numberFormat(item.quantity)}</strong>
       </article>`;
     }).join('') || `<div class="empty-materials"><span>◇</span><b>${escapeHtml(t('emptyPlanTitle'))}</b><small>${escapeHtml(t('emptyPlanCopy'))}</small></div>`;
 
-    container.querySelectorAll('.material-icon img').forEach((image) => {
+    container.querySelectorAll('.material-item').forEach((itemElement, index) => {
+      const image = itemElement.querySelector('.material-icon img');
+      const entry = prepared[index];
+      if (!image || !entry) return;
+      let candidateIndex = 0;
+      if (!entry.candidates.length) image.dataset.materialFallbackApplied = 'true';
       image.addEventListener('error', () => {
-        const itemEl = image.closest('.material-item');
-        if (!itemEl) return;
-        const name = itemEl.querySelector('.material-text b')?.textContent || 'Материал';
-        const planItem = materials.find((item) => (item.displayName || getMaterialDisplayName(item)) === name);
-        image.src = materialFallbackSvg(planItem || { name, category: 'other' }, Number(itemEl.className.match(/rarity-(\d)/)?.[1]) || 0);
-      }, { once: true });
+        if (candidateIndex + 1 < entry.candidates.length) {
+          candidateIndex += 1;
+          image.src = entry.candidates[candidateIndex];
+          return;
+        }
+        if (image.dataset.materialFallbackApplied === 'true') return;
+        image.dataset.materialFallbackApplied = 'true';
+        image.src = materialFallbackSvg(entry.item, entry.rarity);
+      });
     });
   }
 
@@ -1997,9 +2071,9 @@
         ctx.fillStyle = 'rgba(3,10,25,.82)'; roundRect(ctx, x, y, tileW, height, 9); ctx.fill();
         ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.stroke();
         ctx.fillStyle = `${color}18`; ctx.fillRect(x + 2, y + 2, tileW - 4, 5);
-        const iconSize = Math.max(30, Math.min(cols >= 5 ? 39 : cols === 4 ? 47 : cols === 3 ? 57 : 68, height - 12));
+        const iconSize = Math.max(28, Math.min(cols >= 5 ? 42 : cols === 4 ? 50 : cols === 3 ? 60 : 72, height - 10));
         const iconX = x + 7, iconY = y + (height - iconSize) / 2;
-        const imageUrl = materialImage(item);
+        const imageUrl = materialImage(item, true);
         const drawFallback = () => drawMaterialFallback(ctx, iconX, iconY, iconSize, rarity, item);
         if (imageUrl) {
           iconTasks.push(loadCanvasImage(imageUrl).then((image) => {
@@ -2011,17 +2085,17 @@
           }));
         } else drawFallback();
 
-        const quantityWidth = cols >= 5 ? 45 : cols === 4 ? 55 : cols === 3 ? 68 : 82;
+        const quantityWidth = cols >= 5 ? 52 : cols === 4 ? 62 : cols === 3 ? 76 : 90;
         const textX = iconX + iconSize + 8;
         const textW = Math.max(38, tileW - iconSize - quantityWidth - 24);
         ctx.save(); ctx.beginPath(); ctx.rect(textX, y + 4, textW, height - 8); ctx.clip();
         ctx.textAlign = 'left'; ctx.fillStyle = '#f3ead6';
-        const fontSize = cols >= 5 ? 10 : cols === 4 ? 12 : cols === 3 ? 14 : 16;
+        const fontSize = cols >= 5 ? 12 : cols === 4 ? 14 : cols === 3 ? 16 : 18;
         ctx.font = `600 ${fontSize}px Manrope, sans-serif`;
         wrapCanvasText(ctx, item.displayName || getMaterialDisplayName(item), textX, y + Math.max(fontSize + 6, height * .42), textW, fontSize + 3, 2);
         ctx.restore();
         ctx.textAlign = 'right'; ctx.fillStyle = '#f3d9a1';
-        ctx.font = `700 ${cols >= 5 ? 12 : cols === 4 ? 15 : cols === 3 ? 17 : 19}px Cinzel, serif`;
+        ctx.font = `700 ${cols >= 5 ? 14 : cols === 4 ? 17 : cols === 3 ? 19 : 21}px Cinzel, serif`;
         ctx.fillText(`×${numberFormat(item.quantity)}`, x + tileW - 7, y + height / 2 + 5, quantityWidth);
       }
 
@@ -2030,7 +2104,7 @@
         ctx.textAlign = 'center'; ctx.fillStyle = '#e8d29b'; ctx.font = '700 22px Cinzel, serif';
         fitCanvasText(ctx, group.title.toUpperCase(), width / 2, cursorY + 24, 930, 'Cinzel, serif', 23, 16, '#e8d29b');
         cursorY += sectionHeaderH;
-        ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(225,232,245,.78)'; ctx.font = '500 13px Manrope, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(225,232,245,.88)'; ctx.font = '500 15px Manrope, sans-serif';
         ctx.fillText(group.meta, width / 2, cursorY + 3, 930);
         cursorY += sectionMetaH;
         ctx.strokeStyle = 'rgba(221,194,137,.35)'; ctx.lineWidth = 1.2;
