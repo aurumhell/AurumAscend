@@ -148,6 +148,12 @@ try {
   assert.equal(columns,4,'The four banner frames must be laid out in one horizontal row.');
   assert.equal(await page.locator('#banner-half-one-title').innerText(),'Первая половина');
   assert.equal(await page.locator('#banner-half-two-title').innerText(),'Вторая половина');
+  const portraitFrame = await page.locator('.banner-studio-frame').first().evaluate(node => {
+    const rect=node.getBoundingClientRect();
+    return {width:rect.width,height:rect.height,ratio:rect.width/rect.height};
+  });
+  assert.ok(portraitFrame.ratio > .58 && portraitFrame.ratio < .62,
+    'Live banner template frames must be tall portrait cards (3:5), not square: '+JSON.stringify(portraitFrame));
   assert.equal(await page.locator('[data-slot-elemental-art]').count(),4,'Each preview must render the shared ornamental SVG layer.');
   await page.waitForFunction(() => document.querySelectorAll('.banner-studio-frame-materials img').length === 8);
   assert.equal(await page.locator('#banner-studio-export').isEnabled(),true);
@@ -219,6 +225,7 @@ try {
     const match = background.match(/data:image\/svg\+xml;charset=utf-8,([^"]+)/);
     return {
       clipPath:getComputedStyle(node).clipPath,
+      aspectRatio:(node.getBoundingClientRect().width/node.getBoundingClientRect().height),
       elementColor:getComputedStyle(node).getPropertyValue('--element-color').trim(),
       element:node.dataset.element,
       stars:node.querySelector('[data-slot-elemental-stars]')?.textContent,
@@ -226,6 +233,8 @@ try {
       svg:match ? decodeURIComponent(match[1]) : ''
     };
   });
+  assert.ok(elementalPreview.aspectRatio > .58 && elementalPreview.aspectRatio < .62,
+    'Elemental frame style must keep the vertical 3:5 silhouette.');
   assert.equal(elementalPreview.clipPath,'none','The refined frame must not use a polygon clip mask.');
   assert.equal(elementalPreview.elementColor,'#91d05e','Frame tint must follow the selected character element.');
   assert.equal(elementalPreview.element,'dendro');
