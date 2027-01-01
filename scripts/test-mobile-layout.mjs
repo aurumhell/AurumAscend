@@ -392,7 +392,7 @@ try {
       ayato: { name: 'Mitya', apiName: 'Mitya', vision: 'Electro', weapon: 'Catalyst', rarity: 5, nation: 'Snezhnaya' }
     };
     for (const [key, details] of Object.entries(mismatchedCharacterDetails)) {
-      await page.route(`https://genshin-api.deve.sh/characters/${key}`, route => route.fulfill({
+      await page.route(`https://api.traveler.moe/characters/${key}`, route => route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify(details)
@@ -405,7 +405,7 @@ try {
         body: JSON.stringify({ name: 'Traveler', vision, weapon: 'Sword', rarity: 5 })
       }));
     }
-    await page.route('https://genshin-api.deve.sh/planner/plan', async route => {
+    await page.route('https://api.traveler.moe/planner/plan', async route => {
       const payload = route.request().postDataJSON();
       travelerPlannerTargets.add(payload?.targets?.[0]?.name || null);
       await route.fulfill({
