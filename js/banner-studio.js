@@ -1887,13 +1887,13 @@
 
     let placements;
     if (telegram) {
-      const gap = 36;
-      const cardWidth = (width-margin*2-gap)/2;
-      const cardHeight = 1110;
-      const firstX = margin;
-      const secondX = margin+cardWidth+gap;
-      const firstY = 340;
-      const secondY = 1575;
+      const gap = 56;
+      const cardWidth = 690;
+      const cardHeight = cardWidth*1.65;
+      const firstX = (width-cardWidth*2-gap)/2;
+      const secondX = firstX+cardWidth+gap;
+      const firstY = 330;
+      const secondY = 1535;
       drawHalfHeading(ctx,t('bannerStudioFirstHalf'),margin,265,width-margin*2,palette,'01 — 02');
       drawHalfHeading(ctx,t('bannerStudioSecondHalf'),margin,1500,width-margin*2,palette,'03 — 04');
       placements = [
@@ -1906,7 +1906,7 @@
       const cardGap = 22;
       const halfGap = 76;
       const cardWidth = (width-margin*2-cardGap*2-halfGap)/4;
-      const cardHeight = cardWidth*1.04;
+      const cardHeight = cardWidth*1.66;
       const firstX = margin;
       const secondHalfX = firstX + cardWidth*2 + cardGap + halfGap;
       const rowY = 220;
@@ -1918,7 +1918,7 @@
       ];
     } else {
       const cardWidth = 550;
-      const cardHeight = 580;
+      const cardHeight = 920;
       const gap = 20;
       const leftX = 70;
       const rowY = 210;
