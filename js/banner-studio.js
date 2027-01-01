@@ -2012,7 +2012,7 @@
       ctx.textAlign='right';
       ctx.fillStyle='#a4b8cb';
       ctx.font='700 15px Manrope, sans-serif';
-      ctx.fillText('GENSHIN IMPACT',width-margin,telegram ? 2920 : 1036);
+      ctx.fillText('GENSHIN IMPACT',width-margin,telegram ? 2920 : 1270);
     }
     return canvas;
   }
