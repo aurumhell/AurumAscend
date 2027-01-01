@@ -150,7 +150,7 @@ assert.ok(script.includes('applyCustomBackground'));
 assert.ok(script.includes('state.customBackgroundImage'));
 assert.ok(script.includes('drawImageCover'));
 assert.ok(script.includes('const width = 2400'));
-assert.ok(script.includes('const height = telegram ? 3000 : 1080'));
+assert.ok(script.includes('const height = telegram ? 3000 : 1200'));
 assert.ok(ru.ui.bannerStudioUploadBackground && en.ui.bannerStudioUploadBackground);
 assert.ok(ru.ui.bannerStudioFormat && en.ui.bannerStudioFormat);
 assert.ok(ru.ui.bannerStudioFormatTelegram && en.ui.bannerStudioFormatTelegram);
