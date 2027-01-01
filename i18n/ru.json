@@ -308,7 +308,7 @@
     "bannerStudioBackgroundInvalid": "Выбери корректное изображение PNG, JPG или WebP.",
     "bannerStudioBackgroundTooLarge": "Размер изображения не должен превышать 12 МБ.",
     "bannerStudioExport": "Скачать композицию PNG",
-    "bannerStudioExportSize": "3200 × 1600 px · высокое разрешение",
+    "bannerStudioExportSize": "4800 × 2400 px · высокое разрешение",
     "bannerStudioLoading": "Загружаем каталог персонажей и изображения…",
     "bannerStudioSourceSupabase": "Каталог Supabase подключён · персонажей: {count}",
     "bannerStudioFallbackApi": "Supabase недоступен. Используется резервный каталог API.",
@@ -364,9 +364,9 @@
     "bannerStudioNoMaterials": "Предметы не найдены.",
     "bannerStudioMaxMaterials": "Для одной рамки можно выбрать не больше двух предметов.",
     "bannerStudioFormat": "Формат экспорта",
-    "bannerStudioFormatWide": "Широкий · 3200 × 1600",
+    "bannerStudioFormatWide": "Широкий · 4800 × 2400 · 2:1",
     "bannerStudioFormatTelegram": "Telegram · 2400 × 3000 · 4:5",
-    "bannerStudioExportSizeWide": "3200 × 1600 px · широкий PNG",
+    "bannerStudioExportSizeWide": "4800 × 2400 px · широкий PNG",
     "bannerStudioExportSizeTelegram": "2400 × 3000 px · Telegram · вертикальный 4:5"
   },
   "elements": {
