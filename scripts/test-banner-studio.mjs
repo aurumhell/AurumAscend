@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises';
 
 const read = async path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const readJson = async path => JSON.parse(await read(path));
-const [page, script, styles, nav, serviceWorker, ru, en, banners] = await Promise.all([
+const [page, script, styles, referenceStyles, nav, serviceWorker, ru, en, banners] = await Promise.all([
   read('banner-studio.html'),
   read('js/banner-studio.js'),
   read('css/banner-studio.css'),
+  read('css/banner-studio-reference.css'),
   read('js/site-nav.js'),
   read('service-worker.js'),
   readJson('i18n/ru.json'),
@@ -69,7 +70,9 @@ assert.equal((page.match(/data-slot-element-icon-wrap/g)||[]).length,4);
 assert.equal((page.match(/data-slot-elemental-mark/g)||[]).length,4);
 assert.equal((page.match(/data-slot-elemental-icon/g)||[]).length,4);
 assert.ok(page.includes('data-i18n="ui.bannerStudioFormatTelegram"'));
-assert.match(styles, /aspect-ratio:\.65\/1/);
+assert.match(styles, /aspect-ratio:\.95\/1/);
+assert.match(referenceStyles, /aspect-ratio:\.95\/1/);
+assert.match(referenceStyles, /background-size:100% 100%/);
 assert.match(styles, /banner-studio-material-token/);
 assert.ok(script.includes('drawMaterialArt'));
 assert.ok(!script.includes('drawMaterialToken'));
@@ -80,6 +83,10 @@ assert.ok(script.includes('onMaterialPickerClick'));
 assert.ok(script.includes('positionMode:\'center\''));
 assert.ok(script.includes('function artworkBounds(image)'), 'The app must measure each source image and trim transparent padding.');
 assert.ok(script.includes('function artworkFit(image,box,slot)'), 'Each source must be proportionally fitted to the available frame.');
+assert.ok(script.includes('function resolveArtworkCandidates(character)'), 'The image loader must retain alternate art assets.');
+assert.ok(script.includes('await loadCharacterCanvasImage(character)'), 'PNG export must retry alternate character art.');
+assert.ok(script.includes('const nextIndex = candidateIndex + 1'), 'The live preview must retry alternate character art.');
+assert.ok(!script.includes("image.crossOrigin = 'anonymous'"), 'The live preview must not require CORS merely to display artwork.');
 assert.ok(script.includes('const scale = Math.min(box.width/visibleWidth,box.height/visibleHeight)'), 'The fit must compare visible source dimensions against the frame dimensions.');
 assert.ok(script.includes('function drawFittedArtwork(ctx,image,box,slot)'), 'PNG export must use the same measured fit as the live preview.');
 assert.ok(script.includes('image.dataset.artworkDimensions = image.naturalWidth+\'x\'+image.naturalHeight'), 'The preview must read decoded image dimensions instead of assuming a fixed size.');
@@ -115,10 +122,11 @@ assert.ok(script.includes("font.match(/([0-9]+)px/i)"), 'Canvas text fitting mus
 assert.ok(script.includes("'600 28px Cinzel, Georgia, serif'"), 'Half headings must be larger and readable.');
 assert.ok(script.includes("'800 44px Manrope, sans-serif'"), 'The new frame must render five large stars in PNG.');
 assert.ok(script.includes("const telegram = el.exportFormat.value === 'telegram'"), 'The editor must expose a dedicated Telegram portrait export.');
-assert.ok(script.includes('const width = telegram ? 2400 : 3200'));
-assert.ok(script.includes('const height = telegram ? 3000 : reference ? 1800 : 1600'));
+assert.ok(script.includes('const width = 2400'));
+assert.ok(script.includes('const height = telegram ? 3000 : 1200'));
 assert.ok(script.includes('function drawHalfHeading'), 'The exported halves must have dedicated decorative heading plaques.');
-assert.ok(script.includes('const cardHeight = 1270'), 'The exported frames must use more vertical space and reduce the footer gap.');
+assert.ok(script.includes('const cardHeight = 580'), 'Wide exports must use near-square character frames.');
+assert.ok(script.includes('2400 × 1200 px · 2:1'), 'The wide export size must be compact.');
 assert.ok(script.includes('canvas.toBlob'), 'PNG export must use a real canvas PNG blob.');
 assert.ok(script.includes('aurumascend-banner-composition.png'));
 assert.ok(!/weapon|weapon-banner|weapon-item/i.test(page),
@@ -132,8 +140,8 @@ assert.match(page, /id="banner-background-reset"/);
 assert.ok(script.includes('applyCustomBackground'));
 assert.ok(script.includes('state.customBackgroundImage'));
 assert.ok(script.includes('drawImageCover'));
-assert.ok(script.includes('const width = telegram ? 2400 : 3200'));
-assert.ok(script.includes('const height = telegram ? 3000 : reference ? 1800 : 1600'));
+assert.ok(script.includes('const width = 2400'));
+assert.ok(script.includes('const height = telegram ? 3000 : 1200'));
 assert.ok(ru.ui.bannerStudioUploadBackground && en.ui.bannerStudioUploadBackground);
 assert.ok(ru.ui.bannerStudioFormat && en.ui.bannerStudioFormat);
 assert.ok(ru.ui.bannerStudioFormatTelegram && en.ui.bannerStudioFormatTelegram);
@@ -154,6 +162,6 @@ console.log(JSON.stringify({
   halves:2,
   bilingualKeys:Object.keys(ru.ui).filter(key => key.startsWith('bannerStudio')).length,
   characterSource:'Supabase character_catalog + aa_assets',
-  export:'PNG 3200×1600',
+  export:'PNG 2400×1200',
   responsive:true
 }, null, 2));
