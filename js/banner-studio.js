@@ -150,11 +150,13 @@
     const registered = getCharacterAssets(character);
     const images = character?.img || character?.images || {};
     const candidates = [
+      registered.portrait,registered.image,
       registered.splashArt,registered['splash-art'],registered.splash,
-      registered.image,registered.portrait,registered.banner,registered.card,
-      images.splashArt,images['splash-art'],images.splash,images.full,
-      images.banner,images.card,images.portrait,images['icon-big'],images.icon,
-      character?.image,character?.portrait
+      registered.banner,registered.card,
+      images.portrait,images.image,images.full,
+      images.splashArt,images['splash-art'],images.splash,
+      images.banner,images.card,images['icon-big'],images.icon,
+      character?.portrait,character?.image
     ].flatMap(imageCandidates);
     return [...new Set(candidates.filter(isSafeCanvasImageUrl))];
   }
@@ -483,6 +485,7 @@
       const payload = {
         decorationsVersion:2,
         frameStyleVersion:3,
+        artworkFitVersion:2,
         frameStyle:state.frameStyle,
         backgroundStyle:state.backgroundStyle,
         title:el.title.value,
@@ -519,11 +522,13 @@
         state.halfLabels = [String(payload.halfLabels[0] || '1 половина').slice(0,32),String(payload.halfLabels[1] || '2 половина').slice(0,32)];
       }
       if (Array.isArray(payload.slots) && payload.slots.length === SLOT_COUNT) {
+        const artworkFitVersion = Number(payload.artworkFitVersion || 0);
+        const keepArtworkFit = artworkFitVersion >= 2;
         state.slots = payload.slots.map((slot,index) => ({
           characterKey:String(slot?.characterKey || ''),
-          zoom:Math.min(2.4,Math.max(.8,Number(slot?.zoom) || 1)),
-          position:Math.min(90,Math.max(10,Number(slot?.position) || 50)),
-          positionY:payload.positionMode === 'center'
+          zoom:keepArtworkFit ? Math.min(2.4,Math.max(.8,Number(slot?.zoom) || 1)) : 1,
+          position:keepArtworkFit ? Math.min(90,Math.max(10,Number(slot?.position) || 50)) : 50,
+          positionY:keepArtworkFit && payload.positionMode === 'center'
             ? Math.min(100,Math.max(0,Number.isFinite(Number(slot?.positionY)) ? Number(slot.positionY) : 52))
             : 52,
           caption:String(slot?.caption || '').slice(0,32),
@@ -884,7 +889,7 @@
     if (!el.exportSize) return;
     el.exportSize.textContent = state.exportFormat === 'telegram'
       ? t('bannerStudioExportSizeTelegram')
-      : '2400 × 1200 px · 2:1';
+      : '2400 × 1080 px · 20:9';
   }
   function renderPicker() {
     const query = el.pickerSearch.value.trim().toLocaleLowerCase();
@@ -1859,7 +1864,7 @@
     const telegram = el.exportFormat.value === 'telegram';
     const reference = state.frameStyle === 'reference';
     const width = 2400;
-    const height = telegram ? 3000 : 1200;
+    const height = telegram ? 3000 : 1080;
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -1905,14 +1910,19 @@
         {x:secondX,y:secondY,width:cardWidth,height:cardHeight}
       ];
     } else if (reference) {
-      const gap = 24;
-      const cardWidth = (width-margin*2-gap*3)/4;
-      const cardHeight = cardWidth*1.06;
-      const leftX = margin;
+      const cardGap = 22;
+      const halfGap = 76;
+      const cardWidth = (width-margin*2-cardGap*2-halfGap)/4;
+      const cardHeight = cardWidth*1.04;
+      const firstX = margin;
+      const secondHalfX = firstX + cardWidth*2 + cardGap + halfGap;
       const rowY = 220;
-      placements = Array.from({length:SLOT_COUNT},(_,index)=>({
-        x:leftX+index*(cardWidth+gap),y:rowY,width:cardWidth,height:cardHeight
-      }));
+      placements = [
+        {x:firstX,y:rowY,width:cardWidth,height:cardHeight},
+        {x:firstX+cardWidth+cardGap,y:rowY,width:cardWidth,height:cardHeight},
+        {x:secondHalfX,y:rowY,width:cardWidth,height:cardHeight},
+        {x:secondHalfX+cardWidth+cardGap,y:rowY,width:cardWidth,height:cardHeight}
+      ];
     } else {
       const cardWidth = 550;
       const cardHeight = 580;
@@ -1981,15 +1991,19 @@
           placement.x,placement.y,placement.width,placement.height,index,palette,frameStyle,frame.frameArtImage);
       });
       if (reference) {
-        const phaseY = telegram ? 2870 : 1050;
         if (telegram) {
+          const phaseY = 2870;
           drawReferencePhase(ctx,String(el.halfOne?.value || state.halfLabels[0]),width/2,phaseY-126,width-180);
           drawReferencePhase(ctx,String(el.halfTwo?.value || state.halfLabels[1]),width/2,phaseY,width-180);
         } else {
-          const firstCenter = 205 + (615*2+110)/2;
-          const secondCenter = 205 + 2*(615+110) + (615*2+110)/2;
-          drawReferencePhase(ctx,String(el.halfOne?.value || state.halfLabels[0]),firstCenter,phaseY,1320);
-          drawReferencePhase(ctx,String(el.halfTwo?.value || state.halfLabels[1]),secondCenter,phaseY,1320);
+          const first = [placements[0],placements[1]];
+          const second = [placements[2],placements[3]];
+          const groupCenter = group => group.reduce((sum,item) => sum + item.x + item.width/2,0)/group.length;
+          const groupWidth = group => group[1].x + group[1].width - group[0].x;
+          const cardsBottom = Math.max(...placements.map(item => item.y + item.height));
+          const phaseY = Math.min(height - 76,cardsBottom + 88);
+          drawReferencePhase(ctx,String(el.halfOne?.value || state.halfLabels[0]),groupCenter(first),phaseY,groupWidth(first)-36);
+          drawReferencePhase(ctx,String(el.halfTwo?.value || state.halfLabels[1]),groupCenter(second),phaseY,groupWidth(second)-36);
         }
       }
     } finally {
@@ -2005,7 +2019,7 @@
       ctx.textAlign='right';
       ctx.fillStyle='#a4b8cb';
       ctx.font='700 15px Manrope, sans-serif';
-      ctx.fillText('GENSHIN IMPACT',width-margin,telegram ? 2920 : 1160);
+      ctx.fillText('GENSHIN IMPACT',width-margin,telegram ? 2920 : 1036);
     }
     return canvas;
   }
