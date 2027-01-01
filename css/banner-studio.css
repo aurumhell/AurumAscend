@@ -259,7 +259,7 @@
   inset:0;
   background-position:center;
   background-repeat:no-repeat;
-  background-size:auto 100%;
+  background-size:100% 100%;
   filter:drop-shadow(0 0 7px #e6ce91a6);
   pointer-events:none;
 }
