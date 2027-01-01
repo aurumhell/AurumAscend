@@ -880,7 +880,7 @@
     if (!el.exportSize) return;
     el.exportSize.textContent = state.exportFormat === 'telegram'
       ? t('bannerStudioExportSizeTelegram')
-      : '4800 × 2400 px · 2:1';
+      : '3840 × 2160 px · 16:9';
   }
   function renderPicker() {
     const query = el.pickerSearch.value.trim().toLocaleLowerCase();
@@ -1855,8 +1855,8 @@
     const telegram = el.exportFormat.value === 'telegram';
     const reference = state.frameStyle === 'reference';
     const width = 2400;
-    const height = telegram ? 3000 : 1200;
-    const outputScale = 2;
+    const height = telegram ? 3000 : 1350;
+    const outputScale = 1.6;
     const canvas = document.createElement('canvas');
     canvas.width = width*outputScale;
     canvas.height = height*outputScale;
