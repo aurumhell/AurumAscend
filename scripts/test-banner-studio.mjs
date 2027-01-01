@@ -129,13 +129,13 @@ assert.ok(script.includes("'600 28px Cinzel, Georgia, serif'"), 'Half headings m
 assert.ok(script.includes("'800 44px Manrope, sans-serif'"), 'The new frame must render five large stars in PNG.');
 assert.ok(script.includes("const telegram = el.exportFormat.value === 'telegram'"), 'The editor must expose a dedicated Telegram portrait export.');
 assert.ok(script.includes('const width = 2400'));
-assert.ok(script.includes('const height = telegram ? 3000 : 1200'));
-assert.ok(script.includes('const outputScale = 2'));
+assert.ok(script.includes('const height = telegram ? 3000 : 1350'));
+assert.ok(script.includes('const outputScale = 1.6'));
 assert.ok(script.includes('canvas.width = width*outputScale'));
 assert.ok(script.includes('canvas.height = height*outputScale'));
 assert.ok(script.includes('function drawHalfHeading'), 'The exported halves must have dedicated decorative heading plaques.');
 assert.ok(script.includes('const cardHeight = 580'), 'Wide exports must use near-square character frames.');
-assert.ok(script.includes('4800 × 2400 px · 2:1'), 'The wide export must preserve high-resolution source detail.');
+assert.ok(script.includes('3840 × 2160 px · 16:9'), 'The wide export must use one exact 16:9 ratio.');
 assert.ok(script.includes('canvas.toBlob'), 'PNG export must use a real canvas PNG blob.');
 assert.ok(script.includes('aurumascend-banner-composition.png'));
 assert.ok(!/weapon|weapon-banner|weapon-item/i.test(page),
@@ -150,7 +150,7 @@ assert.ok(script.includes('applyCustomBackground'));
 assert.ok(script.includes('state.customBackgroundImage'));
 assert.ok(script.includes('drawImageCover'));
 assert.ok(script.includes('const width = 2400'));
-assert.ok(script.includes('const height = telegram ? 3000 : 1200'));
+assert.ok(script.includes('const height = telegram ? 3000 : 1350'));
 assert.ok(ru.ui.bannerStudioUploadBackground && en.ui.bannerStudioUploadBackground);
 assert.ok(ru.ui.bannerStudioFormat && en.ui.bannerStudioFormat);
 assert.ok(ru.ui.bannerStudioFormatTelegram && en.ui.bannerStudioFormatTelegram);
@@ -171,6 +171,6 @@ console.log(JSON.stringify({
   halves:2,
   bilingualKeys:Object.keys(ru.ui).filter(key => key.startsWith('bannerStudio')).length,
   characterSource:'Supabase character_catalog + aa_assets',
-  export:'PNG 4800×2400',
+  export:'PNG 3840×2160',
   responsive:true
 }, null, 2));
