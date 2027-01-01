@@ -217,3 +217,10 @@
   background-size:cover;
   background-position:center;
 }
+
+
+/* Reference template uses the same tall portrait card silhouette as the other frame styles. */
+.banner-studio-preview[data-frame-style="reference"] .banner-studio-frame {
+  aspect-ratio: 3 / 5;
+  min-height: 340px;
+}
