@@ -116,7 +116,7 @@ assert.ok(script.includes("'600 28px Cinzel, Georgia, serif'"), 'Half headings m
 assert.ok(script.includes("'800 44px Manrope, sans-serif'"), 'The new frame must render five large stars in PNG.');
 assert.ok(script.includes("const telegram = el.exportFormat.value === 'telegram'"), 'The editor must expose a dedicated Telegram portrait export.');
 assert.ok(script.includes('const width = telegram ? 2400 : 3200'));
-assert.ok(script.includes('const height = telegram ? 3000 : 1600'));
+assert.ok(script.includes('const height = telegram ? 3000 : reference ? 1800 : 1600'));
 assert.ok(script.includes('function drawHalfHeading'), 'The exported halves must have dedicated decorative heading plaques.');
 assert.ok(script.includes('const cardHeight = 1270'), 'The exported frames must use more vertical space and reduce the footer gap.');
 assert.ok(script.includes('canvas.toBlob'), 'PNG export must use a real canvas PNG blob.');
@@ -133,7 +133,7 @@ assert.ok(script.includes('applyCustomBackground'));
 assert.ok(script.includes('state.customBackgroundImage'));
 assert.ok(script.includes('drawImageCover'));
 assert.ok(script.includes('const width = telegram ? 2400 : 3200'));
-assert.ok(script.includes('const height = telegram ? 3000 : 1600'));
+assert.ok(script.includes('const height = telegram ? 3000 : reference ? 1800 : 1600'));
 assert.ok(ru.ui.bannerStudioUploadBackground && en.ui.bannerStudioUploadBackground);
 assert.ok(ru.ui.bannerStudioFormat && en.ui.bannerStudioFormat);
 assert.ok(ru.ui.bannerStudioFormatTelegram && en.ui.bannerStudioFormatTelegram);
