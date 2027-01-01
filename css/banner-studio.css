@@ -1,3 +1,4 @@
+/* Square-first character cards: artwork is fitted by fitSlotArtwork() without extra centering offsets. */
 .banner-studio-shell{position:relative;z-index:1;max-width:1540px;margin:0 auto;padding:34px clamp(14px,3.8vw,52px) 76px;color:#e8e2d5}
 .banner-studio-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(28px,5vw,58px);border:1px solid #dfc58b44;border-radius:28px;background:radial-gradient(ellipse at 86% 20%,#70d6e72b,transparent 37%),radial-gradient(ellipse at 12% 100%,#e0bd7921,transparent 42%),linear-gradient(125deg,#142c50,#09162f 70%);box-shadow:0 24px 70px #020b1e66}
 .banner-studio-hero:after{content:"";position:absolute;inset:12px;z-index:-1;border:1px solid #e8d09a1c;border-radius:19px;pointer-events:none}
