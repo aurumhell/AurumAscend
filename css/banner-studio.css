@@ -1,4 +1,4 @@
-/* Square-first character cards: artwork is fitted by fitSlotArtwork() without extra centering offsets. */
+/* Portrait banner frames: artwork is fitted by fitSlotArtwork() without cropping. */
 .banner-studio-shell{position:relative;z-index:1;max-width:1540px;margin:0 auto;padding:34px clamp(14px,3.8vw,52px) 76px;color:#e8e2d5}
 .banner-studio-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(28px,5vw,58px);border:1px solid #dfc58b44;border-radius:28px;background:radial-gradient(ellipse at 86% 20%,#70d6e72b,transparent 37%),radial-gradient(ellipse at 12% 100%,#e0bd7921,transparent 42%),linear-gradient(125deg,#142c50,#09162f 70%);box-shadow:0 24px 70px #020b1e66}
 .banner-studio-hero:after{content:"";position:absolute;inset:12px;z-index:-1;border:1px solid #e8d09a1c;border-radius:19px;pointer-events:none}
@@ -330,4 +330,21 @@
   .banner-studio-preview[data-frame-style="elemental"] .banner-studio-frame{min-height:0}
   .banner-studio-preview[data-frame-style="elemental"] .banner-studio-frame-copy{bottom:20%}
   .banner-studio-elemental-mark{bottom:4.1%}
+}
+
+
+/* Vertical pull-banner cards in the live template (3:5 portrait). */
+.banner-studio-preview .banner-studio-frame {
+  aspect-ratio: 3 / 5;
+  min-height: 340px;
+}
+.banner-studio-preview[data-frame-style="elemental"] .banner-studio-frame {
+  aspect-ratio: 3 / 5;
+  min-height: 340px;
+}
+@media (max-width: 760px) {
+  .banner-studio-preview .banner-studio-frame,
+  .banner-studio-preview[data-frame-style="elemental"] .banner-studio-frame {
+    min-height: 340px;
+  }
 }
