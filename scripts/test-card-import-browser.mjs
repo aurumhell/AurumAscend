@@ -61,6 +61,11 @@ const characterCatalog = [{
 const registeredAssets = [
   ...materialAssets,
   {
+    owner_type:'material',owner_id:'imported-frost-relic',asset_type:'icon',
+    public_url:'https://gi.deve.sh/materials/imported-frost-relic.png',
+    mime_type:'image/png'
+  },
+  {
     owner_type:'character',owner_id:'anastasya',asset_type:'splash-art',
     public_url:'https://wbovmojglwjwfabejpxg.supabase.co/storage/v1/object/public/aurum-assets/characters/anastasya/splash-art.webp',
     mime_type:'image/webp'
