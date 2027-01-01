@@ -81,7 +81,7 @@ assert.equal((page.match(/data-choose-materials="/g)||[]).length,4);
 assert.ok(script.includes('decorationIds'));
 assert.ok(script.includes('onMaterialPickerClick'));
 assert.ok(script.includes('positionMode:\'center\''));
-assert.ok(script.includes('function artworkBounds(image)'), 'The app must measure each source image and trim transparent padding.');
+assert.ok(script.includes('function artworkBounds(image)'), 'The app retains an image-bounds diagnostic helper.');
 assert.ok(script.includes('function artworkFit(image,box,slot)'), 'Each source must be proportionally fitted to the available frame.');
 assert.ok(script.includes('registered.portrait,registered.image'), 'Transparent character portraits must be preferred to cropped splash art.');
 assert.ok(script.includes('artworkFitVersion:3'), 'Old user zoom and position settings must migrate to full-source contain fit.');
@@ -93,7 +93,7 @@ assert.ok(script.includes('function resolveArtworkCandidates(character)'), 'The 
 assert.ok(script.includes('await loadCharacterCanvasImage(character)'), 'PNG export must retry alternate character art.');
 assert.ok(script.includes('const nextIndex = candidateIndex + 1'), 'The live preview must retry alternate character art.');
 assert.ok(!script.includes("image.crossOrigin = 'anonymous'"), 'The live preview must not require CORS merely to display artwork.');
-assert.ok(script.includes('const scale = Math.min(box.width/visibleWidth,box.height/visibleHeight)'), 'The fit must compare visible source dimensions against the frame dimensions.');
+assert.ok(script.includes('const scale = Math.min(box.width/sourceWidth,box.height/sourceHeight)'), 'The fit must contain the complete decoded source image without alpha-bound cropping.');
 assert.ok(script.includes('function drawFittedArtwork(ctx,image,box,slot)'), 'PNG export must use the same measured fit as the live preview.');
 assert.ok(script.includes('image.dataset.artworkDimensions = image.naturalWidth+\'x\'+image.naturalHeight'), 'The preview must read decoded image dimensions instead of assuming a fixed size.');
 assert.match(styles, /banner-studio-material-art/);
