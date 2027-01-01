@@ -84,7 +84,8 @@ assert.ok(script.includes('positionMode:\'center\''));
 assert.ok(script.includes('function artworkBounds(image)'), 'The app must measure each source image and trim transparent padding.');
 assert.ok(script.includes('function artworkFit(image,box,slot)'), 'Each source must be proportionally fitted to the available frame.');
 assert.ok(script.includes('registered.portrait,registered.image'), 'Transparent character portraits must be preferred to cropped splash art.');
-assert.ok(script.includes('artworkFitVersion:2'), 'Old user zoom and position settings must migrate to the new square-card fit.');
+assert.ok(script.includes('artworkFitVersion:3'), 'Old user zoom and position settings must migrate to full-source contain fit.');
+assert.ok(script.includes('Use the entire decoded source image'), 'The fitting algorithm must preserve the complete original image.');
 assert.ok(script.includes('groupCenter(first)'), 'Half labels must be centered from actual first-half card positions.');
 assert.ok(script.includes('groupCenter(second)'), 'Half labels must be centered from actual second-half card positions.');
 assert.ok(!script.includes('205 + (615*2+110)/2'), 'Obsolete hard-coded phase heading coordinates must not return.');
@@ -128,10 +129,13 @@ assert.ok(script.includes("'600 28px Cinzel, Georgia, serif'"), 'Half headings m
 assert.ok(script.includes("'800 44px Manrope, sans-serif'"), 'The new frame must render five large stars in PNG.');
 assert.ok(script.includes("const telegram = el.exportFormat.value === 'telegram'"), 'The editor must expose a dedicated Telegram portrait export.');
 assert.ok(script.includes('const width = 2400'));
-assert.ok(script.includes('const height = telegram ? 3000 : 1080'));
+assert.ok(script.includes('const height = telegram ? 3000 : 1200'));
+assert.ok(script.includes('const outputScale = 2'));
+assert.ok(script.includes('canvas.width = width*outputScale'));
+assert.ok(script.includes('canvas.height = height*outputScale'));
 assert.ok(script.includes('function drawHalfHeading'), 'The exported halves must have dedicated decorative heading plaques.');
 assert.ok(script.includes('const cardHeight = 580'), 'Wide exports must use near-square character frames.');
-assert.ok(script.includes('2400 × 1080 px · 20:9'), 'The wide export size must be compact.');
+assert.ok(script.includes('4800 × 2400 px · 2:1'), 'The wide export must preserve high-resolution source detail.');
 assert.ok(script.includes('canvas.toBlob'), 'PNG export must use a real canvas PNG blob.');
 assert.ok(script.includes('aurumascend-banner-composition.png'));
 assert.ok(!/weapon|weapon-banner|weapon-item/i.test(page),
@@ -167,6 +171,6 @@ console.log(JSON.stringify({
   halves:2,
   bilingualKeys:Object.keys(ru.ui).filter(key => key.startsWith('bannerStudio')).length,
   characterSource:'Supabase character_catalog + aa_assets',
-  export:'PNG 2400×1080',
+  export:'PNG 4800×2400',
   responsive:true
 }, null, 2));
