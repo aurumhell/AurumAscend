@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T13:38:45Z",
+  "generatedAt": "2027-01-02T12:13:00Z",
   "timeZone": "UTC",
   "scheduleTimeZone": "Asia Server (UTC+8)",
   "events": [
@@ -217,6 +217,66 @@
     }
   ],
   "news": [
+    {
+      "id": "48028469",
+      "kind": "news",
+      "name": "Здесь падёт божество | Анимация Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/48028469",
+          "kind": "official"
+        }
+      ],
+      "description": "Собрав всю свою мощь, Омела одним ударом пронзает Матрицу единых трансцендентных алгоритмов и Селестию. Этим выстрелом она прощается со всем утраченным и с истлевшей судьбой.",
+      "publishedAt": "2027-01-02T10:00:07Z",
+      "typeName": "info",
+      "officialPostId": "48028469",
+      "category": "info",
+      "nameRu": "Здесь падёт божество | Анимация Genshin Impact",
+      "nameEn": "Cutscene Animation: \"Here Falls a God\" | Genshin Impact"
+    },
+    {
+      "id": "48025897",
+      "kind": "news",
+      "name": "Даже смертный может стать легендой | Записи о Варке",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/48025897",
+          "kind": "official"
+        }
+      ],
+      "description": "Рыцарь Бореалис Варка всегда считал своим долгом оберегать покой Мондштадта. Вернувшись из заснеженных северных земель, он, похоже, по-новому осмыслил, ради чего берётся за меч. Предлагаем вам прочитать небольшую заметку о Варке!",
+      "publishedAt": "2027-01-02T04:10:05Z",
+      "typeName": "info",
+      "officialPostId": "48025897",
+      "category": "info",
+      "nameRu": "Даже смертный может стать легендой | Записи о Варке",
+      "nameEn": "Mortal Bound, Legend Forged — Notes on Varka"
+    },
+    {
+      "id": "48025823",
+      "kind": "news",
+      "name": "Матрица единых трансцендентных алгоритмов | Анимация Genshin Impact",
+      "sourceName": "HoYoLAB — info",
+      "sources": [
+        {
+          "name": "HoYoLAB — info",
+          "url": "https://www.hoyolab.com/article/48025823",
+          "kind": "official"
+        }
+      ],
+      "description": "Финальный защитный механизм Небесного порядка. Активация Матрицы единых трансцендентных алгоритмов подтверждена.",
+      "publishedAt": "2027-01-02T04:00:04Z",
+      "typeName": "info",
+      "officialPostId": "48025823",
+      "category": "info",
+      "nameRu": "Матрица единых трансцендентных алгоритмов | Анимация Genshin Impact",
+      "nameEn": "Cutscene Animation: \"Matrix of Eternally Transcendent Algorithms\" | Genshin Impact"
+    },
     {
       "id": "48016650",
       "kind": "news",
